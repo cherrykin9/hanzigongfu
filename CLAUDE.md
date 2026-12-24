@@ -24,25 +24,27 @@ context without the person needing to re-explain the project.
 
 ## Key files
 
-- `src/App.jsx` — the entire app. Single file by design (grew organically from
-  a Claude.ai artifact). Worth considering splitting into modules if it keeps
-  growing, but no urgency.
+- `src/App.jsx` — app state, saving, the daily session and review rules, parent
+  dashboard and the three mini-games. Screens live in `src/game/`. The old shop
+  (`CustomizeScreen`, old `HeroAvatar`) is still here but unlinked until it is
+  redrawn for the new hero.
 - `api/progress.js` — Vercel serverless function, stores/retrieves one JSON
   blob per "Family Code" using `@vercel/blob`.
-- `src/game/` — the Adventure mode (Phaser, lazy-loaded): `world.js` is the
-  game world, `Adventure.jsx` the HUD and questions, `quiz.js` the question
-  logic (test: `node --test src/game/*.test.js`). Stage 1 does not write to
-  saved progress.
-- `src/art.js` — v1 chibi character art as SVG strings, chosen over a more
-  natural-proportion redraw. Hero starts in the blue "robe" outfit, no weapon or
-  armour. Sheet: `node design/render.mjs`.
-- `WORDS` array near the top of `App.jsx` — the character data. Currently
-  **Lessons 1–14 (256 characters)**. Lessons 15–19 exist in the real syllabus
-  and haven't been added yet (lower-confidence source for 2.0 specifically —
-  worth re-verifying against the actual MOE PDF before adding, the same way
-  1–14 were sourced). MOE 2024 PDFs live at moe.gov.sg but block direct
-  fetching (robots disallowed) — web search snippets from those exact PDF URLs
-  worked as a source instead.
+- `src/game/` — the game screens. `MapHome.jsx` (home), `ClassRoom.jsx` (daily
+  session with 师父), `Adventure.jsx` + `world.js` (Phaser, lazy-loaded),
+  `Boss.jsx`, `Words.jsx`, `Question.jsx` (shared question and duel), `ui.jsx` +
+  `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
+  lesson). Screens are laid out on an 1180x820 stage that scales to fit.
+  Adventures save Chi only; review levels change only in class.
+- `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
+  (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
+  and starts with no weapon or armour. Approved mockups: `design/v4/`.
+- `src/words.js` — `WORDS`: all **364 P1 characters, Lessons 1–19**, matching the
+  official MOE 2024 PDF. The PDF has no pinyin or meanings; those and the
+  examples are ours. Never change an existing `id`: saved progress uses it.
+- `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
+  is UTC, and in Singapore it broke streaks and made reviews a day early.
+- `npm test` runs the date, question and map tests.
 
 ## Storage architecture (important — don't casually "simplify" this)
 
@@ -58,9 +60,8 @@ a Claude.ai artifact preview). Based on that:
    network hiccup): falls back to plain `localStorage`, which is fine outside
    the Claude sandbox.
 
-This three-tier design means the *same* `App.jsx` works unmodified both in
-Claude.ai previews and once deployed — that's intentional, preserve it if
-restructuring storage again.
+The app is now several files, so it no longer pastes into a Claude.ai preview as
+one file, but keep all three tiers if restructuring storage again.
 
 We iterated through Supabase → Netlify Blobs → Vercel Blob for the backend.
 Vercel Blob was chosen over "Vercel KV" because Vercel KV was discontinued as
@@ -92,7 +93,9 @@ separate account) — Blob is the current first-party, zero-account option.
 
 ## Likely next steps (not committed to, just the natural backlog)
 
-- Add Lessons 15–19 to `WORDS` (re-verify against the real 2.0 PDF first)
+- Shop with outfits, armour and weapons drawn for the new hero; new belt order
+  (yellow, bright green, dark green, orange, light blue, dark blue, red); the
+  necromancer boss every two weeks (it is still every Friday)
+- P2 characters (382) from the same MOE PDF
 - Confirm real end-to-end sync between the tablet and a parent's phone
-- Possibly split `App.jsx` into multiple files if it keeps growing
 - More game-mode variety beyond Match / Listening Dash / Lightning Round

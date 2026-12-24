@@ -4,17 +4,28 @@ export function shuffle(arr) {
   return a;
 }
 
-// Three choices with exactly one right answer: many characters share a pinyin or meaning, so dedupe by text.
+// "dad" and "father", or two measure words, would both be right: treat meanings that share a key word as the same.
+const SAME = { dad: "father", mum: "mother", elder: "older" };
+const SKIP = new Set(["the", "and", "for", "with", "how", "out"]);
+const keys = (text) => (text.toLowerCase().match(/[a-z]{3,}/g) || []).filter((w) => !SKIP.has(w)).map((w) => SAME[w] || w);
+const clashes = (a, b) => a === b || keys(a).some((k) => keys(b).includes(k));
+
+// "story (in 故事)" would print the character being asked: drop the Chinese, keep the English hint.
+const plain = (meaning) => meaning.replace(/(,? ?as |,? ?)?\bin [\u4e00-\u9fff]+(, )?/g, "").replace(/ ?\( ?\)/, "").replace(/^\((.*)\)$/, "$1");
+
+// Three choices with exactly one right answer.
 export function makeQuestion(word, allWords, mode = Math.random() < 0.5 ? "meaning" : "pinyin") {
-  const answer = word[mode];
-  const others = [...new Set(allWords.map((w) => w[mode]))].filter((t) => t !== answer);
+  const text = (w) => (mode === "meaning" ? plain(w.meaning) : w.pinyin);
+  const answer = text(word);
+  const others = [...new Set(allWords.map(text))].filter((t) => (mode === "meaning" ? !clashes(t, answer) : t !== answer));
   return { word, mode, answer, choices: shuffle([answer, ...shuffle(others).slice(0, 2)]) };
 }
 
-// Learned characters, weakest first in play; a new player gets the first enabled ones.
-export function wordPool(allWords, progress) {
-  const on = progress.enabledUnits;
-  const enabled = allWords.filter((w) => !on || on.length === 0 || on.includes(w.unit));
-  const learned = enabled.filter((w) => progress.words?.[w.id]);
-  return learned.length >= 9 ? learned : [...learned, ...enabled.filter((w) => !progress.words?.[w.id])].slice(0, 10);
+// What monsters ask in an area: characters learned there, topped up with others already learned.
+// Someone who has not been to class yet gets the area's first few.
+export function wordPool(areaWords, allWords, progress) {
+  const known = (w) => progress.words?.[w.id];
+  const here = areaWords.filter(known);
+  const pool = here.length >= 6 ? here : [...here, ...shuffle(allWords.filter((w) => known(w) && !here.includes(w))).slice(0, 8 - here.length)];
+  return pool.length ? pool : areaWords.slice(0, 5);
 }

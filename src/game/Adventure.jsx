@@ -1,123 +1,114 @@
-import { useEffect, useRef, useState } from "react";
-import { Volume2, ArrowLeft } from "lucide-react";
-import { createWorld } from "./world.js";
-import { makeQuestion, wordPool, shuffle } from "./quiz.js";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createWorld, FOES } from "./world.js";
+import { shuffle, wordPool } from "./quiz.js";
+import { wordsIn } from "./areas.js";
+import { WORDS } from "../words.js";
+import { Zh, Stage, Scroll, Life, Dots, Back, Coin } from "./ui.jsx";
+import { Duel, useQuestion } from "./Question.jsx";
 
-const HP = 3;
+const HP = 3, MONSTER_CHI = 10;
 const fullHP = () => [HP, HP, HP];
-const btn = "rounded-full font-extrabold shadow-lg border-4 border-[#3A2430] active:scale-95";
 
-export default function Adventure({ words, progress, belt, speak, onExit }) {
-  const holder = useRef(null);
-  const world = useRef(null);
-  const deck = useRef([]);
-  const timer = useRef(null);
+function Fight({ word, heroHp, foeHp, foe, belt, speak, onHit, onDone }) {
+  const state = useQuestion(word, onHit, onDone);
+  return <Duel state={state} speak={speak} belt={belt} heroHp={heroHp} foe={foe} foeHp={foeHp} foeMax={HP} />;
+}
+
+export default function Adventure({ area, progress, belt, speak, onEarn, onExit }) {
+  const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0);
+  const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
+  const foes = useMemo(() => FOES[area.type].map((draw) => draw()), []);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [chi, setChi] = useState(0);
   const [hp, setHp] = useState(HP);
   const [monsterHp, setMonsterHp] = useState(fullHP);
-  const [quiz, setQuiz] = useState(null); // { ...question, monster, picked }
+  const [fight, setFight] = useState(null); // { monster, word }
   const [end, setEnd] = useState(null); // "win" | "lose"
+
+  const earn = (n) => { earned.current += n; setChi((c) => c + n); };
+  // bank what has been earned since the last save
+  const bank = () => { if (earned.current) onEarn(earned.current); earned.current = 0; };
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, belt)
+    createWorld(holder.current, { belt, type: area.type, onCoin: () => earn(1) })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
-    return () => { gone = true; clearTimeout(timer.current); world.current?.destroy(); world.current = null; };
+    return () => { gone = true; world.current?.destroy(); world.current = null; };
   }, []);
 
   function nextWord() {
-    if (!deck.current.length) deck.current = shuffle(wordPool(words, progress));
+    if (!deck.current.length) deck.current = shuffle(pool);
     return deck.current.pop();
   }
-
   function attack() {
-    if (!ready || quiz || end) return;
     const monster = world.current.attack();
     if (monster === null) return;
     world.current.setPaused(true);
-    const q = makeQuestion(nextWord(), words);
-    if (q.mode === "meaning") speak(q.word.hanzi); // pinyin questions stay silent: audio gives the answer away
-    setQuiz({ ...q, monster, picked: null });
+    setFight({ monster, word: nextWord() });
   }
-
-  function choose(picked) {
-    if (quiz.picked !== null) return;
-    const right = picked === quiz.answer;
-    setQuiz({ ...quiz, picked });
-    const i = quiz.monster;
-    const left = monsterHp.map((v, j) => (j === i && right ? v - 1 : v));
-    const heroLeft = right ? hp : hp - 1;
-    if (right) { world.current.hit(i, left[i] === 0); setMonsterHp(left); }
-    else { world.current.hurt(); setHp(heroLeft); }
-    // longer pause on a miss so the right answer can be read
-    timer.current = setTimeout(() => {
-      setQuiz(null);
-      if (left.every((v) => v === 0)) setEnd("win");
-      else if (heroLeft === 0) setEnd("lose");
-      else world.current.setPaused(false);
-    }, right ? 900 : 2200);
+  function hit(right) {
+    if (right) setMonsterHp((all) => all.map((v, i) => (i === fight.monster ? v - 1 : v)));
+    else setHp((v) => v - 1);
   }
+  // returns the next character to ask, or nothing when this fight is over
+  function next() {
+    if (hp === 0) { setFight(null); setEnd("lose"); return bank(); }
+    if (monsterHp[fight.monster] > 0) return nextWord();
+    setFight(null);
+    world.current.defeat(fight.monster);
+    earn(MONSTER_CHI);
+    if (monsterHp.every((v) => v === 0)) { setEnd("win"); return bank(); }
+    world.current.setPaused(false);
+  }
+  const nextRef = useRef(next);
+  nextRef.current = next; // the answer pause outlives a render
 
   function restart() {
     setHp(HP); setMonsterHp(fullHP()); setEnd(null);
     world.current.reset();
     world.current.setPaused(false);
   }
+  const exit = () => { bank(); onExit(); };
+  const beaten = monsterHp.filter((v) => v === 0).length;
 
   return (
-    <div className="fixed inset-0 overflow-hidden select-none touch-none bg-[#8FCFC6] text-[#3A2430]">
-      <div ref={holder} className="absolute inset-0" />
+    <div className="hz explore">
+      <div ref={holder} className="world" />
+      {!ready && <p className="loading">{failed ? "The adventure could not load. Go back and try again." : <><Zh t="出 chū|发 fā|！" /><b>Off we go…</b></>}</p>}
+      {(failed || !ready) && <Back onClick={exit} style={{ left: 20, top: 20 }} />}
 
-      <div className="absolute top-3 left-3 right-3 flex justify-between items-center pointer-events-none">
-        <button onClick={onExit} aria-label="Back to village" className={`${btn} pointer-events-auto bg-[#FFFBF0] p-3`}><ArrowLeft /></button>
-        <span className="rounded-full bg-[#FFFBF0] px-4 py-2 text-xl" aria-label={`${hp} hearts left`}>{"❤️".repeat(hp) + "🖤".repeat(HP - hp)}</span>
-        <span className="rounded-full bg-[#FFFBF0] px-4 py-2 font-bold">👻 {monsterHp.filter(Boolean).length} left</span>
-      </div>
-
-      {!ready && <p className="absolute inset-0 grid place-items-center text-xl font-bold">{failed ? "The adventure could not load. Go back and try again." : "Loading…"}</p>}
-
-      {ready && !quiz && !end && (
-        <div className="absolute bottom-6 right-6 flex gap-4" style={{ marginBottom: "env(safe-area-inset-bottom)" }}>
-          <button onPointerDown={() => world.current.jump()} onClick={(e) => e.detail === 0 && world.current.jump()} className={`${btn} w-24 h-24 bg-[#2FA9E0] text-white`}>Jump</button>
-          <button onClick={attack} className={`${btn} w-28 h-28 bg-[#E8402F] text-white text-lg`}>Attack</button>
-        </div>
-      )}
-
-      {quiz && (
-        <div role="dialog" aria-label="Attack question" className="absolute inset-0 grid place-items-center p-4 bg-black/30">
-          <div className="w-full max-w-md rounded-3xl bg-[#FFFDF7] p-6 text-center shadow-2xl">
-            <p className="text-sm font-bold mb-1">Monster {"●".repeat(monsterHp[quiz.monster])}{"○".repeat(HP - monsterHp[quiz.monster])}</p>
-            <p className="text-7xl font-bold">{quiz.word.hanzi}</p>
-            {(quiz.mode === "meaning" || quiz.picked !== null) && (
-              <button onClick={() => speak(quiz.word.hanzi)} className="inline-flex items-center gap-1 py-2">
-                <Volume2 size={18} /> {quiz.word.pinyin}
-              </button>
-            )}
-            <p className="font-semibold mb-3">{quiz.mode === "meaning" ? "What does it mean?" : "Which pinyin matches?"}</p>
-            <div className="grid gap-3">
-              {quiz.choices.map((c) => {
-                const done = quiz.picked !== null;
-                const look = done && c === quiz.answer ? "bg-[#D8F3E6] text-[#159A63]" : done && c === quiz.picked ? "bg-[#FBE3DF] text-[#C42D1E]" : "bg-[#F3EFE1]";
-                return <button key={c} onClick={() => choose(c)} className={`rounded-2xl py-4 text-xl font-bold ${look}`}>{c}{done && c === quiz.answer ? " ✓" : done && c === quiz.picked ? " ✗" : ""}</button>;
-              })}
+      {ready && !fight && !end && (
+        <>
+          <div className="hud">
+            <Back onClick={exit} />
+            <Life hp={hp} max={HP} />
+            <div className="pill"><Coin /><b>{chi}</b></div>
+            <div className="pill quest">
+              <div><Zh t="打 dǎ|跑 pǎo|三 sān|个 ge|妖 yāo|怪 guài" /><b>Chase off 3 monsters</b></div>
+              <Dots done={beaten} total={3} />
             </div>
           </div>
-        </div>
+          <button className="act blue" onPointerDown={() => world.current.jump()} onClick={(e) => e.detail === 0 && world.current.jump()}><Zh t="跳 tiào" /><b>Jump</b></button>
+          <button className="act red" onClick={attack}><Zh t="打 dǎ" /><b>Attack</b></button>
+        </>
       )}
+
+      {fight && <Fight word={fight.word} heroHp={hp} foeHp={monsterHp[fight.monster]} foe={foes[fight.monster]} belt={belt} speak={speak} onHit={hit} onDone={() => nextRef.current()} />}
 
       {end && (
-        <div role="dialog" className="absolute inset-0 grid place-items-center p-4 bg-black/30">
-          <div className="rounded-3xl bg-[#FFFDF7] p-8 text-center shadow-2xl">
-            <p className="text-6xl mb-2">{end === "win" ? "🏆" : "🏯"}</p>
-            <p className="text-2xl font-extrabold mb-5">{end === "win" ? "All spirits defeated!" : "Back to the village to rest"}</p>
-            <div className="flex gap-3 justify-center">
-              <button onClick={restart} className={`${btn} bg-[#E8402F] text-white px-6 py-3`}>Play again</button>
-              <button onClick={onExit} className={`${btn} bg-[#FFFBF0] px-6 py-3`}>Go home</button>
+        <Stage tint>
+          <Scroll className="result" style={{ left: 340, top: 180, width: 500 }}>
+            <Zh t={end === "win" ? "太 tài|棒 bàng|了 le|！" : "再 zài|来 lái|！"} />
+            <b>{end === "win" ? "You chased them all away!" : "Good try! Rest, then go again."}</b>
+            <div className="earned"><Coin /> +{chi} Chi</div>
+            <div className="row">
+              <button className="btn" onClick={restart}><Zh t="再 zài|玩 wán" /><b>Play again</b></button>
+              <button className="btn jade" onClick={exit}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>
             </div>
-          </div>
-        </div>
+          </Scroll>
+        </Stage>
       )}
     </div>
   );

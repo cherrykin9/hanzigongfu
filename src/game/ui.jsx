@@ -1,0 +1,65 @@
+// Shared pieces of the game's look. Screens are laid out on an 1180x820 stage that scales to fit.
+import { useEffect, useMemo, useState } from "react";
+import "@fontsource/andika/700.css";
+import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
+import "./game.css";
+
+// "竹 zhú|林 lín" -> characters with pinyin above
+export const Zh = ({ t, className = "" }) => (
+  <span className={"zh " + className} lang="zh-CN">
+    {t.split("|").map((p, i) => { const [c, r] = p.split(" "); return r ? <ruby key={i}>{c}<rt>{r}</rt></ruby> : c; })}
+  </span>
+);
+
+export function Art({ svg, className = "", style }) {
+  const html = useMemo(() => ({ __html: svg }), [svg]);
+  return <div className={"art " + className} style={style} aria-hidden="true" dangerouslySetInnerHTML={html} />;
+}
+
+const fit = () => Math.min(window.innerWidth / 1180, window.innerHeight / 820);
+export function Stage({ art, tint, onParent, children }) {
+  const [scale, setScale] = useState(fit);
+  useEffect(() => {
+    const on = () => setScale(fit());
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  // a phone held upright: labels would be unreadable
+  if (scale < 0.4) return (
+    <div className="hz stage-wrap turn">
+      <Zh t="请 qǐng|转 zhuǎn|一 yī|下 xià" /><b>Please turn your screen sideways</b>
+      {onParent && <button className="btn jade" onClick={onParent}><b>For parents</b></button>}
+    </div>
+  );
+  return (
+    <div className={"hz stage-wrap" + (tint ? " tint" : "")}>
+      <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+        {art && <Art svg={art} className="scene" />}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const Svg = ({ w, h, children }) => <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">{children}</svg>;
+const ink = { stroke: "#43262B", strokeLinejoin: "round", strokeLinecap: "round" };
+export const Flame = () => <Svg w={30} h={34}><path {...ink} strokeWidth="2.4" fill="#D8432F" d="M15 2C18 10 27 13 26 22C26 29 21 32 15 32C9 32 4 28 4 22C4 17 8 15 9 10C12 12 13 13 13 15C15 11 15 7 15 2Z" /><path fill="#FFD25A" d="M15 17C17 21 21 22 20 26C20 29 17 30 15 30C12 30 10 28 10 26C10 22 14 21 15 17Z" /></Svg>;
+export const Coin = () => <Svg w={34} h={34}><circle {...ink} strokeWidth="2.4" fill="#E8BE4A" cx="17" cy="17" r="14.5" /><rect {...ink} strokeWidth="2.2" fill="#FFF6DC" x="12" y="12" width="10" height="10" rx="1.5" /></Svg>;
+const Heart = ({ on }) => <Svg w={38} h={34}><path {...ink} strokeWidth="2.8" fill={on ? "#D8432F" : "#D9CDB8"} d="M19 31C4 21 3 13 5 8C8 1 16 2 19 9C22 2 30 1 33 8C35 13 34 21 19 31Z" /></Svg>;
+export const Speaker = () => <svg width="30" height="28" viewBox="0 0 30 28" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path strokeWidth="2" fill="currentColor" d="M3 10H9L16 4V24L9 18H3Z" /><path strokeWidth="2.8" d="M20 9Q23 14 20 19M24 5Q30 14 24 23" /></svg>;
+export const Back = ({ onClick, ...rest }) => <button className="round" aria-label="Back" onClick={onClick} {...rest}><Svg w={26} h={26}><path {...ink} strokeWidth="4.5" fill="none" d="M16 4L7 13L16 22" /></Svg></button>;
+
+export const Life = ({ hp, max, className = "", style }) => (
+  <div className={"pill life " + className} style={style} role="img" aria-label={`${hp} of ${max} lives left`}>
+    {max <= 3 ? Array.from({ length: max }, (_, i) => <Heart key={i} on={i < hp} />) : <><Heart on /><span className="bar"><i style={{ width: `${(hp / max) * 100}%` }} /></span></>}
+  </div>
+);
+export const Dots = ({ done, total }) => <div className="dots" role="img" aria-label={`${done} of ${total}`}>{Array.from({ length: total }, (_, i) => <span key={i} className={"dot" + (i < done ? " on" : i === done ? " cur" : "")} />)}</div>;
+
+export const Grid = ({ hanzi, size }) => (
+  <div className="tian" lang="zh-CN" style={{ width: size, height: size, fontSize: size * 0.82 }}>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100" /></svg><span>{hanzi}</span>
+  </div>
+);
+export const Listen = ({ onClick }) => <button className="btn small jade" onClick={onClick}><Speaker /><Zh t="听 tīng" /><b>Listen</b></button>;
+export const Scroll = ({ children, className = "", style }) => <div className={"scroll " + className} style={style}>{children}</div>;

@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
-import * as C from "./chars.mjs";
+import * as C from "../../src/art/chars.js";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const F = process.argv[2]; // folder with node_modules for the fonts
 const list = [["hero", "小侠", "Hero"], ["teacher", "师父", "Teacher"], ["jiangshi", "僵尸", "Jiangshi"], ["hairGhost", "长发鬼", "Long-hair Ghost"], ["heiWuchang", "黑无常", "Black Guard"], ["baiWuchang", "白无常", "White Guard"], ["niuTou", "牛头", "Ox-Head"], ["maMian", "马面", "Horse-Face"], ["necromancer", "死灵法师", "Necromancer"]];

@@ -1,5 +1,5 @@
-// Characters v4: v1's chibi proportions, better drawn. 240x300, feet at y=286.
-import { INK, GOLD, CREAM, RED, path, line, flat, ell, oval, shape, flip, both, ribbon } from "./kit.mjs";
+// Characters as SVG strings, 240x300, feet at y=286.
+import { INK, GOLD, CREAM, RED, path, line, flat, ell, oval, shape, flip, both, ribbon } from "./kit.js";
 const SH = "#2B1238";
 const wrap = (b, sh = 60) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" overflow="visible">${ell(120, 287, sh, 8, "#1B2B3A", 0.22)}${b}</svg>`;
 const FACE = "M66 102 C64 66 90 50 120 50 C150 50 176 66 174 102 C173 134 148 157 120 157 C92 157 67 134 66 102 Z";
@@ -13,7 +13,9 @@ const smile = line("M108 137 Q120 149 132 137");
 const pout = line("M109 144 Q120 135 131 144");
 const fangs = both(path("M108 139 L111 147 L115 142 Z", "#fff", INK, 2));
 const boot = (c, trim) => shape("M86 260 L114 260 C115 270 116 278 114 286 L78 286 C64 286 64 273 75 271 C83 270 87 268 86 260 Z", c, flat("M60 281 H120 V290 H60 Z", CREAM) + flat("M80 262 H120 V268 H80 Z", trim)) + line("M66 281 H114", INK, 2);
-const legs = (pants, b = "#3B2A3E", trim = GOLD) => both(shape("M97 228 C82 242 80 256 87 264 L113 264 C119 254 120 244 120 230 Z", pants, flat("M108 228 L124 228 L118 268 L104 268 Z", SH, 0.2)) + boot(b, trim));
+const turn = (t, s) => (t ? `<g transform="${t}">${s}</g>` : s);
+const leg = (pants, b, trim) => shape("M97 228 C82 242 80 256 87 264 L113 264 C119 254 120 244 120 230 Z", pants, flat("M108 228 L124 228 L118 268 L104 268 Z", SH, 0.2)) + boot(b, trim);
+const legs = (pants, b = "#3B2A3E", trim = GOLD) => both(leg(pants, b, trim));
 // overlapping collar closes left-over-right (a "y" seen from the front); the reverse is for burial clothes
 const collar = (c, under) => path("M100 149 L122 178 L128 170 L112 148 Z", c, INK, 2.4) + path("M128 148 L142 150 C136 172 118 188 98 196 L92 188 C110 178 122 166 128 148 Z", c, INK, 2.4) + flat("M112 149 L128 149 L121 164 Z", under);
 const ROBE = "M92 151 C104 146 136 146 148 151 C158 176 162 208 172 238 Q146 250 120 246 Q94 250 68 238 C78 208 82 176 92 151 Z";
@@ -28,14 +30,26 @@ const elf = (skin) => both(shape("M72 106 C58 100 44 90 36 78 C40 104 52 122 72 
 const swirl = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${line("M-14 6 C-20 -6 -4 -14 2 -4 C4 2 -4 4 -5 -1 M2 -4 C8 -14 22 -8 16 3 C12 8 6 4 9 0 M-16 9 H18", c, 3)}</g>`;
 const REDS = [[-1, 1, "#D8432F"], [-0.1, 0.6, "#F08468"]];
 
-export function hero({ belt = "#FFD23F" } = {}) {
+// transforms for [left leg, right leg, left arm, right arm]; right-hand ones are applied before mirroring
+const step = ["translate(-6 -12) rotate(10 100 232)", "rotate(-6 100 232)", "rotate(-12 98 162)", "rotate(28 98 162)"];
+const POSES = {
+  idle: [],
+  walkA: step,
+  walkB: [step[1], step[0], step[3], step[2]],
+  jump: ["translate(-4 -14) rotate(18 100 232)", "translate(-4 -14) rotate(18 100 232)", "rotate(86 98 162)", "rotate(86 98 162)"],
+  attack: ["translate(-10 0)", "translate(-8 0)", "rotate(62 98 162)", "rotate(-10 98 162)"],
+};
+export const HERO_POSES = Object.keys(POSES);
+
+export function hero({ belt = "#FFD23F", pose = "idle" } = {}) {
+  const [ll, rl, la, ra] = POSES[pose];
   const skin = "#FAD3AC", blue = "#2C76B8", hair = "#2B2036";
   return wrap(
     ribbon([[140, 156], [172, 150], [190, 176], [214, 178], [236, 152]], 30, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     ribbon([[140, 160], [166, 172], [180, 200], [204, 206], [226, 196]], 20, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
-    legs("#35506E") +
+    turn(ll, leg("#35506E", "#3B2A3E", GOLD)) + flip(turn(rl, leg("#35506E", "#3B2A3E", GOLD))) +
     robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4) + flat("M100 206 H140 L146 252 H94 Z", CREAM) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, blue)) +
-    collar(CREAM, "#E4573F") + sash(belt) + knot(belt) + both(arm(blue, CREAM, skin)) +
+    collar(CREAM, "#E4573F") + sash(belt) + knot(belt) + turn(la, arm(blue, CREAM, skin)) + flip(turn(ra, arm(blue, CREAM, skin))) +
     path("M88 150 Q120 170 152 150 L154 160 Q120 182 86 160 Z", RED) + line("M94 157 Q120 172 146 157", "#F9A98A", 2.4) +
     both(oval(66, 114, 10, 12, skin)) + face(skin) +
     shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", RED, line("M64 96 Q120 78 176 96", "#F9A98A", 2.4), 2.6) +

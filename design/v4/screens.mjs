@@ -1,8 +1,8 @@
 // Screen designs, iPad landscape 1180x820: node screens.mjs <folder with the fonts installed>
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
-import * as C from "./chars.mjs";
-import { INK, GOLD, CREAM, RED, path, line, flat, ell, oval, shape, both, ribbon, peak, cloud, use, GOLD_BANDS, PINK_BANDS, BLUE, TEAL, FAR, PURPLE } from "./kit.mjs";
+import * as C from "../../src/art/chars.js";
+import { INK, GOLD, CREAM, RED, path, line, flat, ell, oval, shape, both, ribbon, peak, cloud, use, GOLD_BANDS, PINK_BANDS, BLUE, TEAL, FAR, PURPLE } from "../../src/art/kit.js";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const F = process.argv[2];
 

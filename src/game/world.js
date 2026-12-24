@@ -1,77 +1,73 @@
-// The Phaser side: scenery, hero movement, monsters. Questions and HUD live in Adventure.jsx.
+// The Phaser side: scenery, hero movement, monsters, coins. Questions and HUD live in Adventure.jsx.
+// World units match the 820-high design stage.
 import Phaser from "phaser";
-import { hero, jiangshi, niuTou, heiWuchang } from "../art.js";
+import { hero, HERO_POSES, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, maMian } from "../art/chars.js";
+import { farLayer, nearLayer, groundTile, ledgeArt, coinArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../art/scenes.js";
 
-const W = 2600, H = 600, GROUND = 520;
-const MONSTERS = [[jiangshi, 850, GROUND], [niuTou, 1480, 330], [heiWuchang, 2250, GROUND]];
-const LEDGES = [[1150, 420, 220], [1460, 330, 300]]; // x, top, width
+const W = 3200, H = 820, GROUND = 700, RES = 1.4;
+const LEDGES = [[1180, 545, 230], [1520, 415, 330], [2060, 545, 230]]; // centre x, top, width
+const SPOTS = [[880, GROUND], [1540, 415], [2760, GROUND]];
+const COINS = [[480, 650], [560, 650], [640, 650], [1120, 490], [1180, 490], [1240, 490], [2000, 490], [2060, 490], [2120, 490], [2360, 650], [2440, 650]];
+export const FOES = { home: [jiangshi, hairGhost, baiWuchang], bamboo: [jiangshi, niuTou, heiWuchang], flower: [hairGhost, maMian, baiWuchang], cloud: [niuTou, maMian, heiWuchang] };
 
-const loadImage = (svg) => new Promise((resolve, reject) => {
+const loadImage = (svg, w, h) => new Promise((resolve, reject) => {
   const img = new Image();
   img.onload = () => resolve(img);
   img.onerror = reject;
-  // rasterised at 2x for retina; Safari needs explicit width/height on the svg
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", '<svg width="480" height="600" '));
+  // Safari needs explicit pixel sizes on the svg
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", `<svg width="${w}" height="${h}" `));
 });
+const layer = (svg, [w, h]) => loadImage(svg, Math.round(w * RES), Math.round(h * RES));
 
-function scenery(scene) {
-  const sky = scene.add.graphics().setScrollFactor(0);
-  sky.fillGradientStyle(0xfff3c4, 0xfff3c4, 0x8fcfc6, 0x8fcfc6).fillRect(-2000, 0, 6000, H);
-  const far = scene.add.graphics().setScrollFactor(0.3, 1);
-  for (let i = -2; i < 14; i++) {
-    const x = i * 190, top = 200 + ((i * 71 + 700) % 130);
-    far.fillStyle(i % 2 ? 0x3f7f9e : 0x5fa3a8).fillRoundedRect(x, top, 130, H - top, 60);
-    far.fillStyle(0xa9d6b8).fillRoundedRect(x + 18, top + 14, 36, 120, 18);
-  }
-  const clouds = scene.add.graphics().setScrollFactor(0.6, 1);
-  for (let i = 0; i < 12; i++) {
-    const x = i * 260 - 100, y = 90 + ((i * 97) % 280);
-    clouds.fillStyle(i % 3 ? 0xfbd9c4 : 0xfff6d8, 0.9);
-    clouds.fillRoundedRect(x, y, 170, 36, 18).fillCircle(x + 55, y + 4, 26).fillCircle(x + 100, y + 8, 32);
-  }
-}
-
-export async function createWorld(parent, belt) {
-  const [heroImg, ...monsterImgs] = await Promise.all(
-    [hero({ outfit: "robe", weapon: "none", belt }), ...MONSTERS.map(([art]) => art())].map(loadImage));
-  let player, targetX = null, held = null, paused = false, monsters = [], ready;
+export async function createWorld(parent, { belt, type, onCoin }) {
+  const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", "m0", "m1", "m2", ...HERO_POSES];
+  const images = await Promise.all([
+    layer(farLayer(), FAR_SIZE), layer(nearLayer(type), NEAR_SIZE), layer(groundTile(), GROUND_SIZE), loadImage(coinArt(), 88, 88),
+    loadImage(ledgeArt(230), 460, 168), loadImage(ledgeArt(330), 660, 168),
+    ...FOES[type].map((art) => loadImage(art(), 480, 600)), ...HERO_POSES.map((pose) => loadImage(hero({ belt, pose }), 480, 600)),
+  ]);
+  let player, coins, targetX = null, held = null, paused = false, attackUntil = 0, monsters = [], ready;
   const whenReady = new Promise((r) => (ready = r));
 
   function create() {
     const scene = this;
-    scenery(scene);
-    scene.textures.addImage("hero", heroImg);
+    names.forEach((name, i) => scene.textures.addImage(name, images[i]));
+    const put = (key, x, y, [w, h], speed) => scene.add.image(x, y, key).setOrigin(0).setDisplaySize(w, h).setScrollFactor(speed, 1);
+    put("far", 0, 0, FAR_SIZE, 0.3);
+    put("near", 0, 0, NEAR_SIZE, 0.6);
+    for (let x = 0; x < W; x += GROUND_SIZE[0]) put("ground", x, GROUND - 14, GROUND_SIZE, 1);
+    LEDGES.forEach(([x, top, w]) => put("ledge" + w, x - w / 2, top - 14, [w, 84], 1));
+
     scene.physics.world.setBounds(0, 0, W, H);
-
-    const ground = scene.physics.add.staticGroup();
-    const block = (x, top, width, height) => {
-      const r = scene.add.rectangle(x, top + height / 2, width, height, 0x6fae6a).setStrokeStyle(4, 0x3a2430);
-      scene.add.rectangle(x, top + 9, width - 4, 12, 0x9fd18b);
-      ground.add(r);
-    };
-    block(W / 2, GROUND, W, H - GROUND + 10);
-    LEDGES.forEach(([x, top, width]) => block(x, top, width, 26));
+    const solid = scene.physics.add.staticGroup();
+    solid.add(scene.add.rectangle(W / 2, GROUND + 60, W, 120));
     // one-way ledges: jump up through them, land on top
-    ground.getChildren().slice(1).forEach((r) => Object.assign(r.body.checkCollision, { down: false, left: false, right: false }));
+    LEDGES.forEach(([x, top, w]) => {
+      const r = scene.add.rectangle(x, top + 12, w - 30, 24);
+      solid.add(r);
+      Object.assign(r.body.checkCollision, { down: false, left: false, right: false });
+    });
 
-    monsters = MONSTERS.map(([, x, top], i) => {
-      scene.textures.addImage("m" + i, monsterImgs[i]);
-      const m = scene.add.image(x, top, "m" + i).setOrigin(0.5, 0.95).setDisplaySize(132, 165);
-      scene.tweens.add({ targets: m, y: top - 12, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    monsters = SPOTS.map(([x, top], i) => {
+      const m = scene.add.image(x, top, "m" + i).setOrigin(0.5, 0.953).setDisplaySize(176, 220);
+      scene.tweens.add({ targets: m, y: top - 14, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       return m;
     });
 
-    player = scene.physics.add.sprite(200, GROUND - 120, "hero").setOrigin(0.5, 0.95).setDisplaySize(132, 165);
-    player.body.setSize(180, 440).setOffset(150, 130);
+    player = scene.physics.add.sprite(200, GROUND - 100, "idle").setOrigin(0.5, 0.953).setDisplaySize(176, 220);
+    player.body.setSize(180, 440).setOffset(150, 132);
     player.setCollideWorldBounds(true);
-    scene.physics.add.collider(player, ground);
+    scene.physics.add.collider(player, solid);
+
+    coins = scene.physics.add.staticGroup();
+    COINS.forEach(([x, y]) => coins.add(scene.add.image(x, y, "coin").setDisplaySize(44, 44)));
+    scene.physics.add.overlap(player, coins, (_, c) => { c.disableBody ? c.disableBody(true, true) : (c.body.enable = false, c.setVisible(false)); onCoin(); });
 
     const cam = scene.cameras.main;
     const fit = () => cam.setZoom(scene.scale.height / H);
     fit();
     scene.scale.on("resize", fit);
     cam.setBounds(0, 0, W, H).startFollow(player, true, 0.12, 0.12);
-
     scene.input.on("pointerdown", (p) => { held = p; });
     ready();
   }
@@ -81,43 +77,40 @@ export async function createWorld(parent, belt) {
     if (held && !paused) targetX = held.positionToCamera(this.cameras.main).x;
     if (!held?.isDown) held = null;
     const dx = targetX === null || paused ? 0 : targetX - player.x;
-    const moving = Math.abs(dx) > 8;
+    const moving = Math.abs(dx) > 10;
     if (!moving) targetX = null;
-    player.setVelocityX(moving ? Math.sign(dx) * 260 : 0);
+    player.setVelocityX(moving ? Math.sign(dx) * 350 : 0);
     if (moving) player.setFlipX(dx > 0); // scarf trails behind
-    player.setAngle(moving && player.body.blocked.down ? Math.sin(time / 70) * 5 : 0);
+    const pose = time < attackUntil ? "attack" : !player.body.blocked.down ? "jump" : moving ? ["walkA", "idle", "walkB", "idle"][Math.floor(time / 110) % 4] : "idle";
+    if (player.texture.key !== pose) player.setTexture(pose);
   }
 
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent, transparent: true,
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
-    physics: { default: "arcade", arcade: { gravity: { y: 1400 } } },
+    physics: { default: "arcade", arcade: { gravity: { y: 1900 } } },
     scene: { create, update },
   });
   await whenReady;
   const scene = () => game.scene.scenes[0];
-  const flash = (obj) => { obj.setTintFill(0xffffff); scene().time.delayedCall(120, () => obj.clearTint()); };
 
   return {
-    jump() { if (!paused && player.body.blocked.down) player.setVelocityY(-640); },
+    jump() { if (!paused && player.body.blocked.down) player.setVelocityY(-880); },
     setPaused(v) { paused = v; targetX = held = null; },
     // index of a living monster within reach, else null (after a swing at thin air)
     attack() {
-      const i = monsters.findIndex((m) => m.visible && Math.abs(m.x - player.x) < 150 && Math.abs(m.y - player.y) < 110);
-      const dir = i >= 0 ? Math.sign(monsters[i].x - player.x) || 1 : player.flipX ? 1 : -1;
-      const slash = scene().add.arc(player.x + dir * 70, player.y - 70, 45, -60, 60, false).setStrokeStyle(10, 0xffffff).setScale(dir, 1);
-      scene().tweens.add({ targets: slash, alpha: 0, x: slash.x + dir * 30, duration: 220, onComplete: () => slash.destroy() });
+      const i = monsters.findIndex((m) => m.visible && Math.abs(m.x - player.x) < 200 && Math.abs(m.y - player.y) < 130);
+      if (i >= 0) player.setFlipX(monsters[i].x > player.x);
+      attackUntil = scene().time.now + 260;
       return i >= 0 ? i : null;
     },
-    hit(i, dead) {
+    defeat(i) {
       const m = monsters[i];
-      flash(m);
-      if (dead) scene().tweens.add({ targets: m, alpha: 0, angle: 90, duration: 500, onComplete: () => m.setVisible(false) });
+      scene().tweens.add({ targets: m, alpha: 0, angle: 60, duration: 500, onComplete: () => m.setVisible(false) });
     },
-    hurt() { flash(player); scene().cameras.main.shake(180, 0.01); },
     reset() {
-      targetX = null;
-      player.setPosition(200, GROUND - 120).setVelocity(0, 0);
+      targetX = held = null;
+      player.setPosition(200, GROUND - 100).setVelocity(0, 0);
       monsters.forEach((m) => m.setVisible(true).setAlpha(1).setAngle(0));
     },
     destroy() { game.destroy(true); },
