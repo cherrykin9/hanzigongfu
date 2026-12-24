@@ -34,6 +34,7 @@ export default function MapHome({ progress, belt, look, streak, boss, onClass, o
       <button className="pill who" style={{ left: 20, top: 18 }} onClick={onBelts}>
         <Art svg={face} className="face" style={{ borderColor: belt.color }} />
         <div><Zh t={`${belt.zh}|带 dài`} /><b>{belt.name} belt</b>{belt.next && <small><span className="bar"><i style={{ width: `${(belt.mastered / belt.next.at) * 100}%`, background: belt.color }} /></span>{belt.mastered} / {belt.next.at}</small>}</div>
+        <i className="ask-me" aria-hidden="true">?</i>
       </button>
       <div className="dock" style={{ right: 22, top: 22 }}>
         <button className="pill" aria-label={`${medalCount(progress)} medals`} onClick={onMedals}><Art svg={medalArt} style={{ width: 27 }} /><b>{medalCount(progress)}</b></button>

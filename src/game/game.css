@@ -186,6 +186,7 @@
 .who { text-align: left; }
 .who small { display: flex; align-items: center; gap: 8px; font-size: 15px; white-space: nowrap; }
 .who .bar { width: 50px; margin: 0; }
+.ask-me { position: absolute; right: -16px; bottom: -14px; width: 36px; border: 3px solid var(--ink); border-radius: 50%; background: #ffd23f; font: 700 19px/30px Andika, sans-serif; text-align: center; }
 .how header { display: flex; align-items: center; gap: 18px; }
 .how header .art { width: 104px; flex: none; }
 .how header div:not(.art) { flex: 1; }
