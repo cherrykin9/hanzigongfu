@@ -22,7 +22,7 @@ const layer = (svg, [w, h]) => loadImage(svg, Math.round(w * RES), Math.round(h 
 // extra space around the hero so a long weapon is not cut off
 const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 500 320"');
 
-export async function createWorld(parent, { look, type, onCoin, onAttack }) {
+export async function createWorld(parent, { look, type, onCoin, onAttack, onDid }) {
   const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", "m0", "m1", "m2", ...HERO_POSES];
   const images = await Promise.all([
     layer(farLayer(), FAR_SIZE), layer(nearLayer(type), NEAR_SIZE), layer(groundTile(), GROUND_SIZE), loadImage(coinArt(), 88, 88),
@@ -79,7 +79,7 @@ export async function createWorld(parent, { look, type, onCoin, onAttack }) {
 
   const me = () => ({ x: player.x, feet: player.body.bottom });
   const standing = () => player.body.blocked.down;
-  const jump = () => standing() && player.setVelocityY(-880);
+  const jump = () => { if (standing()) { player.setVelocityY(-880); onDid("jump"); } };
   const inReach = (m) => m.visible && Math.abs(m.x - player.x) < 200 && Math.abs(m.y - player.y) < 130;
   const stop = () => { goal = held = landing = null; };
 
@@ -123,6 +123,7 @@ export async function createWorld(parent, { look, type, onCoin, onAttack }) {
     if (goal && !moving && standing() && landing === null) goal = null;
     player.setVelocityX(moving ? Math.sign(dx) * 350 : 0);
     if (moving) player.setFlipX(dx > 0); // scarf trails behind
+    if (moving && standing() && Math.abs(player.x - 200) > 60) onDid("walk");
     const pose = time < attackUntil ? "attack" : !standing() ? "jump" : moving ? ["walkA", "idle", "walkB", "idle"][Math.floor(time / 110) % 4] : "idle";
     if (player.texture.key !== pose) player.setTexture(pose);
   }

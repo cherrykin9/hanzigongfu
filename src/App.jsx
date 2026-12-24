@@ -4,7 +4,7 @@ import { Volume2, Users, Headphones, Timer } from "lucide-react";
 import { WORDS, sayOf } from "./words.js";
 import { todayStr, addDays } from "./dates.js";
 import { shuffle, soundOthers, makeQuestion, plain } from "./game/quiz.js";
-import { PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, logAnswers, defaultProgress, loadSave } from "./game/rules.js";
+import { PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, logAnswers, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Medals from "./game/Medals.jsx";
@@ -14,6 +14,9 @@ import Words from "./game/Words.jsx";
 import Shop from "./game/Shop.jsx";
 import BeltUp from "./game/BeltUp.jsx";
 import Parents from "./game/Parents.jsx";
+import Loading from "./game/Loading.jsx";
+import Write, { loadWriting } from "./game/Write.jsx";
+import FillGap from "./game/FillGap.jsx";
 import { Review, NewWord, GameRoom, Summary } from "./game/ClassRoom.jsx";
 
 // loaded on demand: the game engine is much larger than the rest of the app
@@ -41,6 +44,8 @@ const DOT_BG = {
   backgroundImage:
     "repeating-linear-gradient(45deg, rgba(36,28,21,0.06) 0, rgba(36,28,21,0.06) 1.5px, transparent 1.5px, transparent 26px), repeating-linear-gradient(-45deg, rgba(36,28,21,0.06) 0, rgba(36,28,21,0.06) 1.5px, transparent 1.5px, transparent 26px)",
 };
+// a class, in order; empty parts are skipped
+const PARTS = [["review", (s) => s.review.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2]];
 const INTERVALS = [0, 1, 2, 4, 7, 14];
 
 function logHistory(existing, date, entry) {
@@ -182,6 +187,7 @@ export default function App() {
   const [step, setStep] = useState("review");
   const [reviewIdx, setReviewIdx] = useState(0);
   const [newIdx, setNewIdx] = useState(0);
+  const [writeIdx, setWriteIdx] = useState(0);
   const [starsEarned, setStarsEarned] = useState(0);
   const [area, setArea] = useState(null);
   const [visit, setVisit] = useState(null); // the boss visit being fought
@@ -284,20 +290,25 @@ export default function App() {
     const review = due.slice(0, 8);
     const fresh = due.length > PAUSE_ABOVE ? [] : newWords(progress).slice(0, 5);
     const gamePool = shuffle([...review, ...fresh]).slice(0, 6);
-    const gameType = shuffle(["match", "listening", "speed"])[0];
-    return { review, fresh, gamePool, gameType };
+    const gameType = shuffle(["match", "listening", "speed", "gap"])[0];
+    return { review, fresh, write: toWrite(progress, fresh), gamePool, gameType };
   }
 
   function startLesson() {
     const s = buildSession();
-    runRef.current = { results: {}, stars: 0 };
+    runRef.current = { results: {}, stars: 0, written: [] };
+    s.write.forEach((w) => loadWriting(w).catch(() => {})); // have the strokes ready by then
     setSession(s);
     setReviewIdx(0);
     setNewIdx(0);
+    setWriteIdx(0);
     setScreen("lesson");
-    if (s.review.length) setStep("review");
-    else if (s.fresh.length) setStep("new");
-    else if (s.gamePool.length >= 2) setStep("game");
+    goOn(s);
+  }
+
+  function goOn(s, from) {
+    const next = PARTS.slice(PARTS.findIndex(([part]) => part === from) + 1).find(([, has]) => has(s));
+    if (next) setStep(next[0]);
     else completeDay(s);
   }
 
@@ -306,17 +317,27 @@ export default function App() {
     runRef.current.stars += correct ? 10 : 2;
     const next = reviewIdx + 1;
     if (next < session.review.length) setReviewIdx(next);
-    else if (session.fresh.length) setStep("new");
-    else if (session.gamePool.length >= 2) setStep("game");
-    else completeDay(session);
+    else goOn(session, "review");
   }
 
   function handleNewWordDone() {
     runRef.current.stars += 15;
     const next = newIdx + 1;
     if (next < session.fresh.length) setNewIdx(next);
-    else if (session.gamePool.length >= 2) setStep("game");
-    else completeDay(session);
+    else goOn(session, "new");
+  }
+
+  function handleWritten(wrote) {
+    if (wrote) { runRef.current.written.push(session.write[writeIdx].id); runRef.current.stars += WRITE_CHI; }
+    if (writeIdx + 1 < session.write.length) setWriteIdx(writeIdx + 1);
+    else goOn(session, "write");
+  }
+
+  // writing outside class: Chi once a day for each character
+  function writtenAtHome(word) {
+    const today = todayStr();
+    const { paid, progress: rewarded } = payChi(progress, today, progress.written?.[word.id] === today ? 0 : WRITE_CHI);
+    saveProgress({ ...markWritten(rewarded, today, [word.id]), history: logHistory(progress.history, today, { chi: paid }) });
   }
 
   function handleGameComplete(bonus) {
@@ -350,7 +371,7 @@ export default function App() {
     });
 
     const answered = logAnswers(rewarded, sessionObj.review.map((w) => [w.id, runRef.current.results[w.id]]));
-    saveProgress({ ...answered, words, streak, lastActiveDate, history });
+    saveProgress({ ...markWritten(answered, today, runRef.current.written), words, streak, lastActiveDate, history });
     setStarsEarned(paid);
     setScreen("lesson");
     setStep("summary");
@@ -359,8 +380,8 @@ export default function App() {
   // Leaving class early keeps everything finished so far.
   function leaveClass() {
     const review = step === "review" ? session.review.slice(0, reviewIdx) : session.review;
-    const fresh = step === "review" ? [] : session.fresh.slice(0, newIdx);
-    if (!review.length && !fresh.length) return backToHome();
+    const fresh = step === "review" ? [] : step === "new" ? session.fresh.slice(0, newIdx) : session.fresh;
+    if (!review.length && !fresh.length && !runRef.current.written.length) return backToHome();
     const done = { ...session, review, fresh };
     setSession(done);
     completeDay(done);
@@ -382,7 +403,7 @@ export default function App() {
 
   if (needsFamilyCode) return <FamilyCodeScreen onSubmit={handleFamilyCodeSubmit} />;
 
-  if (loading || !progress) return <LoadingScreen />;
+  if (loading || !progress) return <Loading />;
 
   const belt = beltOf(progress);
   const look = { ...progress.equipped, belt: belt.color };
@@ -419,7 +440,7 @@ export default function App() {
     );
   }
 
-  if (screen === "words") return <Words progress={progress} speak={speak} onBack={backToHome} />;
+  if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onBack={backToHome} />;
 
   if (screen === "shop") {
     return <Shop progress={progress} look={look} onBuy={(slot, id) => saveProgress(buy(progress, slot, id))} onWear={(slot, id) => saveProgress(wear(progress, slot, id))} onBack={backToHome} />;
@@ -427,8 +448,8 @@ export default function App() {
 
   if (screen === "adventure") {
     return (
-      <Suspense fallback={<LoadingScreen />}>
-        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onEarn={saveAdventure} onExit={backToHome} />
+      <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
+        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onEarn={saveAdventure} onHints={(hints) => saveProgress({ ...progress, hints })} onExit={backToHome} />
       </Suspense>
     );
   }
@@ -462,22 +483,12 @@ export default function App() {
     return <Review key={word.id} word={word} onAnswer={handleReviewAnswer} {...room} />;
   }
   if (step === "new") return <NewWord word={session.fresh[newIdx]} index={newIdx} total={session.fresh.length} onDone={handleNewWordDone} {...room} />;
+  if (step === "write") { const word = session.write[writeIdx]; return <Write key={word.id} word={word} speak={speak} onDone={handleWritten} onBack={leaveClass} />; }
   if (step === "game") {
-    const Game = { listening: ListeningDash, speed: SpeedRound }[session.gameType] || MatchGame;
-    return <GameRoom look={look}><Game words={session.gamePool} onComplete={handleGameComplete} /></GameRoom>;
+    const Game = { gap: FillGap, listening: ListeningDash, speed: SpeedRound }[session.gameType] || MatchGame;
+    return <GameRoom look={look}><Game words={session.gamePool} speak={speak} onComplete={handleGameComplete} /></GameRoom>;
   }
-  return <Summary look={look} chi={starsEarned} full={chiLeft(progress, todayStr()) === 0} streak={progress.streak || 0} learned={session.fresh.length} reviewed={session.review.length} onHome={backToHome} />;
-}
-
-function LoadingScreen() {
-  return (
-    <div style={{ background: TOKENS.bg, minHeight: "100vh" }} className="flex items-center justify-center">
-      <div className="text-center">
-        <div className="text-6xl mb-3">🥋</div>
-        <p style={{ color: TOKENS.inkSoft }}>Loading the dojo...</p>
-      </div>
-    </div>
-  );
+  return <Summary look={look} chi={starsEarned} full={chiLeft(progress, todayStr()) === 0} streak={progress.streak || 0} learned={session.fresh.length} reviewed={session.review.length} written={runRef.current.written.length} onHome={backToHome} />;
 }
 
 function FamilyCodeScreen({ onSubmit }) {

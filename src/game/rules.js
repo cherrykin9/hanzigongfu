@@ -1,5 +1,6 @@
 // Belts, shop, daily Chi limit and saved-progress upgrades. Plain functions on the saved `progress`.
 import { WORDS, isP2 } from "../words.js";
+import { WRITE } from "../write.js";
 
 // `at` = mastered characters needed
 export const BELTS = [
@@ -87,6 +88,18 @@ export const dueWords = (progress, today) => WORDS
 export const newWords = (progress) => WORDS
   .filter((w) => isEnabled(w, progress.enabledUnits) && !progress.words?.[w.id])
   .sort((a, b) => (progress.newFrom === "P2" ? isP2(b) - isP2(a) : 0));
+
+// --- writing. progress.written holds the day he last wrote each character from memory
+export const WRITE_CHI = 10;
+export const markWritten = (progress, today, ids) => ({ ...progress, written: { ...progress.written, ...Object.fromEntries(ids.map((id) => [id, today])) } });
+// Two to write in class: characters he has met (`fresh` = met in this class), never written first, then longest ago.
+export function toWrite(progress, fresh = []) {
+  const last = (w) => progress.written?.[w.id] || "";
+  return (progress.newFrom === "P2" ? [...WRITE.P2, ...WRITE.P1] : [...WRITE.P1, ...WRITE.P2])
+    .filter((w) => fresh.includes(w) || (progress.words?.[w.id] && isEnabled(w, progress.enabledUnits)))
+    .sort((a, b) => (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0))
+    .slice(0, 2);
+}
 
 // The last 8 answers per character, e.g. "1011" (1 = right).
 export function logAnswers(progress, list) {

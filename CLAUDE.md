@@ -56,6 +56,12 @@ context without the person needing to re-explain the project.
   `sayOf` puts characters with two readings inside a word, so the voice reads them right.
 - `progress.newFrom` ("P1" or "P2", set in the parent dashboard) picks where new characters
   come from first; reviews ignore it. P1 questions never use P2 characters as wrong answers.
+- `src/write.js` — the MOE writing list (识写字): 167 P1 and 183 P2 characters. Many P2 writing characters
+  are P1 reading ones, so use `writeLevel`, not `isP2`. `Write.jsx` = watch, trace, write from memory
+  (`hanzi-writer` checks the strokes). `progress.written` = day each was last written; it does not affect belts.
+  `public/strokes/` holds the stroke data under the Arphic licence: keep `ARPHICPL.TXT` and the `notice` key there.
+- `Loading.jsx`, `FillGap.jsx` (mini-game; shows the English because other characters can fit the Chinese).
+  `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
 - `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
   is UTC, and in Singapore it broke streaks and made reviews a day early.
 - `npm test` runs the date, question and map tests.
@@ -114,4 +120,5 @@ separate account) — Blob is the current first-party, zero-account option.
 ## Likely next steps (not committed to, just the natural backlog)
 
 - Confirm real end-to-end sync between the tablet and a parent's phone
-- More game-mode variety beyond Match / Listening Dash / Lightning Round
+- More game-mode variety beyond Match / Listening Dash / Lightning Round / Fill the gap
+- Four P2 monsters are drawn in `src/art/chars.js` but not placed in areas yet

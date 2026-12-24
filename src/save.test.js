@@ -96,3 +96,9 @@ test("first time together, with nothing shared to compare, the better of each is
     assert.deepEqual([out.words.w1.level, Object.keys(out.words).length, out.totalStars, out.history[0].reviewed, out.belt, out.streak, out.equipped.hair, out.boss.visit], [4, 3, 300, 8, 1, 2, "blue", "a"]);
   }
 });
+
+test("characters written on two devices are all kept, with the later day", () => {
+  const base = make({ written: { a: "2027-01-01" } });
+  const both = combine(base, make({ written: { a: "2027-01-02", b: "2027-01-02" } }), make({ written: { a: "2027-01-03", c: "2027-01-03" } }));
+  assert.deepEqual(both.written, { a: "2027-01-03", b: "2027-01-02", c: "2027-01-03" });
+});

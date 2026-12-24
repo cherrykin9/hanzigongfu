@@ -49,3 +49,7 @@ Plain `npm run dev` also works for everything except cross-device sync — the F
 - To add more lessons later, edit the `WORDS` array in `src/words.js`.
 - The Blob store is set to `access: "public"`, meaning the JSON file could technically be read by someone who already had both your Vercel store's hostname and guessed a Family Code — the Family Code itself is what keeps it practically private, similar to the earlier Supabase/Netlify setups. Fine for a low-stakes kids' app; not meant as real authentication.
 - The storage calls are isolated in `onlineCopy` in `src/App.jsx` and `api/progress.js` — swapping providers again later only touches those two files.
+
+## Credits
+
+Stroke order data in `public/strokes/` comes from [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) (Make Me a Hanzi), derived from fonts by Arphic Technology, under the Arphic Public License (`public/strokes/ARPHICPL.TXT`). Stroke checking uses [Hanzi Writer](https://github.com/chanind/hanzi-writer) (MIT).

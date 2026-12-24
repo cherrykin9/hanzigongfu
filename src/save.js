@@ -22,6 +22,7 @@ export function combine(base, mine, theirs) {
   out.words = each("words", better);
   out.answers = each("answers");
   out.equipped = each("equipped");
+  out.written = each("written", (a, b) => (a > b ? a : b));
   out.bossHistory = { ...theirs.bossHistory, ...mine.bossHistory };
   out.unlocked = Object.fromEntries(keysOf(mine.unlocked, theirs.unlocked).map((slot) => [slot, [...new Set([...(theirs.unlocked?.[slot] || []), ...(mine.unlocked?.[slot] || [])])]]));
   out.totalStars = total(old?.totalStars, mine.totalStars, theirs.totalStars);

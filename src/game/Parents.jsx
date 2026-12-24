@@ -4,6 +4,7 @@ import { WORDS, isP2 } from "../words.js";
 import { todayStr, addDays } from "../dates.js";
 import { beltArt } from "../art/scenes.js";
 import { MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
+import { WRITE } from "../write.js";
 import { LANTERNS, visitOn } from "./boss.js";
 import { Art } from "./ui.jsx";
 
@@ -108,6 +109,12 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
         </div>
         {!units.length && <p role="status"><strong>Nothing is ticked, so class uses every lesson for now.</strong></p>}
         <div className="cols">{BOOKS.map(([name, list]) => <div key={name}><h3>{name}</h3>{list.map(lesson)}</div>)}</div>
+      </section>
+
+      <section>
+        <h2>Writing</h2>
+        <p>Characters MOE asks pupils to write, not only read. He practises two in each class, and more in My words. One counts once he has written it from memory.</p>
+        <dl>{["P1", "P2"].map((l) => <div key={l}><dt>{l} characters he can write</dt><dd>{WRITE[l].filter((w) => progress.written?.[w.id]).length} of {WRITE[l].length}</dd></div>)}</dl>
       </section>
 
       <section className="belt"><Art svg={beltArt(belt.color)} /><div><h2>{belt.name} belt</h2><p>{mastered} mastered. {belt.next ? `${belt.next.name} belt at ${belt.next.at}.` : "That is the top belt!"}</p></div></section>

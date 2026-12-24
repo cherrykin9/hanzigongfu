@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP } from "./rules.js";
+import { BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
+import { WRITE, writeLevel } from "../write.js";
+import { readFileSync } from "node:fs";
 import { WORDS } from "../words.js";
 import { OUTFITS, HAIRS, HEADBANDS, CAPES, ARMOURS, WEAPONS } from "../art/chars.js";
 
@@ -75,4 +77,29 @@ test("every item for sale has art, and locks name a real belt", () => {
   for (const { slot, items } of SHOP) for (const i of items) assert.ok(i.id === "none" || art[slot][i.id], slot + i.id);
   assert.deepEqual(openedBy(3, 4).map((i) => i.id), ["iron", "spear"]);
   assert.equal(BELTS.at(-1).at, WORDS.length);
+});
+
+test("the writing list is the MOE one and every character has its strokes", () => {
+  assert.equal(WRITE.P1.length, 167);
+  assert.equal(WRITE.P2.length, 183);
+  assert.equal(new Set([...WRITE.P1, ...WRITE.P2]).size, 350);
+  for (const level of ["P1", "P2"]) {
+    const strokes = JSON.parse(readFileSync(new URL(`../../public/strokes/${level.toLowerCase()}.json`, import.meta.url)));
+    for (const w of WRITE[level]) { assert.equal(writeLevel(w), level); assert.ok(strokes[w.hanzi].strokes.length === strokes[w.hanzi].medians.length, w.hanzi); }
+  }
+});
+
+test("class asks him to write only characters he has met: new ones first, then the longest ago", () => {
+  const by = (h) => WORDS.find((w) => w.hanzi === h), ids = (list) => list.map((w) => w.hanzi).join("");
+  const known = (chars, extra) => ({ ...defaultProgress(), words: Object.fromEntries([...chars].map((c) => [by(c).id, { level: 1, dueDate: "2030-01-01" }])), ...extra });
+  assert.equal(ids(toWrite(defaultProgress())), "");
+  assert.equal(ids(toWrite(defaultProgress(), [by("二"), by("衣")])), "二衣");
+  let p = known("一二五兄");
+  assert.equal(ids(toWrite(p)), "一二");
+  p = markWritten(p, "2027-01-02", [by("一").id, by("二").id]);
+  assert.equal(ids(toWrite(p)), "五兄");
+  p = markWritten(p, "2027-01-01", [by("兄").id, by("五").id]);
+  assert.equal(ids(toWrite(p)), "五兄");
+  assert.equal(ids(toWrite(known("一兄", { newFrom: "P2" }))), "兄一");
+  assert.equal(ids(toWrite(known("一兄", { enabledUnits: ["P2 Lesson 1"] }))), "");
 });
