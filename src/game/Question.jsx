@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Zh, Speaker, Grid, Listen, Scroll, Stage, Art, Life } from "./ui.jsx";
 import { hero } from "../art/chars.js";
 import { makeQuestion } from "./quiz.js";
-import { WORDS } from "../words.js";
+import { WORDS, sayOf } from "../words.js";
 
 const RIGHT_MS = 1000, WRONG_MS = 2400; // longer after a miss so the right answer can be read
 
@@ -41,7 +41,7 @@ export function QuestionScroll({ state: { q, picked, choose, change }, speak, st
   if (q.mode === "sound") return (
     <Scroll className="ask" style={style}>
       <Zh t="听 tīng|一 yì|听 tīng" /><b>Which one did you hear?</b>
-      <button className="btn jade ear" onClick={() => speak(q.word.hanzi)}><Speaker /><b>Hear it again</b></button>
+      <button className="btn jade ear" onClick={() => speak(sayOf(q.word))}><Speaker /><b>Hear it again</b></button>
       <div className="tiles3">
         {q.choices.map((c, i) => <button key={c} aria-keyshortcuts={i + 1} className={"tile3" + mark(c)} onClick={() => choose(c)}><Grid hanzi={c} size={108} /></button>)}
       </div>
@@ -54,7 +54,7 @@ export function QuestionScroll({ state: { q, picked, choose, change }, speak, st
       <b>{q.mode === "meaning" ? "What does it mean?" : "How do you read it?"}</b>
       <Grid hanzi={q.word.hanzi} size={204} />
       {/* sound would give a pinyin answer away */}
-      <div className="hear">{q.mode === "meaning" || done ? <Listen onClick={() => speak(q.word.hanzi)} /> : null}</div>
+      <div className="hear">{q.mode === "meaning" || done ? <Listen onClick={() => speak(sayOf(q.word))} /> : null}</div>
       <div className="opts">
         {q.choices.map((c, i) => (
           <button key={c} aria-keyshortcuts={i + 1} className={"opt" + mark(c) + (c.length > 26 ? " long" : "")} onClick={() => choose(c)}>

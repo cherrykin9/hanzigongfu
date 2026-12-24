@@ -1,5 +1,5 @@
 // Belts, shop, daily Chi limit and saved-progress upgrades. Plain functions on the saved `progress`.
-import { WORDS } from "../words.js";
+import { WORDS, isP2 } from "../words.js";
 
 // `at` = mastered characters needed
 export const BELTS = [
@@ -13,6 +13,8 @@ export const BELTS = [
   { name: "Brown", zh: "棕 zōng", color: "#8A5530", at: 180 },
   { name: "Red", zh: "红 hóng", color: "#D8322B", at: 260 },
   { name: "Black", zh: "黑 hēi", color: "#2E2A33", at: 364 },
+  { name: "Silver", zh: "银 yín", color: "#AEBBC7", at: 550 },
+  { name: "Gold", zh: "金 jīn", color: "#DDA12B", at: 746 },
 ];
 const YELLOW = 1, BRIGHT_GREEN = 2, DARK_GREEN = 3, ORANGE = 4, LIGHT_BLUE = 5, DARK_BLUE = 6;
 
@@ -81,6 +83,11 @@ export const dueWords = (progress, today) => WORDS
   .filter((w) => isEnabled(w, progress.enabledUnits) && progress.words?.[w.id]?.dueDate <= today)
   .sort((a, b) => (progress.words[a.id].dueDate < progress.words[b.id].dueDate ? -1 : 1));
 
+// characters not met yet, from the level the parent chose first
+export const newWords = (progress) => WORDS
+  .filter((w) => isEnabled(w, progress.enabledUnits) && !progress.words?.[w.id])
+  .sort((a, b) => (progress.newFrom === "P2" ? isP2(b) - isP2(a) : 0));
+
 // The last 8 answers per character, e.g. "1011" (1 = right).
 export function logAnswers(progress, list) {
   const answers = { ...progress.answers };
@@ -104,6 +111,7 @@ export const defaultProgress = () => ({
   unlocked: {},
   equipped: { outfit: "blue", headband: "red", hair: "black", weapon: "none", cape: "none", armour: "none" },
   enabledUnits: null, // null = all lessons in play; otherwise an array of enabled unit names
+  newFrom: "P1", // where new characters come from first: "P1" or "P2"
   belt: 0, // null = playing since before the ten belts, so 师父 introduces them
   gear: 2, // shop version, so the upgrade below runs once
 });

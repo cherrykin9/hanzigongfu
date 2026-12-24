@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { hero, teacher, necromancer, jiangshi, niuTou, hairGhost } from "../art/chars.js";
 import { dojoScene, cloudArt, raysArt } from "../art/scenes.js";
 import { cityScene, lantern, medal, mistArt, ITEM } from "../art/boss.js";
-import { WORDS } from "../words.js";
+import { WORDS, sayOf } from "../words.js";
 import { TREASURES, medalCount } from "./rules.js";
 import { HIT_CHI, WIN_CHI, newFight, roundOf, afterAnswer, heartsFor, lanternHearts } from "./boss.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Heart } from "./ui.jsx";
@@ -28,7 +28,7 @@ function Fight({ art, look, maxHp, start, total, speak, onAnswer, onWin, onLose,
     return { word: wordOf(next), mode: modeOf(next) };
   }, item.mode);
   const { q, right, change } = state;
-  useEffect(() => { if (q.mode === "sound") speak(q.word.hanzi); }, [q]);
+  useEffect(() => { if (q.mode === "sound") speak(sayOf(q.word)); }, [q]);
 
   const round = roundOf(item), done = total - left.current.length;
   const struck = right ? " hurt" : right === false ? " lunge" : "";

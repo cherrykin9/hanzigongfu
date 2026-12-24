@@ -19,7 +19,7 @@ export default function BeltUp({ progress, belt, from, look, onDone, onParent })
       <Scroll className="won" style={{ left: 812, top: 176, width: 320 }}>
         <Zh t={`${belt.zh}|带 dài|！`} className={belt.zh.includes("|") ? "long" : ""} /><b>{belt.name} belt!</b>
         <p>{masteredCount(progress)} characters mastered</p>
-        {from === null && <div className="open"><b>There are ten new belts to earn. You keep everything you have learned!</b></div>}
+        {from === null && <div className="open"><b>There are new belts to earn. You keep everything you have learned!</b></div>}
         {gift && <div className="open"><Art svg={gift} /><b>New in the shop: {items.map((i) => i.en.toLowerCase()).join(", ")}</b></div>}
       </Scroll>
       <div className="ladder" style={{ left: 24, top: 634, width: 910 }}>

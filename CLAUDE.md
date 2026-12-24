@@ -10,7 +10,7 @@ context without the person needing to re-explain the project.
   customizable hero avatar, a Chi currency, a two-weekly "boss battle," equipment
   shop. All built to make daily 10-15 min practice feel like a game, not drills.
 - Content is sourced from the **real official MOE 2024 《欢乐伙伴2.0》Primary 1
-  character list** (both 上册 and 下册), not invented vocabulary. This matters —
+  and Primary 2 character lists** (both 上册 and 下册), not invented vocabulary. This matters —
   the whole point is curriculum alignment, so any new words added should stay
   sourced from that syllabus, not made up.
 
@@ -50,9 +50,12 @@ context without the person needing to re-explain the project.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
   (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
   and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`.
-- `src/words.js` — `WORDS`: all **364 P1 characters, Lessons 1–19**, matching the
-  official MOE 2024 PDF. The PDF has no pinyin or meanings; those and the
+- `src/words.js` — `WORDS`: all **364 P1 and 382 P2 characters, 19 lessons each**, matching
+  the official MOE 2024 PDF. P2 units are named "P2 Lesson N". The PDF has no pinyin or meanings; those and the
   examples are ours. Never change an existing `id`: saved progress uses it.
+  `sayOf` puts characters with two readings inside a word, so the voice reads them right.
+- `progress.newFrom` ("P1" or "P2", set in the parent dashboard) picks where new characters
+  come from first; reviews ignore it. P1 questions never use P2 characters as wrong answers.
 - `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
   is UTC, and in Singapore it broke streaks and made reviews a day early.
 - `npm test` runs the date, question and map tests.
@@ -104,6 +107,5 @@ separate account) — Blob is the current first-party, zero-account option.
 
 ## Likely next steps (not committed to, just the natural backlog)
 
-- P2 characters (382) from the same MOE PDF
 - Confirm real end-to-end sync between the tablet and a parent's phone
 - More game-mode variety beyond Match / Listening Dash / Lightning Round
