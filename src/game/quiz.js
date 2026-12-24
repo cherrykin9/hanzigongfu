@@ -1,3 +1,5 @@
+import { isP2, sayOf } from "../words.js";
+
 export function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -13,15 +15,20 @@ const clashes = (a, b) => a === b || keys(a).some((k) => keys(b).includes(k));
 // "story (in 故事)" would print the character being asked: drop the Chinese, keep the English hint.
 export const plain = (meaning) => meaning.replace(/(,? ?as |,? ?)?\bin [\u4e00-\u9fff]+(, )?/g, "").replace(/ ?\( ?\)/, "").replace(/^\((.*)\)$/, "$1");
 
+// Wrong answers for a P1 character come from P1, so P2 is never seen early.
+const peers = (word, allWords) => (isP2(word) ? allWords : allWords.filter((w) => !isP2(w)));
+// Characters that can stand against a spoken one: nothing that sounds the same or is in what the voice says.
+export const soundOthers = (word, allWords) => shuffle(peers(word, allWords).filter((w) => w.pinyin !== word.pinyin && !sayOf(word).includes(w.hanzi)));
+
 // Three choices with exactly one right answer.
 export function makeQuestion(word, allWords, mode = Math.random() < 0.5 ? "meaning" : "pinyin") {
-  if (mode === "sound") { // hear it, pick the character; nothing that sounds the same
-    const others = shuffle(allWords.filter((w) => w.pinyin !== word.pinyin && w.hanzi !== word.hanzi).map((w) => w.hanzi));
+  if (mode === "sound") { // hear it, pick the character
+    const others = soundOthers(word, allWords).map((w) => w.hanzi);
     return { word, mode, answer: word.hanzi, choices: shuffle([word.hanzi, ...[...new Set(others)].slice(0, 2)]) };
   }
   const text = (w) => (mode === "meaning" ? plain(w.meaning) : w.pinyin);
   const answer = text(word);
-  const others = [...new Set(allWords.map(text))].filter((t) => (mode === "meaning" ? !clashes(t, answer) : t !== answer));
+  const others = [...new Set(peers(word, allWords).map(text))].filter((t) => (mode === "meaning" ? !clashes(t, answer) : t !== answer));
   return { word, mode, answer, choices: shuffle([answer, ...shuffle(others).slice(0, 2)]) };
 }
 

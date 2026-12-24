@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP } from "./rules.js";
+import { BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP } from "./rules.js";
 import { WORDS } from "../words.js";
 import { OUTFITS, HAIRS, HEADBANDS, CAPES, ARMOURS, WEAPONS } from "../art/chars.js";
 
@@ -10,7 +10,8 @@ test("belts follow mastered characters and are never taken away", () => {
   assert.equal(beltOf(mastered(4)).name, "White");
   assert.equal(beltOf(mastered(5)).name, "Yellow");
   assert.equal(beltOf(mastered(180)).name, "Brown");
-  assert.equal(beltOf(mastered(WORDS.length)).name, "Black");
+  assert.equal(beltOf(mastered(364)).name, "Black");
+  assert.equal(beltOf(mastered(WORDS.length)).name, "Gold");
   const slipped = beltOf(mastered(40, { belt: 4 }));
   assert.equal(slipped.name, "Orange");
   assert.equal(slipped.toNext, 0);
@@ -50,6 +51,16 @@ test("due reviews respect the chosen lessons, oldest first", () => {
   const p = { ...defaultProgress(), words: { w1: { level: 1, dueDate: "2026-12-24" }, w2: { level: 1, dueDate: "2026-12-20" }, w3: { level: 1, dueDate: "2026-12-25" } } };
   assert.deepEqual(dueWords(p, "2026-12-24").map((w) => w.id), ["w2", "w1"]);
   assert.equal(dueWords({ ...p, enabledUnits: ["Lesson 19"] }, "2026-12-24").length, 0);
+});
+
+test("new characters come from the chosen level first, while P1 reviews carry on", () => {
+  const p = { ...defaultProgress(), words: { w1: { level: 1, dueDate: "2026-12-24" } } };
+  assert.deepEqual(newWords(p).slice(0, 2).map((w) => w.id), ["w2", "w3"]);
+  const p2 = { ...p, newFrom: "P2" };
+  assert.equal(newWords(p2)[0].id, "w365");
+  assert.equal(newWords(p2).length, 745);
+  assert.deepEqual(dueWords(p2, "2026-12-24").map((w) => w.id), ["w1"]);
+  assert.equal(newWords({ ...p, enabledUnits: ["Lesson 1"] }).some((w) => w.unit.startsWith("P2")), false);
 });
 
 test("tricky characters use the latest answers", () => {

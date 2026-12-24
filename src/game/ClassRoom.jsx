@@ -1,3 +1,4 @@
+import { sayOf } from "../words.js";
 import { useMemo } from "react";
 import { teacher, hero } from "../art/chars.js";
 import { dojoScene } from "../art/scenes.js";
@@ -28,7 +29,7 @@ export const WordScroll = ({ word, speak, children, style }) => (
     {children}
     <div className="row">
       <Grid hanzi={word.hanzi} size={210} />
-      <div className="say"><em>{word.pinyin}</em><b className={word.meaning.length > 14 ? "long" : ""}>{word.meaning}</b><Listen onClick={() => speak(word.hanzi)} /></div>
+      <div className="say"><em>{word.pinyin}</em><b className={word.meaning.length > 14 ? "long" : ""}>{word.meaning}</b><Listen onClick={() => speak(sayOf(word))} /></div>
     </div>
     <button className="ex" onClick={() => speak(word.example)} aria-label={`Listen: ${word.example}`}><span className="zh" lang="zh-CN">{word.example}</span><b>{word.exampleMeaning}</b></button>
   </Scroll>

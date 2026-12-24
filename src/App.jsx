@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Volume2, Users, Headphones, Timer } from "lucide-react";
 
-import { WORDS } from "./words.js";
+import { WORDS, sayOf } from "./words.js";
 import { todayStr, addDays } from "./dates.js";
-import { shuffle, makeQuestion, plain } from "./game/quiz.js";
-import { PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, isEnabled, logAnswers, defaultProgress, loadSave } from "./game/rules.js";
+import { shuffle, soundOthers, makeQuestion, plain } from "./game/quiz.js";
+import { PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, logAnswers, defaultProgress, loadSave } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Medals from "./game/Medals.jsx";
@@ -240,10 +240,6 @@ export default function App() {
     loadProgress(code);
   }
 
-  function handleUpdateEnabledUnits(units) {
-    saveProgress({ ...progress, enabledUnits: units });
-  }
-
   async function handleReset() {
     try {
       if (HAS_CLAUDE_STORAGE) await window.storage.delete("zi-bao-progress");
@@ -266,7 +262,7 @@ export default function App() {
     const words = progress.words || {};
     const due = dueWords(progress, today);
     const review = due.slice(0, 8);
-    const fresh = due.length > PAUSE_ABOVE ? [] : WORDS.filter((w) => isEnabled(w, progress.enabledUnits) && !words[w.id]).slice(0, 5);
+    const fresh = due.length > PAUSE_ABOVE ? [] : newWords(progress).slice(0, 5);
     const gamePool = shuffle([...review, ...fresh]).slice(0, 6);
     const gameType = shuffle(["match", "listening", "speed"])[0];
     return { review, fresh, gamePool, gameType };
@@ -429,7 +425,7 @@ export default function App() {
         streak={displayStreak()}
         onBack={() => setScreen("home")}
         onChangeFamilyCode={handleFamilyCodeSubmit}
-        onUpdateEnabledUnits={handleUpdateEnabledUnits}
+        onUpdate={(changes) => saveProgress({ ...progress, ...changes })}
         onReset={handleReset}
       />
     );
@@ -605,11 +601,11 @@ function ListeningDash({ words, onComplete }) {
 
   useEffect(() => {
     if (!word) return;
-    const distractors = shuffle(WORDS.filter((w) => w.pinyin !== word.pinyin)).slice(0, 2); // homophones sound identical
+    const distractors = soundOthers(word, WORDS).slice(0, 2);
     setChoices(shuffle([word, ...distractors]));
     setPicked(null);
     setShowResult(false);
-    const t = setTimeout(() => speak(word.hanzi), 400);
+    const t = setTimeout(() => speak(sayOf(word)), 400);
     return () => clearTimeout(t);
   }, [idx]);
 
@@ -639,7 +635,7 @@ function ListeningDash({ words, onComplete }) {
       </div>
       <div className="text-center my-8">
         <button
-          onClick={() => speak(word.hanzi)}
+          onClick={() => speak(sayOf(word))}
           style={{ backgroundColor: TOKENS.sky }}
           className="w-24 h-24 rounded-full flex items-center justify-center mx-auto shadow-md active:scale-95 transition-transform"
         >
@@ -749,7 +745,7 @@ function SpeedRound({ words, onComplete }) {
         <div style={{ backgroundColor: pct < 30 ? TOKENS.coral : TOKENS.gold, width: `${pct}%`, transition: "width 0.05s linear" }} className="h-full rounded-full" />
       </div>
       <div className="text-center mb-6">
-        <button onClick={() => speak(word.hanzi)} className="inline-flex flex-col items-center gap-1">
+        <button onClick={() => speak(sayOf(word))} className="inline-flex flex-col items-center gap-1">
           <span style={{ color: TOKENS.ink }} className="text-7xl font-bold">
             {word.hanzi}
           </span>

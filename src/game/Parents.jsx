@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import "@fontsource/andika/400.css";
-import { WORDS } from "../words.js";
+import { WORDS, isP2 } from "../words.js";
 import { todayStr, addDays } from "../dates.js";
 import { beltArt } from "../art/scenes.js";
 import { MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
@@ -8,6 +8,8 @@ import { LANTERNS, visitOn } from "./boss.js";
 import { Art } from "./ui.jsx";
 
 const UNITS = [...new Set(WORDS.map((w) => w.unit))];
+const P2_UNITS = UNITS.filter((u) => u.startsWith("P2 ")), P1_UNITS = UNITS.filter((u) => !P2_UNITS.includes(u));
+const BOOKS = [["Book 1A", P1_UNITS.slice(0, 10)], ["Book 1B", P1_UNITS.slice(10)], ["Book 2A", P2_UNITS.slice(0, 10)], ["Book 2B", P2_UNITS.slice(10)]];
 const shortDay = (date) => new Date(date + "T00:00:00").toLocaleDateString("en-SG", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 const Tile = ({ label, value, children }) => <div className="tile"><span>{label}</span><strong>{value}</strong>{children}</div>;
 
@@ -35,7 +37,7 @@ function Calendar({ days, today, streak }) {
   );
 }
 
-export default function Parents({ progress, familyCode, streak, onBack, onChangeFamilyCode, onUpdateEnabledUnits, onReset }) {
+export default function Parents({ progress, familyCode, streak, onBack, onChangeFamilyCode, onUpdate, onReset }) {
   const [code, setCode] = useState(null); // text while editing
   const [resetting, setResetting] = useState(false);
   const today = todayStr(), history = progress.history || [], words = progress.words || {};
@@ -49,13 +51,20 @@ export default function Parents({ progress, familyCode, streak, onBack, onChange
 
   function toggle(unit) {
     const next = UNITS.filter((u) => (u === unit) !== units.includes(u));
-    onUpdateEnabledUnits(next.length === UNITS.length ? null : next);
+    onUpdate({ enabledUnits: next.length === UNITS.length ? null : next });
   }
+  // a level with nothing ticked gets all its lessons, or the switch would do nothing
+  function takeNewFrom(level) {
+    const its = level === "P2" ? P2_UNITS : P1_UNITS, add = units.length > 0 && !units.some((u) => its.includes(u));
+    const next = UNITS.filter((u) => units.includes(u) || (add && its.includes(u)));
+    onUpdate({ newFrom: level, ...(add && { enabledUnits: next.length === UNITS.length ? null : next }) });
+  }
+  const newFrom = progress.newFrom || "P1";
   const lesson = (unit) => {
     const list = WORDS.filter((w) => w.unit === unit), l = list.filter((w) => words[w.id]).length, m = list.filter((w) => words[w.id]?.level >= MASTERED).length;
     return (
       <label key={unit} className="les">
-        <input type="checkbox" checked={units.includes(unit)} onChange={() => toggle(unit)} /><span>{unit}</span>
+        <input type="checkbox" aria-label={unit} checked={units.includes(unit)} onChange={() => toggle(unit)} /><span>{unit.replace("P2 ", "")}</span>
         <span className="track" role="img" title={`${m} mastered, ${l - m} learning, ${list.length - l} not started`} aria-label={`${m} mastered, ${l - m} learning, ${list.length - l} not started`}>
           {[["m", m], ["l", l - m], ["n", list.length - l]].map(([c, n]) => n > 0 && <i key={c} className={c} style={{ flex: n }} />)}
         </span>
@@ -88,13 +97,17 @@ export default function Parents({ progress, familyCode, streak, onBack, onChange
 
       <section>
         <h2>Progress by lesson</h2>
-        <p>Untick a lesson to leave it out of class. Before a school test, keep only the lessons being tested.</p>
+        <div className="set">
+          <div><strong>New characters from</strong><p>{newFrom === "P2" ? "New characters in class come from P2. Reviews of the P1 characters he has met carry on." : "New characters in class come from P1. P2 starts once he has met them all, if P2 lessons are ticked."}</p></div>
+          <div className="pair" role="group" aria-label="New characters from">{["P1", "P2"].map((l) => <button key={l} className="pick" aria-pressed={newFrom === l} onClick={() => takeNewFrom(l)}>{l}</button>)}</div>
+        </div>
+        <p>Untick a lesson to leave it out of class, reviews too. Before a school test, keep only the lessons being tested.</p>
         <div className="bar2">
           <div className="key"><span><i className="m" />Mastered ({mastered})</span><span><i className="l" />Learning ({learned - mastered})</span><span><i className="n" />Not started ({WORDS.length - learned})</span></div>
-          <div><button onClick={() => onUpdateEnabledUnits(null)}>Tick all</button><button onClick={() => onUpdateEnabledUnits([])}>Untick all</button></div>
+          <div><button onClick={() => onUpdate({ enabledUnits: null })}>Tick all</button><button onClick={() => onUpdate({ enabledUnits: [] })}>Untick all</button></div>
         </div>
         {!units.length && <p role="status"><strong>Nothing is ticked, so class uses every lesson for now.</strong></p>}
-        <div className="cols"><div><h3>Book 1A</h3>{UNITS.slice(0, 10).map(lesson)}</div><div><h3>Book 1B</h3>{UNITS.slice(10).map(lesson)}</div></div>
+        <div className="cols">{BOOKS.map(([name, list]) => <div key={name}><h3>{name}</h3>{list.map(lesson)}</div>)}</div>
       </section>
 
       <section className="belt"><Art svg={beltArt(belt.color)} /><div><h2>{belt.name} belt</h2><p>{mastered} mastered. {belt.next ? `${belt.next.name} belt at ${belt.next.at}.` : "That is the top belt!"}</p></div></section>

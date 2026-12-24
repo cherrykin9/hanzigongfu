@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { makeQuestion, wordPool } from "./quiz.js";
 import { CHAPTERS, wordsIn, areaState } from "./areas.js";
-import { WORDS } from "../words.js";
+import { WORDS, isP2, sayOf } from "../words.js";
 
 test("every character gets three different choices including the answer", () => {
   for (const w of WORDS) for (const mode of ["meaning", "pinyin"]) {
@@ -17,15 +17,28 @@ test("every character gets three different choices including the answer", () => 
 test("listening questions never offer a character that sounds the same", () => {
   for (const w of WORDS) {
     const q = makeQuestion(w, WORDS, "sound");
+    assert.equal(q.choices.filter((c) => sayOf(w).includes(c)).length, 1, w.hanzi);
     assert.equal(new Set(q.choices).size, 3, w.hanzi);
     assert.equal(WORDS.filter((x) => q.choices.includes(x.hanzi) && x.pinyin === w.pinyin && x.hanzi !== w.hanzi).length, 0, w.hanzi);
   }
 });
 
 test("near-synonyms are never offered against each other", () => {
-  const w = (id, meaning) => ({ id, meaning, pinyin: id });
+  const w = (id, meaning) => ({ id, meaning, pinyin: id, hanzi: id, unit: "Lesson 1" });
   const q = makeQuestion(w("a", "dad"), [w("a", "dad"), w("b", "father"), w("c", "fish"), w("d", "rain")], "meaning");
   assert.ok(!q.choices.includes("father"));
+});
+
+test("a P1 character is never tested against P2 ones", () => {
+  const p1 = new Set(WORDS.filter((w) => !isP2(w)).map((w) => w.hanzi));
+  for (const w of WORDS.filter((x) => !isP2(x))) assert.ok(makeQuestion(w, WORDS, "sound").choices.every((c) => p1.has(c)));
+});
+
+test("the list has 364 P1 and 382 P2 characters, all different, each in its own example", () => {
+  assert.deepEqual([WORDS.filter(isP2).length, WORDS.length], [382, 746]);
+  assert.equal(new Set(WORDS.map((w) => w.hanzi)).size, 746);
+  assert.equal(new Set(WORDS.map((w) => w.id)).size, 746);
+  assert.ok(WORDS.every((w) => w.example.includes(w.hanzi)));
 });
 
 test("areas cover every character exactly once", () => {
