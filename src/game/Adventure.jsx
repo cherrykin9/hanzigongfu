@@ -33,7 +33,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, onCoin: () => earn(1) })
+    createWorld(holder.current, { look, type: area.type, onCoin: () => earn(1), onAttack: attack })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
@@ -92,8 +92,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
               <Dots done={beaten} total={3} />
             </div>
           </div>
-          <button className="act blue" onPointerDown={() => world.current.jump()} onClick={(e) => e.detail === 0 && world.current.jump()}><Zh t="跳 tiào" /><b>Jump</b></button>
-          <button className="act red" onClick={attack}><Zh t="打 dǎ" /><b>Attack</b></button>
+          <button className="act red" onClick={(e) => { if (e.detail) e.currentTarget.blur(); attack(); }}><Zh t="打 dǎ" /><b>Attack</b></button>
         </>
       )}
 

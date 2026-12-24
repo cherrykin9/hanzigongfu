@@ -34,6 +34,8 @@ context without the person needing to re-explain the project.
   `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
   lesson). Screens are laid out on an 1180x820 stage that scales to fit.
   Adventures save Chi and answers; review levels change only in class.
+- `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
+  and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
 - `src/game/rules.js` — belts, shop prices and belt locks, the 200 Chi daily limit
   (boss is on top), pausing new characters above 16 waiting reviews, tricky
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved

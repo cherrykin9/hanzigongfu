@@ -22,6 +22,15 @@ export function useQuestion(word, onPick, onNext) {
       if (next) { setQ(makeQuestion(next, WORDS)); setPicked(null); }
     }, right ? RIGHT_MS : WRONG_MS);
   }
+  // number keys answer on a computer
+  useEffect(() => {
+    const onKey = (e) => {
+      const choice = q.choices[e.key - 1];
+      if (choice && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) choose(choice);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   return { q, picked, right: picked === null ? null : picked === q.answer, choose };
 }
 
@@ -35,8 +44,8 @@ export function QuestionScroll({ state: { q, picked, choose }, speak, style }) {
       {/* sound would give a pinyin answer away */}
       <div className="hear">{q.mode === "meaning" || done ? <Listen onClick={() => speak(q.word.hanzi)} /> : null}</div>
       <div className="opts">
-        {q.choices.map((c) => (
-          <button key={c} className={"opt" + (done && c === q.answer ? " good" : done && c === picked ? " bad" : "") + (c.length > 26 ? " long" : "")} onClick={() => choose(c)}>
+        {q.choices.map((c, i) => (
+          <button key={c} aria-keyshortcuts={i + 1} className={"opt" + (done && c === q.answer ? " good" : done && c === picked ? " bad" : "") + (c.length > 26 ? " long" : "")} onClick={() => choose(c)}>
             {c}{done && c === q.answer ? " ✓" : done && c === picked ? " ✗" : ""}
           </button>
         ))}

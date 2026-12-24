@@ -117,7 +117,6 @@
 .act { position: absolute; border-radius: 50%; border: 5px solid var(--ink); color: var(--cream) !important; display: grid; place-content: center; text-align: center; padding: 0; touch-action: manipulation; }
 .act .zh { font-size: 40px; }
 .act:active { transform: translateY(5px); }
-.act.blue { width: 116px; height: 116px; right: 160px; bottom: calc(26px + env(safe-area-inset-bottom)); background: #2c76b8; box-shadow: 0 7px 0 #173f66, inset 0 0 0 4px #2c76b8, inset 0 0 0 6px var(--gold); }
 .act.red { width: 134px; height: 134px; right: 18px; bottom: calc(54px + env(safe-area-inset-bottom)); background: var(--red); box-shadow: 0 7px 0 #6e1f1a, inset 0 0 0 4px var(--red), inset 0 0 0 6px var(--gold); }
 @media (max-width: 760px) { .quest b { display: none; } .quest .zh { font-size: 18px; } }
 
@@ -157,3 +156,8 @@
 .pd button:disabled { opacity:.45 } .pd form, .pair { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end } .pd input:not([type]) { font:700 16px Andika; width:130px; min-height:44px; padding:0 12px; border:1.5px solid #CDB98C; border-radius:12px; text-transform:uppercase }
 .pd button:focus-visible, .pd input:focus-visible { outline:3px solid #1F5E86; outline-offset:2px }
 .pd :is(h1, h2, h3) { font-weight:700 }
+/* the number key for each answer, only where there is a mouse */
+@media (hover: hover) and (pointer: fine) {
+  .opt { position: relative }
+  .opt::before { content: attr(aria-keyshortcuts); position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font: 700 15px/24px Andika; width: 24px; border-radius: 7px; background: #fff; border: 2px solid var(--ink); text-align: center }
+}
