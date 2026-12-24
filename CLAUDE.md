@@ -69,7 +69,11 @@ a Claude.ai artifact preview). Based on that:
    `localStorage` is explicitly NOT allowed in that sandbox — don't add it as
    a "simpler" fallback for that context, it will silently fail.
 2. **Deployed (Vercel)**: calls `/api/progress` (Vercel Blob), gated behind a
-   "Family Code" the user enters once per device to link them.
+   "Family Code" the user enters once per device to link them. `src/save.js` writes the
+   device copy first (`zi-bao-save-<code>`), sends saves one at a time with the version
+   they were based on, and combines both copies when another device saved in between
+   (`combine`, against the last shared copy). A new progress field that both devices can
+   change may need its own rule there. A reset sets `resetAt`, which beats older copies.
 3. **Function unreachable** (e.g. plain `vite dev` without `vercel dev`, or a
    network hiccup): falls back to plain `localStorage`, which is fine outside
    the Claude sandbox.
@@ -96,7 +100,9 @@ separate account) — Blob is the current first-party, zero-account option.
   rather than guessing coordinates blind.
 - **ESM vs CJS in serverless functions**: `package.json` has `"type": "module"`
   project-wide (for Vite config), so `api/progress.js` must use `export default`,
-  not `exports.handler =` — the CJS form silently no-ops here.
+  not `exports.handler =` — the CJS form silently no-ops here. It must also be
+  `export default { fetch }`: a plain default function gets Node's `(req, res)` and crashes,
+  which the app hid by saving on the device only.
 
 ## Where things stand
 

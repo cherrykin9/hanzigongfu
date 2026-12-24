@@ -37,7 +37,7 @@ function Calendar({ days, today, streak }) {
   );
 }
 
-export default function Parents({ progress, familyCode, streak, onBack, onChangeFamilyCode, onUpdate, onReset }) {
+export default function Parents({ progress, familyCode, saveStatus, streak, onBack, onChangeFamilyCode, onUpdate, onReset }) {
   const [code, setCode] = useState(null); // text while editing
   const [resetting, setResetting] = useState(false);
   const today = todayStr(), history = progress.history || [], words = progress.words || {};
@@ -125,6 +125,10 @@ export default function Parents({ progress, familyCode, streak, onBack, onChange
 
       <section>
         <h2>Settings</h2>
+        {saveStatus && (
+          <div className="set"><div role="status"><strong>{{ online: `Saved online, ${new Date(saveStatus.at).toLocaleTimeString("en-SG", { hour: "numeric", minute: "2-digit" })}`, saving: "Saving online…", device: "Not saved online yet" }[saveStatus.state]}</strong>
+            <p>{saveStatus.state === "device" ? `His progress is safe on this device, and the app keeps trying. Reason: ${/^the online/.test(saveStatus.why) ? saveStatus.why : "no connection"}.` : "Other devices with the same Family Code see it when the app is opened there."}</p></div></div>
+        )}
         {familyCode && (
           <div className="set">
             <div><strong>Family Code: {familyCode}</strong><p>{code === null ? "Enter this code on your phone to see the same progress." : "This device will switch to the code you type. A code that is already in use syncs with it; a new one starts fresh."}</p></div>

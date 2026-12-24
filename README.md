@@ -40,12 +40,12 @@ Plain `npm run dev` also works for everything except cross-device sync — the F
 
 1. Open the deployed site on his tablet, create a Family Code, start practicing.
 2. Open the same site on your phone, choose "I Already Have a Code," enter the same code.
-3. Your phone now shows the same Parent Dashboard data his tablet does. The code is also always visible at the top of the Parent Dashboard if you need it again.
+3. Your phone now shows the same Parent Dashboard data his tablet does. The code is also always visible in the Parent Dashboard, under Settings, with whether his progress is saved online.
 
 ## Notes
 
-- Word list: currently Lessons 1–14 (256 characters) from the official 2024 MOE 《欢乐伙伴2.0》Primary 1 character list, covering both 上册 and 下册.
+- Word list: all 364 P1 and 382 P2 characters from the official 2024 MOE 《欢乐伙伴2.0》lists.
 - All audio uses the device's built-in text-to-speech (no API key needed).
-- To add more lessons later, edit the `WORDS` array near the top of `src/App.jsx`.
+- To add more lessons later, edit the `WORDS` array in `src/words.js`.
 - The Blob store is set to `access: "public"`, meaning the JSON file could technically be read by someone who already had both your Vercel store's hostname and guessed a Family Code — the Family Code itself is what keeps it practically private, similar to the earlier Supabase/Netlify setups. Fine for a low-stakes kids' app; not meant as real authentication.
-- The storage calls are isolated in `blobsGet`/`blobsSet` in `src/App.jsx` and `api/progress.js` — swapping providers again later only touches those two files.
+- The storage calls are isolated in `onlineCopy` in `src/App.jsx` and `api/progress.js` — swapping providers again later only touches those two files.

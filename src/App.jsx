@@ -8,6 +8,7 @@ import { PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, lo
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Medals from "./game/Medals.jsx";
+import { createSaver } from "./save.js";
 import { visitOn, saveFight } from "./game/boss.js";
 import Words from "./game/Words.jsx";
 import Shop from "./game/Shop.jsx";
@@ -115,25 +116,28 @@ function primeSpeechEngine() {
 // (no setup needed). Once deployed to Vercel, window.storage won't exist,
 // so this calls a small serverless function (api/progress.js) backed by
 // Vercel Blob for cross-device sync - one click in the Vercel dashboard to
-// connect a store, no keys to paste in. Falls back to localStorage if that
-// endpoint isn't reachable (e.g. running `vite dev` without `vercel dev`).
+// connect a store, no keys to paste in. src/save.js keeps a copy on the device
+// first and combines the two when both have changed.
 const HAS_CLAUDE_STORAGE = typeof window !== "undefined" && !!window.storage && typeof window.storage.get === "function";
 
-async function blobsGet(familyCode) {
-  const res = await fetch(`/api/progress?code=${encodeURIComponent(familyCode)}`);
-  if (!res.ok) throw new Error("progress read failed: " + res.status);
-  const json = await res.json();
-  return json.data || null;
-}
-
-async function blobsSet(familyCode, data) {
-  const res = await fetch(`/api/progress`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ code: familyCode, data }),
-  });
-  if (!res.ok) throw new Error("progress write failed: " + res.status);
-}
+const onlineCopy = (code) => ({
+  async get() {
+    const res = await fetch(`/api/progress?code=${encodeURIComponent(code)}`, { cache: "no-store", signal: AbortSignal.timeout?.(15000) });
+    if (!res.ok) throw new Error(`the online store answered ${res.status}`);
+    return res.json();
+  },
+  async put(data, etag) {
+    const res = await fetch("/api/progress", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code, data, etag }),
+      signal: AbortSignal.timeout?.(15000),
+    });
+    if (res.status === 409) return { conflict: true, ...(await res.json()) };
+    if (!res.ok) throw new Error(`the online store answered ${res.status}`);
+    return res.json();
+  },
+});
 
 function localGet(key) {
   try {
@@ -146,8 +150,26 @@ function localGet(key) {
 function localSet(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch (e) {}
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
+
+// Each Family Code has its own copy on this device, so one child's progress never lands under another's code.
+const deviceCopy = (code) => ({
+  read() {
+    const record = localGet(`zi-bao-save-${code}`);
+    if (record) return { ...record, progress: record.progress && loadSave(record.progress) };
+    // the single copy older versions kept belongs to the code this device was using
+    const old = localGet("zi-bao-progress-local");
+    if (!old || localGet("zi-bao-family-code") !== code) return null;
+    const moved = { progress: loadSave(old), base: null, sent: null };
+    if (localSet(`zi-bao-save-${code}`, moved)) localStorage.removeItem("zi-bao-progress-local");
+    return moved;
+  },
+  write: (record) => localSet(`zi-bao-save-${code}`, record),
+});
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -162,6 +184,8 @@ export default function App() {
   const [visit, setVisit] = useState(null); // the boss visit being fought
   const [familyCode, setFamilyCode] = useState(null);
   const [needsFamilyCode, setNeedsFamilyCode] = useState(false);
+  const saverRef = useRef(null);
+  const [saveStatus, setSaveStatus] = useState(null); // for the parent dashboard
   const runRef = useRef({ results: {}, stars: 0 });
 
   useEffect(() => {
@@ -195,59 +219,52 @@ export default function App() {
 
   async function loadProgress(code) {
     setLoading(true);
-    const base = defaultProgress();
-    try {
+    if (HAS_CLAUDE_STORAGE) {
       let loaded = null;
-      if (HAS_CLAUDE_STORAGE) {
+      try {
         const res = await window.storage.get("zi-bao-progress");
         if (res && res.value) loaded = JSON.parse(res.value);
-      } else if (code) {
-        try {
-          loaded = await blobsGet(code);
-        } catch (e) {
-          // function endpoint unreachable (e.g. local `vite dev` without `vercel dev`) - use local cache
-          loaded = localGet("zi-bao-progress-local");
-        }
-      } else {
-        loaded = localGet("zi-bao-progress-local");
-      }
-      setProgress(loaded ? loadSave(loaded) : base);
-    } catch (e) {
-      const cached = localGet("zi-bao-progress-local");
-      setProgress(cached ? loadSave(cached) : base);
+      } catch (e) {}
+      setProgress(loaded ? loadSave(loaded) : defaultProgress());
+    } else {
+      saverRef.current?.stop();
+      const saver = (saverRef.current = createSaver({ device: deviceCopy(code), online: onlineCopy(code), onProgress: setProgress, onStatus: setSaveStatus }));
+      const synced = saver.sync(true);
+      if (!saver.progress()) await synced; // nothing on this device yet: wait for the online copy
+      if (saverRef.current !== saver) return;
+      setProgress(saver.progress() || defaultProgress());
     }
     setLoading(false);
   }
 
-  async function saveProgress(p) {
+  // Coming back to the app, or back online: fetch what another device saved, and send what is still waiting.
+  useEffect(() => {
+    const catchUp = () => document.hidden || saverRef.current?.sync(true);
+    document.addEventListener("visibilitychange", catchUp);
+    window.addEventListener("online", catchUp);
+    return () => {
+      document.removeEventListener("visibilitychange", catchUp);
+      window.removeEventListener("online", catchUp);
+    };
+  }, []);
+
+  function saveProgress(p) {
     setProgress(p);
-    localSet("zi-bao-progress-local", p); // always keep a local cache as a safety net
-    try {
-      if (HAS_CLAUDE_STORAGE) {
-        await window.storage.set("zi-bao-progress", JSON.stringify(p));
-      } else if (familyCode) {
-        await blobsSet(familyCode, p);
-      }
-    } catch (e) {
-      // network hiccup - local cache above still has it, and it'll sync again on the next save
-    }
+    if (saverRef.current) saverRef.current.save(p);
+    else if (HAS_CLAUDE_STORAGE) window.storage.set("zi-bao-progress", JSON.stringify(p)).catch(() => {});
   }
 
   function handleFamilyCodeSubmit(code) {
+    if (code === familyCode) return;
+    if (familyCode) deviceCopy(familyCode).read(); // moves an old single copy to its own code first
     localSet("zi-bao-family-code", code);
     setFamilyCode(code);
     setNeedsFamilyCode(false);
     loadProgress(code);
   }
 
-  async function handleReset() {
-    try {
-      if (HAS_CLAUDE_STORAGE) await window.storage.delete("zi-bao-progress");
-      else if (familyCode) await blobsSet(familyCode, defaultProgress());
-    } catch (e) {}
-    localSet("zi-bao-progress-local", defaultProgress());
-    setProgress(defaultProgress());
-  }
+  // resetAt keeps an older copy on another device from bringing it all back
+  const handleReset = () => saveProgress({ ...defaultProgress(), resetAt: Math.max(Date.now(), (progress.resetAt || 0) + 1) });
 
   function displayStreak() {
     if (!progress) return 0;
@@ -422,6 +439,7 @@ export default function App() {
       <Parents
         progress={progress}
         familyCode={familyCode}
+        saveStatus={saveStatus}
         streak={displayStreak()}
         onBack={() => setScreen("home")}
         onChangeFamilyCode={handleFamilyCodeSubmit}
