@@ -1,0 +1,63 @@
+import { useMemo, useState } from "react";
+import { hero, WEAPONS } from "../art/chars.js";
+import { dojoScene, cloudArt, itemSvg } from "../art/scenes.js";
+import { SHOP, BELTS, beltOf, owns } from "./rules.js";
+import { Zh, Art, Stage, Back, Coin, Lock, Heart } from "./ui.jsx";
+
+const num = (n) => n.toLocaleString("en");
+
+export default function Shop({ progress, look, onBuy, onWear, onBack }) {
+  const [tab, setTab] = useState(0);
+  const [trying, setTrying] = useState(null); // an item on the hero that is not his yet
+  const { slot, items } = SHOP[tab];
+  const chi = progress.totalStars || 0, belt = beltOf(progress);
+  const art = useMemo(() => dojoScene({ lanterns: false }), []), cloud = useMemo(cloudArt, []);
+  const lookKey = JSON.stringify(look);
+  const pictures = useMemo(() => items.map((i) => (WEAPONS[i.id] && slot === "weapon" ? itemSvg(i.id, WEAPONS[i.id]()) : hero({ ...look, weapon: "none", [slot]: i.id }))), [slot, lookKey]);
+  const preview = useMemo(() => hero(trying ? { ...look, [slot]: trying.id } : look), [lookKey, trying, slot]);
+
+  function pick(i) {
+    if (!owns(progress, slot, i.id)) return setTrying(i);
+    setTrying(null);
+    onWear(slot, i.id);
+  }
+  const locked = trying && belt.idx < trying.belt, short = trying ? trying.cost - chi : 0;
+
+  return (
+    <Stage art={art}>
+      <Back onClick={onBack} style={{ left: 20, top: 60 }} />
+      <div className="sign now" style={{ left: 104, top: 54 }}><Zh t="商 shāng|店 diàn" /><b>Shop</b></div>
+      <div className="pill" style={{ left: 262, top: 62 }} aria-label={`${chi} Chi`}><Coin /><b>{num(chi)}</b></div>
+      <Art svg={cloud} style={{ left: 20, top: 515, width: 400 }} />
+      <Art svg={preview} className="mirrored" style={{ left: 66, top: 196, width: 320 }} />
+      <div className="till" style={{ left: 30, top: 654, width: 380 }} aria-live="polite">
+        {trying ? (
+          <>
+            <button className="btn big" disabled={locked || short > 0} onClick={() => { onBuy(slot, trying.id); setTrying(null); }}>
+              <Zh t="买 mǎi" />
+              <b>{locked ? `Needs the ${BELTS[trying.belt].name.toLowerCase()} belt` : short > 0 ? `Need ${num(short)} more Chi` : `Buy · ${num(trying.cost)} Chi`}</b>
+            </button>
+            <b className="note">{locked ? "Master more characters to earn it." : short > 0 ? "Go to class or chase monsters to earn more." : `Trying it on. You will have ${num(-short)} left.`}</b>
+          </>
+        ) : <b className="note idle">Tap something to try it on!</b>}
+      </div>
+      <div style={{ left: 455, top: 54, width: 700 }}>
+        <div className="stabs">
+          {SHOP.map((s, i) => <button key={s.slot} className={"tab" + (i === tab ? " on" : "")} aria-pressed={i === tab} onClick={() => { setTab(i); setTrying(null); }}><Zh t={s.zh} /><b>{s.en}</b></button>)}
+        </div>
+        <div className={"shelf" + (items.length > 6 ? " small" : "")}>
+          {items.map((i, k) => {
+            const mine = owns(progress, slot, i.id), on = mine && look[slot] === i.id, shut = !mine && belt.idx < i.belt;
+            return (
+              <button key={i.id} className={"item" + (trying === i ? " pick" : on ? " wear" : shut ? " locked" : "")} aria-pressed={on || trying === i} onClick={() => pick(i)}>
+                {slot === "armour" && i.cost > 0 && <span className="plus" aria-label="One extra heart"><Heart on />+1</span>}
+                <Art svg={pictures[k]} className="pic" /><span className="name"><Zh t={i.zh} /><b>{i.en}</b></span>
+                <span className="tag">{on ? "✓ Wearing" : mine ? "Yours" : shut ? <><Lock />{BELTS[i.belt].name} belt</> : <><Coin />{num(i.cost)}</>}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </Stage>
+  );
+}

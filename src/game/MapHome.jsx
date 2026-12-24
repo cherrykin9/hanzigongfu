@@ -8,7 +8,7 @@ import { Zh, Art, Stage, Flame, Coin } from "./ui.jsx";
 const box = ([left, top, width, height]) => ({ left, top, width, height });
 
 // boss: { ready, note }
-export default function MapHome({ progress, belt, streak, boss, onClass, onArea, onBoss, onWords, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, onClass, onArea, onBoss, onWords, onShop, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const [page, setPage] = useState(() => Math.max(0, states.findLastIndex((s) => s.some((a) => a.open))));
@@ -16,7 +16,7 @@ export default function MapHome({ progress, belt, streak, boss, onClass, onArea,
   const heroAt = Math.max(0, state.findLastIndex((a) => a.open));
   const hasOpen = state.some((a) => a.open);
   const openKey = state.map((a) => a.open).join();
-  const kid = useMemo(() => hero({ belt: belt.color }), [belt.color]);
+  const kid = useMemo(() => hero(look), [JSON.stringify(look)]);
   const face = useMemo(() => kid.replace('viewBox="0 0 240 300"', 'viewBox="44 6 152 152"').replace('overflow="visible"', ""), [kid]);
   const art = useMemo(() => mapScene(state.map((a) => a.open), kid, heroAt), [page, openKey, kid]);
 
@@ -24,10 +24,12 @@ export default function MapHome({ progress, belt, streak, boss, onClass, onArea,
     <Stage art={art} onParent={onParent}>
       <div className="pill who" style={{ left: 20, top: 18 }}>
         <Art svg={face} className="face" style={{ borderColor: belt.color }} />
-        <div><Zh t={belt.zh} /><b>{belt.name}</b><span className="bar"><i style={{ width: `${belt.toNext * 100}%`, background: belt.color }} /></span></div>
+        <div><Zh t={`${belt.zh}|带 dài`} /><b>{belt.name} belt</b><span className="bar"><i style={{ width: `${belt.toNext * 100}%`, background: belt.color }} /></span></div>
       </div>
-      <div className="pill" style={{ right: 178, top: 22 }} aria-label={`${streak} day streak`}><Flame /><b>{streak}</b></div>
-      <div className="pill" style={{ right: 22, top: 22 }} aria-label={`${progress.totalStars || 0} Chi`}><Coin /><b>{progress.totalStars || 0}</b></div>
+      <div className="dock" style={{ right: 22, top: 22 }}>
+        <div className="pill" aria-label={`${streak} day streak`}><Flame /><b>{streak}</b></div>
+        <div className="pill" aria-label={`${progress.totalStars || 0} Chi`}><Coin /><b>{(progress.totalStars || 0).toLocaleString("en")}</b></div>
+      </div>
 
       <div className="pages" style={{ left: 300, top: 24 }}>
         {CHAPTERS.map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b></button>)}
@@ -46,7 +48,7 @@ export default function MapHome({ progress, belt, streak, boss, onClass, onArea,
 
       <div className="dock" style={{ left: 315, bottom: 20 }}>
         <button className="btn jade" onClick={onWords}><Zh t="生 shēng|字 zì" /><b>My words</b></button>
-        <button className="btn gold" disabled><Zh t="商 shāng|店 diàn" /><b>Opening soon</b></button>
+        <button className="btn gold" onClick={onShop}><Zh t="商 shāng|店 diàn" /><b>Shop</b></button>
       </div>
       <button className="btn big" style={{ right: 24, bottom: 24 }} onClick={onClass}><Zh t="去 qù|上 shàng|课 kè" /><b>Go to class</b></button>
       <button className="parents" style={{ left: 20, bottom: 12 }} onClick={onParent}>For parents</button>

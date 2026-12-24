@@ -46,14 +46,14 @@ export function QuestionScroll({ state: { q, picked, choose }, speak, style }) {
 }
 
 // Hero and monster on either side of the question
-export function Duel({ state, speak, belt, heroHp, foe, foeHp, foeMax, art, onBack }) {
+export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeMax, art, onBack }) {
   const { right } = state;
   return (
     <Stage art={art} tint>
-      <Art svg={hero({ belt, pose: right ? "attack" : "idle" })} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
+      <Art svg={hero({ ...look, pose: right ? "attack" : "idle" })} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
       <Art svg={foe} className={"fighter foe" + (right === false ? " lunge" : right ? " hurt" : "")} style={{ left: 870 }} />
-      <Life hp={heroHp} max={3} style={{ left: 62, top: 262 }} />
-      <Life hp={foeHp} max={foeMax} style={{ left: 934, top: foeMax > 3 ? 226 : 262 }} />
+      <Life hp={heroHp} max={heroMax} style={{ left: 62 - (heroMax - 3) * 23, top: 262 }} />
+      <Life hp={foeHp} max={foeMax} style={{ left: 934, top: foeMax > 4 ? 226 : 262 }} />
       <QuestionScroll state={state} speak={speak} style={{ left: 350, top: 34, width: 480 }} />
       {onBack && <Back onClick={onBack} style={{ left: 20, top: 20 }} />}
     </Stage>

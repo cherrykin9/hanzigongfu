@@ -18,16 +18,14 @@ context without the person needing to re-explain the project.
 
 - Vite + React (no router — screens are managed via `useState`, not URL routes)
 - Tailwind (utility classes inline, no design system file)
-- `lucide-react` for icons, `recharts` for the Parent Dashboard chart
+- `lucide-react` for icons
 - Deploy target: **Vercel**, connected to GitHub for auto-deploy
 - Storage: **Vercel Blob** via `api/progress.js` (see Storage section below)
 
 ## Key files
 
-- `src/App.jsx` — app state, saving, the daily session and review rules, parent
-  dashboard and the three mini-games. Screens live in `src/game/`. The old shop
-  (`CustomizeScreen`, old `HeroAvatar`) is still here but unlinked until it is
-  redrawn for the new hero.
+- `src/App.jsx` — app state, saving, the daily session and the three mini-games.
+  Screens live in `src/game/`.
 - `api/progress.js` — Vercel serverless function, stores/retrieves one JSON
   blob per "Family Code" using `@vercel/blob`.
 - `src/game/` — the game screens. `MapHome.jsx` (home), `ClassRoom.jsx` (daily
@@ -35,10 +33,16 @@ context without the person needing to re-explain the project.
   `Boss.jsx`, `Words.jsx`, `Question.jsx` (shared question and duel), `ui.jsx` +
   `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
   lesson). Screens are laid out on an 1180x820 stage that scales to fit.
-  Adventures save Chi only; review levels change only in class.
+  Adventures save Chi and answers; review levels change only in class.
+- `src/game/rules.js` — belts, shop prices and belt locks, the 200 Chi daily limit
+  (boss is on top), pausing new characters above 16 waiting reviews, tricky
+  characters, and `loadSave`, which upgrades old saves. Item ids are in saved
+  progress, so never rename them. Belts are never taken away. Weapons are looks
+  only (stronger hits would mean less practice); armour gives one extra heart.
+- `Shop.jsx`, `BeltUp.jsx`, `Parents.jsx` — shop, belt ceremony, parent dashboard.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
   (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
-  and starts with no weapon or armour. Approved mockups: `design/v4/`.
+  and starts with no weapon or armour. Approved mockups: `design/v4/`, `design/v5/`.
 - `src/words.js` — `WORDS`: all **364 P1 characters, Lessons 1–19**, matching the
   official MOE 2024 PDF. The PDF has no pinyin or meanings; those and the
   examples are ours. Never change an existing `id`: saved progress uses it.
@@ -93,9 +97,7 @@ separate account) — Blob is the current first-party, zero-account option.
 
 ## Likely next steps (not committed to, just the natural backlog)
 
-- Shop with outfits, armour and weapons drawn for the new hero; new belt order
-  (yellow, bright green, dark green, orange, light blue, dark blue, red); the
-  necromancer boss every two weeks (it is still every Friday)
+- The necromancer boss every two weeks (it is still every Friday)
 - P2 characters (382) from the same MOE PDF
 - Confirm real end-to-end sync between the tablet and a parent's phone
 - More game-mode variety beyond Match / Listening Dash / Lightning Round

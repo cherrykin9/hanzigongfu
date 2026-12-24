@@ -1,0 +1,109 @@
+// Belts, shop, daily Chi limit and saved-progress upgrades. Plain functions on the saved `progress`.
+import { WORDS } from "../words.js";
+
+// `at` = mastered characters needed
+export const BELTS = [
+  { name: "White", zh: "白 bái", color: "#F4F0E4", at: 0 },
+  { name: "Yellow", zh: "黄 huáng", color: "#FFD23F", at: 5 },
+  { name: "Bright green", zh: "亮 liàng|绿 lǜ", color: "#86D145", at: 15 },
+  { name: "Dark green", zh: "深 shēn|绿 lǜ", color: "#1F7A4A", at: 30 },
+  { name: "Orange", zh: "橙 chéng", color: "#F28A2E", at: 50 },
+  { name: "Light blue", zh: "浅 qiǎn|蓝 lán", color: "#6CC4EA", at: 80 },
+  { name: "Dark blue", zh: "深 shēn|蓝 lán", color: "#27509E", at: 120 },
+  { name: "Brown", zh: "棕 zōng", color: "#8A5530", at: 180 },
+  { name: "Red", zh: "红 hóng", color: "#D8322B", at: 260 },
+  { name: "Black", zh: "黑 hēi", color: "#2E2A33", at: 364 },
+];
+const YELLOW = 1, BRIGHT_GREEN = 2, DARK_GREEN = 3, ORANGE = 4, LIGHT_BLUE = 5, DARK_BLUE = 6;
+
+export const MASTERED = 4; // review level
+export const masteredCount = (progress) => Object.values(progress.words || {}).filter((w) => w.level >= MASTERED).length;
+
+// progress.belt is the last belt celebrated; it holds even if characters slip back.
+export function beltOf(progress) {
+  const n = masteredCount(progress);
+  const idx = Math.max(progress.belt ?? 0, BELTS.findLastIndex((b) => n >= b.at));
+  const next = BELTS[idx + 1];
+  const from = BELTS[idx].at;
+  return { ...BELTS[idx], idx, next, toNext: next ? Math.max(0, (n - from) / (next.at - from)) : 1 };
+}
+
+// --- shop. Ids for hair, outfit, headband, weapon and cape are the ones already in saved progress.
+const item = (id, zh, en, cost = 0, belt = 0) => ({ id, zh, en, cost, belt });
+export const SHOP = [
+  { slot: "outfit", zh: "衣 yī|服 fu", en: "Clothes", items: [
+    item("blue", "蓝 lán|衣 yī", "Blue robe"), item("red", "红 hóng|衣 yī", "Red robe", 600), item("green", "绿 lǜ|衣 yī", "Green robe", 600), item("gold", "金 jīn|衣 yī", "Gold robe", 600), item("black", "黑 hēi|衣 yī", "Black robe", 600)] },
+  { slot: "armour", zh: "盔 kuī|甲 jiǎ", en: "Armour", items: [
+    item("none", "没 méi|有 yǒu", "No armour"), item("leather", "皮 pí|甲 jiǎ", "Leather armour", 3000, BRIGHT_GREEN), item("iron", "铁 tiě|甲 jiǎ", "Iron armour", 6000, ORANGE), item("gold", "金 jīn|甲 jiǎ", "Golden armour", 12000, DARK_BLUE)] },
+  { slot: "weapon", zh: "武 wǔ|器 qì", en: "Weapons", items: [
+    item("none", "空 kōng|手 shǒu", "No weapon"), item("fan", "扇 shàn|子 zi", "Fan", 1000), item("staff", "长 cháng|棍 gùn", "Staff", 1500, YELLOW), item("sword", "宝 bǎo|剑 jiàn", "Sword", 2000, BRIGHT_GREEN), item("nunchaku", "双 shuāng|节 jié|棍 gùn", "Nunchaku", 2500, BRIGHT_GREEN),
+    item("sabre", "大 dà|刀 dāo", "Sabre", 3000, DARK_GREEN), item("spear", "长 cháng|枪 qiāng", "Spear", 4000, ORANGE), item("hammer", "铜 tóng|锤 chuí", "Hammer", 5000, LIGHT_BLUE), item("guandao", "关 guān|刀 dāo", "Moon blade", 6000, DARK_BLUE)] },
+  { slot: "cape", zh: "披 pī|风 fēng", en: "Capes", items: [
+    item("none", "没 méi|有 yǒu", "No cape"), item("red", "红 hóng|披 pī|风 fēng", "Red cape", 1500), item("gold", "金 jīn|披 pī|风 fēng", "Gold cape", 1500)] },
+  { slot: "headband", zh: "头 tóu|带 dài", en: "Bands", items: [
+    item("red", "红 hóng|头 tóu|带 dài", "Red band"), item("white", "白 bái|头 tóu|带 dài", "White band", 600), item("gold", "金 jīn|头 tóu|带 dài", "Gold band", 600), item("purple", "紫 zǐ|头 tóu|带 dài", "Purple band", 600)] },
+  { slot: "hair", zh: "头 tóu|发 fa", en: "Hair", items: [
+    item("black", "黑 hēi|发 fà", "Black hair"), item("brown", "棕 zōng|发 fà", "Brown hair", 600), item("blue", "蓝 lán|发 fà", "Blue hair", 600), item("silver", "银 yín|发 fà", "Silver hair", 600)] },
+];
+const find = (slot, id) => SHOP.find((s) => s.slot === slot).items.find((i) => i.id === id);
+export const owns = (progress, slot, id) => find(slot, id).cost === 0 || (progress.unlocked[slot] || []).includes(id);
+export const wear = (progress, slot, id) => (owns(progress, slot, id) ? { ...progress, equipped: { ...progress.equipped, [slot]: id } } : progress);
+export function buy(progress, slot, id) {
+  const { cost, belt } = find(slot, id), chi = progress.totalStars || 0;
+  if (owns(progress, slot, id) || chi < cost || beltOf(progress).idx < belt) return progress;
+  return wear({ ...progress, totalStars: chi - cost, unlocked: { ...progress.unlocked, [slot]: [...(progress.unlocked[slot] || []), id] } }, slot, id);
+}
+// items a new belt opens up
+export const openedBy = (from, to) => SHOP.flatMap((s) => s.items.filter((i) => i.belt > from && i.belt <= to).map((i) => ({ ...i, slot: s.slot })));
+
+// --- Chi: class and adventures share a daily limit, boss rewards are on top
+export const DAILY_CHI = 200;
+export const chiLeft = (progress, today) => DAILY_CHI - (progress.chiDay?.date === today ? progress.chiDay.earned : 0);
+export function payChi(progress, today, amount) {
+  const left = chiLeft(progress, today), paid = Math.max(0, Math.min(amount, left));
+  return { paid, progress: { ...progress, totalStars: (progress.totalStars || 0) + paid, chiDay: { date: today, earned: DAILY_CHI - left + paid } } };
+}
+
+// --- reviews
+export const PAUSE_ABOVE = 16; // no new characters while more reviews than this are waiting
+export const isEnabled = (word, units) => !units?.length || units.includes(word.unit);
+export const dueWords = (progress, today) => WORDS
+  .filter((w) => isEnabled(w, progress.enabledUnits) && progress.words?.[w.id]?.dueDate <= today)
+  .sort((a, b) => (progress.words[a.id].dueDate < progress.words[b.id].dueDate ? -1 : 1));
+
+// The last 8 answers per character, e.g. "1011" (1 = right).
+export function logAnswers(progress, list) {
+  const answers = { ...progress.answers };
+  for (const [id, right] of list) answers[id] = ((answers[id] || "") + (right ? 1 : 0)).slice(-8);
+  return { ...progress, answers };
+}
+export const trickyWords = (progress) => WORDS
+  .map((word) => { const a = progress.answers?.[word.id] || ""; return { word, asked: a.length, missed: a.split("0").length - 1 }; })
+  .filter((t) => t.missed >= 2)
+  .sort((a, b) => b.missed / b.asked - a.missed / a.asked || b.missed - a.missed);
+
+// --- saved progress
+export const defaultProgress = () => ({
+  words: {},
+  streak: 0,
+  lastActiveDate: null,
+  totalStars: 0,
+  bossHistory: {},
+  history: [],
+  answers: {},
+  unlocked: {},
+  equipped: { outfit: "blue", headband: "red", hair: "black", weapon: "none", cape: "none", armour: "none" },
+  enabledUnits: null, // null = all lessons in play; otherwise an array of enabled unit names
+  belt: 0, // null = playing since before the ten belts, so 师父 introduces them
+  gear: 2, // shop version, so the upgrade below runs once
+});
+export function loadSave(saved) {
+  const base = defaultProgress();
+  const p = { ...base, ...saved, unlocked: { ...saved.unlocked }, equipped: { ...base.equipped, ...saved.equipped } };
+  if (saved.gear) return p;
+  p.belt = Object.keys(p.words).length ? null : 0;
+  // Red was the old free robe and blue cost 30; blue is the free one now. Red stays his.
+  if (p.unlocked.outfit?.includes("blue")) p.totalStars += 30;
+  if (p.equipped.outfit === "red") p.equipped.outfit = "blue";
+  return p;
+}

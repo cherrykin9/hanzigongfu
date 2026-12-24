@@ -4,8 +4,8 @@ import { dojoScene } from "../art/scenes.js";
 import { Zh, Art, Stage, Scroll, Dots, Grid, Listen, Back, Coin, Flame } from "./ui.jsx";
 import { useQuestion, QuestionScroll } from "./Question.jsx";
 
-function Room({ belt, say, onBack, children }) {
-  const art = useMemo(dojoScene, []), master = useMemo(teacher, []), kid = useMemo(() => hero({ belt }), [belt]);
+function Room({ look, say, onBack, children }) {
+  const art = useMemo(dojoScene, []), master = useMemo(teacher, []), kid = useMemo(() => hero(look), [look]);
   return (
     <Stage art={art}>
       <Art svg={master} style={{ left: 60, top: 322, width: 320 }} />
@@ -17,10 +17,10 @@ function Room({ belt, say, onBack, children }) {
   );
 }
 
-export function Review({ word, belt, speak, onAnswer, onBack }) {
+export function Review({ word, look, speak, onAnswer, onBack }) {
   const state = useQuestion(word, null, (right) => onAnswer(word, right));
   const say = state.right === null ? ["还 hái|记 jì|得 de|吗 ma|？", "Do you remember?"] : state.right ? ["很 hěn|好 hǎo|！", "Very good!"] : ["再 zài|看 kàn|看 kan|。", "Look once more."];
-  return <Room belt={belt} say={say} onBack={onBack}><QuestionScroll state={state} speak={speak} style={{ left: 410, top: 34, width: 480 }} /></Room>;
+  return <Room look={look} say={say} onBack={onBack}><QuestionScroll state={state} speak={speak} style={{ left: 410, top: 34, width: 480 }} /></Room>;
 }
 
 export const WordScroll = ({ word, speak, children, style }) => (
@@ -34,20 +34,21 @@ export const WordScroll = ({ word, speak, children, style }) => (
   </Scroll>
 );
 
-export const NewWord = ({ word, index, total, belt, speak, onDone, onBack }) => (
-  <Room belt={belt} say={["看 kàn|！", "Look! A new word."]} onBack={onBack}>
+export const NewWord = ({ word, index, total, look, speak, onDone, onBack }) => (
+  <Room look={look} say={["看 kàn|！", "Look! A new word."]} onBack={onBack}>
     <WordScroll word={word} speak={speak} style={{ left: 395, top: 118, width: 490 }}><Dots done={index} total={total} /></WordScroll>
     <button className="btn big" style={{ left: 530, top: 682 }} onClick={onDone}><Zh t="我 wǒ|会 huì|了 le" /><b>Got it!</b></button>
   </Room>
 );
 
-export const GameRoom = ({ belt, children }) => <Room belt={belt} say={["加 jiā|油 yóu|！", "You can do it!"]}><div className="panel">{children}</div></Room>;
+export const GameRoom = ({ look, children }) => <Room look={look} say={["加 jiā|油 yóu|！", "You can do it!"]}><div className="panel">{children}</div></Room>;
 
-export const Summary = ({ belt, chi, streak, learned, reviewed, onHome }) => (
-  <Room belt={belt} say={["下 xià|课 kè|了 le|！", "Class is over!"]}>
+export const Summary = ({ look, chi, full, streak, learned, reviewed, onHome }) => (
+  <Room look={look} say={["下 xià|课 kè|了 le|！", "Class is over!"]}>
     <Scroll className="result" style={{ left: 395, top: 150, width: 490 }}>
       <Zh t="太 tài|棒 bàng|了 le|！" /><b>{learned} new · {reviewed} reviewed</b>
       <div className="earned"><Coin /> +{chi} Chi</div>
+      {full && <b>That is all the Chi for today!</b>}
       <div className="earned"><Flame /> {streak} day{streak === 1 ? "" : "s"}</div>
       <button className="btn" onClick={onHome}><Zh t="去 qù|打 dǎ|妖 yāo|怪 guài" /><b>Go fight monsters</b></button>
     </Scroll>

@@ -6,16 +6,17 @@ import { WORDS } from "../words.js";
 import { Zh, Stage, Scroll, Life, Dots, Back, Coin } from "./ui.jsx";
 import { Duel, useQuestion } from "./Question.jsx";
 
-const HP = 3, MONSTER_CHI = 10;
-const fullHP = () => [HP, HP, HP];
+const FOE_HP = 3, MONSTER_CHI = 10;
+const fullHP = () => [FOE_HP, FOE_HP, FOE_HP];
 
-function Fight({ word, heroHp, foeHp, foe, belt, speak, onHit, onDone }) {
+function Fight({ word, heroHp, foeHp, foe, heroMax, look, speak, onHit, onDone }) {
   const state = useQuestion(word, onHit, onDone);
-  return <Duel state={state} speak={speak} belt={belt} heroHp={heroHp} foe={foe} foeHp={foeHp} foeMax={HP} />;
+  return <Duel state={state} speak={speak} look={look} heroHp={heroHp} heroMax={heroMax} foe={foe} foeHp={foeHp} foeMax={FOE_HP} />;
 }
 
-export default function Adventure({ area, progress, belt, speak, onEarn, onExit }) {
-  const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0);
+export default function Adventure({ area, progress, look, speak, chiLeft, onEarn, onExit }) {
+  const HP = look.armour === "none" ? 3 : 4; // armour gives one extra heart
+  const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft), answers = useRef([]);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
   const foes = useMemo(() => FOES[area.type].map((draw) => draw()), []);
   const [ready, setReady] = useState(false);
@@ -26,13 +27,13 @@ export default function Adventure({ area, progress, belt, speak, onEarn, onExit 
   const [fight, setFight] = useState(null); // { monster, word }
   const [end, setEnd] = useState(null); // "win" | "lose"
 
-  const earn = (n) => { earned.current += n; setChi((c) => c + n); };
-  // bank what has been earned since the last save
-  const bank = () => { if (earned.current) onEarn(earned.current); earned.current = 0; };
+  const earn = (most) => { const n = Math.min(most, left.current); left.current -= n; earned.current += n; setChi((c) => c + n); };
+  // save the Chi and answers since the last time
+  const bank = () => { if (earned.current || answers.current.length) onEarn(earned.current, answers.current); earned.current = 0; answers.current = []; };
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { belt, type: area.type, onCoin: () => earn(1) })
+    createWorld(holder.current, { look, type: area.type, onCoin: () => earn(1) })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
@@ -49,13 +50,14 @@ export default function Adventure({ area, progress, belt, speak, onEarn, onExit 
     setFight({ monster, word: nextWord() });
   }
   function hit(right) {
+    answers.current.push([fight.word.id, right]);
     if (right) setMonsterHp((all) => all.map((v, i) => (i === fight.monster ? v - 1 : v)));
     else setHp((v) => v - 1);
   }
   // returns the next character to ask, or nothing when this fight is over
   function next() {
     if (hp === 0) { setFight(null); setEnd("lose"); return bank(); }
-    if (monsterHp[fight.monster] > 0) return nextWord();
+    if (monsterHp[fight.monster] > 0) { const word = nextWord(); setFight({ ...fight, word }); return word; }
     setFight(null);
     world.current.defeat(fight.monster);
     earn(MONSTER_CHI);
@@ -95,7 +97,7 @@ export default function Adventure({ area, progress, belt, speak, onEarn, onExit 
         </>
       )}
 
-      {fight && <Fight word={fight.word} heroHp={hp} foeHp={monsterHp[fight.monster]} foe={foes[fight.monster]} belt={belt} speak={speak} onHit={hit} onDone={() => nextRef.current()} />}
+      {fight && <Fight word={fight.word} heroHp={hp} heroMax={HP} foeHp={monsterHp[fight.monster]} foe={foes[fight.monster]} look={look} speak={speak} onHit={hit} onDone={() => nextRef.current()} />}
 
       {end && (
         <Stage tint>
@@ -103,6 +105,7 @@ export default function Adventure({ area, progress, belt, speak, onEarn, onExit 
             <Zh t={end === "win" ? "太 tài|棒 bàng|了 le|！" : "再 zài|来 lái|！"} />
             <b>{end === "win" ? "You chased them all away!" : "Good try! Rest, then go again."}</b>
             <div className="earned"><Coin /> +{chi} Chi</div>
+            {left.current === 0 && <b>That is all the Chi for today!</b>}
             <div className="row">
               <button className="btn" onClick={restart}><Zh t="再 zài|玩 wán" /><b>Play again</b></button>
               <button className="btn jade" onClick={exit}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>

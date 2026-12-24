@@ -19,12 +19,15 @@ const loadImage = (svg, w, h) => new Promise((resolve, reject) => {
 });
 const layer = (svg, [w, h]) => loadImage(svg, Math.round(w * RES), Math.round(h * RES));
 
-export async function createWorld(parent, { belt, type, onCoin }) {
+// extra space around the hero so a long weapon is not cut off
+const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 500 320"');
+
+export async function createWorld(parent, { look, type, onCoin }) {
   const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", "m0", "m1", "m2", ...HERO_POSES];
   const images = await Promise.all([
     layer(farLayer(), FAR_SIZE), layer(nearLayer(type), NEAR_SIZE), layer(groundTile(), GROUND_SIZE), loadImage(coinArt(), 88, 88),
     loadImage(ledgeArt(230), 460, 168), loadImage(ledgeArt(330), 660, 168),
-    ...FOES[type].map((art) => loadImage(art(), 480, 600)), ...HERO_POSES.map((pose) => loadImage(hero({ belt, pose }), 480, 600)),
+    ...FOES[type].map((art) => loadImage(art(), 480, 600)), ...HERO_POSES.map((pose) => loadImage(roomy(hero({ ...look, pose })), 1000, 640)),
   ]);
   let player, coins, targetX = null, held = null, paused = false, attackUntil = 0, monsters = [], ready;
   const whenReady = new Promise((r) => (ready = r));
@@ -54,8 +57,8 @@ export async function createWorld(parent, { belt, type, onCoin }) {
       return m;
     });
 
-    player = scene.physics.add.sprite(200, GROUND - 100, "idle").setOrigin(0.5, 0.953).setDisplaySize(176, 220);
-    player.body.setSize(180, 440).setOffset(150, 132);
+    player = scene.physics.add.sprite(200, GROUND - 100, "idle").setOrigin(0.5, 0.956).setDisplaySize(367, 235).setFlipX(true); // faces the way he will walk
+    player.body.setSize(180, 440).setOffset(410, 172);
     player.setCollideWorldBounds(true);
     scene.physics.add.collider(player, solid);
 
@@ -110,7 +113,7 @@ export async function createWorld(parent, { belt, type, onCoin }) {
     },
     reset() {
       targetX = held = null;
-      player.setPosition(200, GROUND - 100).setVelocity(0, 0);
+      player.setPosition(200, GROUND - 100).setVelocity(0, 0).setFlipX(true);
       monsters.forEach((m) => m.setVisible(true).setAlpha(1).setAngle(0));
     },
     destroy() { game.destroy(true); },

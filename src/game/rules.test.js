@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP } from "./rules.js";
+import { WORDS } from "../words.js";
+import { OUTFITS, HAIRS, HEADBANDS, CAPES, ARMOURS, WEAPONS } from "../art/chars.js";
+
+const mastered = (n, extra) => ({ ...defaultProgress(), words: Object.fromEntries(WORDS.slice(0, n).map((w) => [w.id, { level: 4, dueDate: "2030-01-01" }])), ...extra });
+
+test("belts follow mastered characters and are never taken away", () => {
+  assert.equal(beltOf(mastered(4)).name, "White");
+  assert.equal(beltOf(mastered(5)).name, "Yellow");
+  assert.equal(beltOf(mastered(180)).name, "Brown");
+  assert.equal(beltOf(mastered(WORDS.length)).name, "Black");
+  const slipped = beltOf(mastered(40, { belt: 4 }));
+  assert.equal(slipped.name, "Orange");
+  assert.equal(slipped.toNext, 0);
+});
+
+test("buying needs the Chi and the belt, and charges once", () => {
+  assert.equal(owns(buy(mastered(15, { totalStars: 1999 }), "weapon", "sword"), "weapon", "sword"), false);
+  assert.equal(owns(buy(mastered(5, { totalStars: 9000 }), "weapon", "sword"), "weapon", "sword"), false);
+  const bought = buy(mastered(15, { totalStars: 2400 }), "weapon", "sword");
+  assert.equal(bought.totalStars, 400);
+  assert.equal(bought.equipped.weapon, "sword");
+  assert.equal(buy({ ...bought, totalStars: 5000 }, "weapon", "sword").totalStars, 5000);
+  assert.equal(wear(mastered(0), "weapon", "sword").equipped.weapon, "none");
+});
+
+test("Chi stops at 200 a day and starts again the next", () => {
+  let { progress, paid } = payChi(defaultProgress(), "2026-12-24", 150);
+  assert.equal(paid, 150);
+  ({ progress, paid } = payChi(progress, "2026-12-24", 150));
+  assert.equal(paid, 50);
+  assert.equal(progress.totalStars, 200);
+  assert.equal(chiLeft(progress, "2026-12-24"), 0);
+  assert.equal(chiLeft(progress, "2026-12-25"), 200);
+});
+
+test("an old save keeps everything, with the blue robe refunded once", () => {
+  const old = { words: { w1: { level: 5, dueDate: "2026-12-20" } }, totalStars: 100, streak: 3, unlocked: { outfit: ["red", "blue"], weapon: ["none", "fan"] }, equipped: { skin: "tan", outfit: "red", weapon: "fan" } };
+  const p = loadSave(old);
+  assert.equal(p.totalStars, 130);
+  assert.deepEqual([p.streak, p.belt, p.equipped.outfit, p.equipped.weapon, p.equipped.armour], [3, null, "blue", "fan", "none"]);
+  assert.ok(owns(p, "outfit", "red") && owns(p, "weapon", "fan"));
+  assert.deepEqual(loadSave(JSON.parse(JSON.stringify(p))), p);
+  assert.equal(old.equipped.outfit, "red");
+});
+
+test("due reviews respect the chosen lessons, oldest first", () => {
+  const p = { ...defaultProgress(), words: { w1: { level: 1, dueDate: "2026-12-24" }, w2: { level: 1, dueDate: "2026-12-20" }, w3: { level: 1, dueDate: "2026-12-25" } } };
+  assert.deepEqual(dueWords(p, "2026-12-24").map((w) => w.id), ["w2", "w1"]);
+  assert.equal(dueWords({ ...p, enabledUnits: ["Lesson 19"] }, "2026-12-24").length, 0);
+});
+
+test("tricky characters use the latest answers", () => {
+  let p = logAnswers(defaultProgress(), [["w1", false], ["w1", false], ["w1", true], ["w2", false]]);
+  assert.deepEqual(trickyWords(p).map((t) => [t.word.id, t.missed, t.asked]), [["w1", 2, 3]]);
+  p = logAnswers(p, Array(8).fill(["w1", true]));
+  assert.equal(trickyWords(p).length, 0);
+});
+
+test("every item for sale has art, and locks name a real belt", () => {
+  const art = { outfit: OUTFITS, hair: HAIRS, headband: HEADBANDS, cape: CAPES, armour: ARMOURS, weapon: WEAPONS };
+  for (const { slot, items } of SHOP) for (const i of items) assert.ok(i.id === "none" || art[slot][i.id], slot + i.id);
+  assert.deepEqual(openedBy(3, 4).map((i) => i.id), ["iron", "spear"]);
+  assert.equal(BELTS.at(-1).at, WORDS.length);
+});

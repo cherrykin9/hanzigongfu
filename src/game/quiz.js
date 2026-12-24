@@ -11,7 +11,7 @@ const keys = (text) => (text.toLowerCase().match(/[a-z]{3,}/g) || []).filter((w)
 const clashes = (a, b) => a === b || keys(a).some((k) => keys(b).includes(k));
 
 // "story (in 故事)" would print the character being asked: drop the Chinese, keep the English hint.
-const plain = (meaning) => meaning.replace(/(,? ?as |,? ?)?\bin [\u4e00-\u9fff]+(, )?/g, "").replace(/ ?\( ?\)/, "").replace(/^\((.*)\)$/, "$1");
+export const plain = (meaning) => meaning.replace(/(,? ?as |,? ?)?\bin [\u4e00-\u9fff]+(, )?/g, "").replace(/ ?\( ?\)/, "").replace(/^\((.*)\)$/, "$1");
 
 // Three choices with exactly one right answer.
 export function makeQuestion(word, allWords, mode = Math.random() < 0.5 ? "meaning" : "pinyin") {
