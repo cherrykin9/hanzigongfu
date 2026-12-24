@@ -70,7 +70,7 @@ export function buy(progress, slot, id) {
 export const openedBy = (from, to) => SHOP.flatMap((s) => s.items.filter((i) => i.belt > from && i.belt <= to).map((i) => ({ ...i, slot: s.slot })));
 
 // --- Chi: class and adventures share a daily limit, boss rewards are on top
-export const DAILY_CHI = 200;
+export const DAILY_CHI = 500;
 export const chiLeft = (progress, today) => DAILY_CHI - (progress.chiDay?.date === today ? progress.chiDay.earned : 0);
 export function payChi(progress, today, amount) {
   const left = chiLeft(progress, today), paid = Math.max(0, Math.min(amount, left));

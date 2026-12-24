@@ -29,14 +29,14 @@ test("buying needs the Chi and the belt, and charges once", () => {
   assert.equal(wear(mastered(0), "weapon", "sword").equipped.weapon, "none");
 });
 
-test("Chi stops at 200 a day and starts again the next", () => {
-  let { progress, paid } = payChi(defaultProgress(), "2026-12-24", 150);
-  assert.equal(paid, 150);
+test("Chi stops at 500 a day and starts again the next", () => {
+  let { progress, paid } = payChi(defaultProgress(), "2026-12-24", 450);
+  assert.equal(paid, 450);
   ({ progress, paid } = payChi(progress, "2026-12-24", 150));
   assert.equal(paid, 50);
-  assert.equal(progress.totalStars, 200);
+  assert.equal(progress.totalStars, 500);
   assert.equal(chiLeft(progress, "2026-12-24"), 0);
-  assert.equal(chiLeft(progress, "2026-12-25"), 200);
+  assert.equal(chiLeft(progress, "2026-12-25"), 500);
 });
 
 test("an old save keeps everything, with the blue robe refunded once", () => {
