@@ -113,7 +113,7 @@ separate account) — Blob is the current first-party, zero-account option.
 
 ## Where things stand
 
-- Deployed to GitHub, Vercel project set up, Blob storage connected as of the
+- Deployed to GitHub, Vercel project set up, Blob storage connected (a private store) as of the
   last session — but not yet confirmed working end-to-end on a real device
   (sandboxed testing can only confirm code correctness, not live
   cross-device sync — that needs a real test on the person's tablet + phone).

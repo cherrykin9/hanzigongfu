@@ -1,8 +1,8 @@
 // Stores one JSON file per Family Code in Vercel Blob. Needs a Blob store connected to the project
-// (see README), which provides BLOB_READ_WRITE_TOKEN.
+// (see README) with private access: his files open only through this function.
 // A save names the version (etag) it was based on. If another device saved since, the answer is 409 with the
 // newer copy, and the app combines the two (src/save.js). Nothing is overwritten unseen.
-import { put, head, BlobNotFoundError, BlobPreconditionFailedError } from "@vercel/blob";
+import { put, head, get, BlobNotFoundError, BlobPreconditionFailedError } from "@vercel/blob";
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 const pathOf = (code) => `progress/${encodeURIComponent(code)}.json`;
@@ -14,10 +14,10 @@ async function read(code) {
     if (e instanceof BlobNotFoundError) return { data: null, etag: null };
     throw e;
   }
-  // Vercel's cache can hold the old file for a minute after a save; a new address per version gets past it
-  const file = await fetch(`${meta.url}?v=${encodeURIComponent(meta.etag)}`);
-  if (!file.ok) throw new Error(`stored file unreadable: ${file.status}`);
-  return { data: await file.json(), etag: meta.etag };
+  // Vercel's cache can hold the old file for a minute after a save
+  const file = await get(meta.url, { access: "private", useCache: false });
+  if (!file) throw new Error("stored file unreadable");
+  return { data: await new Response(file.stream).json(), etag: meta.etag };
 }
 
 async function handle(request) {
@@ -33,7 +33,7 @@ async function handle(request) {
   if (etag === undefined) return json({ error: "reload the app" }, 409);
   try {
     const saved = await put(pathOf(code), JSON.stringify(data), {
-      access: "public", contentType: "application/json", addRandomSuffix: false, cacheControlMaxAge: 60,
+      access: "private", contentType: "application/json", addRandomSuffix: false, cacheControlMaxAge: 60,
       ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }),
     });
     return json({ etag: saved.etag });

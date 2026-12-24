@@ -19,7 +19,7 @@ Create a new repo on [github.com/new](https://github.com/new), then follow its i
 
 1. Go to [vercel.com/new](https://vercel.com/new) and import the GitHub repo you just created.
 2. Vercel auto-detects this as a Vite project — no config needed. Click **Deploy**.
-3. Once deployed, open the project in the Vercel dashboard → **Storage** tab → **Create Database** → choose **Blob**. Connect it to this project (one click; it's the default option).
+3. Once deployed, open the project in the Vercel dashboard → **Storage** tab → **Create Database** → choose **Blob** with **Private** access. Connect it to this project for both Production and Preview, then redeploy.
 
 That's it — no keys to copy anywhere. Every future push to GitHub auto-deploys.
 
