@@ -8,7 +8,7 @@ const html = `<meta charset="utf-8"><style>
 body{margin:0;padding:28px;width:1144px;font-family:ui-rounded,system-ui,sans-serif;color:#3A2430;background:radial-gradient(circle at 20% 0,#FFF3C4,#F9E39A 35%,#8FCFC6 100%)}
 h1{margin:0;font-size:32px}h2{margin:22px 0 10px;font-size:20px}div{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 figure{margin:0;background:#FFFBF0;border:3px solid #3A2430;border-radius:22px;padding:10px;text-align:center}svg{width:100%;height:270px}b,span{display:block}span{font-size:13px;opacity:.7}
-</style><h1>汉字功夫 · character designs v1</h1>` +
+</style><h1>汉字功夫 · character designs v2</h1>` +
   row("A. Hero and gear", [
     card(A.hero({ weapon: "none", belt: "#FFD23F" }), "A1 Starter", "yellow belt"),
     card(A.hero({ weapon: "staff", belt: "#7ED957" }), "A2 With staff", "bright green belt"),
