@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createWorld, FOES } from "./world.js";
+import { createWorld, foesIn } from "./world.js";
 import { shuffle, wordPool } from "./quiz.js";
 import { wordsIn } from "./areas.js";
 import { WORDS } from "../words.js";
-import { Zh, Stage, Scroll, Life, Dots, Back, Coin } from "./ui.jsx";
+import { Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger } from "./ui.jsx";
+import Loading from "./Loading.jsx";
 import { Duel, useQuestion } from "./Question.jsx";
 
+// First adventure: one hint at a time, each gone for good once he has done it. The world is 820 units high, so vh follows it.
+const HINTS = [
+  ["walk", "点 diǎn|这 zhè|里 lǐ|！", "Tap the ground to walk", { left: "65vh", bottom: "3vh" }],
+  ["jump", "点 diǎn|高 gāo|一 yì|点 diǎn|！", "Tap up high to jump", { left: "50vw", top: "24vh", transform: "translateX(-50%)" }],
+  ["attack", "去 qù|打 dǎ|妖 yāo|怪 guài|！", "Walk up to a monster, then tap Attack", { right: 20, bottom: "calc(196px + env(safe-area-inset-bottom))" }],
+];
 const FOE_HP = 3, MONSTER_CHI = 10;
 const fullHP = () => [FOE_HP, FOE_HP, FOE_HP];
 
@@ -14,13 +21,25 @@ function Fight({ word, heroHp, foeHp, foe, heroMax, look, speak, onHit, onDone }
   return <Duel state={state} speak={speak} look={look} heroHp={heroHp} heroMax={heroMax} foe={foe} foeHp={foeHp} foeMax={FOE_HP} />;
 }
 
-export default function Adventure({ area, progress, look, speak, chiLeft, onEarn, onExit }) {
+const OFF = ["出 chū|发 fā|！", "Off we go…"];
+
+export default function Adventure({ area, progress, look, speak, chiLeft, onEarn, onHints, onExit }) {
   const HP = look.armour === "none" ? 3 : 4; // armour gives one extra heart
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft), answers = useRef([]);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
-  const foes = useMemo(() => FOES[area.type].map((draw) => draw()), []);
+  const foes = useMemo(() => foesIn(area), []);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const did = useRef(progress.hints || []);
+  const [hints, setHints] = useState(did.current);
+  const saveHints = useRef(onHints);
+  saveHints.current = onHints; // the world keeps the first render's callbacks
+  function onDid(what) {
+    if (did.current.includes(what)) return;
+    did.current = [...did.current, what];
+    setHints(did.current);
+    saveHints.current(did.current);
+  }
   const [chi, setChi] = useState(0);
   const [hp, setHp] = useState(HP);
   const [monsterHp, setMonsterHp] = useState(fullHP);
@@ -33,7 +52,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, onCoin: () => earn(1), onAttack: attack })
+    createWorld(holder.current, { look, type: area.type, foes, onCoin: () => earn(1), onAttack: attack, onDid })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
@@ -47,6 +66,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
     const monster = world.current.attack();
     if (monster === null) return;
     world.current.setPaused(true);
+    onDid("attack");
     setFight({ monster, word: nextWord() });
   }
   function hit(right) {
@@ -73,12 +93,13 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
     world.current.setPaused(false);
   }
   const exit = () => { bank(); onExit(); };
+  const hint = HINTS.find(([what]) => !hints.includes(what));
   const beaten = monsterHp.filter((v) => v === 0).length;
 
   return (
     <div className="hz explore">
       <div ref={holder} className="world" />
-      {!ready && <p className="loading">{failed ? "The adventure could not load. Go back and try again." : <><Zh t="出 chū|发 fā|！" /><b>Off we go…</b></>}</p>}
+      {failed ? <p className="loading">The adventure could not load. Go back and try again.</p> : !ready && <Loading look={look} say={OFF} />}
       {(failed || !ready) && <Back onClick={exit} style={{ left: 20, top: 20 }} />}
 
       {ready && !fight && !end && (
@@ -93,6 +114,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
             </div>
           </div>
           <button className="act red" onClick={(e) => { if (e.detail) e.currentTarget.blur(); attack(); }}><Zh t="打 dǎ" /><b>Attack</b></button>
+          {hint && <div key={hint[0]} className={"hint " + hint[0]} role="status" style={hint[3]}><div className="pill"><Zh t={hint[1]} /><b>{hint[2]}</b></div><Finger /></div>}
         </>
       )}
 

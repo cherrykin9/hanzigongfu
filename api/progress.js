@@ -1,49 +1,50 @@
-// A small serverless function that stores/retrieves one JSON blob per
-// Family Code, using Vercel Blob storage. Requires a Blob store connected
-// to the project in the Vercel dashboard (one click - see README), which
-// auto-injects the BLOB_READ_WRITE_TOKEN this relies on.
-import { put, list } from "@vercel/blob";
+// Stores one JSON file per Family Code in Vercel Blob. Needs a Blob store connected to the project
+// (see README) with private access: his files open only through this function.
+// A save names the version (etag) it was based on. If another device saved since, the answer is 409 with the
+// newer copy, and the app combines the two (src/save.js). Nothing is overwritten unseen.
+import { put, head, get, BlobNotFoundError, BlobPreconditionFailedError } from "@vercel/blob";
 
-export default async function handler(request) {
-  const url = new URL(request.url);
+const json = (body, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+const pathOf = (code) => `progress/${encodeURIComponent(code)}.json`;
+const validCode = (code) => typeof code === "string" && code.length >= 4 && code.length <= 64;
 
+async function read(code) {
+  let meta;
+  try { meta = await head(pathOf(code)); } catch (e) {
+    if (e instanceof BlobNotFoundError) return { data: null, etag: null };
+    throw e;
+  }
+  // Vercel's cache can hold the old file for a minute after a save
+  const file = await get(meta.url, { access: "private", useCache: false });
+  if (!file) throw new Error("stored file unreadable");
+  return { data: await new Response(file.stream).json(), etag: meta.etag };
+}
+
+async function handle(request) {
+  if (request.method === "GET") {
+    const code = new URL(request.url).searchParams.get("code");
+    return validCode(code) ? json(await read(code)) : json({ error: "missing code" }, 400);
+  }
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+
+  const { code, data, etag } = (await request.json().catch(() => null)) || {};
+  if (!validCode(code) || !data?.words) return json({ error: "missing code or progress" }, 400);
+  // apps still open from before versions existed send no etag: they must not overwrite anything
+  if (etag === undefined) return json({ error: "reload the app" }, 409);
   try {
-    if (request.method === "GET") {
-      const code = url.searchParams.get("code");
-      if (!code) {
-        return Response.json({ error: "missing code" }, { status: 400 });
-      }
-      const { blobs } = await list({ prefix: `progress/${code}.json` });
-      if (!blobs.length) {
-        return Response.json({ data: null }, { status: 200 });
-      }
-      const fileRes = await fetch(blobs[0].url);
-      const data = await fileRes.json();
-      return Response.json({ data }, { status: 200 });
-    }
-
-    if (request.method === "POST") {
-      let body;
-      try {
-        body = await request.json();
-      } catch (e) {
-        return Response.json({ error: "invalid json" }, { status: 400 });
-      }
-      const { code, data } = body || {};
-      if (!code) {
-        return Response.json({ error: "missing code" }, { status: 400 });
-      }
-      await put(`progress/${code}.json`, JSON.stringify(data), {
-        access: "public",
-        contentType: "application/json",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-      });
-      return Response.json({ ok: true }, { status: 200 });
-    }
-
-    return new Response("Method not allowed", { status: 405 });
+    const saved = await put(pathOf(code), JSON.stringify(data), {
+      access: "private", contentType: "application/json", addRandomSuffix: false, cacheControlMaxAge: 60,
+      ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }),
+    });
+    return json({ etag: saved.etag });
   } catch (e) {
-    return Response.json({ error: String(e && e.message ? e.message : e) }, { status: 500 });
+    const now = await read(code);
+    if (e instanceof BlobPreconditionFailedError || now.etag !== etag) return json(now, 409);
+    throw e;
   }
 }
+
+// Vercel needs this exact shape: a plain default function gets Node's (req, res) instead and crashes
+export default {
+  fetch: (request) => handle(request).catch((e) => { console.error(e); return json({ error: String(e?.message || e) }, 500); }),
+};

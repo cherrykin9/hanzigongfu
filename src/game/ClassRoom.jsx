@@ -44,10 +44,10 @@ export const NewWord = ({ word, index, total, look, speak, onDone, onBack }) => 
 
 export const GameRoom = ({ look, children }) => <Room look={look} say={["加 jiā|油 yóu|！", "You can do it!"]}><div className="panel">{children}</div></Room>;
 
-export const Summary = ({ look, chi, full, streak, learned, reviewed, onHome }) => (
+export const Summary = ({ look, chi, full, streak, learned, reviewed, written, onHome }) => (
   <Room look={look} say={["下 xià|课 kè|了 le|！", "Class is over!"]}>
     <Scroll className="result" style={{ left: 395, top: 150, width: 490 }}>
-      <Zh t="太 tài|棒 bàng|了 le|！" /><b>{learned} new · {reviewed} reviewed</b>
+      <Zh t="太 tài|棒 bàng|了 le|！" /><b>{learned} new · {reviewed} reviewed{written > 0 && ` · ${written} written`}</b>
       <div className="earned"><Coin /> +{chi} Chi</div>
       {full && <b>That is all the Chi for today!</b>}
       <div className="earned"><Flame /> {streak} day{streak === 1 ? "" : "s"}</div>

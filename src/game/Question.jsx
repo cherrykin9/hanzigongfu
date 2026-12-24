@@ -6,6 +6,18 @@ import { WORDS, sayOf } from "../words.js";
 
 const RIGHT_MS = 1000, WRONG_MS = 2400; // longer after a miss so the right answer can be read
 
+// Number keys answer on a computer.
+export function useNumberKeys(choices, choose) {
+  useEffect(() => {
+    const onKey = (e) => {
+      const choice = choices[e.key - 1];
+      if (choice && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) choose(choice);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+}
+
 // One question from first look to moving on. onPick fires at once (for hits), onNext after the pause and returns the next word.
 // mode picks the kind of question; without it, meaning or reading at random.
 export function useQuestion(word, onPick, onNext, mode) {
@@ -23,33 +35,27 @@ export function useQuestion(word, onPick, onNext, mode) {
       if (next) { setQ(next.mode ? makeQuestion(next.word, WORDS, next.mode) : makeQuestion(next, WORDS)); setPicked(null); }
     }, right ? RIGHT_MS : WRONG_MS);
   }
-  // number keys answer on a computer
-  useEffect(() => {
-    const onKey = (e) => {
-      const choice = q.choices[e.key - 1];
-      if (choice && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) choose(choice);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  useNumberKeys(q.choices, choose);
   return { q, picked, right: picked === null ? null : picked === q.answer, choose, change: (newMode) => setQ(makeQuestion(q.word, WORDS, newMode)) };
 }
 
-export function QuestionScroll({ state: { q, picked, choose, change }, speak, style }) {
+export function QuestionScroll({ state: { q, picked, choose, change }, speak, style, box: Box = Scroll, top }) {
   const done = picked !== null;
   const mark = (c) => (done && c === q.answer ? " good" : done && c === picked ? " bad" : "");
   if (q.mode === "sound") return (
-    <Scroll className="ask" style={style}>
+    <Box className="ask" style={style}>
+      {top}
       <Zh t="听 tīng|一 yì|听 tīng" /><b>Which one did you hear?</b>
       <button className="btn jade ear" onClick={() => speak(sayOf(q.word))}><Speaker /><b>Hear it again</b></button>
       <div className="tiles3">
         {q.choices.map((c, i) => <button key={c} aria-keyshortcuts={i + 1} className={"tile3" + mark(c)} onClick={() => choose(c)}><Grid hanzi={c} size={108} /></button>)}
       </div>
       <button className="mute" disabled={done} onClick={() => change("pinyin")}>No sound? Read it instead</button>
-    </Scroll>
+    </Box>
   );
   return (
-    <Scroll className="ask" style={style}>
+    <Box className="ask" style={style}>
+      {top}
       <Zh t={q.mode === "meaning" ? "这 zhè|是 shì|什 shén|么 me|？" : "怎 zěn|么 me|读 dú|？"} />
       <b>{q.mode === "meaning" ? "What does it mean?" : "How do you read it?"}</b>
       <Grid hanzi={q.word.hanzi} size={204} />
@@ -62,7 +68,7 @@ export function QuestionScroll({ state: { q, picked, choose, change }, speak, st
           </button>
         ))}
       </div>
-    </Scroll>
+    </Box>
   );
 }
 

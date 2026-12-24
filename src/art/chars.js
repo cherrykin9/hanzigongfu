@@ -192,3 +192,68 @@ export function necromancer() {
     shape("M76 158 Q120 188 164 158 L172 176 Q120 212 68 176 Z", "#6A4596", line("M80 170 Q120 198 160 170", lit, 2.6)) + oval(120, 190, 10, 10, glow) + ell(117, 187, 3, 3, "#fff"), 74
   );
 }
+
+// --- monsters for the P2 places
+export function lanternGhost() {
+  const red = "#E2503A", skin = "#FFE3A0";
+  const ribs = [[-34], [-12], [12], [34]].map(([x]) => line(`M${120 + x * 0.6} 60 Q${120 + x * 2.6} 132 ${120 + x * 0.6} 204`, "#9E2A22", 2.6, 0.6)).join("");
+  return wrap(
+    ell(120, 134, 112, 104, "#FFD977", 0.3) + line("M120 8 V34", INK, 4) + path("M96 12 Q120 -4 144 12", "none", INK, 5) +
+    // paper tails instead of legs
+    shape("M84 214 C74 240 88 252 78 276 C92 272 98 262 100 250 C106 262 104 274 112 282 C124 270 122 256 126 246 C134 258 142 266 158 268 C146 250 162 238 156 214 Z", "#F6B24A", line("M100 220 Q96 240 100 250 M126 220 Q130 236 126 246", "#B9762A", 2.6, 0.7)) +
+    both(shape("M52 146 C30 146 14 158 8 176 C16 178 22 176 26 172 C26 180 30 184 36 184 C40 176 48 172 60 172 Z", "#F6B24A", flat("M10 172 Q34 168 60 164 V186 H10 Z", "#B9762A", 0.25))) +
+    shape("M34 132 C34 84 70 52 120 52 C170 52 206 84 206 132 C206 180 170 212 120 212 C70 212 34 180 34 132 Z", red, ribs + flat("M168 40 C188 110 170 180 128 214 L214 214 V60 Z", SH, 0.16) + ell(82, 84, 26, 13, "#fff", 0.28)) +
+    shape("M70 126 C70 98 92 86 120 86 C148 86 170 98 170 126 C170 154 148 168 120 168 C92 168 70 154 70 126 Z", skin, ell(120, 124, 34, 26, "#FFF6D2", 0.8), 2.6) +
+    path("M80 34 H160 V56 H80 Z", GOLD) + path("M80 206 H160 V226 H80 Z", GOLD) + line("M92 45 H148 M92 216 H148", "#A8741F", 2.6) +
+    eyes("#C8402F") + brow(-4) + cheeks() + path("M102 138 Q120 146 138 138 Q136 160 120 160 Q104 160 102 138 Z", "#8E2B2B") + path("M112 154 C112 150 128 150 128 154 V170 Q120 178 112 170 Z", "#F08A7C", INK, 2.4) + fangs, 46
+  );
+}
+
+export function foxSpirit() {
+  const fur = "#F39A4B", deep = "#C8622A", pale = "#FFF3DC", robeC = "#8A4FA3";
+  const tail = (a, s) => `<g transform="rotate(${a} 120 236) scale(1)">${shape("M112 238 C60 232 22 196 26 142 C28 120 40 104 54 96 C50 122 62 142 80 158 C102 178 118 204 128 236 Z", fur, flat("M20 90 H70 C52 116 58 136 66 148 C48 152 34 146 22 136 Z", pale) + line("M54 160 C66 190 90 214 116 230", deep, 3, 0.6), s)}</g>`;
+  return wrap(
+    both(tail(-14, 3) + tail(14, 3)) + tail(44, 3) +
+    legs("#5E3672", "#3B2A3E", GOLD) + robe(ROBE, robeC, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4) + swirl(92, 224, 0.7, "#C79ADB") + swirl(150, 224, 0.7, "#C79ADB")) + collar(GOLD, pale) + sash("#F2C14E") + both(arm(robeC, GOLD, fur)) +
+    both(shape("M70 86 C52 60 46 30 54 6 C80 18 100 36 108 58 Z", fur, flat("M72 76 C62 56 58 38 61 22 C78 32 90 44 98 60 Z", "#8E2B33", 0.5) + flat("M44 0 H70 L62 26 L48 26 Z", INK, 0.75))) +
+    face(fur, deep) + shape("M72 116 C82 112 100 122 112 128 Q120 122 128 128 C140 122 158 112 168 116 C164 142 144 156 120 156 C96 156 76 142 72 116 Z", pale, "", 0.01, pale) +
+    eyes("#3E9A6A") + line("M88 110 Q80 106 76 100 M152 110 Q160 106 164 100", INK, 3.4) + cheeks() + brow(4, deep) + path("M113 131 Q120 127 127 131 Q124 138 120 138 Q116 138 113 131 Z", INK) + line("M120 138 V142 M108 141 Q114 149 120 142 Q126 149 132 141") +
+    path("M120 62 C114 70 114 78 120 84 C126 78 126 70 120 62 Z", RED, INK, 2.2) + line("M62 128 L46 124 M62 136 L46 138 M178 128 L194 124 M178 136 L194 138", INK, 2.2, 0.6)
+  );
+}
+
+// curly mane shared by the two lions
+const curls = (list, c, hl) => list.map(([x, y, r]) => oval(x, y, r, r, c) + line(`M${x - r * 0.45} ${y + r * 0.2} C${x - r * 0.5} ${y - r * 0.6} ${x + r * 0.5} ${y - r * 0.6} ${x + r * 0.4} ${y + r * 0.1} C${x + r * 0.3} ${y + r * 0.5} ${x - r * 0.1} ${y + r * 0.4} ${x - r * 0.05} ${y}`, hl, 2.6)).join("");
+const ring = (n, cx, cy, rx, ry, r) => Array.from({ length: n }, (_, i) => { const a = Math.PI * (0.86 + (1.28 * i) / (n - 1)); return [cx + rx * Math.cos(a), cy + ry * Math.sin(a), r]; });
+const paw = (c, dark) => shape("M66 246 C54 250 48 262 52 276 C54 286 64 288 80 288 L104 288 C112 288 114 276 110 266 C106 252 92 242 66 246 Z", c, flat("M46 278 H116 V292 H46 Z", dark, 0.3)) + line("M68 276 V286 M82 276 V286 M96 276 V286", INK, 2.4, 0.8);
+const muzzle = (c, dark) => shape("M80 138 C80 122 98 118 120 122 C142 118 160 122 160 138 C160 158 142 166 120 166 C98 166 80 158 80 138 Z", c, ell(104, 130, 16, 6, "#fff", 0.25)) + path("M106 122 Q120 114 134 122 Q132 134 120 135 Q108 134 106 122 Z", dark, INK, 2.8) + line("M120 135 V143 M94 144 Q108 154 120 143 Q132 154 146 144");
+
+export function stoneLion() {
+  const stone = "#A9B4BD", dark = "#66747F", pale = "#D3DBE0", moss = "#7FB069";
+  return wrap(
+    curls(ring(11, 120, 112, 78, 74, 21), dark, pale) +
+    shape("M74 168 C58 196 56 236 62 266 Q120 282 178 266 C184 236 182 196 166 168 Z", stone, flat("M146 160 C160 200 162 240 158 280 H196 V160 Z", SH, 0.16) + line("M84 190 l10 12 l-6 10 l9 12 M164 226 l-8 9 l5 10", dark, 2.6, 0.8) + flat("M56 232 Q74 226 80 240 Q88 250 74 256 L54 254 Z", moss, 0.8)) +
+    both(paw(stone, dark)) + `<g transform="translate(0 4)">${oval(154, 262, 23, 23, "#D9A441")}${line("M136 252 Q154 246 172 254 M134 266 Q154 260 176 266 M150 240 Q142 262 152 284 M162 241 Q170 262 160 284", "#8A5E1C", 2.4)}</g>` +
+    both(shape("M70 78 C54 66 42 68 36 80 C44 96 58 102 74 98 Z", stone, flat("M66 86 C56 78 50 78 45 82 C52 91 60 94 70 92 Z", dark, 0.6))) +
+    face(stone, dark) + shape("M88 62 C92 44 108 38 120 46 C132 38 148 44 152 62 C144 74 130 72 120 64 C110 72 96 74 88 62 Z", dark, line("M100 58 Q104 50 112 54 M140 58 Q136 50 128 54", pale, 2.6)) +
+    `<g transform="translate(0 -8)">${eyes("#D9932B")}${brow(6, dark)}</g>` + muzzle(pale, dark) + both(path("M99 148 L103 158 L108 151 Z", "#fff", INK, 2)) +
+    shape("M76 166 Q120 190 164 166 L168 182 Q120 208 72 182 Z", RED, flat("M72 178 Q120 202 168 178 V210 H72 Z", SH, 0.2)) + oval(120, 194, 13, 13, GOLD) + line("M109 194 H131 M120 196 V206", INK, 2.6) +
+    flat("M150 60 Q160 54 168 64 Q172 76 160 76 Q150 72 150 60 Z", moss, 0.8)
+  );
+}
+
+export function nian() {
+  const c = "#D9412F", deep = "#8E2420", mane = "#F2B53A", pale = "#FFE9B8", belly = "#F7C95C";
+  return wrap(
+    shape("M176 232 C214 232 230 200 216 172 C236 184 242 214 230 238 C220 258 198 268 172 262 Z", mane, line("M184 246 C208 246 222 226 222 200", "#B97516", 3, 0.7)) +
+    curls(ring(13, 120, 112, 86, 80, 20), mane, "#B97516") +
+    shape("M74 168 C58 196 56 236 62 266 Q120 282 178 266 C184 236 182 196 166 168 Z", c, shape("M96 180 C88 210 90 244 98 272 H142 C150 244 152 210 144 180 Z", belly, line("M92 206 H148 M91 226 H149 M93 246 H147", "#C98A24", 2.6, 0.8), 2.4) + flat("M150 160 C164 200 164 240 160 280 H196 V160 Z", SH, 0.18) + swirl(74, 218, 0.6, GOLD) + swirl(168, 218, 0.6, GOLD)) +
+    both(paw(c, deep)) + both(line("M58 284 l-4 5 M70 287 l-2 4 M84 287 l0 4", CREAM, 4)) +
+    both(shape("M96 60 C78 52 66 34 72 10 C84 14 88 24 92 30 C94 20 100 12 108 8 C106 28 112 42 114 56 Z", pale, line("M84 34 Q92 46 102 54", "#C98A24", 2.6))) +
+    both(shape("M70 88 C52 74 40 76 32 88 C42 106 58 112 74 106 Z", c, flat("M66 96 C56 88 49 87 43 91 C50 101 60 104 70 102 Z", pale, 0.7))) +
+    face(c, deep) + path("M120 58 C108 68 108 82 120 92 C132 82 132 68 120 58 Z", GOLD, INK, 2.6) +
+    `<g transform="translate(0 -13)">${both(ell(98, 118, 15, 17, "#FFF6DC"))}${eyes("#2F8F5B")}</g>` + both(shape("M76 98 C82 84 98 86 112 100 C100 100 90 102 80 108 Z", mane, "", 2.6)) +
+    shape("M76 140 C76 124 98 120 120 124 C142 120 164 124 164 140 C164 164 144 174 120 174 C96 174 76 164 76 140 Z", "#8E2B2B", flat("M98 164 Q120 150 142 164 V178 H98 Z", "#F08A7C")) + both(path("M88 142 L93 160 L101 143 Z", "#fff", INK, 2.2)) + line("M104 144 V150 H136 V144 M112 144 V150 M120 144 V150 M128 144 V150", "#fff", 4) +
+    shape("M74 136 C78 118 100 114 120 120 C140 114 162 118 166 136 C152 146 136 142 120 140 C104 142 88 146 74 136 Z", c, ell(102, 126, 15, 5, "#fff", 0.25)) + both(ell(108, 128, 4.4, 5.4, INK)) + both(line("M80 134 C62 132 52 140 46 152", mane, 5))
+    , 66);
+}

@@ -4,6 +4,7 @@ import { WORDS, isP2 } from "../words.js";
 import { todayStr, addDays } from "../dates.js";
 import { beltArt } from "../art/scenes.js";
 import { MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
+import { WRITE } from "../write.js";
 import { LANTERNS, visitOn } from "./boss.js";
 import { Art } from "./ui.jsx";
 
@@ -37,7 +38,7 @@ function Calendar({ days, today, streak }) {
   );
 }
 
-export default function Parents({ progress, familyCode, streak, onBack, onChangeFamilyCode, onUpdate, onReset }) {
+export default function Parents({ progress, familyCode, saveStatus, streak, onBack, onChangeFamilyCode, onUpdate, onReset }) {
   const [code, setCode] = useState(null); // text while editing
   const [resetting, setResetting] = useState(false);
   const today = todayStr(), history = progress.history || [], words = progress.words || {};
@@ -110,6 +111,12 @@ export default function Parents({ progress, familyCode, streak, onBack, onChange
         <div className="cols">{BOOKS.map(([name, list]) => <div key={name}><h3>{name}</h3>{list.map(lesson)}</div>)}</div>
       </section>
 
+      <section>
+        <h2>Writing</h2>
+        <p>Characters MOE asks pupils to write, not only read. He practises two in each class, and more in My words. One counts once he has written it from memory.</p>
+        <dl>{["P1", "P2"].map((l) => <div key={l}><dt>{l} characters he can write</dt><dd>{WRITE[l].filter((w) => progress.written?.[w.id]).length} of {WRITE[l].length}</dd></div>)}</dl>
+      </section>
+
       <section className="belt"><Art svg={beltArt(belt.color)} /><div><h2>{belt.name} belt</h2><p>{mastered} mastered. {belt.next ? `${belt.next.name} belt at ${belt.next.at}.` : "That is the top belt!"}</p></div></section>
 
       <section>
@@ -125,6 +132,10 @@ export default function Parents({ progress, familyCode, streak, onBack, onChange
 
       <section>
         <h2>Settings</h2>
+        {saveStatus && (
+          <div className="set"><div role="status"><strong>{{ online: `Saved online, ${new Date(saveStatus.at).toLocaleTimeString("en-SG", { hour: "numeric", minute: "2-digit" })}`, saving: "Saving online…", device: "Not saved online yet" }[saveStatus.state]}</strong>
+            <p>{saveStatus.state === "device" ? `His progress is safe on this device, and the app keeps trying. Reason: ${/^the online/.test(saveStatus.why) ? saveStatus.why : "no connection"}.` : "Other devices with the same Family Code see it when the app is opened there."}</p></div></div>
+        )}
         {familyCode && (
           <div className="set">
             <div><strong>Family Code: {familyCode}</strong><p>{code === null ? "Enter this code on your phone to see the same progress." : "This device will switch to the code you type. A code that is already in use syncs with it; a new one starts fresh."}</p></div>

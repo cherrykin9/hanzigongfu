@@ -32,6 +32,14 @@ export function makeQuestion(word, allWords, mode = Math.random() < 0.5 ? "meani
   return { word, mode, answer, choices: shuffle([answer, ...shuffle(others).slice(0, 2)]) };
 }
 
+// A sentence with the character missing. Other characters can fit the Chinese, so the English is shown too,
+// and wrong answers never share a word with it or stand in the sentence already.
+export function gapQuestion(word, allWords) {
+  const used = `${word.exampleMeaning} ${plain(word.meaning)}`;
+  const others = peers(word, allWords).filter((w) => !word.example.includes(w.hanzi) && !clashes(plain(w.meaning), used));
+  return { answer: word.hanzi, parts: word.example.split(word.hanzi), choices: shuffle([word.hanzi, ...shuffle(others).slice(0, 2).map((w) => w.hanzi)]) };
+}
+
 // What monsters ask in an area: characters learned there, topped up with others already learned.
 // Someone who has not been to class yet gets the area's first few.
 export function wordPool(areaWords, allWords, progress) {

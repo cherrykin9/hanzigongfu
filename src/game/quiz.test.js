@@ -1,7 +1,7 @@
 // npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeQuestion, wordPool } from "./quiz.js";
+import { makeQuestion, gapQuestion, wordPool } from "./quiz.js";
 import { CHAPTERS, wordsIn, areaState } from "./areas.js";
 import { WORDS, isP2, sayOf } from "../words.js";
 
@@ -54,4 +54,14 @@ test("monsters ask learned characters only, once there are any", () => {
   assert.ok(wordPool(wordsIn(WORDS, home), WORDS, { words: {} }).length > 0);
   assert.equal(areaState(WORDS, { words }, bamboo).open, true);
   assert.equal(areaState(WORDS, { words: {} }, bamboo).open, false);
+});
+
+test("a gap hides the character everywhere and has one right answer", () => {
+  for (const w of WORDS) {
+    const q = gapQuestion(w, WORDS);
+    assert.equal(new Set(q.choices).size, 3, w.hanzi);
+    assert.ok(q.parts.length > 1 && !q.parts.join("").includes(w.hanzi), w.hanzi);
+    assert.deepEqual(q.choices.filter((c) => w.example.includes(c)), [w.hanzi]);
+    if (!isP2(w)) assert.ok(q.choices.every((c) => WORDS.some((x) => x.hanzi === c && !isP2(x))), w.hanzi);
+  }
 });

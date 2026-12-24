@@ -17,14 +17,13 @@ context without the person needing to re-explain the project.
 ## Stack
 
 - Vite + React (no router — screens are managed via `useState`, not URL routes)
-- Tailwind (utility classes inline, no design system file)
-- `lucide-react` for icons
+- `src/game/game.css` for all styling; Tailwind only supplies its base reset now
 - Deploy target: **Vercel**, connected to GitHub for auto-deploy
 - Storage: **Vercel Blob** via `api/progress.js` (see Storage section below)
 
 ## Key files
 
-- `src/App.jsx` — app state, saving, the daily session and the three mini-games.
+- `src/App.jsx` — app state, saving, voice and the daily session.
   Screens live in `src/game/`.
 - `api/progress.js` — Vercel serverless function, stores/retrieves one JSON
   blob per "Family Code" using `@vercel/blob`.
@@ -36,7 +35,7 @@ context without the person needing to re-explain the project.
   Adventures save Chi and answers; review levels change only in class.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
-- `src/game/rules.js` — belts, shop prices and belt locks, the 200 Chi daily limit
+- `src/game/rules.js` — belts, shop prices and belt locks, the 500 Chi daily limit
   (boss is on top), pausing new characters above 16 waiting reviews, tricky
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved
   progress, so never rename them. Belts are never taken away. Weapons are looks
@@ -56,6 +55,14 @@ context without the person needing to re-explain the project.
   `sayOf` puts characters with two readings inside a word, so the voice reads them right.
 - `progress.newFrom` ("P1" or "P2", set in the parent dashboard) picks where new characters
   come from first; reviews ignore it. P1 questions never use P2 characters as wrong answers.
+- `src/write.js` — the MOE writing list (识写字): 167 P1 and 183 P2 characters. Many P2 writing characters
+  are P1 reading ones, so use `writeLevel`, not `isP2`. `Write.jsx` = watch, trace, write from memory
+  (`hanzi-writer` checks the strokes). `progress.written` = day each was last written; it does not affect belts.
+  `public/strokes/` holds the stroke data under the Arphic licence: keep `ARPHICPL.TXT` and the `notice` key there.
+- `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
+  `MiniGames.jsx` (the four games in class; Fill the gap shows the English because other characters can fit the Chinese).
+  `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
+  Which monsters live where: `FOES` and `P2_FOES` in `world.js`.
 - `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
   is UTC, and in Singapore it broke streaks and made reviews a day early.
 - `npm test` runs the date, question and map tests.
@@ -69,7 +76,11 @@ a Claude.ai artifact preview). Based on that:
    `localStorage` is explicitly NOT allowed in that sandbox — don't add it as
    a "simpler" fallback for that context, it will silently fail.
 2. **Deployed (Vercel)**: calls `/api/progress` (Vercel Blob), gated behind a
-   "Family Code" the user enters once per device to link them.
+   "Family Code" the user enters once per device to link them. `src/save.js` writes the
+   device copy first (`zi-bao-save-<code>`), sends saves one at a time with the version
+   they were based on, and combines both copies when another device saved in between
+   (`combine`, against the last shared copy). A new progress field that both devices can
+   change may need its own rule there. A reset sets `resetAt`, which beats older copies.
 3. **Function unreachable** (e.g. plain `vite dev` without `vercel dev`, or a
    network hiccup): falls back to plain `localStorage`, which is fine outside
    the Claude sandbox.
@@ -96,11 +107,13 @@ separate account) — Blob is the current first-party, zero-account option.
   rather than guessing coordinates blind.
 - **ESM vs CJS in serverless functions**: `package.json` has `"type": "module"`
   project-wide (for Vite config), so `api/progress.js` must use `export default`,
-  not `exports.handler =` — the CJS form silently no-ops here.
+  not `exports.handler =` — the CJS form silently no-ops here. It must also be
+  `export default { fetch }`: a plain default function gets Node's `(req, res)` and crashes,
+  which the app hid by saving on the device only.
 
 ## Where things stand
 
-- Deployed to GitHub, Vercel project set up, Blob storage connected as of the
+- Deployed to GitHub, Vercel project set up, Blob storage connected (a private store) as of the
   last session — but not yet confirmed working end-to-end on a real device
   (sandboxed testing can only confirm code correctness, not live
   cross-device sync — that needs a real test on the person's tablet + phone).
@@ -108,4 +121,4 @@ separate account) — Blob is the current first-party, zero-account option.
 ## Likely next steps (not committed to, just the natural backlog)
 
 - Confirm real end-to-end sync between the tablet and a parent's phone
-- More game-mode variety beyond Match / Listening Dash / Lightning Round
+- More game-mode variety beyond Match / Listening Dash / Lightning Round / Fill the gap
