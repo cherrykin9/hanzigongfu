@@ -199,9 +199,9 @@
 .door .sky { position: fixed; left: 50%; top: 0; height: 100vh; width: calc(100vh * 2.805); min-width: 100vw; transform: translateX(-50%); }
 .door main { position: relative; margin: auto; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 70px; }
 .porch { text-align: center; }
-.name { margin: 0; }
-.name .zh { font-size: 84px; color: var(--cream); -webkit-text-stroke: 11px var(--ink); paint-order: stroke fill; }
-.name rt { -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+.door .name { margin: 0; }
+.door .name .zh { font-size: 84px; color: var(--cream); -webkit-text-stroke: 11px var(--ink); paint-order: stroke fill; }
+.door .name rt { -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
 .stand { position: relative; width: min(300px, 36vh); margin: 0 auto; aspect-ratio: 1 / 1.12; }
 .stand .art { position: absolute; left: 11%; width: 78%; top: 0; }
 .stand .art:first-child { left: -12%; width: 124%; top: auto; bottom: -2%; }
@@ -220,13 +220,13 @@
 .code i { font: 700 32px/58px Andika, sans-serif; width: 46px; background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 12px; box-shadow: 0 4px 0 #c9a25e; }
 @media (max-height: 500px) {
   .door main { gap: 18px 50px; padding: 16px; }
-  .name .zh { font-size: 50px; -webkit-text-stroke-width: 8px; }
-  .name rt { -webkit-text-stroke-width: 5px; }
+  .door .name .zh { font-size: 50px; -webkit-text-stroke-width: 8px; }
+  .door .name rt { -webkit-text-stroke-width: 5px; }
   .stand { width: 50vh; }
 }
 @media (max-aspect-ratio: 1/1) {
-  .name .zh { font-size: 50px; -webkit-text-stroke-width: 8px; }
-  .name rt { -webkit-text-stroke-width: 5px; }
+  .door .name .zh { font-size: 50px; -webkit-text-stroke-width: 8px; }
+  .door .name rt { -webkit-text-stroke-width: 5px; }
   .stand { width: min(300px, 19vh); }
   .door .scroll { padding: 38px 22px 42px; }
   .door .scroll > .zh, .door form > .zh { font-size: 32px; }
