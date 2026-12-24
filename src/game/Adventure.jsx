@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createWorld, FOES } from "./world.js";
+import { createWorld, foesIn } from "./world.js";
 import { shuffle, wordPool } from "./quiz.js";
 import { wordsIn } from "./areas.js";
 import { WORDS } from "../words.js";
@@ -27,7 +27,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
   const HP = look.armour === "none" ? 3 : 4; // armour gives one extra heart
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft), answers = useRef([]);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
-  const foes = useMemo(() => FOES[area.type].map((draw) => draw()), []);
+  const foes = useMemo(() => foesIn(area), []);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const did = useRef(progress.hints || []);
@@ -52,7 +52,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, onCoin: () => earn(1), onAttack: attack, onDid })
+    createWorld(holder.current, { look, type: area.type, foes, onCoin: () => earn(1), onAttack: attack, onDid })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };

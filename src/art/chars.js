@@ -193,7 +193,7 @@ export function necromancer() {
   );
 }
 
-// --- monsters for the P2 places, drawn but not in the game yet
+// --- monsters for the P2 places
 export function lanternGhost() {
   const red = "#E2503A", skin = "#FFE3A0";
   const ribs = [[-34], [-12], [12], [34]].map(([x]) => line(`M${120 + x * 0.6} 60 Q${120 + x * 2.6} 132 ${120 + x * 0.6} 204`, "#9E2A22", 2.6, 0.6)).join("");

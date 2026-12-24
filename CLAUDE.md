@@ -62,6 +62,7 @@ context without the person needing to re-explain the project.
   `public/strokes/` holds the stroke data under the Arphic licence: keep `ARPHICPL.TXT` and the `notice` key there.
 - `Loading.jsx`, `FillGap.jsx` (mini-game; shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
+  Which monsters live where: `FOES` and `P2_FOES` in `world.js`.
 - `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
   is UTC, and in Singapore it broke streaks and made reviews a day early.
 - `npm test` runs the date, question and map tests.
@@ -121,4 +122,3 @@ separate account) — Blob is the current first-party, zero-account option.
 
 - Confirm real end-to-end sync between the tablet and a parent's phone
 - More game-mode variety beyond Match / Listening Dash / Lightning Round / Fill the gap
-- Four P2 monsters are drawn in `src/art/chars.js` but not placed in areas yet

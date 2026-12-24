@@ -1,14 +1,17 @@
 // The Phaser side: scenery, hero movement, monsters, coins. Questions and HUD live in Adventure.jsx.
 // World units match the 820-high design stage.
 import Phaser from "phaser";
-import { hero, HERO_POSES, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, maMian } from "../art/chars.js";
+import { hero, HERO_POSES, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, maMian, lanternGhost, foxSpirit, stoneLion, nian } from "../art/chars.js";
 import { GROUND, LEDGES, tapGoal, nextMove } from "./moves.js";
 import { farLayer, nearLayer, groundTile, ledgeArt, coinArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../art/scenes.js";
 
 const W = 3200, H = 820, RES = 1.4;
 const SPOTS = [[880, GROUND], [1540, 415], [2760, GROUND]];
 const COINS = [[480, 650], [560, 650], [640, 650], [1120, 490], [1180, 490], [1240, 490], [2000, 490], [2060, 490], [2120, 490], [2360, 650], [2440, 650]];
-export const FOES = { home: [jiangshi, hairGhost, baiWuchang], bamboo: [jiangshi, niuTou, heiWuchang], flower: [hairGhost, maMian, baiWuchang], cloud: [niuTou, maMian, heiWuchang] };
+// the three monsters met in an area, first to last
+const FOES = { home: [jiangshi, hairGhost, baiWuchang], bamboo: [jiangshi, niuTou, heiWuchang], flower: [hairGhost, maMian, baiWuchang], cloud: [niuTou, maMian, heiWuchang] };
+const P2_FOES = { home: [lanternGhost, stoneLion, hairGhost], bamboo: [foxSpirit, heiWuchang, stoneLion], flower: [lanternGhost, foxSpirit, maMian], cloud: [stoneLion, niuTou, nian] };
+export const foesIn = (area) => (area.p2 ? P2_FOES : FOES)[area.type].map((draw) => draw());
 
 const loadImage = (svg, w, h) => new Promise((resolve, reject) => {
   const img = new Image();
@@ -22,12 +25,12 @@ const layer = (svg, [w, h]) => loadImage(svg, Math.round(w * RES), Math.round(h 
 // extra space around the hero so a long weapon is not cut off
 const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 500 320"');
 
-export async function createWorld(parent, { look, type, onCoin, onAttack, onDid }) {
+export async function createWorld(parent, { look, type, foes, onCoin, onAttack, onDid }) {
   const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", "m0", "m1", "m2", ...HERO_POSES];
   const images = await Promise.all([
     layer(farLayer(), FAR_SIZE), layer(nearLayer(type), NEAR_SIZE), layer(groundTile(), GROUND_SIZE), loadImage(coinArt(), 88, 88),
     loadImage(ledgeArt(230), 460, 168), loadImage(ledgeArt(330), 660, 168),
-    ...FOES[type].map((art) => loadImage(art(), 480, 600)), ...HERO_POSES.map((pose) => loadImage(roomy(hero({ ...look, pose })), 1000, 640)),
+    ...foes.map((art) => loadImage(art, 480, 600)), ...HERO_POSES.map((pose) => loadImage(roomy(hero({ ...look, pose })), 1000, 640)),
   ]);
   const keys = new Set();
   // landing: where the jump he is in should come down
