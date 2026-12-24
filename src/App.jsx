@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 
 import { todayStr, addDays } from "./dates.js";
 import { shuffle } from "./game/quiz.js";
-import { PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, logAnswers, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
+import { MASTERED, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, logAnswers, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Medals from "./game/Medals.jsx";
@@ -11,6 +11,7 @@ import { visitOn, saveFight } from "./game/boss.js";
 import Words from "./game/Words.jsx";
 import Shop from "./game/Shop.jsx";
 import BeltUp from "./game/BeltUp.jsx";
+import Belts from "./game/Belts.jsx";
 import Parents from "./game/Parents.jsx";
 import Loading from "./game/Loading.jsx";
 import Write, { loadWriting } from "./game/Write.jsx";
@@ -326,11 +327,13 @@ export default function App() {
     const today = todayStr();
     const words = { ...(progress.words || {}) };
     let correctCount = 0;
+    runRef.current.mastered = 0;
     sessionObj.review.forEach((w) => {
       const correct = runRef.current.results[w.id];
       if (correct) correctCount++;
       const cur = words[w.id] || { level: 0 };
       const level = correct ? Math.min(cur.level + 1, INTERVALS.length - 1) : Math.max(cur.level - 1, 0);
+      if (cur.level < MASTERED && level >= MASTERED) runRef.current.mastered++;
       words[w.id] = { level, dueDate: addDays(today, correct ? INTERVALS[level] : 1) };
     });
     sessionObj.fresh.forEach((w) => { words[w.id] = { level: 1, dueDate: addDays(today, INTERVALS[1]) }; });
@@ -410,6 +413,7 @@ export default function App() {
         onArea={(a) => { setArea(a); setScreen("adventure"); }}
         onBoss={() => { setVisit(next); setScreen("boss"); }}
         onMedals={() => setScreen("medals")}
+        onBelts={() => setScreen("belts")}
         onWords={() => setScreen("words")}
         onShop={() => setScreen("shop")}
         onParent={() => setScreen("parentGate")}
@@ -417,6 +421,7 @@ export default function App() {
     );
   }
 
+  if (screen === "belts") return <Belts belt={belt} speak={speak} onBack={backToHome} />;
   if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onBack={backToHome} />;
 
   if (screen === "shop") {
@@ -465,5 +470,5 @@ export default function App() {
     const Game = { listening: Listening, speed: Lightning, gap: FillGap, match: Match }[session.gameType];
     return <GameRoom look={look}><Game words={session.gamePool} speak={speak} onComplete={handleGameComplete} /></GameRoom>;
   }
-  return <Summary look={look} chi={starsEarned} full={chiLeft(progress, todayStr()) === 0} streak={progress.streak || 0} learned={session.fresh.length} reviewed={session.review.length} written={runRef.current.written.length} onHome={backToHome} />;
+  return <Summary look={look} chi={starsEarned} full={chiLeft(progress, todayStr()) === 0} streak={progress.streak || 0} learned={session.fresh.length} reviewed={session.review.length} written={runRef.current.written.length} mastered={runRef.current.mastered} belt={belt} newBelt={belt.idx !== progress.belt} onHome={backToHome} />;
 }

@@ -27,8 +27,7 @@ export function beltOf(progress) {
   const n = masteredCount(progress);
   const idx = Math.max(progress.belt ?? 0, BELTS.findLastIndex((b) => n >= b.at));
   const next = BELTS[idx + 1];
-  const from = BELTS[idx].at;
-  return { ...BELTS[idx], idx, next, toNext: next ? Math.max(0, (n - from) / (next.at - from)) : 1 };
+  return { ...BELTS[idx], idx, next, mastered: n, more: next ? next.at - n : 0 };
 }
 
 // --- shop. Ids for hair, outfit, headband, weapon and cape are the ones already in saved progress.

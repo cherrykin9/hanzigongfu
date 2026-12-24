@@ -14,7 +14,7 @@ const box = ([left, top, width, height]) => ({ left, top, width, height });
 const SPOTS = [[905, 636], [955, 628], [1005, 634], [1055, 626], [1105, 632], [1142, 588], [1108, 560], [1060, 566], [1012, 558], [964, 566]];
 
 // boss: { ready, note, lanterns }
-export default function MapHome({ progress, belt, look, streak, boss, onClass, onArea, onBoss, onWords, onShop, onMedals, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const [page, setPage] = useState(() => Math.max(0, states.findLastIndex((s) => s.some((a) => a.open))));
@@ -31,10 +31,10 @@ export default function MapHome({ progress, belt, look, streak, boss, onClass, o
 
   return (
     <Stage art={art} onParent={onParent}>
-      <div className="pill who" style={{ left: 20, top: 18 }}>
+      <button className="pill who" style={{ left: 20, top: 18 }} onClick={onBelts}>
         <Art svg={face} className="face" style={{ borderColor: belt.color }} />
-        <div><Zh t={`${belt.zh}|带 dài`} /><b>{belt.name} belt</b><span className="bar"><i style={{ width: `${belt.toNext * 100}%`, background: belt.color }} /></span></div>
-      </div>
+        <div><Zh t={`${belt.zh}|带 dài`} /><b>{belt.name} belt</b>{belt.next && <small><span className="bar"><i style={{ width: `${(belt.mastered / belt.next.at) * 100}%`, background: belt.color }} /></span>{belt.mastered} / {belt.next.at}</small>}</div>
+      </button>
       <div className="dock" style={{ right: 22, top: 22 }}>
         <button className="pill" aria-label={`${medalCount(progress)} medals`} onClick={onMedals}><Art svg={medalArt} style={{ width: 27 }} /><b>{medalCount(progress)}</b></button>
         <div className="pill" aria-label={`${streak} day streak`}><Flame /><b>{streak}</b></div>

@@ -182,6 +182,30 @@
 .pd dl { margin: 14px 0 0 } .pd dl div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1.5px solid #f1e9d6 } .pd dd { margin: 0; font-weight: 700; text-align: right }
 .pd .pick[aria-pressed=true] { background: #2e7f5e; border-color: #2e7f5e; color: #fff }
 
+/* belt page */
+.who { text-align: left; }
+.who small { display: flex; align-items: center; gap: 8px; font-size: 15px; white-space: nowrap; }
+.who .bar { width: 50px; margin: 0; }
+.how header { display: flex; align-items: center; gap: 18px; }
+.how header .art { width: 104px; flex: none; }
+.how header div:not(.art) { flex: 1; }
+.how header .zh { font-size: 36px; }
+.how header b { font-size: 21px; }
+.how ol { list-style: none; margin: 14px 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.how li { background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 20px; padding: 6px 8px 12px; text-align: center; }
+.how li .zh { font-size: 30px; }
+.how li b { font-size: 17px; }
+.how .gold { background: #ffd23f; }
+.thrice { height: 140px; display: grid; place-content: center; }
+.thrice .dot { width: 42px; height: 42px; }
+.how p { font-size: 17px; line-height: 1.4; margin: 10px 0 0; }
+.how .chi { display: flex; align-items: center; gap: 12px; border-top: 3px dashed #d9b97a; padding-top: 12px; }
+.how .chi svg { flex: none; }
+.mine { display: flex; align-items: center; gap: 16px; text-align: left; border-top: 3px dashed #d9b97a; padding-top: 10px; }
+.mine .art { width: 84px; flex: none; }
+.mine .zh { font-size: 30px; }
+.mine b { font-size: 19px; }
+
 /* loading */
 .title { left: 0; top: 40px; width: 100%; text-align: center; }
 .title .zh { font-size: 92px; color: var(--cream); -webkit-text-stroke: 12px var(--ink); paint-order: stroke fill; }
