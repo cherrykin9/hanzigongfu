@@ -28,7 +28,6 @@ const sleeve = (c, cuff) => shape("M98 153 C78 156 58 176 45 200 C52 211 68 215 
 const arm = (c, cuff, skin) => fist(skin) + sleeve(c, cuff);
 const elf = (skin) => both(shape("M72 106 C58 100 44 90 36 78 C40 104 52 122 72 128 Z", skin, flat("M66 110 C56 104 50 98 45 91 C50 106 58 116 68 121 Z", "#D9707A", 0.45)));
 const swirl = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${line("M-14 6 C-20 -6 -4 -14 2 -4 C4 2 -4 4 -5 -1 M2 -4 C8 -14 22 -8 16 3 C12 8 6 4 9 0 M-16 9 H18", c, 3)}</g>`;
-const REDS = [[-1, 1, "#D8432F"], [-0.1, 0.6, "#F08468"]];
 
 // transforms for [left leg, right leg, left arm, right arm]; right-hand ones are applied before mirroring
 const step = ["translate(-6 -12) rotate(10 100 232)", "rotate(-6 100 232)", "rotate(-12 98 162)", "rotate(28 98 162)"];
@@ -41,22 +40,60 @@ const POSES = {
 };
 export const HERO_POSES = Object.keys(POSES);
 
-export function hero({ belt = "#FFD23F", pose = "idle" } = {}) {
+// Everything the shop sells. Ids match those already saved in players' `unlocked` lists.
+export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"] }; // robe, scarf if not red
+export const HAIRS = { black: ["#2B2036", "#7C6A9C"], brown: ["#7A4A2C", "#C08A5A"], blue: ["#2D6FA8", "#8CC4E8"], silver: ["#B9BDCB", "#FFFFFF"] };
+export const HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8" };
+export const CAPES = { red: ["#B8322E", "#E8BE4A"], gold: ["#E6AC38", "#FFF0B8"] };
+export const ARMOURS = { leather: ["#A5683C", "#6E4027", "#D9A066"], iron: ["#8FA3B5", "#51647A", "#D5E0E8"], gold: ["#F0C04A", "#A8641E", "#FFF0B4"] }; // plate, trim, shine
+
+// Weapons point straight up from a hand at 0,0.
+const grip = (a, b, c = "#8E2420") => path(`M-5 ${a} H5 V${b} H-5 Z`, c, INK, 2.6);
+export const WEAPONS = {
+  sword: () => shape("M-8 -24 L-7 -112 L0 -128 L7 -112 L8 -24 Z", "#DCE8EE", flat("M0 -130 H12 V-20 H0 Z", "#8FA9BC", 0.7)) + line("M0 -108 V-34", "#fff", 2, 0.8) + path("M-20 -26 Q0 -34 20 -26 L17 -15 Q0 -21 -17 -15 Z", GOLD) + grip(-18, 16) + oval(0, 20, 7, 7, GOLD, 2.6) + line("M0 27 Q-8 38 -4 50 M0 27 Q4 40 6 48", RED, 4),
+  staff: () => path("M-6 -118 H6 V66 H-6 Z", "#A8532E") + line("M-2 -96 V44", "#E09A62", 2.4, 0.8) + path("M-8 -126 H8 V-100 H-8 Z M-8 48 H8 V74 H-8 Z", GOLD) + line("M-8 -112 H8 M-8 61 H8", INK, 2),
+  fan: () => {
+    const at = (deg, rad) => { const a = ((deg - 90) * Math.PI) / 180; return `${(Math.cos(a) * rad).toFixed(1)} ${(Math.sin(a) * rad).toFixed(1)}`; };
+    const spokes = [-60, -40, -20, 0, 20, 40, 60];
+    return shape(`M${at(-68, 24)} L${at(-68, 92)} A92 92 0 0 1 ${at(68, 92)} L${at(68, 24)} A24 24 0 0 0 ${at(-68, 24)} Z`, "#FFF3D2", ell(0, -58, 26, 26, "#E4573F") + ell(-22, -46, 34, 9, "#FFF3D2") + path(`M${at(-68, 88)} A88 88 0 0 1 ${at(68, 88)}`, "none", RED, 9)) +
+      line(spokes.map((d) => `M${at(d, 0)} L${at(d, 90)}`).join(" "), "#8A5A3A", 2.2, 0.75) + line(`M0 0 L${at(-68, 92)} M0 0 L${at(68, 92)}`, INK, 5) + line(`M0 0 L${at(-68, 90)} M0 0 L${at(68, 90)}`, "#B8683A", 2.4) + oval(0, 0, 6, 6, GOLD, 2.4);
+  },
+  nunchaku: () => path("M-6 -62 H6 V14 H-6 Z", "#2E7F72") + path("M-7 -66 H7 V-54 H-7 Z M-7 4 H7 V16 H-7 Z", GOLD) + [[-3, -74], [-11, -82], [-21, -85], [-31, -81]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="4" fill="none" stroke="${INK}" stroke-width="3"/>`).join("") +
+    `<g transform="translate(-37 -74) rotate(16)">${path("M-6 0 H6 V74 H-6 Z", "#2E7F72") + path("M-7 -2 H7 V10 H-7 Z M-7 64 H7 V76 H-7 Z", GOLD)}</g>`,
+};
+// lean of a held weapon, in degrees, once the arm has moved: [arm turn, weapon lean]
+const HOLD = { idle: [0, -30], walkA: [-12, -38], walkB: [28, -30], jump: [86, -30], attack: [62, -78] };
+
+const plate = ([c, trim, shine], kind) => {
+  const rows = { leather: line("M84 168 L156 196 M156 168 L84 196", trim, 5) + [[120, 182], [98, 172], [142, 172]].map(([x, y]) => oval(x, y, 4.5, 4.5, GOLD, 2)).join(""),
+    iron: [166, 178, 190].map((y, i) => line(Array.from({ length: 9 }, (_, k) => `M${78 + k * 11 - (i % 2) * 5} ${y - 6} q5.5 11 11 0`).join(" "), trim, 2.6)).join(""),
+    gold: [166, 178, 190].map((y, i) => line(Array.from({ length: 9 }, (_, k) => `M${78 + k * 11 - (i % 2) * 5} ${y - 6} q5.5 11 11 0`).join(" "), "#CF8E2C", 2.2)).join("") + oval(120, 180, 15, 15, RED, 3) + swirl(121, 183, 0.62, "#FFF0B4") }[kind];
+  return shape("M92 160 Q120 172 148 160 C152 174 156 188 159 201 Q120 214 81 201 C84 188 88 174 92 160 Z", c, rows + flat("M146 158 L164 158 V210 H150 Z", SH, 0.2) + line("M92 160 Q120 172 148 160", shine, 4)) +
+    both(shape("M84 205 L112 212 L108 244 Q92 243 76 236 Z", c, line("M76 218 Q94 226 112 226 M74 230 Q92 238 110 238", trim, 3) + line("M84 208 L112 215", shine, 3)));
+};
+const pad = ([c, trim, shine], kind) => shape("M100 150 C78 148 60 164 54 184 C64 194 80 194 92 186 C98 176 102 164 100 150 Z", c, line("M66 166 C76 176 88 178 98 174 M58 178 C68 187 82 188 94 182", trim, 3) + line("M92 153 C78 154 68 162 62 172", shine, 4, 0.9) + flat("M88 190 L104 150 L110 190 Z", SH, 0.16)) + (kind === "gold" ? path("M60 172 C50 166 46 156 48 146 C56 150 66 156 72 162 Z", c, INK, 2.6) : "");
+
+export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape } = {}) {
   const [ll, rl, la, ra] = POSES[pose];
-  const skin = "#FAD3AC", blue = "#2C76B8", hair = "#2B2036";
+  const skin = "#FAD3AC", [blue, scarf = RED] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
+  const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
+  const [turned, lean] = HOLD[pose];
+  const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${WEAPONS[weapon]()}</g>` : "";
+  const shoulder = metal ? pad(metal, armour) : "";
   return wrap(
+    (CAPES[cape] ? shape("M92 150 C64 176 44 220 34 262 Q56 274 78 264 Q100 278 122 266 Q146 278 166 264 Q188 272 206 260 C196 216 176 176 148 150 Z", CAPES[cape][0], line("M34 256 Q56 268 78 258 Q100 272 122 260 Q146 272 166 258 Q188 266 206 254", CAPES[cape][1], 5) + line("M74 190 Q60 226 56 262 M166 190 Q180 226 184 262", SH, 3, 0.3)) : "") +
     ribbon([[140, 156], [172, 150], [190, 176], [214, 178], [236, 152]], 30, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     ribbon([[140, 160], [166, 172], [180, 200], [204, 206], [226, 196]], 20, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     turn(ll, leg("#35506E", "#3B2A3E", GOLD)) + flip(turn(rl, leg("#35506E", "#3B2A3E", GOLD))) +
     robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4) + flat("M100 206 H140 L146 252 H94 Z", CREAM) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, blue)) +
-    collar(CREAM, "#E4573F") + sash(belt) + knot(belt) + turn(la, arm(blue, CREAM, skin)) + flip(turn(ra, arm(blue, CREAM, skin))) +
-    path("M88 150 Q120 170 152 150 L154 160 Q120 182 86 160 Z", RED) + line("M94 157 Q120 172 146 157", "#F9A98A", 2.4) +
+    collar(CREAM, "#E4573F") + (metal ? plate(metal, armour) : "") + sash(belt) + knot(belt) + turn(la, held + arm(blue, CREAM, skin) + shoulder) + flip(turn(ra, arm(blue, CREAM, skin) + shoulder)) +
+    path("M88 150 Q120 170 152 150 L154 160 Q120 182 86 160 Z", scarf) + line("M94 157 Q120 172 146 157", scarf === RED ? "#F9A98A" : "#FCE3A8", 2.4) +
     both(oval(66, 114, 10, 12, skin)) + face(skin) +
-    shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", RED, line("M64 96 Q120 78 176 96", "#F9A98A", 2.4), 2.6) +
+    shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", band, line("M64 96 Q120 78 176 96", "#fff", 2.4, 0.45), 2.6) +
     shape("M61 122 C48 98 48 70 62 54 C56 50 54 44 54 38 C66 42 74 40 82 34 C92 20 108 14 124 18 C134 8 150 8 162 16 C158 20 158 24 160 28 C178 36 190 52 188 66 C194 68 198 74 198 80 C190 80 187 84 187 88 C187 102 184 112 178 122 C177 108 174 96 169 86 C164 90 157 88 153 78 C147 90 136 90 131 76 C124 92 106 94 99 78 C93 90 82 92 77 82 C69 92 63 106 61 122 Z", hair,
-      line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", "#7C6A9C", 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) +
+      line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", hairShine, 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) +
     oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8) +
-    brow(4, hair) + eyes() + cheeks() + grin
+    brow(4, hairId === "silver" ? "#6F7488" : hair) + eyes() + cheeks() + grin
   );
 }
 

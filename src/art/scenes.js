@@ -49,13 +49,13 @@ export function mapScene(open, heroSvg, heroAt) {
     `<rect x="-900" y="815" width="3000" height="286" fill="url(#fade)"/>` + use(heroSvg, hx, hy, 128) + cloud(1130, 600, 0.8) + cloud(610, 790, 1));
 }
 
-export function dojoScene() {
+export function dojoScene({ lanterns = true } = {}) {
   const pillar = (x) => shape(`M${x - 28} 600 V40 H${x + 28} V600 Z`, "#B8392B", flat(`M${x + 6} 20 H${x + 40} V620 H${x + 6} Z`, "#2B1238", 0.2)) + path(`M${x - 38} 600 H${x + 38} V636 H${x - 38} Z`, "#6E5A62");
   const lantern = (x) => line(`M${x} 50 V96`, INK, 3) + oval(x, 134, 42, 38, RED) + line(`M${x - 18} 100 Q${x - 30} 134 ${x - 18} 168 M${x} 97 V171 M${x + 18} 100 Q${x + 30} 134 ${x + 18} 168`, "#8E2420", 2.4) + path(`M${x - 18} 92 H${x + 18} V102 H${x - 18} Z M${x - 18} 166 H${x + 18} V176 H${x - 18} Z`, GOLD, INK, 2.4) + line(`M${x - 6} 178 V204 M${x + 6} 178 V204`, GOLD, 3);
   return svg(sky() + farPeaks(-820, 2000) + wavy(-900, 2100, 115, 38, 82, GOLD_BANDS) + mist(360, 260) +
     flat("M-900 600 H2100 V1720 H-900 Z", "#C98F54") + Array.from({ length: 12 }, (_, i) => line(`M-900 ${612 + i * 48 + i * i * 2} H2100`, "#8A5A3A", 3, 0.6)).join("") + line("M-900 600 H2100", INK, 5) +
     [-560, 30, 1150, 1740].map(pillar).join("") +
-    shape("M-900 -900 H2100 V46 H1190 Q590 84 -10 46 H-900 Z", "#2E7F86", line("M-900 36 H-10 Q590 74 1190 36 H2100", GOLD, 5)) + [150, 1030].map(lantern).join(""));
+    shape("M-900 -900 H2100 V46 H1190 Q590 84 -10 46 H-900 Z", "#2E7F86", line("M-900 36 H-10 Q590 74 1190 36 H2100", GOLD, 5)) + (lanterns ? [150, 1030].map(lantern).join("") : ""));
 }
 
 // --- explore: layers for the scrolling world, sized for the widest screen at each scroll speed
