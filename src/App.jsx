@@ -1,6 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Flame, Zap, Volume2, ArrowRight, ArrowLeft, Check, X, Home as HomeIcon, Swords, Sparkles, Users, Headphones, Timer } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
+
+// loaded on demand: the game engine is much larger than the rest of the app
+const Adventure = lazy(() => import("./game/Adventure.jsx"));
 
 const TOKENS = {
   bg: "#FFEFD1",
@@ -878,12 +881,21 @@ export default function App() {
         progress={progress}
         streak={displayStreak()}
         onStart={startLesson}
+        onAdventure={() => setScreen("adventure")}
         onStartBoss={startBoss}
         onCustomize={() => setScreen("customize")}
         onParent={() => setScreen("parentGate")}
         selectedLantern={selectedLantern}
         setSelectedLantern={setSelectedLantern}
       />
+    );
+  }
+
+  if (screen === "adventure") {
+    return (
+      <Suspense fallback={<LoadingScreen />}>
+        <Adventure words={WORDS} progress={progress} belt={belt.color} speak={speak} onExit={() => setScreen("home")} />
+      </Suspense>
     );
   }
 
@@ -1031,7 +1043,7 @@ function FamilyCodeScreen({ onSubmit }) {
   );
 }
 
-function HomeScreen({ progress, streak, onStart, onStartBoss, onCustomize, onParent, selectedLantern, setSelectedLantern }) {
+function HomeScreen({ progress, streak, onStart, onAdventure, onStartBoss, onCustomize, onParent, selectedLantern, setSelectedLantern }) {
   const learnedIds = Object.keys(progress.words || {});
   const masteredCount = learnedIds.filter((id) => progress.words[id].level >= 4).length;
   const belt = getBelt(masteredCount);
@@ -1078,6 +1090,10 @@ function HomeScreen({ progress, streak, onStart, onStartBoss, onCustomize, onPar
         <button onClick={onStart} style={{ backgroundColor: TOKENS.coral }} className="w-full text-white text-xl md:text-2xl font-extrabold rounded-3xl py-5 md:py-6 shadow-lg flex items-center justify-center gap-3 active:scale-[0.98] transition-transform mb-4">
           Start Today's Battle
           <Swords size={26} />
+        </button>
+
+        <button onClick={onAdventure} style={{ backgroundColor: TOKENS.jade }} className="w-full text-white text-lg font-extrabold rounded-3xl py-4 shadow-md active:scale-[0.98] transition-transform mb-4">
+          🏞️ Adventure (demo)
         </button>
 
         <div style={{ backgroundColor: TOKENS.spirit }} className="rounded-3xl p-6 shadow-md mb-6 flex items-center gap-4">

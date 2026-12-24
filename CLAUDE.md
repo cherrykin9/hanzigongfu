@@ -29,6 +29,13 @@ context without the person needing to re-explain the project.
   growing, but no urgency.
 - `api/progress.js` — Vercel serverless function, stores/retrieves one JSON
   blob per "Family Code" using `@vercel/blob`.
+- `src/game/` — the Adventure mode (Phaser, lazy-loaded): `world.js` is the
+  game world, `Adventure.jsx` the HUD and questions, `quiz.js` the question
+  logic (test: `node --test src/game/*.test.js`). Stage 1 does not write to
+  saved progress.
+- `src/art.js` — v1 chibi character art as SVG strings, chosen over a more
+  natural-proportion redraw. Hero starts in the blue "robe" outfit, no weapon or
+  armour. Sheet: `node design/render.mjs`.
 - `WORDS` array near the top of `App.jsx` — the character data. Currently
   **Lessons 1–14 (256 characters)**. Lessons 15–19 exist in the real syllabus
   and haven't been added yet (lower-confidence source for 2.0 specifically —
