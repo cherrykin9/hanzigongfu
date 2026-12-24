@@ -120,10 +120,13 @@ function primeSpeechEngine() {
 // first and combines the two when both have changed.
 const HAS_CLAUDE_STORAGE = typeof window !== "undefined" && !!window.storage && typeof window.storage.get === "function";
 
+// says why, so the parent dashboard can show it
+const refusal = async (res) => new Error(`the online store answered ${res.status}, ${(await res.json().catch(() => ({}))).error || "no details"}`);
+
 const onlineCopy = (code) => ({
   async get() {
     const res = await fetch(`/api/progress?code=${encodeURIComponent(code)}`, { cache: "no-store", signal: AbortSignal.timeout?.(15000) });
-    if (!res.ok) throw new Error(`the online store answered ${res.status}`);
+    if (!res.ok) throw await refusal(res);
     return res.json();
   },
   async put(data, etag) {
@@ -134,7 +137,7 @@ const onlineCopy = (code) => ({
       signal: AbortSignal.timeout?.(15000),
     });
     if (res.status === 409) return { conflict: true, ...(await res.json()) };
-    if (!res.ok) throw new Error(`the online store answered ${res.status}`);
+    if (!res.ok) throw await refusal(res);
     return res.json();
   },
 });
