@@ -45,7 +45,7 @@ context without the person needing to re-explain the project.
   damage kept between tries in `progress.boss`. `bossHistory` holds one medal per win
   date; treasures (`TREASURES` in `rules.js`) are owned by medal count, never bought.
   Listening questions need the "No sound?" way out for a muted iPad.
-- `Shop.jsx`, `BeltUp.jsx`, `Parents.jsx` — shop, belt ceremony, parent dashboard.
+- `Shop.jsx`, `BeltUp.jsx`, `Belts.jsx`, `Parents.jsx` — shop, belt ceremony, how belts are earned (tap the belt on the map), parent dashboard.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
   (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
   and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`.

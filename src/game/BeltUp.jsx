@@ -4,10 +4,19 @@ import { dojoScene, cloudArt, beltArt, raysArt } from "../art/scenes.js";
 import { BELTS, openedBy, masteredCount } from "./rules.js";
 import { Zh, Art, Stage, Scroll } from "./ui.jsx";
 
+export function Ladder({ belt, style }) {
+  const belts = useMemo(() => BELTS.map((b) => beltArt(b.color)), []);
+  return (
+    <div className="ladder" style={style}>
+      {BELTS.map((b, i) => <span key={b.name} className={i < belt.idx ? "" : i === belt.idx ? "new" : "todo"}><Art svg={belts[i]} /><b>{b.name}</b><small>{i < belt.idx ? "✓" : b.at}</small></span>)}
+    </div>
+  );
+}
+
 // from: the last belt celebrated, or null for someone who played before the ten belts
 export default function BeltUp({ progress, belt, from, look, onDone, onParent }) {
   const items = from === null ? [] : openedBy(from, belt.idx);
-  const art = useMemo(() => ({ room: dojoScene({ lanterns: false }), rays: raysArt(), cloud: cloudArt(), master: teacher(), kid: hero({ ...look, pose: "jump" }), belts: BELTS.map((b) => beltArt(b.color)) }), []);
+  const art = useMemo(() => ({ room: dojoScene({ lanterns: false }), rays: raysArt(), cloud: cloudArt(), master: teacher(), kid: hero({ ...look, pose: "jump" }) }), []);
   const gift = useMemo(() => items[0] && hero({ ...look, [items[0].slot]: items[0].id }), []);
   return (
     <Stage art={art.room} onParent={onParent}>
@@ -22,9 +31,7 @@ export default function BeltUp({ progress, belt, from, look, onDone, onParent })
         {from === null && <div className="open"><b>There are new belts to earn. You keep everything you have learned!</b></div>}
         {gift && <div className="open"><Art svg={gift} /><b>New in the shop: {items.map((i) => i.en.toLowerCase()).join(", ")}</b></div>}
       </Scroll>
-      <div className="ladder" style={{ left: 24, top: 634, width: 910 }}>
-        {BELTS.map((b, i) => <span key={b.name} className={i < belt.idx ? "" : i === belt.idx ? "new" : "todo"}><Art svg={art.belts[i]} /><b>{b.name}</b><small>{i < belt.idx ? "✓" : b.at}</small></span>)}
-      </div>
+      <Ladder belt={belt} style={{ left: 24, top: 634, width: 910 }} />
       <button className="parents" style={{ left: 20, top: 14 }} onClick={onParent}>For parents</button>
       <button className="btn big" style={{ left: 958, top: 668 }} onClick={onDone}><Zh t="谢 xiè|谢 xie" /><b>Thank you!</b></button>
     </Stage>

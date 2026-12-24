@@ -16,7 +16,8 @@ test("belts follow mastered characters and are never taken away", () => {
   assert.equal(beltOf(mastered(WORDS.length)).name, "Gold");
   const slipped = beltOf(mastered(40, { belt: 4 }));
   assert.equal(slipped.name, "Orange");
-  assert.equal(slipped.toNext, 0);
+  assert.deepEqual([slipped.mastered, slipped.more], [40, 40]); // light blue is at 80
+  assert.equal(beltOf(mastered(WORDS.length)).more, 0);
 });
 
 test("buying needs the Chi and the belt, and charges once", () => {
