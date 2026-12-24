@@ -13,7 +13,6 @@
     "@fontsource/andika": "^5.3.1",
     "@vercel/blob": "^2.8.0",
     "hanzi-writer": "^3.7.3",
-    "lucide-react": "^0.383.0",
     "lxgw-wenkai-webfont": "^1.7.0",
     "phaser": "^3.90.0",
     "react": "^18.3.1",

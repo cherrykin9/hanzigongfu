@@ -3,7 +3,7 @@ import { hero } from "../art/chars.js";
 import { farLayer, cloudArt } from "../art/scenes.js";
 import { Zh, Art, Stage } from "./ui.jsx";
 
-const NEW_LOOK = { belt: "#FFD23F", outfit: "blue", cape: "red" };
+export const NEW_LOOK = { belt: "#FFD23F", outfit: "blue", cape: "red" };
 export default function Loading({ look = NEW_LOOK, say = ["开 kāi|门 mén|！", "Opening the gates…"] }) {
   const kid = useMemo(() => hero({ ...look, pose: "jump" }), [look]), cloud = useMemo(cloudArt, []), far = useMemo(farLayer, []);
   return (

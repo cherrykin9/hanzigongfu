@@ -17,14 +17,13 @@ context without the person needing to re-explain the project.
 ## Stack
 
 - Vite + React (no router — screens are managed via `useState`, not URL routes)
-- Tailwind (utility classes inline, no design system file)
-- `lucide-react` for icons
+- `src/game/game.css` for all styling; Tailwind only supplies its base reset now
 - Deploy target: **Vercel**, connected to GitHub for auto-deploy
 - Storage: **Vercel Blob** via `api/progress.js` (see Storage section below)
 
 ## Key files
 
-- `src/App.jsx` — app state, saving, the daily session and the three mini-games.
+- `src/App.jsx` — app state, saving, voice and the daily session.
   Screens live in `src/game/`.
 - `api/progress.js` — Vercel serverless function, stores/retrieves one JSON
   blob per "Family Code" using `@vercel/blob`.
@@ -60,7 +59,8 @@ context without the person needing to re-explain the project.
   are P1 reading ones, so use `writeLevel`, not `isP2`. `Write.jsx` = watch, trace, write from memory
   (`hanzi-writer` checks the strokes). `progress.written` = day each was last written; it does not affect belts.
   `public/strokes/` holds the stroke data under the Arphic licence: keep `ARPHICPL.TXT` and the `notice` key there.
-- `Loading.jsx`, `FillGap.jsx` (mini-game; shows the English because other characters can fit the Chinese).
+- `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
+  `MiniGames.jsx` (the four games in class; Fill the gap shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
   Which monsters live where: `FOES` and `P2_FOES` in `world.js`.
 - `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
