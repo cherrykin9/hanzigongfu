@@ -1,0 +1,133 @@
+import { useMemo, useState } from "react";
+import "@fontsource/andika/400.css";
+import { WORDS } from "../words.js";
+import { todayStr, addDays } from "../dates.js";
+import { beltArt } from "../art/scenes.js";
+import { MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
+import { LANTERNS, visitOn } from "./boss.js";
+import { Art } from "./ui.jsx";
+
+const UNITS = [...new Set(WORDS.map((w) => w.unit))];
+const shortDay = (date) => new Date(date + "T00:00:00").toLocaleDateString("en-SG", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+const Tile = ({ label, value, children }) => <div className="tile"><span>{label}</span><strong>{value}</strong>{children}</div>;
+
+function Calendar({ days, today, streak }) {
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const first = new Date(month + "-01T00:00:00");
+  const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const earliest = [...days].sort()[0]?.slice(0, 7) || month;
+  const move = (n) => setMonth(addDays(month + (n < 0 ? "-01" : `-${count}`), n).slice(0, 7));
+  return (
+    <section>
+      <h2>{first.toLocaleDateString("en-SG", { month: "long", year: "numeric" })}
+        <span className="nav"><button aria-label="Previous month" disabled={month <= earliest} onClick={() => move(-1)}>‹</button><button aria-label="Next month" disabled={month >= today.slice(0, 7)} onClick={() => move(1)}>›</button></span>
+      </h2>
+      <p>{streak}-day streak. Filled days are days he went to class.</p>
+      <div className="cal">
+        {[..."MTWTFSS"].map((d, i) => <small key={i}>{d}</small>)}
+        {Array.from({ length: (first.getDay() + 6) % 7 }, (_, i) => <i key={i} />)}
+        {Array.from({ length: count }, (_, i) => {
+          const date = `${month}-${String(i + 1).padStart(2, "0")}`, did = days.has(date);
+          return <span key={date} aria-label={did ? `${i + 1}, class done` : undefined} className={(did ? "did" : date > today ? "future" : "") + (date === today ? " today" : "")}>{i + 1}</span>;
+        })}
+      </div>
+    </section>
+  );
+}
+
+export default function Parents({ progress, familyCode, streak, onBack, onChangeFamilyCode, onUpdateEnabledUnits, onReset }) {
+  const [code, setCode] = useState(null); // text while editing
+  const [resetting, setResetting] = useState(false);
+  const today = todayStr(), history = progress.history || [], words = progress.words || {};
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  const days = useMemo(() => new Set(history.filter((h) => h.reviewed + h.learned > 0).map((h) => h.date)), [history]);
+  const sum = (key) => history.filter((h) => h.date >= week[0]).reduce((n, h) => n + (h[key] || 0), 0);
+  const reviewed = sum("reviewed"), correct = sum("correct"), waiting = dueWords(progress, today).length;
+  const learned = Object.keys(words).length, mastered = masteredCount(progress), belt = beltOf(progress), tricky = trickyWords(progress).slice(0, 6);
+  const boss = visitOn(today, progress), fight = progress.boss;
+  const units = progress.enabledUnits ?? UNITS;
+
+  function toggle(unit) {
+    const next = UNITS.filter((u) => (u === unit) !== units.includes(u));
+    onUpdateEnabledUnits(next.length === UNITS.length ? null : next);
+  }
+  const lesson = (unit) => {
+    const list = WORDS.filter((w) => w.unit === unit), l = list.filter((w) => words[w.id]).length, m = list.filter((w) => words[w.id]?.level >= MASTERED).length;
+    return (
+      <label key={unit} className="les">
+        <input type="checkbox" checked={units.includes(unit)} onChange={() => toggle(unit)} /><span>{unit}</span>
+        <span className="track" role="img" title={`${m} mastered, ${l - m} learning, ${list.length - l} not started`} aria-label={`${m} mastered, ${l - m} learning, ${list.length - l} not started`}>
+          {[["m", m], ["l", l - m], ["n", list.length - l]].map(([c, n]) => n > 0 && <i key={c} className={c} style={{ flex: n }} />)}
+        </span>
+        <span className="num">{l} of {list.length}</span>
+      </label>
+    );
+  };
+
+  return (
+    <div className="pd-page"><main className="pd">
+      <header><button onClick={onBack}>‹ Back</button><h1>Parent dashboard</h1></header>
+
+      <section className="tiles">
+        <Tile label="Days practised, last 7 days" value={week.filter((d) => days.has(d)).length}>
+          <div className="wk" aria-hidden="true">{week.map((d) => <i key={d} className={days.has(d) ? "on" : ""}>{"SMTWTFS"[new Date(d + "T00:00:00").getDay()]}</i>)}</div>
+        </Tile>
+        <Tile label="New characters, last 7 days" value={sum("learned")}><p>{learned} learned so far</p></Tile>
+        <Tile label="Review accuracy, last 7 days" value={reviewed ? `${Math.round((correct / reviewed) * 100)}%` : "–"}><p>{reviewed ? `${correct} of ${reviewed} right` : "No reviews yet"}</p></Tile>
+        <Tile label="Reviews waiting" value={waiting}><p>{waiting > PAUSE_ABOVE ? "New characters are paused until he catches up" : `New characters pause above ${PAUSE_ABOVE}`}</p></Tile>
+      </section>
+
+      <div className="two">
+        <section>
+          <h2>Tricky characters</h2>
+          <p>{tricky.length ? "Missed most often lately, in class and fights. Good ones to practise together." : "None yet. Characters he misses twice or more, in class or in fights, will show here."}</p>
+          <ul>{tricky.map(({ word, asked, missed }) => <li key={word.id}><span className="zh" lang="zh-CN">{word.hanzi}</span><span><strong>{word.pinyin}</strong>{word.meaning}</span><span className="miss">Missed {missed} of {asked}</span></li>)}</ul>
+        </section>
+        <Calendar days={days} today={today} streak={streak} />
+      </div>
+
+      <section>
+        <h2>Progress by lesson</h2>
+        <p>Untick a lesson to leave it out of class. Before a school test, keep only the lessons being tested.</p>
+        <div className="bar2">
+          <div className="key"><span><i className="m" />Mastered ({mastered})</span><span><i className="l" />Learning ({learned - mastered})</span><span><i className="n" />Not started ({WORDS.length - learned})</span></div>
+          <div><button onClick={() => onUpdateEnabledUnits(null)}>Tick all</button><button onClick={() => onUpdateEnabledUnits([])}>Untick all</button></div>
+        </div>
+        {!units.length && <p role="status"><strong>Nothing is ticked, so class uses every lesson for now.</strong></p>}
+        <div className="cols"><div><h3>Book 1A</h3>{UNITS.slice(0, 10).map(lesson)}</div><div><h3>Book 1B</h3>{UNITS.slice(10).map(lesson)}</div></div>
+      </section>
+
+      <section className="belt"><Art svg={beltArt(belt.color)} /><div><h2>{belt.name} belt</h2><p>{mastered} mastered. {belt.next ? `${belt.next.name} belt at ${belt.next.at}.` : "That is the top belt!"}</p></div></section>
+
+      <section>
+        <h2>Boss fight</h2>
+        <p>He comes every second Friday and stays until Sunday night.</p>
+        <dl>
+          <div><dt>{boss.here ? "Here now" : "Next visit"}</dt><dd>{boss.here ? `Until ${shortDay(boss.end)}` : `${shortDay(boss.start)} to ${shortDay(boss.end)}`}</dd></div>
+          <div><dt>Lanterns lit (days in class)</dt><dd>{boss.lanterns} of {LANTERNS}</dd></div>
+          <div><dt>Medals won</dt><dd>{medalCount(progress)}</dd></div>
+          {fight && <div><dt>Latest fight, from {shortDay(fight.visit)}</dt><dd>{fight.won ? (fight.tries === 1 ? "Won on the first try" : `Won after ${fight.tries} tries`) : `${fight.left.length} of ${fight.total} left to beat`}</dd></div>}
+        </dl>
+      </section>
+
+      <section>
+        <h2>Settings</h2>
+        {familyCode && (
+          <div className="set">
+            <div><strong>Family Code: {familyCode}</strong><p>{code === null ? "Enter this code on your phone to see the same progress." : "This device will switch to the code you type. A code that is already in use syncs with it; a new one starts fresh."}</p></div>
+            {code === null ? <button onClick={() => setCode("")}>Change code</button> : (
+              <form onSubmit={(e) => { e.preventDefault(); if (code.trim().length >= 4) onChangeFamilyCode(code.trim()); }}>
+                <input aria-label="New Family Code" autoFocus value={code} maxLength={8} placeholder="e.g. K7P2XQ" onChange={(e) => setCode(e.target.value.toUpperCase())} />
+                <button disabled={code.trim().length < 4}>Save</button><button type="button" onClick={() => setCode(null)}>Cancel</button>
+              </form>
+            )}
+          </div>
+        )}
+        <div className="set">
+          <div><strong>{resetting ? "Erase everything?" : "Reset all progress"}</strong><p>Erases every character, belt, item and Chi. This cannot be undone.</p></div>
+          {resetting ? <div className="pair"><button onClick={() => setResetting(false)}>Cancel</button><button className="red" onClick={() => { onReset(); setResetting(false); }}>Yes, erase it</button></div> : <button className="red" onClick={() => setResetting(true)}>Reset</button>}
+        </div>
+      </section>
+    </main></div>
+  );
+}

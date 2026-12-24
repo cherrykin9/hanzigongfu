@@ -1,0 +1,81 @@
+import { useEffect, useRef, useState } from "react";
+import { Zh, Speaker, Grid, Listen, Scroll, Stage, Art, Life } from "./ui.jsx";
+import { hero } from "../art/chars.js";
+import { makeQuestion } from "./quiz.js";
+import { WORDS } from "../words.js";
+
+const RIGHT_MS = 1000, WRONG_MS = 2400; // longer after a miss so the right answer can be read
+
+// One question from first look to moving on. onPick fires at once (for hits), onNext after the pause and returns the next word.
+// mode picks the kind of question; without it, meaning or reading at random.
+export function useQuestion(word, onPick, onNext, mode) {
+  const [q, setQ] = useState(() => makeQuestion(word, WORDS, mode));
+  const [picked, setPicked] = useState(null);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function choose(choice) {
+    if (picked !== null) return;
+    const right = choice === q.answer;
+    setPicked(choice);
+    onPick?.(right);
+    timer.current = setTimeout(() => {
+      const next = onNext(right);
+      if (next) { setQ(next.mode ? makeQuestion(next.word, WORDS, next.mode) : makeQuestion(next, WORDS)); setPicked(null); }
+    }, right ? RIGHT_MS : WRONG_MS);
+  }
+  // number keys answer on a computer
+  useEffect(() => {
+    const onKey = (e) => {
+      const choice = q.choices[e.key - 1];
+      if (choice && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) choose(choice);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+  return { q, picked, right: picked === null ? null : picked === q.answer, choose, change: (newMode) => setQ(makeQuestion(q.word, WORDS, newMode)) };
+}
+
+export function QuestionScroll({ state: { q, picked, choose, change }, speak, style }) {
+  const done = picked !== null;
+  const mark = (c) => (done && c === q.answer ? " good" : done && c === picked ? " bad" : "");
+  if (q.mode === "sound") return (
+    <Scroll className="ask" style={style}>
+      <Zh t="听 tīng|一 yì|听 tīng" /><b>Which one did you hear?</b>
+      <button className="btn jade ear" onClick={() => speak(q.word.hanzi)}><Speaker /><b>Hear it again</b></button>
+      <div className="tiles3">
+        {q.choices.map((c, i) => <button key={c} aria-keyshortcuts={i + 1} className={"tile3" + mark(c)} onClick={() => choose(c)}><Grid hanzi={c} size={108} /></button>)}
+      </div>
+      <button className="mute" disabled={done} onClick={() => change("pinyin")}>No sound? Read it instead</button>
+    </Scroll>
+  );
+  return (
+    <Scroll className="ask" style={style}>
+      <Zh t={q.mode === "meaning" ? "这 zhè|是 shì|什 shén|么 me|？" : "怎 zěn|么 me|读 dú|？"} />
+      <b>{q.mode === "meaning" ? "What does it mean?" : "How do you read it?"}</b>
+      <Grid hanzi={q.word.hanzi} size={204} />
+      {/* sound would give a pinyin answer away */}
+      <div className="hear">{q.mode === "meaning" || done ? <Listen onClick={() => speak(q.word.hanzi)} /> : null}</div>
+      <div className="opts">
+        {q.choices.map((c, i) => (
+          <button key={c} aria-keyshortcuts={i + 1} className={"opt" + mark(c) + (c.length > 26 ? " long" : "")} onClick={() => choose(c)}>
+            {c}{done && c === q.answer ? " ✓" : done && c === picked ? " ✗" : ""}
+          </button>
+        ))}
+      </div>
+    </Scroll>
+  );
+}
+
+// Hero and monster on either side of the question
+export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeMax }) {
+  const { right } = state;
+  return (
+    <Stage tint>
+      <Art svg={hero({ ...look, pose: right ? "attack" : "idle" })} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
+      <Art svg={foe} className={"fighter foe" + (right === false ? " lunge" : right ? " hurt" : "")} style={{ left: 870 }} />
+      <Life hp={heroHp} max={heroMax} style={{ left: 62 - (heroMax - 3) * 23, top: 262 }} />
+      <Life hp={foeHp} max={foeMax} style={{ left: 934, top: 262 }} />
+      <QuestionScroll state={state} speak={speak} style={{ left: 350, top: 34, width: 480 }} />
+    </Stage>
+  );
+}

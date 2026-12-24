@@ -7,7 +7,7 @@ context without the person needing to re-explain the project.
 ## What this is
 
 - Kung-fu themed: reviewing/learning characters = "battling spirits," a
-  customizable hero avatar, a Chi currency, a monthly "boss battle," equipment
+  customizable hero avatar, a Chi currency, a two-weekly "boss battle," equipment
   shop. All built to make daily 10-15 min practice feel like a game, not drills.
 - Content is sourced from the **real official MOE 2024 《欢乐伙伴2.0》Primary 1
   character list** (both 上册 and 下册), not invented vocabulary. This matters —
@@ -18,24 +18,44 @@ context without the person needing to re-explain the project.
 
 - Vite + React (no router — screens are managed via `useState`, not URL routes)
 - Tailwind (utility classes inline, no design system file)
-- `lucide-react` for icons, `recharts` for the Parent Dashboard chart
+- `lucide-react` for icons
 - Deploy target: **Vercel**, connected to GitHub for auto-deploy
 - Storage: **Vercel Blob** via `api/progress.js` (see Storage section below)
 
 ## Key files
 
-- `src/App.jsx` — the entire app. Single file by design (grew organically from
-  a Claude.ai artifact). Worth considering splitting into modules if it keeps
-  growing, but no urgency.
+- `src/App.jsx` — app state, saving, the daily session and the three mini-games.
+  Screens live in `src/game/`.
 - `api/progress.js` — Vercel serverless function, stores/retrieves one JSON
   blob per "Family Code" using `@vercel/blob`.
-- `WORDS` array near the top of `App.jsx` — the character data. Currently
-  **Lessons 1–14 (256 characters)**. Lessons 15–19 exist in the real syllabus
-  and haven't been added yet (lower-confidence source for 2.0 specifically —
-  worth re-verifying against the actual MOE PDF before adding, the same way
-  1–14 were sourced). MOE 2024 PDFs live at moe.gov.sg but block direct
-  fetching (robots disallowed) — web search snippets from those exact PDF URLs
-  worked as a source instead.
+- `src/game/` — the game screens. `MapHome.jsx` (home), `ClassRoom.jsx` (daily
+  session with 师父), `Adventure.jsx` + `world.js` (Phaser, lazy-loaded),
+  `Boss.jsx`, `Words.jsx`, `Question.jsx` (shared question and duel), `ui.jsx` +
+  `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
+  lesson). Screens are laid out on an 1180x820 stage that scales to fit.
+  Adventures save Chi and answers; review levels change only in class.
+- `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
+  and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
+- `src/game/rules.js` — belts, shop prices and belt locks, the 200 Chi daily limit
+  (boss is on top), pausing new characters above 16 waiting reviews, tricky
+  characters, and `loadSave`, which upgrades old saves. Item ids are in saved
+  progress, so never rename them. Belts are never taken away. Weapons are looks
+  only (stronger hits would mean less practice); armour gives one extra heart.
+- `src/game/boss.js` — the two-week boss: visits (every 14 days from `FIRST`, Friday to
+  Sunday), a lantern per class day (5 give a heart), 16 characters in three rounds,
+  damage kept between tries in `progress.boss`. `bossHistory` holds one medal per win
+  date; treasures (`TREASURES` in `rules.js`) are owned by medal count, never bought.
+  Listening questions need the "No sound?" way out for a muted iPad.
+- `Shop.jsx`, `BeltUp.jsx`, `Parents.jsx` — shop, belt ceremony, parent dashboard.
+- `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
+  (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
+  and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`.
+- `src/words.js` — `WORDS`: all **364 P1 characters, Lessons 1–19**, matching the
+  official MOE 2024 PDF. The PDF has no pinyin or meanings; those and the
+  examples are ours. Never change an existing `id`: saved progress uses it.
+- `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
+  is UTC, and in Singapore it broke streaks and made reviews a day early.
+- `npm test` runs the date, question and map tests.
 
 ## Storage architecture (important — don't casually "simplify" this)
 
@@ -51,9 +71,8 @@ a Claude.ai artifact preview). Based on that:
    network hiccup): falls back to plain `localStorage`, which is fine outside
    the Claude sandbox.
 
-This three-tier design means the *same* `App.jsx` works unmodified both in
-Claude.ai previews and once deployed — that's intentional, preserve it if
-restructuring storage again.
+The app is now several files, so it no longer pastes into a Claude.ai preview as
+one file, but keep all three tiers if restructuring storage again.
 
 We iterated through Supabase → Netlify Blobs → Vercel Blob for the backend.
 Vercel Blob was chosen over "Vercel KV" because Vercel KV was discontinued as
@@ -85,7 +104,6 @@ separate account) — Blob is the current first-party, zero-account option.
 
 ## Likely next steps (not committed to, just the natural backlog)
 
-- Add Lessons 15–19 to `WORDS` (re-verify against the real 2.0 PDF first)
+- P2 characters (382) from the same MOE PDF
 - Confirm real end-to-end sync between the tablet and a parent's phone
-- Possibly split `App.jsx` into multiple files if it keeps growing
 - More game-mode variety beyond Match / Listening Dash / Lightning Round
