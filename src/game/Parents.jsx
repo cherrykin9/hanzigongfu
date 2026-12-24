@@ -3,10 +3,12 @@ import "@fontsource/andika/400.css";
 import { WORDS } from "../words.js";
 import { todayStr, addDays } from "../dates.js";
 import { beltArt } from "../art/scenes.js";
-import { MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords } from "./rules.js";
+import { MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
+import { LANTERNS, visitOn } from "./boss.js";
 import { Art } from "./ui.jsx";
 
 const UNITS = [...new Set(WORDS.map((w) => w.unit))];
+const shortDay = (date) => new Date(date + "T00:00:00").toLocaleDateString("en-SG", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 const Tile = ({ label, value, children }) => <div className="tile"><span>{label}</span><strong>{value}</strong>{children}</div>;
 
 function Calendar({ days, today, streak }) {
@@ -42,6 +44,7 @@ export default function Parents({ progress, familyCode, streak, onBack, onChange
   const sum = (key) => history.filter((h) => h.date >= week[0]).reduce((n, h) => n + (h[key] || 0), 0);
   const reviewed = sum("reviewed"), correct = sum("correct"), waiting = dueWords(progress, today).length;
   const learned = Object.keys(words).length, mastered = masteredCount(progress), belt = beltOf(progress), tricky = trickyWords(progress).slice(0, 6);
+  const boss = visitOn(today, progress), fight = progress.boss;
   const units = progress.enabledUnits ?? UNITS;
 
   function toggle(unit) {
@@ -94,7 +97,18 @@ export default function Parents({ progress, familyCode, streak, onBack, onChange
         <div className="cols"><div><h3>Book 1A</h3>{UNITS.slice(0, 10).map(lesson)}</div><div><h3>Book 1B</h3>{UNITS.slice(10).map(lesson)}</div></div>
       </section>
 
-      <section className="belt"><Art svg={beltArt(belt.color)} /><div><h2>{belt.name} belt</h2><p>{mastered} mastered. {belt.next ? `${belt.next.name} belt at ${belt.next.at}.` : "That is the top belt!"} Boss medals: {Object.keys(progress.bossHistory || {}).length}.</p></div></section>
+      <section className="belt"><Art svg={beltArt(belt.color)} /><div><h2>{belt.name} belt</h2><p>{mastered} mastered. {belt.next ? `${belt.next.name} belt at ${belt.next.at}.` : "That is the top belt!"}</p></div></section>
+
+      <section>
+        <h2>Boss fight</h2>
+        <p>He comes every second Friday and stays until Sunday night.</p>
+        <dl>
+          <div><dt>{boss.here ? "Here now" : "Next visit"}</dt><dd>{boss.here ? `Until ${shortDay(boss.end)}` : `${shortDay(boss.start)} to ${shortDay(boss.end)}`}</dd></div>
+          <div><dt>Lanterns lit (days in class)</dt><dd>{boss.lanterns} of {LANTERNS}</dd></div>
+          <div><dt>Medals won</dt><dd>{medalCount(progress)}</dd></div>
+          {fight && <div><dt>Latest fight, from {shortDay(fight.visit)}</dt><dd>{fight.won ? (fight.tries === 1 ? "Won on the first try" : `Won after ${fight.tries} tries`) : `${fight.left.length} of ${fight.total} left to beat`}</dd></div>}
+        </dl>
+      </section>
 
       <section>
         <h2>Settings</h2>

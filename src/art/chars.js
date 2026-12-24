@@ -43,13 +43,16 @@ export const HERO_POSES = Object.keys(POSES);
 // Everything the shop sells. Ids match those already saved in players' `unlocked` lists.
 export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"] }; // robe, scarf if not red
 export const HAIRS = { black: ["#2B2036", "#7C6A9C"], brown: ["#7A4A2C", "#C08A5A"], blue: ["#2D6FA8", "#8CC4E8"], silver: ["#B9BDCB", "#FFFFFF"] };
-export const HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8" };
-export const CAPES = { red: ["#B8322E", "#E8BE4A"], gold: ["#E6AC38", "#FFF0B8"] };
+export const HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8", phoenix: "#E4672E" };
+export const CAPES = { red: ["#B8322E", "#E8BE4A"], gold: ["#E6AC38", "#FFF0B8"], dragon: ["#1F6F5C", GOLD] };
+// the phoenix band's gold wings
+export const crest = path("M0 0 C-10 -8 -26 -8 -38 -22 C-24 -22 -18 -24 -12 -20 C-18 -30 -16 -38 -10 -46 C-8 -36 -4 -32 0 -34 C4 -32 8 -36 10 -46 C16 -38 18 -30 12 -20 C18 -24 24 -22 38 -22 C26 -8 10 -8 0 0 Z", GOLD, INK, 2.8) + line("M-24 -16 Q-12 -14 0 -6 Q12 -14 24 -16", "#FFF0B8", 2.4) + oval(0, -9, 7, 7, "#D8432F", 2.6);
 export const ARMOURS = { leather: ["#A5683C", "#6E4027", "#D9A066"], iron: ["#8FA3B5", "#51647A", "#D5E0E8"], gold: ["#F0C04A", "#A8641E", "#FFF0B4"] }; // plate, trim, shine
 
 // Weapons point straight up from a hand at 0,0.
 const grip = (a, b, c = "#8E2420") => path(`M-5 ${a} H5 V${b} H-5 Z`, c, INK, 2.6);
 export const WEAPONS = {
+  jade: () => shape("M-9 -24 L-8 -116 L0 -134 L8 -116 L9 -24 Z", "#A9EBCB", flat("M0 -136 H12 V-20 H0 Z", "#5DBE93", 0.8)) + line("M0 -112 V-34", "#fff", 2.4, 0.9) + path("M-26 -20 C-26 -34 -10 -34 0 -26 C10 -34 26 -34 26 -20 C16 -22 8 -14 0 -14 C-8 -14 -16 -22 -26 -20 Z", GOLD) + path("M-6 -14 H6 V16 H-6 Z", "#1F6F5C") + line("M-6 -6 L6 0 M-6 4 L6 10", GOLD, 2.4) + oval(0, 21, 8, 8, "#5DBE93", 2.8) + line("M0 29 Q-8 40 -4 54 M0 29 Q5 42 7 52", "#1F6F5C", 4),
   sword: () => shape("M-8 -24 L-7 -112 L0 -128 L7 -112 L8 -24 Z", "#DCE8EE", flat("M0 -130 H12 V-20 H0 Z", "#8FA9BC", 0.7)) + line("M0 -108 V-34", "#fff", 2, 0.8) + path("M-20 -26 Q0 -34 20 -26 L17 -15 Q0 -21 -17 -15 Z", GOLD) + grip(-18, 16) + oval(0, 20, 7, 7, GOLD, 2.6) + line("M0 27 Q-8 38 -4 50 M0 27 Q4 40 6 48", RED, 4),
   staff: () => path("M-6 -118 H6 V66 H-6 Z", "#A8532E") + line("M-2 -96 V44", "#E09A62", 2.4, 0.8) + path("M-8 -126 H8 V-100 H-8 Z M-8 48 H8 V74 H-8 Z", GOLD) + line("M-8 -112 H8 M-8 61 H8", INK, 2),
   fan: () => {
@@ -96,7 +99,7 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
     shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", band, line("M64 96 Q120 78 176 96", "#fff", 2.4, 0.45), 2.6) +
     shape("M61 122 C48 98 48 70 62 54 C56 50 54 44 54 38 C66 42 74 40 82 34 C92 20 108 14 124 18 C134 8 150 8 162 16 C158 20 158 24 160 28 C178 36 190 52 188 66 C194 68 198 74 198 80 C190 80 187 84 187 88 C187 102 184 112 178 122 C177 108 174 96 169 86 C164 90 157 88 153 78 C147 90 136 90 131 76 C124 92 106 94 99 78 C93 90 82 92 77 82 C69 92 63 106 61 122 Z", hair,
       line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", hairShine, 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) +
-    oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8) +
+    (headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
     brow(4, hairId === "silver" ? "#6F7488" : hair) + eyes() + cheeks() + grin
   );
 }

@@ -1,11 +1,12 @@
-// New art for the two-week boss: the Dark City at night, lanterns, medals and the three special items
-import { pagoda } from "../../src/art/scenes.js";
-import { path, shape, line, flat, ell, oval, ribbon, peak, cloud, INK, GOLD, PURPLE } from "../../src/art/kit.js";
-import { hero, CAPES, HEADBANDS, WEAPONS } from "../../src/art/chars.js";
+// The two-week boss: the Dark City at night, lanterns, medals and pictures of the three treasures
+import { pagoda } from "./scenes.js";
+import { path, shape, line, flat, ell, oval, ribbon, peak, cloud, INK, GOLD, PURPLE } from "./kit.js";
+import { WEAPONS, crest } from "./chars.js";
 
 const DUSK = [[-1, 1, "#4A2E74"], [-0.5, 0.7, "#6A4596"], [0, 0.4, "#8D66B8"]];
 const MIST = [["#C9B6E6", "#A78BD0", "#8467B4"], "#6A4596"];
-export const mistCloud = (x, y, s) => cloud(x, y, s, ...MIST);
+const mistCloud = (x, y, s) => cloud(x, y, s, ...MIST);
+export const mistArt = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 460" overflow="visible">${mistCloud(110, 400, 1.3)}${mistCloud(290, 330, 1.25)}${mistCloud(140, 250, 1.35)}${mistCloud(270, 170, 1.05)}</svg>`;
 const wave = (y, amp, k) => Array.from({ length: 15 }, (_, i) => [-900 + i * 215, y + (i % 2 ? amp : -amp) * (0.6 + ((i * k) % 10) / 14)]);
 export const cityScene = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 820" overflow="visible"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241640"/><stop offset=".6" stop-color="#5A3E86"/><stop offset="1" stop-color="#B58BB8"/></linearGradient></defs>
   <rect x="-900" y="-900" width="3000" height="901" fill="#241640"/><rect x="-900" width="3000" height="820" fill="url(#dusk)"/>${Array.from({ length: 60 }, (_, i) => ell(-880 + ((i * 197) % 2900), 20 + ((i * 83) % 360), 2, 2, "#FBE9A6", 0.7)).join("")}
@@ -21,14 +22,7 @@ export const medal = (won = true) => won ? `<svg xmlns="http://www.w3.org/2000/s
   ${shape("M36 94 C36 78 46 70 60 70 C74 70 84 78 84 94 C84 104 79 108 75 109 L74 121 H46 L45 109 C41 108 36 104 36 94 Z", "#4B2A6C", "", 3)}${ell(50, 95, 6.5, 8, "#7CF0C4")}${ell(70, 95, 6.5, 8, "#7CF0C4")}${line("M53 112 V120 M60 112 V120 M67 112 V120", "#B79BE0", 2.4)}</svg>`
   : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><circle cx="60" cy="98" r="44" fill="#F1E4C4" stroke="#B99B6B" stroke-width="4" stroke-dasharray="9 8"/></svg>`;
 
-// --- special items, added to the game's own gear so the hero can wear them
-const JADE = "#5DBE93";
-CAPES.dragon = ["#1F6F5C", GOLD];
-HEADBANDS.phoenix = "#E4672E";
-WEAPONS.jade = () => shape("M-9 -24 L-8 -116 L0 -134 L8 -116 L9 -24 Z", "#A9EBCB", flat("M0 -136 H12 V-20 H0 Z", JADE, 0.8)) + line("M0 -112 V-34", "#fff", 2.4, 0.9) + path("M-26 -20 C-26 -34 -10 -34 0 -26 C10 -34 26 -34 26 -20 C16 -22 8 -14 0 -14 C-8 -14 -16 -22 -26 -20 Z", GOLD) + path("M-6 -14 H6 V16 H-6 Z", "#1F6F5C") + line("M-6 -6 L6 0 M-6 4 L6 10", GOLD, 2.4) + oval(0, 21, 8, 8, JADE, 2.8) + line("M0 29 Q-8 40 -4 54 M0 29 Q5 42 7 52", "#1F6F5C", 4);
-const crest = path("M0 0 C-10 -8 -26 -8 -38 -22 C-24 -22 -18 -24 -12 -20 C-18 -30 -16 -38 -10 -46 C-8 -36 -4 -32 0 -34 C4 -32 8 -36 10 -46 C16 -38 18 -30 12 -20 C18 -24 24 -22 38 -22 C26 -8 10 -8 0 0 Z", GOLD, INK, 2.8) + line("M-24 -16 Q-12 -14 0 -6 Q12 -14 24 -16", "#FFF0B8", 2.4) + oval(0, -9, 7, 7, "#D8432F", 2.6);
-export const kid = (look) => { const s = hero(look); return look.headband === "phoenix" ? s.replace(/<\/svg>$/, `<g transform="translate(121 96)">${crest}</g></svg>`) : s; };
-
+// --- treasures
 const dragon = ribbon([[62, 146], [104, 158], [122, 132], [88, 112], [66, 90], [92, 66], [122, 74]], 26, [[-1, 1, "#C98639"], [-0.7, 0.8, GOLD], [-0.1, 0.55, "#FBE9A6"]], { stroke: INK, w: 2.4, taper: 0.45, wave: 0.12 }) +
   ["M98 158 L92 172 M92 172 l-9 1 M92 172 l-3 8 M92 172 l5 7", "M114 118 L132 116 M132 116 l7 -6 M132 116 l9 2 M132 116 l5 8", "M72 104 L56 108 M56 108 l-8 -5 M56 108 l-8 4 M56 108 l-3 8"].map((d) => line(d, INK, 8) + line(d, GOLD, 4)).join("") +
   path("M66 146 C56 138 46 142 40 134 C40 146 44 152 52 154 C46 158 42 164 44 172 C52 164 62 164 70 156 Z", "#D8432F", INK, 2.4) +

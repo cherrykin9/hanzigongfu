@@ -14,6 +14,14 @@ test("every character gets three different choices including the answer", () => 
   }
 });
 
+test("listening questions never offer a character that sounds the same", () => {
+  for (const w of WORDS) {
+    const q = makeQuestion(w, WORDS, "sound");
+    assert.equal(new Set(q.choices).size, 3, w.hanzi);
+    assert.equal(WORDS.filter((x) => q.choices.includes(x.hanzi) && x.pinyin === w.pinyin && x.hanzi !== w.hanzi).length, 0, w.hanzi);
+  }
+});
+
 test("near-synonyms are never offered against each other", () => {
   const w = (id, meaning) => ({ id, meaning, pinyin: id });
   const q = makeQuestion(w("a", "dad"), [w("a", "dad"), w("b", "father"), w("c", "fish"), w("d", "rain")], "meaning");

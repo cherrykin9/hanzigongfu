@@ -45,12 +45,22 @@ export const SHOP = [
   { slot: "hair", zh: "头 tóu|发 fa", en: "Hair", items: [
     item("black", "黑 hēi|发 fà", "Black hair"), item("brown", "棕 zōng|发 fà", "Brown hair", 600), item("blue", "蓝 lán|发 fà", "Blue hair", 600), item("silver", "银 yín|发 fà", "Silver hair", 600)] },
 ];
-const find = (slot, id) => SHOP.find((s) => s.slot === slot).items.find((i) => i.id === id);
-export const owns = (progress, slot, id) => find(slot, id).cost === 0 || (progress.unlocked[slot] || []).includes(id);
+// won with boss medals, never sold
+export const TREASURES = [
+  { slot: "cape", id: "dragon", zh: "龙 lóng|披 pī|风 fēng", en: "Dragon cape", medals: 3 },
+  { slot: "headband", id: "phoenix", zh: "凤 fèng|凰 huáng|头 tóu|带 dài", en: "Phoenix band", medals: 6 },
+  { slot: "weapon", id: "jade", zh: "玉 yù|剑 jiàn", en: "Jade sword", medals: 9 },
+];
+export const medalCount = (progress) => Object.keys(progress.bossHistory || {}).length;
+const find = (slot, id) => [...SHOP.find((s) => s.slot === slot).items, ...TREASURES.filter((t) => t.slot === slot)].find((i) => i.id === id);
+export function owns(progress, slot, id) {
+  const { cost, medals } = find(slot, id);
+  return medals ? medalCount(progress) >= medals : cost === 0 || (progress.unlocked[slot] || []).includes(id);
+}
 export const wear = (progress, slot, id) => (owns(progress, slot, id) ? { ...progress, equipped: { ...progress.equipped, [slot]: id } } : progress);
 export function buy(progress, slot, id) {
   const { cost, belt } = find(slot, id), chi = progress.totalStars || 0;
-  if (owns(progress, slot, id) || chi < cost || beltOf(progress).idx < belt) return progress;
+  if (!cost || owns(progress, slot, id) || chi < cost || beltOf(progress).idx < belt) return progress;
   return wear({ ...progress, totalStars: chi - cost, unlocked: { ...progress.unlocked, [slot]: [...(progress.unlocked[slot] || []), id] } }, slot, id);
 }
 // items a new belt opens up

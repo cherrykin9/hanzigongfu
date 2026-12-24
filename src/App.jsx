@@ -2,11 +2,13 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Volume2, Users, Headphones, Timer } from "lucide-react";
 
 import { WORDS } from "./words.js";
-import { todayStr, addDays, isFriday, daysToFriday } from "./dates.js";
+import { todayStr, addDays } from "./dates.js";
 import { shuffle, makeQuestion, plain } from "./game/quiz.js";
 import { PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, isEnabled, logAnswers, defaultProgress, loadSave } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
+import Medals from "./game/Medals.jsx";
+import { visitOn, saveFight } from "./game/boss.js";
 import Words from "./game/Words.jsx";
 import Shop from "./game/Shop.jsx";
 import BeltUp from "./game/BeltUp.jsx";
@@ -157,7 +159,7 @@ export default function App() {
   const [newIdx, setNewIdx] = useState(0);
   const [starsEarned, setStarsEarned] = useState(0);
   const [area, setArea] = useState(null);
-  const [bossWords, setBossWords] = useState([]);
+  const [visit, setVisit] = useState(null); // the boss visit being fought
   const [familyCode, setFamilyCode] = useState(null);
   const [needsFamilyCode, setNeedsFamilyCode] = useState(false);
   const runRef = useRef({ results: {}, stars: 0 });
@@ -354,21 +356,10 @@ export default function App() {
     saveProgress({ ...logAnswers(rewarded, answers), history: logHistory(progress.history, today, { chi: paid }) });
   }
 
-  function startBoss() {
-    const learned = WORDS.filter((w) => progress.words[w.id]);
-    const weakestFirst = [...learned].sort((a, b) => progress.words[a.id].level - progress.words[b.id].level);
-    const picked = shuffle(weakestFirst.slice(0, Math.min(12, weakestFirst.length)));
-    setBossWords(picked);
-    setScreen("boss");
-  }
-
-  function handleBossComplete(chi, answers) {
+  function saveBoss(fight, answers, hits) {
     const today = todayStr();
-    const bossHistory = { ...(progress.bossHistory || {}), [today]: true }; // keyed by the Friday's date
-    const totalStars = (progress.totalStars || 0) + chi;
-    const history = logHistory(progress.history, today, { chi });
-    saveProgress({ ...logAnswers(progress, answers), bossHistory, totalStars, history });
-    setScreen("home");
+    const { progress: next, chi } = saveFight(progress, today, fight, answers, hits);
+    saveProgress({ ...next, history: logHistory(progress.history, today, { chi }) });
   }
 
   function backToHome() { setScreen("home"); setSession(null); }
@@ -386,12 +377,13 @@ export default function App() {
 
   if (screen === "home") {
     const today = todayStr();
-    const beaten = !!progress.bossHistory?.[today];
+    const next = visitOn(today, progress);
     const enough = Object.keys(progress.words || {}).length >= 3;
-    const days = isFriday(today) ? 7 : daysToFriday(today);
+    const days = (n) => `${n} day${n === 1 ? "" : "s"}`;
     const boss = {
-      ready: isFriday(today) && !beaten && enough,
-      note: isFriday(today) && !beaten ? (enough ? "The boss is here!" : "Learn 3 words first") : `Boss in ${days} day${days === 1 ? "" : "s"}`,
+      ready: next.here && enough,
+      lanterns: next.lanterns,
+      note: !next.here ? `Boss in ${days(next.daysTo)}` : !enough ? "Learn 3 words first" : next.daysLeft === 1 ? "The boss is here! Last day" : `The boss is here! ${days(next.daysLeft)} left`,
     };
     return (
       <MapHome
@@ -402,7 +394,8 @@ export default function App() {
         boss={boss}
         onClass={startLesson}
         onArea={(a) => { setArea(a); setScreen("adventure"); }}
-        onBoss={startBoss}
+        onBoss={() => { setVisit(next); setScreen("boss"); }}
+        onMedals={() => setScreen("medals")}
         onWords={() => setScreen("words")}
         onShop={() => setScreen("shop")}
         onParent={() => setScreen("parentGate")}
@@ -442,7 +435,9 @@ export default function App() {
     );
   }
 
-  if (screen === "boss") return <Boss words={bossWords} look={look} speak={speak} onComplete={handleBossComplete} />;
+  const onWear = (slot, id) => saveProgress(wear(progress, slot, id));
+  if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} onExit={backToHome} />;
+  if (screen === "medals") return <Medals progress={progress} look={look} onWear={onWear} onBack={backToHome} />;
 
   const room = { look, speak, onBack: leaveClass };
   if (step === "review") {

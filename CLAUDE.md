@@ -7,7 +7,7 @@ context without the person needing to re-explain the project.
 ## What this is
 
 - Kung-fu themed: reviewing/learning characters = "battling spirits," a
-  customizable hero avatar, a Chi currency, a monthly "boss battle," equipment
+  customizable hero avatar, a Chi currency, a two-weekly "boss battle," equipment
   shop. All built to make daily 10-15 min practice feel like a game, not drills.
 - Content is sourced from the **real official MOE 2024 《欢乐伙伴2.0》Primary 1
   character list** (both 上册 and 下册), not invented vocabulary. This matters —
@@ -41,10 +41,15 @@ context without the person needing to re-explain the project.
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved
   progress, so never rename them. Belts are never taken away. Weapons are looks
   only (stronger hits would mean less practice); armour gives one extra heart.
+- `src/game/boss.js` — the two-week boss: visits (every 14 days from `FIRST`, Friday to
+  Sunday), a lantern per class day (5 give a heart), 16 characters in three rounds,
+  damage kept between tries in `progress.boss`. `bossHistory` holds one medal per win
+  date; treasures (`TREASURES` in `rules.js`) are owned by medal count, never bought.
+  Listening questions need the "No sound?" way out for a muted iPad.
 - `Shop.jsx`, `BeltUp.jsx`, `Parents.jsx` — shop, belt ceremony, parent dashboard.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
   (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
-  and starts with no weapon or armour. Approved mockups: `design/v4/`, `design/v5/`.
+  and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`.
 - `src/words.js` — `WORDS`: all **364 P1 characters, Lessons 1–19**, matching the
   official MOE 2024 PDF. The PDF has no pinyin or meanings; those and the
   examples are ours. Never change an existing `id`: saved progress uses it.
@@ -99,7 +104,6 @@ separate account) — Blob is the current first-party, zero-account option.
 
 ## Likely next steps (not committed to, just the natural backlog)
 
-- The necromancer boss every two weeks (it is still every Friday)
 - P2 characters (382) from the same MOE PDF
 - Confirm real end-to-end sync between the tablet and a parent's phone
 - More game-mode variety beyond Match / Listening Dash / Lightning Round

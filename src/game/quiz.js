@@ -15,6 +15,10 @@ export const plain = (meaning) => meaning.replace(/(,? ?as |,? ?)?\bin [\u4e00-\
 
 // Three choices with exactly one right answer.
 export function makeQuestion(word, allWords, mode = Math.random() < 0.5 ? "meaning" : "pinyin") {
+  if (mode === "sound") { // hear it, pick the character; nothing that sounds the same
+    const others = shuffle(allWords.filter((w) => w.pinyin !== word.pinyin && w.hanzi !== word.hanzi).map((w) => w.hanzi));
+    return { word, mode, answer: word.hanzi, choices: shuffle([word.hanzi, ...[...new Set(others)].slice(0, 2)]) };
+  }
   const text = (w) => (mode === "meaning" ? plain(w.meaning) : w.pinyin);
   const answer = text(word);
   const others = [...new Set(allWords.map(text))].filter((t) => (mode === "meaning" ? !clashes(t, answer) : t !== answer));

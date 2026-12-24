@@ -3,12 +3,18 @@ import { hero } from "../art/chars.js";
 import { mapScene, ISLANDS, BOSS_BOX } from "../art/scenes.js";
 import { CHAPTERS, areaState } from "./areas.js";
 import { WORDS } from "../words.js";
+import { lantern, medal } from "../art/boss.js";
+import { LANTERNS } from "./boss.js";
+import { medalCount } from "./rules.js";
 import { Zh, Art, Stage, Flame, Coin } from "./ui.jsx";
 
 const box = ([left, top, width, height]) => ({ left, top, width, height });
 
-// boss: { ready, note }
-export default function MapHome({ progress, belt, look, streak, boss, onClass, onArea, onBoss, onWords, onShop, onParent }) {
+// ten lanterns wind up from class to the Dark City
+const SPOTS = [[905, 636], [955, 628], [1005, 634], [1055, 626], [1105, 632], [1142, 588], [1108, 560], [1060, 566], [1012, 558], [964, 566]];
+
+// boss: { ready, note, lanterns }
+export default function MapHome({ progress, belt, look, streak, boss, onClass, onArea, onBoss, onWords, onShop, onMedals, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const [page, setPage] = useState(() => Math.max(0, states.findLastIndex((s) => s.some((a) => a.open))));
@@ -20,6 +26,9 @@ export default function MapHome({ progress, belt, look, streak, boss, onClass, o
   const face = useMemo(() => kid.replace('viewBox="0 0 240 300"', 'viewBox="44 6 152 152"').replace('overflow="visible"', ""), [kid]);
   const art = useMemo(() => mapScene(state.map((a) => a.open), kid, heroAt), [page, openKey, kid]);
 
+  const lights = useMemo(() => SPOTS.map((_, i) => lantern(i < boss.lanterns, i % 5 === 4)), [boss.lanterns]);
+  const medalArt = useMemo(medal, []);
+
   return (
     <Stage art={art} onParent={onParent}>
       <div className="pill who" style={{ left: 20, top: 18 }}>
@@ -27,6 +36,7 @@ export default function MapHome({ progress, belt, look, streak, boss, onClass, o
         <div><Zh t={`${belt.zh}|带 dài`} /><b>{belt.name} belt</b><span className="bar"><i style={{ width: `${belt.toNext * 100}%`, background: belt.color }} /></span></div>
       </div>
       <div className="dock" style={{ right: 22, top: 22 }}>
+        <button className="pill" aria-label={`${medalCount(progress)} medals`} onClick={onMedals}><Art svg={medalArt} style={{ width: 27 }} /><b>{medalCount(progress)}</b></button>
         <div className="pill" aria-label={`${streak} day streak`}><Flame /><b>{streak}</b></div>
         <div className="pill" aria-label={`${progress.totalStars || 0} Chi`}><Coin /><b>{(progress.totalStars || 0).toLocaleString("en")}</b></div>
       </div>
@@ -45,6 +55,10 @@ export default function MapHome({ progress, belt, look, streak, boss, onClass, o
       <button className="place" style={box(BOSS_BOX)} disabled={!boss.ready} onClick={onBoss}>
         <span className="sign dark"><Zh t="黑 hēi|城 chéng" /><b>Dark City</b><small>{boss.note}</small></span>
       </button>
+
+      <div role="img" aria-label={`${boss.lanterns} of ${LANTERNS} lanterns lit`} style={{ left: 0, top: 0, pointerEvents: "none" }}>
+        {SPOTS.map(([x, y], i) => <Art key={i} svg={lights[i]} style={{ position: "absolute", left: x - 20, top: y - 24, width: 40 }} />)}
+      </div>
 
       <div className="dock" style={{ left: 315, bottom: 20 }}>
         <button className="btn jade" onClick={onWords}><Zh t="生 shēng|字 zì" /><b>My words</b></button>
