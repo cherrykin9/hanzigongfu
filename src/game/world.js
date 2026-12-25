@@ -25,17 +25,19 @@ const layer = (svg, [w, h]) => loadImage(svg, Math.round(w * RES), Math.round(h 
 // extra space around the hero so a long weapon is not cut off
 const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 500 320"');
 
-export async function createWorld(parent, { look, type, foes, onCoin, onAttack, onDid }) {
-  const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", "m0", "m1", "m2", ...HERO_POSES];
+// spots: where foes stand. start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
+export async function createWorld(parent, { look, type, foes = [], spots = SPOTS, start = 200, friend, friendAt = 420, onCoin, onAttack, onDid }) {
+  const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", ...foes.map((_, i) => "m" + i), ...(friend ? ["friend"] : []), ...HERO_POSES];
   const images = await Promise.all([
     layer(farLayer(), FAR_SIZE), layer(nearLayer(type), NEAR_SIZE), layer(groundTile(), GROUND_SIZE), loadImage(coinArt(), 88, 88),
     loadImage(ledgeArt(230), 460, 168), loadImage(ledgeArt(330), 660, 168),
-    ...foes.map((art) => loadImage(art, 480, 600)), ...HERO_POSES.map((pose) => loadImage(roomy(hero({ ...look, pose })), 1000, 640)),
+    ...[...foes, ...(friend ? [friend] : [])].map((art) => loadImage(art, 480, 600)), ...HERO_POSES.map((pose) => loadImage(roomy(hero({ ...look, pose })), 1000, 640)),
   ]);
   const keys = new Set();
   // landing: where the jump he is in should come down
   let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, monsters = [], ready;
   const whenReady = new Promise((r) => (ready = r));
+  const bob = (m, i) => { m.scene.tweens.add({ targets: m, y: m.y - 14, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }); return m; };
 
   function create() {
     const scene = this;
@@ -56,19 +58,16 @@ export async function createWorld(parent, { look, type, foes, onCoin, onAttack, 
       Object.assign(r.body.checkCollision, { down: false, left: false, right: false });
     });
 
-    monsters = SPOTS.map(([x, top], i) => {
-      const m = scene.add.image(x, top, "m" + i).setOrigin(0.5, 0.953).setDisplaySize(176, 220);
-      scene.tweens.add({ targets: m, y: top - 14, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-      return m;
-    });
+    if (friend) scene.add.image(friendAt, GROUND, "friend").setOrigin(0.5, 0.953).setDisplaySize(176, 220);
+    monsters = foes.map((_, i) => bob(scene.add.image(...spots[i], "m" + i).setOrigin(0.5, 0.953).setDisplaySize(176, 220), i));
 
-    player = scene.physics.add.sprite(200, GROUND - 100, "idle").setOrigin(0.5, 0.956).setDisplaySize(367, 235).setFlipX(true); // faces the way he will walk
+    player = scene.physics.add.sprite(start, GROUND - 100, "idle").setOrigin(0.5, 0.956).setDisplaySize(367, 235).setFlipX(true); // faces the way he will walk
     player.body.setSize(180, 440).setOffset(410, 172);
     player.setCollideWorldBounds(true);
     scene.physics.add.collider(player, solid);
 
     coins = scene.physics.add.staticGroup();
-    COINS.forEach(([x, y]) => coins.add(scene.add.image(x, y, "coin").setDisplaySize(44, 44)));
+    if (onCoin) COINS.forEach(([x, y]) => coins.add(scene.add.image(x, y, "coin").setDisplaySize(44, 44)));
     scene.physics.add.overlap(player, coins, (_, c) => { c.disableBody ? c.disableBody(true, true) : (c.body.enable = false, c.setVisible(false)); onCoin(); });
 
     const cam = scene.cameras.main;
@@ -89,7 +88,7 @@ export async function createWorld(parent, { look, type, foes, onCoin, onAttack, 
   function tap(p) {
     if (paused) return;
     held = p;
-    goal = tapGoal(p.positionToCamera(game.scene.scenes[0].cameras.main), me(), SPOTS.map(([x, top], i) => ({ x, top, alive: monsters[i].visible })));
+    goal = tapGoal(p.positionToCamera(game.scene.scenes[0].cameras.main), me(), monsters.map((m, i) => ({ x: spots[i][0], top: spots[i][1], alive: m.visible })));
     if (goal.jump) jump();
   }
 
@@ -126,7 +125,7 @@ export async function createWorld(parent, { look, type, foes, onCoin, onAttack, 
     if (goal && !moving && standing() && landing === null) goal = null;
     player.setVelocityX(moving ? Math.sign(dx) * 350 : 0);
     if (moving) player.setFlipX(dx > 0); // scarf trails behind
-    if (moving && standing() && Math.abs(player.x - 200) > 60) onDid("walk");
+    if (moving && standing() && Math.abs(player.x - start) > 60) onDid("walk");
     const pose = time < attackUntil ? "attack" : !standing() ? "jump" : moving ? ["walkA", "idle", "walkB", "idle"][Math.floor(time / 110) % 4] : "idle";
     if (player.texture.key !== pose) player.setTexture(pose);
   }
@@ -156,9 +155,21 @@ export async function createWorld(parent, { look, type, foes, onCoin, onAttack, 
       const m = monsters[i];
       scene().tweens.add({ targets: m, alpha: 0, angle: 60, duration: 500, onComplete: () => m.setVisible(false) });
     },
+    // characters to find, one per spot, in place of the last ones
+    deal(characters) {
+      stop();
+      monsters.forEach((m) => { scene().tweens.killTweensOf(m); m.destroy(); });
+      monsters = characters.map((hanzi, i) => {
+        const card = scene().add.rectangle(0, -76, 112, 112, 0xfff9e8).setStrokeStyle(5, 0x43262b).setRounded(24);
+        const text = scene().add.text(0, -76, hanzi, { fontFamily: '"LXGW WenKai", "Kaiti SC", KaiTi, sans-serif', fontStyle: "bold", fontSize: 80, color: "#43262b", resolution: 2 }).setOrigin(0.5);
+        return bob(scene().add.container(spots[i][0], spots[i][1], [card, text]), i);
+      });
+      scene().children.bringToTop(player);
+    },
+    mark: (i, right) => monsters[i].first.setFillStyle(right ? 0x9fdcae : 0xf0a08f),
     reset() {
       stop();
-      player.setPosition(200, GROUND - 100).setVelocity(0, 0).setFlipX(true);
+      player.setPosition(start, GROUND - 100).setVelocity(0, 0).setFlipX(true);
       monsters.forEach((m) => m.setVisible(true).setAlpha(1).setAngle(0));
     },
     destroy() {

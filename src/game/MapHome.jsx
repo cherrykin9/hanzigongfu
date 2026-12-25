@@ -1,32 +1,39 @@
 import { useMemo, useState } from "react";
-import { hero } from "../art/chars.js";
+import { hero, FRIENDS } from "../art/chars.js";
 import { mapScene, ISLANDS, BOSS_BOX } from "../art/scenes.js";
 import { CHAPTERS, areaState } from "./areas.js";
 import { WORDS } from "../words.js";
 import { lantern, medal } from "../art/boss.js";
 import { LANTERNS } from "./boss.js";
 import { medalCount } from "./rules.js";
-import { Zh, Art, Stage, Flame, Coin } from "./ui.jsx";
+import { Zh, Art, Stage, Flame, Coin, Sticker } from "./ui.jsx";
 
 const box = ([left, top, width, height]) => ({ left, top, width, height });
 
 // ten lanterns wind up from class to the Dark City
 const SPOTS = [[905, 636], [955, 628], [1005, 634], [1055, 626], [1105, 632], [1142, 588], [1108, 560], [1060, 566], [1012, 558], [964, 566]];
 
+// where a villager stands on each island of Book 1A, clear of the hero
+const CORNERS = [[62, 372], [510, 292], [620, 362], [826, 152]];
+const BESIDE_HERO = 532; // Grandpa waits on the path when the hero is at the sea
+
 // boss: { ready, note, lanterns }
-export default function MapHome({ progress, belt, look, streak, boss, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, quest, onQuest, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
-  const [page, setPage] = useState(() => Math.max(0, states.findLastIndex((s) => s.some((a) => a.open))));
+  const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
+  const [page, setPage] = useState(furthest);
   const { areas } = CHAPTERS[page], state = states[page];
   const heroAt = Math.max(0, state.findLastIndex((a) => a.open));
-  const hasOpen = state.some((a) => a.open);
+  const newest = page === furthest ? heroAt : -1;
   const openKey = state.map((a) => a.open).join();
   const kid = useMemo(() => hero(look), [JSON.stringify(look)]);
   const face = useMemo(() => kid.replace('viewBox="0 0 240 300"', 'viewBox="44 6 152 152"').replace('overflow="visible"', ""), [kid]);
   const art = useMemo(() => mapScene(state.map((a) => a.open), kid, heroAt), [page, openKey, kid]);
 
   const lights = useMemo(() => SPOTS.map((_, i) => lantern(i < boss.lanterns, i % 5 === 4)), [boss.lanterns]);
+  const friends = useMemo(() => Object.values(FRIENDS).map((draw) => draw()), []);
+  const asks = quest ? CHAPTERS[0].areas.findIndex((a) => a.id === quest.villager.id) : -1;
   const medalArt = useMemo(medal, []);
 
   return (
@@ -42,17 +49,23 @@ export default function MapHome({ progress, belt, look, streak, boss, onClass, o
         <div className="pill" aria-label={`${progress.totalStars || 0} Chi`}><Coin /><b>{(progress.totalStars || 0).toLocaleString("en")}</b></div>
       </div>
 
+      <button className="pill pals" style={{ left: 20, top: 152 }} onClick={onFriends}><Sticker svg={friends[0]} size={46} /><div><Zh t="朋 péng|友 you" /><b>My friends</b></div>{quest && <i className="bang">!</i>}</button>
+
       <div className="pages" style={{ left: 300, top: 24 }}>
-        {CHAPTERS.map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b></button>)}
+        {CHAPTERS.map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b>{i === 0 && page !== 0 && quest && <i className="bang" aria-label="Someone needs help">!</i>}</button>)}
       </div>
 
       {areas.map((a, i) => (
         <button key={a.id} className="place" style={box(ISLANDS[i].box)} disabled={!state[i].open} onClick={() => onArea(a)}>
-          <span className={"sign" + (!state[i].open ? " locked" : i === heroAt && hasOpen ? " now" : "")}>
-            <Zh t={a.zh} /><b>{a.en}</b><small>{state[i].open ? `Lessons ${a.from}–${a.to}${state[i].done ? " ✓" : ""}` : "Opens after class"}</small>
+          <span className={"sign" + (!state[i].open ? " locked" : i === newest ? " now" : "")}>
+            {i === newest && <i className="newest">Newest place</i>}
+            <Zh t={a.zh} /><b>{a.en}</b><small>{!state[i].open ? "Opens at school" : state[i].learned === state[i].total ? `All ${state[i].total} learned ✓` : `${state[i].learned} of ${state[i].total} learned`}</small>
           </span>
         </button>
       ))}
+      {page === 0 && asks >= 0 && (
+        <button className="asker" style={{ left: asks === 2 && heroAt === 2 ? BESIDE_HERO : CORNERS[asks][0], top: CORNERS[asks][1] }} aria-label={`${quest.villager.en} needs help`} onClick={onQuest}><i className="bang">!</i><Art svg={friends[asks]} /></button>
+      )}
       <button className="place" style={box(BOSS_BOX)} disabled={!boss.ready} onClick={onBoss}>
         <span className="sign dark"><Zh t="黑 hēi|城 chéng" /><b>Dark City</b><small>{boss.note}</small></span>
       </button>
@@ -65,7 +78,7 @@ export default function MapHome({ progress, belt, look, streak, boss, onClass, o
         <button className="btn jade" onClick={onWords}><Zh t="生 shēng|字 zì" /><b>My words</b></button>
         <button className="btn gold" onClick={onShop}><Zh t="商 shāng|店 diàn" /><b>Shop</b></button>
       </div>
-      <button className="btn big" style={{ right: 24, bottom: 24 }} onClick={onClass}><Zh t="去 qù|上 shàng|课 kè" /><b>Go to class</b></button>
+      <button className="btn big school" style={{ right: 24, bottom: 24 }} onClick={onClass}><Zh t="学 xué|校 xiào" /><b>School</b></button>
       <button className="parents" style={{ left: 20, bottom: 12 }} onClick={onParent}>For parents</button>
     </Stage>
   );

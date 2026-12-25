@@ -28,12 +28,15 @@ context without the person needing to re-explain the project.
 - `api/progress.js` — Vercel serverless function, stores/retrieves one JSON
   blob per "Family Code" using `@vercel/blob`.
 - `src/game/` — the game screens. `MapHome.jsx` (home), `ClassRoom.jsx` (daily
-  session with 师父), `Adventure.jsx` + `world.js` (Phaser, lazy-loaded),
+  session with 师父, opened by the School button), `Adventure.jsx` + `world.js` (Phaser, lazy-loaded),
   `Boss.jsx`, `Words.jsx`, `Question.jsx` (shared question and duel), `ui.jsx` +
   `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
   lesson). Screens are laid out on an 1180x820 stage that scales to fit.
   Review levels change in class, and in adventures only when the character is due (`fightWord`: first answer that day, a miss
   takes no level away); the boss never changes them. Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
+- `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A places only) and what they ask: find, bring or chase. One a day,
+  from an open place. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
+  (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
 - `src/game/rules.js` — belts, shop prices and belt locks, the 500 Chi daily limit
@@ -49,7 +52,7 @@ context without the person needing to re-explain the project.
 - `Shop.jsx`, `BeltUp.jsx`, `Belts.jsx`, `Parents.jsx` — shop, belt ceremony, how belts are earned (tap the belt on the map), parent dashboard.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
   (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
-  and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`.
+  and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`, `design/v9/`.
 - `src/words.js` — `WORDS`: all **364 P1 and 382 P2 characters, 19 lessons each**, matching
   the official MOE 2024 PDF. P2 units are named "P2 Lesson N". The PDF has no pinyin or meanings; those and the
   examples are ours. Never change an existing `id`: saved progress uses it.
@@ -96,6 +99,8 @@ separate account) — Blob is the current first-party, zero-account option.
 
 ## Things already fixed once — don't reintroduce
 
+- **Pinyin spacing**: `.zh ruby` is a flex column in `game.css` on purpose: Safari
+  and Chrome leave different room above a normal ruby.
 - **Web Speech API quirks**: `speak()` caches the voice list (`onvoiceschanged`),
   avoids calling `speechSynthesis.cancel()` immediately before `speak()`
   (silently drops the utterance on some browsers), and primes the speech

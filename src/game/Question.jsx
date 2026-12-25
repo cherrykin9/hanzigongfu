@@ -39,13 +39,13 @@ export function useQuestion(word, onPick, onNext, mode) {
   return { q, picked, right: picked === null ? null : picked === q.answer, choose, change: (newMode) => setQ(makeQuestion(q.word, WORDS, newMode)) };
 }
 
-export function QuestionScroll({ state: { q, picked, choose, change }, speak, style, box: Box = Scroll, top }) {
+export function QuestionScroll({ state: { q, picked, choose, change }, speak, style, box: Box = Scroll, top, say = ["听 tīng|一 yì|听 tīng", "Which one did you hear?"] }) {
   const done = picked !== null;
   const mark = (c) => (done && c === q.answer ? " good" : done && c === picked ? " bad" : "");
   if (q.mode === "sound") return (
     <Box className="ask" style={style}>
       {top}
-      <Zh t="听 tīng|一 yì|听 tīng" /><b>Which one did you hear?</b>
+      <Zh t={say[0]} /><b>{say[1]}</b>
       <button className="btn jade ear" onClick={() => speak(sayOf(q.word))}><Speaker /><b>Hear it again</b></button>
       <div className="tiles3">
         {q.choices.map((c, i) => <button key={c} aria-keyshortcuts={i + 1} className={"tile3" + mark(c)} onClick={() => choose(c)}><Grid hanzi={c} size={108} /></button>)}

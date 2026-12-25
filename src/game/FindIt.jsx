@@ -1,0 +1,94 @@
+// Quest: hear and read a word, then jump to its character among four in the level.
+import { useEffect, useRef, useState } from "react";
+import { createWorld } from "./world.js";
+import { GROUND } from "./moves.js";
+import { shuffle, soundOthers, plain } from "./quiz.js";
+import { FINDS } from "./quests.js";
+import { WORDS, sayOf } from "../words.js";
+import { Zh, Stage, Scroll, Life, Dots, Back, Speaker } from "./ui.jsx";
+import Loading from "./Loading.jsx";
+
+const SPOTS = [[740, GROUND], [1180, 545], [1520, 415], [1430, GROUND]]; // close enough to see all four from the start
+const RIGHT_MS = 1000, WRONG_MS = 2400;
+
+export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, onHints, hints, onWin, onExit }) {
+  const HP = look.armour === "none" ? 3 : 4;
+  const holder = useRef(null), world = useRef(null), round = useRef(null), timer = useRef(null), did = useRef(hints);
+  const [word, setWord] = useState(null);
+  const [state, setState] = useState("loading"); // loading | failed | play | lost
+  const [hp, setHp] = useState(HP);
+  const [found, setFound] = useState(0);
+  const pickRef = useRef(null);
+  pickRef.current = pick; // the world keeps the first render's callbacks
+
+  useEffect(() => {
+    let gone = false;
+    const onDid = (what) => { if (!did.current.includes(what)) onHints((did.current = [...did.current, what])); };
+    createWorld(holder.current, { look, type: area.type, spots: SPOTS, start: 1080, friend, friendAt: 930, onAttack: () => pickRef.current(), onDid })
+      .then(async (w) => { if (gone) return w.destroy(); world.current = w; await deal(); setState("play"); })
+      .catch(() => setState("failed"));
+    return () => { gone = true; clearTimeout(timer.current); world.current?.destroy(); world.current = null; };
+  }, []);
+
+  async function deal() {
+    const next = nextWord(), others = [...new Set(soundOthers(next, WORDS).map((w) => w.hanzi))].slice(0, SPOTS.length - 1);
+    const cards = shuffle([next.hanzi, ...others]);
+    // the level draws on a canvas, which does not wait for a web font
+    await document.fonts?.load('700 80px "LXGW WenKai"', cards.join("")).catch(() => {});
+    if (!world.current) return;
+    round.current = { word: next, cards };
+    world.current.deal(cards);
+    world.current.setPaused(false);
+    setWord(next);
+    speak(sayOf(next));
+  }
+
+  function pick() {
+    const i = round.current && world.current.attack();
+    if (i === null) return;
+    const { word: asked, cards } = round.current, right = cards[i] === asked.hanzi;
+    round.current = null;
+    world.current.setPaused(true);
+    world.current.mark(i, right);
+    if (!right) world.current.mark(cards.indexOf(asked.hanzi), true);
+    onAnswer(asked, right);
+    const left = right ? hp : hp - 1, got = right ? found + 1 : found;
+    setHp(left); setFound(got);
+    timer.current = setTimeout(() => (got === FINDS ? onWin() : left === 0 ? setState("lost") : deal()), right ? RIGHT_MS : WRONG_MS);
+  }
+
+  function again() { setHp(HP); setFound(0); setState("play"); world.current.reset(); deal(); }
+
+  return (
+    <div className="hz explore">
+      <div ref={holder} className="world" />
+      {state === "failed" ? <p className="loading">The adventure could not load. Go back and try again.</p> : state === "loading" && <Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}
+      {(state === "failed" || state === "loading") && <Back onClick={onExit} style={{ left: 20, top: 20 }} />}
+      {state === "play" && (
+        <>
+          <div className="hud">
+            <Back onClick={onExit} />
+            <Life hp={hp} max={HP} />
+            <div className="pill quest find">
+              <button className="btn small jade" aria-label="Listen" onClick={() => speak(sayOf(word))}><Speaker /></button>
+              <div><Zh t="找 zhǎo|一 yi|找 zhǎo" /><strong><em>{word.pinyin}</em> · {plain(word.meaning)}</strong></div>
+              <Dots done={found} total={FINDS} />
+            </div>
+          </div>
+          <button className="act red" onClick={(e) => { if (e.detail) e.currentTarget.blur(); pick(); }}><Zh t="拿 ná" /><b>Take</b></button>
+        </>
+      )}
+      {state === "lost" && (
+        <Stage tint>
+          <Scroll className="result" style={{ left: 340, top: 220, width: 500 }}>
+            <Zh t="再 zài|来 lái|！" /><b>Good try! Rest, then go again.</b>
+            <div className="row">
+              <button className="btn" onClick={again}><Zh t="再 zài|玩 wán" /><b>Play again</b></button>
+              <button className="btn jade" onClick={onExit}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>
+            </div>
+          </Scroll>
+        </Stage>
+      )}
+    </div>
+  );
+}

@@ -17,7 +17,7 @@ export default function Words({ progress, speak, onWritten, onBack }) {
       <header><Back onClick={onBack} /><div><Zh t="我 wǒ|的 de|生 shēng|字 zì" /><b>{learned.length} learned · {learned.filter(mastered).length} mastered</b></div><p>Get one right when it comes back to fill a dot. {DOTS} dots turn it gold!</p></header>
       {learned.length ? (
         <div className="tiles">{learned.map((w) => <button key={w.id} className={mastered(w) ? "gold" : ""} onClick={() => setOpen(w)} aria-label={`${w.hanzi}, ${w.meaning}, ${dots(w)} of ${DOTS} dots`}><span className="zh" lang="zh-CN">{w.hanzi}</span><small>{w.pinyin}</small><Dots done={dots(w)} total={DOTS} /></button>)}</div>
-      ) : <p>No words yet. Go to class to learn your first ones!</p>}
+      ) : <p>No words yet. Go to school to learn your first ones!</p>}
       {open && (
         <Stage tint>
           <WordScroll word={open} speak={speak} style={{ left: 345, top: 130, width: 490 }} />

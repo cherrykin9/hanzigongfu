@@ -37,7 +37,7 @@ export default function Shop({ progress, look, onBuy, onWear, onBack }) {
               <Zh t="买 mǎi" />
               <b>{locked ? `Needs the ${BELTS[trying.belt].name.toLowerCase()} belt` : short > 0 ? `Need ${num(short)} more Chi` : `Buy · ${num(trying.cost)} Chi`}</b>
             </button>
-            <b className="note">{locked ? "Master more characters to earn it." : short > 0 ? "Go to class or chase monsters to earn more." : `Trying it on. You will have ${num(-short)} left.`}</b>
+            <b className="note">{locked ? "Master more characters to earn it." : short > 0 ? "Go to school or chase monsters to earn more." : `Trying it on. You will have ${num(-short)} left.`}</b>
           </>
         ) : <b className="note idle">Tap something to try it on!</b>}
       </div>

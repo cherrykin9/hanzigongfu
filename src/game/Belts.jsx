@@ -5,20 +5,18 @@ import { dojoScene, beltArt } from "../art/scenes.js";
 import { WORDS } from "../words.js";
 import { DAILY_CHI, DOTS } from "./rules.js";
 import { Ladder } from "./BeltUp.jsx";
-import { Zh, Art, Stage, Back, Coin, Dots, Grid, Listen } from "./ui.jsx";
-
-const plainZh = (t) => t.split("|").map((p) => p.split(" ")[0]).join("");
+import { Zh, Art, Stage, Back, Coin, Dots, Grid, Listen, plainZh } from "./ui.jsx";
 
 export default function Belts({ belt, speak, onBack }) {
   const { next, more } = belt, goal = next || belt;
   const art = useMemo(() => ({ room: dojoScene({ lanterns: false }), master: teacher(), belt: beltArt(goal.color) }), []);
   const word = WORDS[0].hanzi;
-  const say = (next ? `再学会${more}个字，就有${plainZh(next.zh)}带！` : "太棒了！你有金带了！") + "先学一个字，再答对三次，就学会了。每天来上课！";
+  const say = (next ? `再学会${more}个字，就有${plainZh(next.zh)}带！` : "太棒了！你有金带了！") + "先学一个字，再答对三次，就学会了。每天来上学！";
   return (
     <Stage art={art.room}>
       <Back onClick={onBack} style={{ left: 20, top: 60 }} />
       <Art svg={art.master} style={{ left: 40, top: 262, width: 300 }} />
-      <div className="talk" style={{ left: 104, top: 116 }}><Zh t="每 měi|天 tiān|来 lái|上 shàng|课 kè|！" /><b>Come to class every day!</b></div>
+      <div className="talk" style={{ left: 104, top: 116 }}><Zh t="每 měi|天 tiān|来 lái|上 shàng|学 xué|！" /><b>Come to school every day!</b></div>
       <div className="case how" style={{ left: 390, top: 40, width: 760 }}>
         <header>
           <Art svg={art.belt} />

@@ -5,6 +5,9 @@ import { shuffle } from "./game/quiz.js";
 import { DOTS, dotsOf, meetWord, reviewWord, fightWord, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
+import Quest from "./game/Quest.jsx";
+import Friends from "./game/Friends.jsx";
+import { QUEST_CHI, questOn } from "./game/quests.js";
 import Medals from "./game/Medals.jsx";
 import { createSaver } from "./save.js";
 import { visitOn, saveFight } from "./game/boss.js";
@@ -166,6 +169,7 @@ export default function App() {
   const [newIdx, setNewIdx] = useState(0);
   const [writeIdx, setWriteIdx] = useState(0);
   const [area, setArea] = useState(null);
+  const [quest, setQuest] = useState(null); // the quest being done
   const [visit, setVisit] = useState(null); // the boss visit being fought
   const [familyCode, setFamilyCode] = useState(null);
   const [needsFamilyCode, setNeedsFamilyCode] = useState(false);
@@ -369,11 +373,22 @@ export default function App() {
     saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) }, false);
   }
 
+  // Pays for today's quest once, even if another device finished it meanwhile. Gives back the Chi paid.
+  function saveQuest() {
+    const today = todayStr(), now = latest();
+    if (now.helped?.[today]) return 0;
+    const { paid, progress: next } = payChi(now, today, QUEST_CHI);
+    saveProgress({ ...next, helped: { ...now.helped, [today]: quest.villager.id }, history: logHistory(next.history, today, { chi: paid }) }, false);
+    return paid;
+  }
+
   function saveBoss(fight, answers, hits) {
     const today = todayStr();
     const { progress: next, chi } = saveFight(progress, today, fight, answers, hits);
     saveProgress({ ...next, history: logHistory(progress.history, today, { chi }) });
   }
+
+  const saveHints = (hints) => saveProgress({ ...latest(), hints }, false);
 
   function backToHome() { saverRef.current?.sync(); setScreen("home"); setSession(null); }
 
@@ -388,6 +403,7 @@ export default function App() {
     return <BeltUp progress={progress} belt={belt} from={progress.belt} look={look} onDone={() => saveProgress({ ...progress, belt: belt.idx })} onParent={() => setScreen("parentGate")} />;
   }
 
+  const asking = questOn(todayStr(), progress), startQuest = () => { setQuest(asking); setScreen("quest"); };
   if (screen === "home") {
     const today = todayStr();
     const next = visitOn(today, progress);
@@ -408,6 +424,9 @@ export default function App() {
         onClass={startLesson}
         onArea={(a) => { setArea(a); setScreen("adventure"); }}
         onBoss={() => { setVisit(next); setScreen("boss"); }}
+        quest={asking}
+        onQuest={startQuest}
+        onFriends={() => setScreen("friends")}
         onMedals={() => setScreen("medals")}
         onBelts={() => setScreen("belts")}
         onWords={() => setScreen("words")}
@@ -427,7 +446,7 @@ export default function App() {
   if (screen === "adventure") {
     return (
       <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
-        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={(hints) => saveProgress({ ...latest(), hints }, false)} onExit={backToHome} />
+        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} onExit={backToHome} />
       </Suspense>
     );
   }
@@ -453,6 +472,10 @@ export default function App() {
 
   const onWear = (slot, id) => saveProgress(wear(progress, slot, id));
   if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} onExit={backToHome} />;
+  if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={startQuest} onWear={onWear} onBack={backToHome} />;
+  if (screen === "quest") {
+    return <Quest quest={quest} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} onDone={saveQuest} onWear={(slot, id) => saveProgress(wear(latest(), slot, id), false)} onExit={backToHome} />;
+  }
   if (screen === "medals") return <Medals progress={progress} look={look} onWear={onWear} onBack={backToHome} />;
 
   const room = { look, speak, onBack: leaveClass };
