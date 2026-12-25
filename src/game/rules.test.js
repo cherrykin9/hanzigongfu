@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
+import { meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
 import { WRITE, writeLevel } from "../write.js";
 import { readFileSync } from "node:fs";
 import { WORDS } from "../words.js";
@@ -103,4 +103,15 @@ test("class asks him to write only characters he has met: new ones first, then t
   assert.equal(ids(toWrite(p)), "五兄");
   assert.equal(ids(toWrite(known("一兄", { newFrom: "P2" }))), "兄一");
   assert.equal(ids(toWrite(known("一兄", { enabledUnits: ["P2 Lesson 1"] }))), "");
+});
+
+test("a character is mastered after three right answers on later days, and a miss takes one step back", () => {
+  const id = WORDS[0].id; let p = meetWord(defaultProgress(), id, "2026-12-24");
+  const at = () => [p.words[id].dueDate, dotsOf(p.words[id]), masteredCount(p)];
+  assert.deepEqual(at(), ["2026-12-25", 0, 0]);
+  p = reviewWord(p, id, true, "2026-12-25"); assert.deepEqual(at(), ["2026-12-27", 1, 0]);
+  p = reviewWord(p, id, false, "2026-12-27"); assert.deepEqual(at(), ["2026-12-28", 0, 0]);
+  for (const day of ["2026-12-28", "2026-12-30", "2027-01-03"]) p = reviewWord(p, id, true, day);
+  assert.deepEqual(at(), ["2027-01-10", 3, 1]);
+  assert.equal(p.answers[id], "10111");
 });

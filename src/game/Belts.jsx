@@ -3,11 +3,10 @@ import { useMemo } from "react";
 import { teacher } from "../art/chars.js";
 import { dojoScene, beltArt } from "../art/scenes.js";
 import { WORDS } from "../words.js";
-import { DAILY_CHI, MASTERED } from "./rules.js";
+import { DAILY_CHI, DOTS } from "./rules.js";
 import { Ladder } from "./BeltUp.jsx";
 import { Zh, Art, Stage, Back, Coin, Dots, Grid, Listen } from "./ui.jsx";
 
-const TIMES = MASTERED - 1; // learning it gives the first level
 const plainZh = (t) => t.split("|").map((p) => p.split(" ")[0]).join("");
 
 export default function Belts({ belt, speak, onBack }) {
@@ -28,7 +27,7 @@ export default function Belts({ belt, speak, onBack }) {
         </header>
         <ol>
           <li><Grid hanzi={word} size={112} /><Zh t="学 xué|一 yí|学 xué" /><b>Learn it in class</b></li>
-          <li><div className="thrice"><Dots done={TIMES} total={TIMES} /></div><Zh t="答 dá|对 duì|三 sān|次 cì" /><b>Get it right 3 times in class</b></li>
+          <li><div className="thrice"><Dots done={DOTS} total={DOTS} /></div><Zh t="答 dá|对 duì|三 sān|次 cì" /><b>Get it right 3 times in class</b></li>
           <li className="gold"><Grid hanzi={word} size={112} /><Zh t="学 xué|会 huì|了 le|！" /><b>It turns gold. Mastered!</b></li>
         </ol>
         <p>Characters come back on different days, so each one takes about a week. If you miss one, just try again next class.</p>

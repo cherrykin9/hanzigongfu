@@ -100,9 +100,10 @@ export function createSaver({ device, online, onProgress, onStatus }) {
   return {
     progress: () => record.progress,
     sync,
-    save(progress) {
+    // send: false keeps it on this device until the next save or sync
+    save(progress, send = true) {
       keep({ progress: { ...progress, saveId: newId() } });
-      sync();
+      if (send) sync();
       return record.progress;
     },
     stop() { stopped = true; clearTimeout(timer); },

@@ -69,6 +69,16 @@ test("playing with no internet is kept after closing the app, and sent later", a
   d.saver.stop();
 });
 
+test("answers in class stay on the device until class ends, or until the app is opened again", async () => {
+  const s = store(), ipad = device(s); await ipad.open(); await ipad.play(chi(10));
+  const puts = s.puts;
+  for (let i = 0; i < 5; i++) ipad.saver.save(chi(10)(ipad.saver.progress()), false);
+  assert.deepEqual([ipad.record.progress.totalStars, s.puts], [60, puts]);
+  await ipad.open(); // closed without ending the class
+  assert.deepEqual([s.data.totalStars, s.puts], [60, puts + 1]);
+  ipad.saver.stop();
+});
+
 test("a save whose answer got lost is not counted twice", async () => {
   const s = store(), d = device(s); await d.open(); await d.play(chi(50));
   s.loseAnswer = true; await d.play(chi(30));

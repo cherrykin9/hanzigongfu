@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 
 import { todayStr, addDays } from "./dates.js";
 import { shuffle } from "./game/quiz.js";
-import { MASTERED, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, logAnswers, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
+import { DOTS, dotsOf, meetWord, reviewWord, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, logAnswers, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Medals from "./game/Medals.jsx";
@@ -24,7 +24,6 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 
 // a class, in order; empty parts are skipped
 const PARTS = [["review", (s) => s.review.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2]];
-const INTERVALS = [0, 1, 2, 4, 7, 14];
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -166,14 +165,13 @@ export default function App() {
   const [reviewIdx, setReviewIdx] = useState(0);
   const [newIdx, setNewIdx] = useState(0);
   const [writeIdx, setWriteIdx] = useState(0);
-  const [starsEarned, setStarsEarned] = useState(0);
   const [area, setArea] = useState(null);
   const [visit, setVisit] = useState(null); // the boss visit being fought
   const [familyCode, setFamilyCode] = useState(null);
   const [needsFamilyCode, setNeedsFamilyCode] = useState(false);
   const saverRef = useRef(null);
   const [saveStatus, setSaveStatus] = useState(null); // for the parent dashboard
-  const runRef = useRef({ results: {}, stars: 0 });
+  const runRef = useRef(null);
 
   useEffect(() => {
     function onFirstTouch() {
@@ -224,9 +222,9 @@ export default function App() {
     setLoading(false);
   }
 
-  // Coming back to the app, or back online: fetch what another device saved, and send what is still waiting.
+  // Coming back to the app, or back online: fetch what another device saved, and send what is still waiting. Leaving it: send.
   useEffect(() => {
-    const catchUp = () => document.hidden || saverRef.current?.sync(true);
+    const catchUp = () => saverRef.current?.sync(!document.hidden);
     document.addEventListener("visibilitychange", catchUp);
     window.addEventListener("online", catchUp);
     return () => {
@@ -235,9 +233,9 @@ export default function App() {
     };
   }, []);
 
-  function saveProgress(p) {
+  function saveProgress(p, send = true) {
     setProgress(p);
-    if (saverRef.current) saverRef.current.save(p);
+    if (saverRef.current) saverRef.current.save(p, send);
     else if (HAS_CLAUDE_STORAGE) window.storage.set("zi-bao-progress", JSON.stringify(p)).catch(() => {});
   }
 
@@ -274,7 +272,7 @@ export default function App() {
 
   function startLesson() {
     const s = buildSession();
-    runRef.current = { results: {}, stars: 0, written: [] };
+    runRef.current = { reviewed: 0, learned: 0, written: 0, up: 0, mastered: 0, chi: 0 }; // this class, for its last screen
     s.write.forEach((w) => loadWriting(w).catch(() => {})); // have the strokes ready by then
     setSession(s);
     setReviewIdx(0);
@@ -287,26 +285,50 @@ export default function App() {
   function goOn(s, from) {
     const next = PARTS.slice(PARTS.findIndex(([part]) => part === from) + 1).find(([, has]) => has(s));
     if (next) setStep(next[0]);
-    else completeDay(s);
+    else endClass();
   }
 
-  function handleReviewAnswer(word, correct) {
-    runRef.current.results[word.id] = correct;
-    runRef.current.stars += correct ? 10 : 2;
-    const next = reviewIdx + 1;
-    if (next < session.review.length) setReviewIdx(next);
+  // Everything in class is saved as it happens, so closing the app loses nothing. It goes online when class ends or
+  // the app is put away: Vercel's free plan counts every online save.
+  function saveInClass(progress, stars, entry = {}) {
+    const today = todayStr(), run = runRef.current;
+    const { paid, progress: next } = payChi(progress, today, stars);
+    if (next.lastActiveDate !== today) {
+      next.streak = next.lastActiveDate === addDays(today, -1) ? (next.streak || 0) + 1 : 1;
+      next.lastActiveDate = today;
+    }
+    run.chi += paid;
+    saveProgress({ ...next, history: logHistory(next.history, today, { ...entry, chi: paid }) }, false);
+  }
+  // another device's progress can arrive between a tap and the next screen
+  const latest = () => saverRef.current?.progress() || progress;
+
+  function handleReviewAnswer(word, right) {
+    const run = runRef.current, now = latest(), was = dotsOf(now.words[word.id]);
+    const next = reviewWord(now, word.id, right, todayStr()), dots = dotsOf(next.words[word.id]);
+    run.reviewed++;
+    if (dots > was) run.up++;
+    if (dots > was && dots === DOTS) run.mastered++;
+    saveInClass(next, right ? 10 : 2, { reviewed: 1, correct: right ? 1 : 0 });
+  }
+
+  function handleReviewNext() {
+    if (reviewIdx + 1 < session.review.length) setReviewIdx(reviewIdx + 1);
     else goOn(session, "review");
   }
 
   function handleNewWordDone() {
-    runRef.current.stars += 15;
-    const next = newIdx + 1;
-    if (next < session.fresh.length) setNewIdx(next);
+    runRef.current.learned++;
+    saveInClass(meetWord(latest(), session.fresh[newIdx].id, todayStr()), 15, { learned: 1 });
+    if (newIdx + 1 < session.fresh.length) setNewIdx(newIdx + 1);
     else goOn(session, "new");
   }
 
   function handleWritten(wrote) {
-    if (wrote) { runRef.current.written.push(session.write[writeIdx].id); runRef.current.stars += WRITE_CHI; }
+    if (wrote) {
+      runRef.current.written++;
+      saveInClass(markWritten(latest(), todayStr(), [session.write[writeIdx].id]), WRITE_CHI);
+    }
     if (writeIdx + 1 < session.write.length) setWriteIdx(writeIdx + 1);
     else goOn(session, "write");
   }
@@ -319,52 +341,19 @@ export default function App() {
   }
 
   function handleGameComplete(bonus) {
-    runRef.current.stars += bonus;
-    completeDay(session);
+    saveInClass(latest(), bonus);
+    endClass();
   }
 
-  function completeDay(sessionObj) {
-    const today = todayStr();
-    const words = { ...(progress.words || {}) };
-    let correctCount = 0;
-    runRef.current.mastered = 0;
-    sessionObj.review.forEach((w) => {
-      const correct = runRef.current.results[w.id];
-      if (correct) correctCount++;
-      const cur = words[w.id] || { level: 0 };
-      const level = correct ? Math.min(cur.level + 1, INTERVALS.length - 1) : Math.max(cur.level - 1, 0);
-      if (cur.level < MASTERED && level >= MASTERED) runRef.current.mastered++;
-      words[w.id] = { level, dueDate: addDays(today, correct ? INTERVALS[level] : 1) };
-    });
-    sessionObj.fresh.forEach((w) => { words[w.id] = { level: 1, dueDate: addDays(today, INTERVALS[1]) }; });
-    const yest = addDays(today, -1);
-    let streak = progress.streak || 0;
-    let lastActiveDate = progress.lastActiveDate;
-    if (lastActiveDate !== today) { streak = lastActiveDate === yest ? streak + 1 : 1; lastActiveDate = today; }
-    const { paid, progress: rewarded } = payChi(progress, today, runRef.current.stars);
-
-    const history = logHistory(progress.history, today, {
-      reviewed: sessionObj.review.length,
-      correct: correctCount,
-      learned: sessionObj.fresh.length,
-      chi: paid,
-    });
-
-    const answered = logAnswers(rewarded, sessionObj.review.map((w) => [w.id, runRef.current.results[w.id]]));
-    saveProgress({ ...markWritten(answered, today, runRef.current.written), words, streak, lastActiveDate, history });
-    setStarsEarned(paid);
-    setScreen("lesson");
+  function endClass() {
+    saverRef.current?.sync();
     setStep("summary");
   }
 
-  // Leaving class early keeps everything finished so far.
   function leaveClass() {
-    const review = step === "review" ? session.review.slice(0, reviewIdx) : session.review;
-    const fresh = step === "review" ? [] : step === "new" ? session.fresh.slice(0, newIdx) : session.fresh;
-    if (!review.length && !fresh.length && !runRef.current.written.length) return backToHome();
-    const done = { ...session, review, fresh };
-    setSession(done);
-    completeDay(done);
+    const { reviewed, learned, written } = runRef.current;
+    if (reviewed + learned + written) endClass();
+    else backToHome();
   }
 
   function saveAdventure(chi, answers) {
@@ -462,7 +451,7 @@ export default function App() {
   const room = { look, speak, onBack: leaveClass };
   if (step === "review") {
     const word = session.review[reviewIdx];
-    return <Review key={word.id} word={word} onAnswer={handleReviewAnswer} {...room} />;
+    return <Review key={word.id} word={word} onAnswer={handleReviewAnswer} onNext={handleReviewNext} {...room} />;
   }
   if (step === "new") return <NewWord word={session.fresh[newIdx]} index={newIdx} total={session.fresh.length} onDone={handleNewWordDone} {...room} />;
   if (step === "write") { const word = session.write[writeIdx]; return <Write key={word.id} word={word} speak={speak} onDone={handleWritten} onBack={leaveClass} />; }
@@ -470,5 +459,5 @@ export default function App() {
     const Game = { listening: Listening, speed: Lightning, gap: FillGap, match: Match }[session.gameType];
     return <GameRoom look={look}><Game words={session.gamePool} speak={speak} onComplete={handleGameComplete} /></GameRoom>;
   }
-  return <Summary look={look} chi={starsEarned} full={chiLeft(progress, todayStr()) === 0} streak={progress.streak || 0} learned={session.fresh.length} reviewed={session.review.length} written={runRef.current.written.length} mastered={runRef.current.mastered} belt={belt} newBelt={belt.idx !== progress.belt} onHome={backToHome} />;
+  return <Summary {...runRef.current} look={look} full={chiLeft(progress, todayStr()) === 0} streak={progress.streak || 0} belt={belt} newBelt={belt.idx !== progress.belt} onHome={backToHome} />;
 }
