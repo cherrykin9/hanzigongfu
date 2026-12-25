@@ -135,7 +135,7 @@ export function fightWord(progress, id, right, today) {
 
 // The pop quiz before new characters: any he has learned, P1 or P2, except this class's reviews.
 export const QUIZ = 5;
-export const quizWords = (progress, review) => shuffle(WORDS.filter((w) => progress.words?.[w.id] && isEnabled(w, progress.enabledUnits) && !review.includes(w))).slice(0, QUIZ);
+export const quizWords = (progress, review, n = QUIZ) => shuffle(WORDS.filter((w) => progress.words?.[w.id] && isEnabled(w, progress.enabledUnits) && !review.includes(w))).slice(0, n);
 
 // characters not met yet, from the level the parent chose first
 export const newWords = (progress) => WORDS

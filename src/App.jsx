@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 
 import { todayStr, addDays } from "./dates.js";
-import { shuffle } from "./game/quiz.js";
+import { shuffle, sentenceRound } from "./game/quiz.js";
 import { play, music, hush, listenForTaps } from "./game/sound.js";
 import { hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, quizWords, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
@@ -27,6 +27,7 @@ import Loading from "./game/Loading.jsx";
 import Write, { loadWriting } from "./game/Write.jsx";
 import { FamilyCode, ParentGate } from "./game/Door.jsx";
 import { Listening, Lightning, Match, FillGap } from "./game/MiniGames.jsx";
+import { Sentences } from "./game/Sentences.jsx";
 import { Review, NewWord, GameRoom, Summary } from "./game/ClassRoom.jsx";
 
 // loaded on demand: the game engine is much larger than the rest of the app
@@ -297,8 +298,9 @@ export default function App() {
     const fresh = due.length > PAUSE_ABOVE ? [] : newWords(progress).slice(0, 5);
     const quiz = quizWords(progress, review);
     const gamePool = shuffle([...review, ...fresh, ...quiz]).slice(0, 6);
-    const gameType = shuffle(["match", "listening", "speed", "gap"])[0];
-    return { review, quiz, fresh, write: toWrite(progress, fresh), gamePool, gameType };
+    const sentences = sentenceRound([...gamePool, ...shuffle([...due, ...quizWords(progress, review, Infinity), ...fresh])]);
+    const gameType = shuffle(["match", "listening", "speed", "gap", ...(sentences.length === 4 ? ["order"] : [])])[0];
+    return { review, quiz, fresh, write: toWrite(progress, fresh), gamePool, sentences, gameType };
   }
 
   function startLesson() {
@@ -556,6 +558,7 @@ export default function App() {
   }
   if (step === "new") return <NewWord word={session.fresh[newIdx]} index={newIdx} total={session.fresh.length} onDone={handleNewWordDone} {...room} />;
   if (step === "write") { const word = session.write[writeIdx]; return <Write key={word.id} word={word} speak={speak} onDone={handleWritten} onBack={leaveClass} />; }
+  if (step === "game" && session.gameType === "order") return <Sentences words={session.sentences} look={look} speak={speak} onComplete={handleGameComplete} />;
   if (step === "game") {
     const Game = { listening: Listening, speed: Lightning, gap: FillGap, match: Match }[session.gameType];
     return <GameRoom look={look}><Game words={session.gamePool} speak={speak} onComplete={handleGameComplete} /></GameRoom>;

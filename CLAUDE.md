@@ -84,6 +84,8 @@ context without the person needing to re-explain the project.
   `public/strokes/` holds the stroke data under the Arphic licence: keep `ARPHICPL.TXT` and the `notice` key there.
 - `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
   `MiniGames.jsx` (the four games in class; Fill the gap shows the English because other characters can fit the Chinese).
+- `Sentences.jsx` + `src/sentences.js`: 排句子, the fifth class game (put the words in order). The sentences are the examples in `words.js`, cut by hand,
+  with every right order listed: after changing an example, change it there too (`npm test` checks). Rules: `sentenceRound`, `checkOrder` in `quiz.js`.
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
   Which monsters live where: `FOES` and `P2_FOES` in `world.js`.
 - `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
@@ -147,4 +149,4 @@ separate account) — Blob is the current first-party, zero-account option.
 ## Likely next steps (not committed to, just the natural backlog)
 
 - Confirm real end-to-end sync between the tablet and a parent's phone
-- More game-mode variety beyond Match / Listening Dash / Lightning Round / Fill the gap
+- More game-mode variety beyond the five class games

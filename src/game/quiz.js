@@ -1,4 +1,5 @@
 import { isP2, sayOf } from "../words.js";
+import { SENTENCES } from "../sentences.js";
 import { MASTERED } from "./rules.js";
 
 export function shuffle(arr) {
@@ -54,4 +55,18 @@ export function wordPool(areaWords, allWords, progress) {
   const here = areaWords.filter(known);
   const pool = here.length >= 6 ? here : [...here, ...shuffle(allWords.filter((w) => known(w) && !here.includes(w))).slice(0, 8 - here.length)];
   return pool.length ? pool : areaWords.slice(0, 5);
+}
+
+// 排句子: each word's sentence as its right orders, the one in words.js first.
+export const ordersOf = (word) => (SENTENCES[word.id] || "").split("/").filter(Boolean).map((order) => order.split("|"));
+// Sentences for one round, from the first words that have one, shortest first. Some words share a sentence.
+export function sentenceRound(words, n = 4) {
+  const seen = new Set();
+  return words.filter((w) => SENTENCES[w.id] && !seen.has(w.example) && seen.add(w.example)).slice(0, n).sort((a, b) => ordersOf(a)[0].length - ordersOf(b)[0].length);
+}
+// How many words from the start are right, and the word that comes next.
+export function checkOrder(orders, placed) {
+  const right = (order) => { const i = order.findIndex((t, k) => t !== placed[k]); return i < 0 ? order.length : i; };
+  const best = orders.reduce((a, b) => (right(b) > right(a) ? b : a));
+  return { right: right(best), next: best[right(best)] };
 }

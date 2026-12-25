@@ -1,7 +1,8 @@
 // npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeQuestion, gapQuestion, wordPool } from "./quiz.js";
+import { makeQuestion, gapQuestion, wordPool, ordersOf, sentenceRound, checkOrder } from "./quiz.js";
+import { SENTENCES, READINGS } from "../sentences.js";
 import { CHAPTERS, wordsIn, areaState } from "./areas.js";
 import { WORDS, isP2, sayOf } from "../words.js";
 
@@ -64,4 +65,24 @@ test("a gap hides the character everywhere and has one right answer", () => {
     assert.deepEqual(q.choices.filter((c) => w.example.includes(c)), [w.hanzi]);
     if (!isP2(w)) assert.ok(q.choices.every((c) => WORDS.some((x) => x.hanzi === c && !isP2(x))), w.hanzi);
   }
+});
+
+test("sentences: cut from the real examples, every order uses the same words, every word can be read", () => {
+  const han = (s) => s.replace(/[^\u4e00-\u9fff]/g, "");
+  for (const id of Object.keys(SENTENCES)) {
+    const word = WORDS.find((w) => w.id === id), orders = ordersOf(word);
+    assert.equal(orders[0].join(""), han(word.example), id);
+    assert.ok(orders[0].length >= 3 && orders[0].length <= 7, id);
+    for (const order of orders) assert.deepEqual([...order].sort(), [...orders[0]].sort(), id);
+    for (const t of orders[0]) assert.equal(READINGS[t]?.split(" ").length, t.length, `${id} ${t}`);
+  }
+});
+
+test("sentences: a miss keeps the right start in whichever order fits best", () => {
+  const orders = ordersOf(WORDS.find((w) => w.id === "w309")); // 明天我去学校 / 我明天去学校
+  assert.deepEqual(checkOrder(orders, ["我", "明天", "去", "学校"]), { right: 4, next: undefined });
+  assert.deepEqual(checkOrder(orders, ["我", "明天", "学校", "去"]), { right: 2, next: "去" });
+  assert.deepEqual(checkOrder(orders, ["去", "我", "明天", "学校"]), { right: 0, next: "明天" });
+  const round = sentenceRound(WORDS);
+  assert.equal(new Set(round.map((w) => w.example)).size, 4);
 });

@@ -5,8 +5,8 @@ import { dojoScene, beltArt } from "../art/scenes.js";
 import { Zh, Art, Stage, Scroll, Dots, Grid, Listen, Back, Coin, Flame, MovedUp } from "./ui.jsx";
 import { useQuestion, QuestionScroll } from "./Question.jsx";
 
-function Room({ look, say, onBack, children }) {
-  const art = useMemo(dojoScene, []), master = useMemo(teacher, []), kid = useMemo(() => hero(look), [look]);
+function Room({ look, pose, say, onBack, children }) {
+  const art = useMemo(dojoScene, []), master = useMemo(teacher, []), kid = useMemo(() => hero(pose ? { ...look, pose } : look), [look, pose]);
   return (
     <Stage art={art}>
       <Art svg={master} style={{ left: 60, top: 322, width: 320 }} />
@@ -42,7 +42,7 @@ export const NewWord = ({ word, index, total, look, speak, onDone, onBack }) => 
   </Room>
 );
 
-export const GameRoom = ({ look, children }) => <Room look={look} say={["加 jiā|油 yóu|！", "You can do it!"]}><div className="panel">{children}</div></Room>;
+export const GameRoom = ({ look, pose, say = ["加 jiā|油 yóu|！", "You can do it!"], wide, children }) => <Room look={look} pose={pose} say={say}><div className={"panel" + (wide ? " wide" : "")}>{children}</div></Room>;
 
 export const Summary = ({ look, chi, full, streak, learned, reviewed, written, up, mastered, belt, newBelt, onHome }) => (
   <Room look={look} say={["下 xià|课 kè|了 le|！", "Class is over!"]}>
