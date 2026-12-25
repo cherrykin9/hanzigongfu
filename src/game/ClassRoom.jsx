@@ -2,7 +2,7 @@ import { sayOf } from "../words.js";
 import { useMemo } from "react";
 import { teacher, hero } from "../art/chars.js";
 import { dojoScene, beltArt } from "../art/scenes.js";
-import { Zh, Art, Stage, Scroll, Dots, Grid, Listen, Back, Coin, Flame } from "./ui.jsx";
+import { Zh, Art, Stage, Scroll, Dots, Grid, Listen, Back, Coin, Flame, MovedUp } from "./ui.jsx";
 import { useQuestion, QuestionScroll } from "./Question.jsx";
 
 function Room({ look, say, onBack, children }) {
@@ -48,7 +48,7 @@ export const Summary = ({ look, chi, full, streak, learned, reviewed, written, u
   <Room look={look} say={["下 xià|课 kè|了 le|！", "Class is over!"]}>
     <Scroll className="result" style={{ left: 395, top: 150, width: 490 }}>
       <Zh t="太 tài|棒 bàng|了 le|！" /><b>{learned} new · {reviewed} reviewed{written > 0 && ` · ${written} written`}</b>
-      {up > 0 && <p>{up} character{up === 1 ? "" : "s"} moved up!</p>}
+      <MovedUp n={up} />
       <div className="earned"><Coin /> +{chi} Chi</div>
       {full && <b>That is all the Chi for today!</b>}
       <div className="earned"><Flame /> {streak} day{streak === 1 ? "" : "s"}</div>

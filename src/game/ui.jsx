@@ -65,3 +65,4 @@ export const Grid = ({ hanzi, size }) => (
 );
 export const Listen = ({ onClick }) => <button className="btn small jade" onClick={onClick}><Speaker /><Zh t="听 tīng" /><b>Listen</b></button>;
 export const Scroll = ({ children, className = "", style }) => <div className={"scroll " + className} style={style}>{children}</div>;
+export const MovedUp = ({ n }) => n > 0 && <p>{n} character{n === 1 ? "" : "s"} moved up!</p>;
