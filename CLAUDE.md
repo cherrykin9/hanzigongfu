@@ -95,7 +95,8 @@ a Claude.ai artifact preview). Based on that:
    device copy first (`zi-bao-save-<code>`), sends saves one at a time with the version
    they were based on, and combines both copies when another device saved in between
    (`combine`, against the last shared copy). A new progress field that both devices can
-   change may need its own rule there. A reset sets `resetAt`, which beats older copies.
+   change may need its own rule there. A reset sets `resetAt`, which beats older copies;
+   the device keeps the copy from before it (`zi-bao-before-reset-<code>`) for the undo in the dashboard. Where that is gone, `putback.js` rebuilds progress from what a parent remembers.
 3. **Function unreachable** (e.g. plain `vite dev` without `vercel dev`, or a
    network hiccup): falls back to plain `localStorage`, which is fine outside
    the Claude sandbox.

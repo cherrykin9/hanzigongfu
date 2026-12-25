@@ -10,6 +10,7 @@ import Quest from "./game/Quest.jsx";
 import Friends from "./game/Friends.jsx";
 import Story, { Storybook } from "./game/Story.jsx";
 import Pet from "./game/Pet.jsx";
+import { putBack } from "./game/putback.js";
 import { nextScene, seeScene } from "./game/story.js";
 import { QUEST_CHI, questOn } from "./game/quests.js";
 import Medals from "./game/Medals.jsx";
@@ -267,7 +268,14 @@ export default function App() {
   }
 
   // resetAt keeps an older copy on another device from bringing it all back
-  const handleReset = () => saveProgress({ ...defaultProgress(), resetAt: Math.max(Date.now(), (progress.resetAt || 0) + 1) });
+  const resetNow = () => Math.max(Date.now(), (progress.resetAt || 0) + 1), beforeReset = `zi-bao-before-reset-${familyCode}`;
+  const handleReset = () => {
+    const at = resetNow();
+    localSet(beforeReset, { at, progress }); // so this device can undo it
+    saveProgress({ ...defaultProgress(), resetAt: at });
+  };
+  // the copy from before the latest reset, if that was done on this device
+  const undoable = () => { const kept = localGet(beforeReset); return kept && kept.at === progress.resetAt ? kept.progress : null; };
 
   function displayStreak() {
     if (!progress) return 0;
@@ -493,6 +501,8 @@ export default function App() {
         onChangeFamilyCode={handleFamilyCodeSubmit}
         onUpdate={(changes) => saveProgress({ ...progress, ...changes })}
         onReset={handleReset}
+        onUndoReset={undoable() && (() => saveProgress({ ...undoable(), resetAt: resetNow() }))}
+        onPutBack={(lost) => saveProgress(putBack(progress, lost, todayStr()))}
       />
     );
   }

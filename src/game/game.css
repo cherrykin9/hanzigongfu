@@ -412,3 +412,11 @@
 .pet-card li.now { background: #ffd977; border-color: var(--ink); }
 .pet-card li.todo .art svg { filter: brightness(0); opacity: .3; }
 .pet-card p { font-size: 21px; margin: 0 0 12px; }
+
+/* put back lost progress (parents) */
+.pd .putback form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; justify-content: stretch; }
+.putback label { font-weight: 700; display: grid; gap: 6px; }
+.putback fieldset { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 14px; }
+.putback legend { font-weight: 700; padding: 0 0 4px; }
+.putback .had { font-weight: 400; display: flex; align-items: center; min-height: 40px; }
+.putback form > p, .putback form > button { grid-column: 1 / -1; margin: 0; }

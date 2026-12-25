@@ -3,7 +3,7 @@ import "@fontsource/andika/400.css";
 import { WORDS, isP2 } from "../words.js";
 import { todayStr, addDays } from "../dates.js";
 import { beltArt } from "../art/scenes.js";
-import { MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
+import { SHOP, MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
 import { WRITE } from "../write.js";
 import { LANTERNS, visitOn } from "./boss.js";
 import { Art } from "./ui.jsx";
@@ -39,7 +39,30 @@ function Calendar({ days, today, streak }) {
   );
 }
 
-export default function Parents({ progress, familyCode, saveStatus, streak, onBack, onChangeFamilyCode, onUpdate, onReset }) {
+// After a reset that cannot be undone: the parent fills in what he had.
+function PutBack({ onPutBack }) {
+  const [learned, setLearned] = useState(""), [chi, setChi] = useState(""), [items, setItems] = useState([]);
+  const n = Number(learned), c = Number(chi), ok = (learned || chi || items.length) && Number.isInteger(n) && n >= 0 && n <= WORDS.length && Number.isInteger(c) && c >= 0 && c <= 50000;
+  return (
+    <section className="putback">
+      <h2>Put back lost progress</h2>
+      <p>Fill in what he had before the reset. It is added to what he has done since, and can be used once.</p>
+      <form onSubmit={(e) => { e.preventDefault(); if (ok) onPutBack({ learned: n, chi: c, items }); }}>
+        <label>Characters he had learned<input inputMode="numeric" value={learned} placeholder="e.g. 80" onChange={(e) => setLearned(e.target.value.trim())} /></label>
+        <label>Chi to add<input inputMode="numeric" value={chi} placeholder="e.g. 1000" onChange={(e) => setChi(e.target.value.trim())} /></label>
+        <fieldset><legend>Things he had from the shop</legend>
+          {SHOP.flatMap((s) => s.items.filter((i) => i.cost).map((i) => [`${s.slot}:${i.id}`, i.en])).map(([key, name]) => (
+            <label key={key} className="had"><input type="checkbox" checked={items.includes(key)} onChange={() => setItems(items.includes(key) ? items.filter((k) => k !== key) : [...items, key])} />{name}</label>
+          ))}
+        </fieldset>
+        <p>Characters come back in lesson order with one dot each, and their reviews are spread over the coming days.</p>
+        <button disabled={!ok}>Put it back</button>
+      </form>
+    </section>
+  );
+}
+
+export default function Parents({ progress, familyCode, saveStatus, streak, onBack, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
   const [code, setCode] = useState(null); // text while editing
   const [music, setMusic] = useState(soundSettings().music);
   const [resetting, setResetting] = useState(false);
@@ -79,6 +102,8 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
   return (
     <div className="pd-page"><main className="pd">
       <header><button onClick={onBack}>‹ Back</button><h1>Parent dashboard</h1></header>
+      {onUndoReset ? <section><h2>Undo the reset</h2><div className="set"><p>Brings back everything from before the reset. Anything he has done since then is replaced.</p><button onClick={onUndoReset}>Undo the reset</button></div></section>
+        : progress.resetAt && !progress.putBack && <PutBack onPutBack={onPutBack} />}
 
       <section className="tiles">
         <Tile label="Days practised, last 7 days" value={week.filter((d) => days.has(d)).length}>
@@ -152,7 +177,7 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
           </div>
         )}
         <div className="set">
-          <div><strong>{resetting ? "Erase everything?" : "Reset all progress"}</strong><p>Erases every character, belt, item and Chi. This cannot be undone.</p></div>
+          <div><strong>{resetting ? "Erase everything?" : "Reset all progress"}</strong><p>Erases every character, belt, item and Chi, on every device. It can be undone here, on this device only.</p></div>
           {resetting ? <div className="pair"><button onClick={() => setResetting(false)}>Cancel</button><button className="red" onClick={() => { onReset(); setResetting(false); }}>Yes, erase it</button></div> : <button className="red" onClick={() => setResetting(true)}>Reset</button>}
         </div>
       </section>
