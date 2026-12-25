@@ -11,6 +11,7 @@ import { GIFT_AT, PRESENTS, helpedCount } from "./rules.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Dots, Listen, MovedUp, Sticker, plainZh } from "./ui.jsx";
 import { useQuestion, QuestionScroll } from "./Question.jsx";
 import { presentArt } from "./Friends.jsx";
+import { play, fanfare } from "./sound.js";
 import Loading from "./Loading.jsx";
 
 const Adventure = lazy(() => import("./Adventure.jsx"));
@@ -38,7 +39,7 @@ export default function Quest({ quest: { villager, kind }, progress, look, speak
 
   const nextWord = () => { if (!deck.current.length) deck.current = newDeck(pool, progress, todayStr()); return deck.current.pop(); };
   const answer = (word, right) => { const more = onAnswer(word, right); if (more) setUp((n) => n + 1); return more; };
-  const win = () => { setPaid(onDone()); setPhase("thanks"); speak("谢谢你！"); };
+  const win = () => { setPaid(onDone()); setPhase("thanks"); };
   const room = (children, kid = look, behind) => (
     <Stage art={art.scene}>
       {behind}
@@ -50,6 +51,13 @@ export default function Quest({ quest: { villager, kind }, progress, look, speak
   );
 
   const times = helpedCount(progress, villager.id), more = GIFT_AT - times;
+
+  useEffect(() => {
+    if (phase !== "thanks") return;
+    if (more) play("master"); else fanfare();
+    const t = setTimeout(() => speak("谢谢你！"), more ? 1300 : 3600); // once the sound has died down
+    return () => clearTimeout(t);
+  }, [phase]);
 
   if (phase === "ask") return room(
     <Scroll className="plea" style={{ left: 350, top: 104, width: 510 }}>

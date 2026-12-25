@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Game sound samples</title>
+<meta name="claude:search" content="A listening page for a kung fu Chinese character game. Tap a picture to hear one of three looping tunes, or a button to hear each short sound such as jump, coin or new belt. A practice fight plays them together. Illustrated in teal, red and cream; also called a soundboard or sound test.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=LXGW+WenKai+TC:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6dc,#1d3437);--ink:light-dark(#43262b,#fff6dc);--card:light-dark(#fffdf4,#2a474a);--line:#43262b;--red:#d8432f;--jade:#2e7f72;--gold:#f0c14e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Andika,sans-serif;overflow-x:clip}
+main,header{padding:0 max(4vw,16px);max-width:1240px;margin:auto}
+header{padding-top:28px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px}
+h2{font-size:26px;line-height:1.15;margin:44px 0 6px}
+p{margin:0 0 18px;max-width:66ch}
+button{font:700 17px/1.2 Andika,sans-serif;color:inherit;cursor:pointer;border:3px solid var(--line);border-radius:18px;min-height:44px}
+button:focus-visible{outline:4px solid #4c9da6;outline-offset:3px}
+button:active{transform:translateY(3px)}
+.tunes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.tune{padding:0;overflow:hidden;background:var(--card);text-align:left;box-shadow:0 6px 0 var(--line)}
+.pic{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#74b7a4}
+.pic img{position:absolute}.pic .bg{inset:0;width:100%;height:100%;object-fit:cover}
+.play{position:absolute;right:12px;bottom:12px;width:58px;height:58px;border-radius:50%;background:var(--red);border:3px solid var(--line);display:grid;place-items:center}
+.play svg{width:26px;height:26px;fill:#fff6dc}
+.on .play{background:var(--gold)}.on .play svg{fill:#43262b}
+.tune>span:last-child{display:block;padding:14px 18px 16px;font-size:20px}
+small{display:block;font:400 15px/1.4 Andika,sans-serif;margin-top:3px}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.pad{background:var(--card);padding:14px 18px;text-align:left;box-shadow:0 5px 0 var(--line)}
+.pad.hit{background:var(--gold);color:#43262b}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.row button{background:var(--red);color:#fff6dc;padding:14px 24px;box-shadow:0 5px 0 var(--line)}
+.row .jade{background:var(--jade)}.row button:disabled{opacity:.6}
+.fight{position:relative;height:clamp(200px,32vw,320px);border:3px solid var(--line);border-radius:18px;overflow:hidden;margin:18px 0;background:url(adventure.svg) 50% 92%/cover}
+.fight img{position:absolute;bottom:9%;height:62%}
+#he{left:16%;transition:left .5s linear,bottom .22s ease-out}#foe{right:16%;transition:opacity .3s,transform .15s}
+#foe.gone{opacity:0;transform:scale(.6)}#foe.ouch{transform:translateX(18px) rotate(6deg)}
+#word{position:absolute;left:50%;top:10%;translate:-50%;font:700 56px/1.2 "LXGW WenKai TC","Kaiti SC",KaiTi,serif;background:#fff6dc;color:#43262b;border:3px solid var(--line);border-radius:14px;padding:2px 14px;opacity:0;transition:opacity .2s}
+#word.show{opacity:1}
+[role=status]{min-height:1.5em;margin:14px 0 48px}
+@media(max-width:640px){.tunes{grid-template-columns:minmax(0,1fr)}.pic{aspect-ratio:2/1}.pads{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pad{padding:12px 13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Sounds and music to try</h1><p>Tap a picture to start its tune, and tap again to stop. If you hear nothing, turn the volume up and Silent Mode off.</p></header>
+<main>
+<div class="tunes" id="tunes"></div>
+<h2>Hear it all together</h2>
+<p>A short pretend fight, with the music and sounds at the loudness they would have in the game.</p>
+<div class="fight"><img id="he" src="hero.svg" alt="The hero"><img id="foe" src="foe.svg" alt="A hopping monster"><span id="word" lang="zh">马</span></div>
+<div class="row"><button id="demo">Play the fight</button><button id="read" class="jade">Read a character over the music</button></div>
+<h2>Short sounds</h2>
+<p>Tell me the names of any you want changed, for example “coin is too sharp”.</p>
+<div class="pads" id="pads"></div>
+<p role="status" id="say"></p>
+</main>
+<script type="module">
+import * as player from "./sound.js";
+const $ = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const ICON = { play: '<svg viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg>', stop: '<svg viewBox="0 0 24 24"><path d="M5 5H19V19H5Z"/></svg>' };
+const TUNES = [
+  ["map", "Map", "Calm strings, then a flute joins in", '<img class="bg" src="map.svg" alt=""><img src="hero.svg" alt="" style="left:36%;bottom:26%;width:22%">'],
+  ["adventure", "Adventures and quests", "Quick and bouncy, with drums", '<img class="bg" src="adventure.svg" alt=""><img src="jump.svg" alt="" style="left:12%;bottom:26%;width:34%">'],
+  ["boss", "Boss battle", "Darker, with big drums and a gong", '<img class="bg" src="boss.svg" alt=""><img src="necro.svg" alt="" style="left:28%;bottom:4%;width:46%">'],
+];
+const PADS = [["tap", "Tap", "pressing any button"], ["jump", "Jump", "when he jumps"], ["land", "Land", "feet back on the ground"], ["coin", "Coin", "picking up Chi"], ["right", "Right answer", "every correct answer"], ["wrong", "Wrong answer", "soft, never scary"], ["hit", "Hit", "striking a monster"], ["poof", "Poof", "a monster is chased off"], ["dot", "Dot filled", "a character moves up"], ["master", "Mastered", "all its dots are full"], ["belt", "New belt", "also presents and beating the boss"]];
+$("tunes").innerHTML = TUNES.map(([id, name, what, pic]) => `<button class="tune" id="t-${id}" aria-pressed="false"><span class="pic">${pic}<span class="play">${ICON.play}</span></span><span>${name}<small>${what}</small></span></button>`).join("");
+$("pads").innerHTML = PADS.map(([id, name, when]) => `<button class="pad" id="p-${id}">${name}<small>${when}</small></button>`).join("");
+
+let on = null, busy = false;
+const wake = () => { player.wake(); return player; };
+const tune = (id) => {
+  on = id;
+  for (const [t] of TUNES) { $("t-" + t).classList.toggle("on", t === id); $("t-" + t).ariaPressed = t === id; $("t-" + t).querySelector(".play").innerHTML = t === id ? ICON.stop : ICON.play; }
+  $("say").textContent = "";
+  wake().music(id);
+};
+for (const [id] of TUNES) $("t-" + id).onclick = () => tune(on === id ? null : id);
+for (const [id] of PADS) $("p-" + id).onclick = async () => { wake().play(id); $("p-" + id).classList.add("hit"); await wait(180); $("p-" + id).classList.remove("hit"); };
+
+const speak = (text) => new Promise((done) => {
+  const louder = player.hush();
+  const end = () => { clearTimeout(late); louder(); done(); }, late = setTimeout(end, 3500); // some devices never say they finished
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN"; u.rate = 0.8; u.onend = end;
+  speechSynthesis.speak(u);
+});
+const alone = async (job) => {
+  if (busy) return;
+  busy = $("demo").disabled = $("read").disabled = true;
+  try { await job(); } finally { busy = $("demo").disabled = $("read").disabled = false; }
+};
+$("read").onclick = () => alone(async () => { if (!on) { await tune("adventure"); await wait(1200); } else wake(); $("word").classList.add("show"); await speak("马，马"); $("word").classList.remove("show"); });
+$("demo").onclick = () => alone(async () => {
+  const he = $("he"), foe = $("foe"), p = wake();
+  foe.className = ""; he.style.left = "16%";
+  if (on !== "adventure") await tune("adventure");
+  await wait(1200);
+  p.play("jump"); he.style.bottom = "34%"; he.style.left = "44%"; await wait(260); he.style.bottom = "9%"; await wait(240); p.play("land");
+  await wait(350); p.play("coin"); await wait(700);
+  for (let i = 0; i < 3; i++) {
+    $("word").classList.add("show"); await speak("马"); await wait(250);
+    p.play(i === 1 ? "wrong" : "right"); await wait(420);
+    if (i !== 1) { p.play("hit"); foe.className = "ouch"; await wait(160); foe.className = ""; }
+    $("word").classList.remove("show"); await wait(500);
+  }
+  p.play("poof"); foe.className = "gone"; await wait(700); p.play("dot"); await wait(900); p.play("master"); await wait(1800);
+});
+document.addEventListener("visibilitychange", () => document.hidden && on && tune(null));
+</script></body></html>

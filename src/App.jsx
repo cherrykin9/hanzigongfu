@@ -2,11 +2,14 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 
 import { todayStr, addDays } from "./dates.js";
 import { shuffle } from "./game/quiz.js";
+import { play, music, hush, listenForTaps } from "./game/sound.js";
 import { DOTS, dotsOf, meetWord, reviewWord, fightWord, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Quest from "./game/Quest.jsx";
 import Friends from "./game/Friends.jsx";
+import Story, { Storybook } from "./game/Story.jsx";
+import { nextScene, seeScene } from "./game/story.js";
 import { QUEST_CHI, questOn } from "./game/quests.js";
 import Medals from "./game/Medals.jsx";
 import { createSaver } from "./save.js";
@@ -27,6 +30,9 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 
 // a class, in order; empty parts are skipped
 const PARTS = [["review", (s) => s.review.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2]];
+
+// School, My words and the parent pages stay quiet
+const MUSIC = { home: "map", belts: "map", shop: "map", friends: "map", stories: "map", medals: "map", adventure: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -72,6 +78,9 @@ function speak(text) {
     if (voice) utter.voice = voice;
     utter.lang = voice ? voice.lang : "zh-CN";
     utter.rate = 0.85;
+    const release = hush(); // the music makes way for the voice
+    utter.onend = utter.onerror = release;
+    setTimeout(release, 3000 + text.length * 500); // some browsers never say they have finished
     if (synth.speaking || synth.pending) {
       // Calling speak() immediately after cancel() can silently drop the
       // new utterance on some browsers - give it a beat to actually clear.
@@ -191,6 +200,10 @@ export default function App() {
     };
   }, []);
 
+  useEffect(listenForTaps, []);
+  const tune = progress && !loading && !needsFamilyCode ? MUSIC[screen] ?? null : null;
+  useEffect(() => { music(tune); }, [tune]);
+
   useEffect(() => {
     if (HAS_CLAUDE_STORAGE) {
       loadProgress(null);
@@ -307,12 +320,15 @@ export default function App() {
   // another device's progress can arrive between a tap and the next screen
   const latest = () => saverRef.current?.progress() || progress;
 
+  const dotSound = (dots) => play(dots === DOTS ? "master" : "dot", 0.5); // after the answer's own sound
+
   function handleReviewAnswer(word, right) {
     const run = runRef.current, now = latest(), was = dotsOf(now.words[word.id]);
     const next = reviewWord(now, word.id, right, todayStr()), dots = dotsOf(next.words[word.id]);
     run.reviewed++;
     if (dots > was) run.up++;
     if (dots > was && dots === DOTS) run.mastered++;
+    if (dots > was) dotSound(dots);
     saveInClass(next, right ? 10 : 2, { reviewed: 1, correct: right ? 1 : 0 });
   }
 
@@ -364,7 +380,9 @@ export default function App() {
   function handleFightAnswer(word, right) {
     const now = latest(), next = fightWord(now, word.id, right, todayStr());
     saveProgress(next, false);
-    return dotsOf(next.words[word.id]) > dotsOf(now.words[word.id]);
+    const dots = dotsOf(next.words[word.id]), more = dots > dotsOf(now.words[word.id]);
+    if (more) dotSound(dots);
+    return more;
   }
 
   function saveAdventure(chi) {
@@ -403,6 +421,10 @@ export default function App() {
     return <BeltUp progress={progress} belt={belt} from={progress.belt} look={look} onDone={() => saveProgress({ ...progress, belt: belt.idx })} onParent={() => setScreen("parentGate")} />;
   }
 
+  const seen = (at) => saveProgress(seeScene(latest(), at, todayStr()));
+  const scene = screen === "home" && nextScene(progress);
+  if (scene) return <Story key={scene.at} scene={scene} look={look} speak={speak} onDone={() => seen(scene.at)} onParent={() => setScreen("parentGate")} />;
+
   const asking = questOn(todayStr(), progress), startQuest = () => { setQuest(asking); setScreen("quest"); };
   if (screen === "home") {
     const today = todayStr();
@@ -440,7 +462,7 @@ export default function App() {
   if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onBack={backToHome} />;
 
   if (screen === "shop") {
-    return <Shop progress={progress} look={look} onBuy={(slot, id) => saveProgress(buy(progress, slot, id))} onWear={(slot, id) => saveProgress(wear(progress, slot, id))} onBack={backToHome} />;
+    return <Shop progress={progress} look={look} onBuy={(slot, id) => { play("coin"); saveProgress(buy(progress, slot, id)); }} onWear={(slot, id) => saveProgress(wear(progress, slot, id))} onBack={backToHome} />;
   }
 
   if (screen === "adventure") {
@@ -472,7 +494,8 @@ export default function App() {
 
   const onWear = (slot, id) => saveProgress(wear(progress, slot, id));
   if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} onExit={backToHome} />;
-  if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={startQuest} onWear={onWear} onBack={backToHome} />;
+  if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={startQuest} onStories={() => setScreen("stories")} onWear={onWear} onBack={backToHome} />;
+  if (screen === "stories") return <Storybook progress={progress} look={look} speak={speak} onSeen={seen} onBack={() => setScreen("friends")} />;
   if (screen === "quest") {
     return <Quest quest={quest} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} onDone={saveQuest} onWear={(slot, id) => saveProgress(wear(latest(), slot, id), false)} onExit={backToHome} />;
   }

@@ -7,6 +7,7 @@ import { MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, me
 import { WRITE } from "../write.js";
 import { LANTERNS, visitOn } from "./boss.js";
 import { Art } from "./ui.jsx";
+import { soundSettings, setSound } from "./sound.js";
 
 const UNITS = [...new Set(WORDS.map((w) => w.unit))];
 const P2_UNITS = UNITS.filter((u) => u.startsWith("P2 ")), P1_UNITS = UNITS.filter((u) => !P2_UNITS.includes(u));
@@ -40,6 +41,7 @@ function Calendar({ days, today, streak }) {
 
 export default function Parents({ progress, familyCode, saveStatus, streak, onBack, onChangeFamilyCode, onUpdate, onReset }) {
   const [code, setCode] = useState(null); // text while editing
+  const [music, setMusic] = useState(soundSettings().music);
   const [resetting, setResetting] = useState(false);
   const today = todayStr(), history = progress.history || [], words = progress.words || {};
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
@@ -136,6 +138,8 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
           <div className="set"><div role="status"><strong>{{ online: `Saved online, ${new Date(saveStatus.at).toLocaleTimeString("en-SG", { hour: "numeric", minute: "2-digit" })}`, saving: "Saving online…", device: "Not saved online yet" }[saveStatus.state]}</strong>
             <p>{saveStatus.state === "device" ? `His progress is safe on this device, and the app keeps trying. Reason: ${/^the online/.test(saveStatus.why) ? saveStatus.why : "no connection"}.` : "Other devices with the same Family Code see it when the app is opened there."}</p></div></div>
         )}
+        <div className="set"><div><strong>Music</strong><p>For this device only. The speaker button on the map turns off all sounds, but never the voice.</p></div>
+          <div className="pair" role="group" aria-label="Music">{[["On", true], ["Off", false]].map(([name, on]) => <button key={name} className="pick" aria-pressed={music === on} onClick={() => { setSound({ music: on }); setMusic(on); }}>{name}</button>)}</div></div>
         {familyCode && (
           <div className="set">
             <div><strong>Family Code: {familyCode}</strong><p>{code === null ? "Enter this code on your phone to see the same progress." : "This device will switch to the code you type. A code that is already in use syncs with it; a new one starts fresh."}</p></div>

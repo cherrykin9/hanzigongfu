@@ -8,7 +8,7 @@ import { Zh, Art, Stage, Back, Dots, Sticker } from "./ui.jsx";
 
 export const presentArt = ({ slot, id }, look) => (slot === "weapon" ? itemSvg(id, WEAPONS[id]()) : hero({ ...look, weapon: "none", [slot]: id }));
 
-export default function Friends({ progress, look, quest, onHelp, onWear, onBack }) {
+export default function Friends({ progress, look, quest, onHelp, onStories, onWear, onBack }) {
   const room = useMemo(() => dojoScene({ lanterns: false }), []);
   const art = useMemo(() => VILLAGERS.map((v) => FRIENDS[v.id]()), []);
   const gifts = useMemo(() => VILLAGERS.map((v) => presentArt(PRESENTS.find((p) => p.friend === v.id), look)), [JSON.stringify(look)]);
@@ -16,6 +16,7 @@ export default function Friends({ progress, look, quest, onHelp, onWear, onBack 
     <Stage art={room}>
       <Back onClick={onBack} style={{ left: 20, top: 60 }} />
       <div className="sign now" style={{ left: 104, top: 54 }}><Zh t="朋 péng|友 you" /><b>My friends</b></div>
+      <button className="btn jade" style={{ left: 890, top: 48, width: 230 }} onClick={onStories}><Zh t="故 gù|事 shi|书 shū" /><b>Storybook</b>{Object.values(progress.story || {}).includes("") && <i className="bang">!</i>}</button>
       <div className="case" style={{ left: 60, top: 168, width: 1060 }}>
         <div className="friends">
           {VILLAGERS.map((v, i) => {

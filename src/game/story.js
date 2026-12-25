@@ -1,0 +1,49 @@
+import { WORDS } from "../words.js";
+import { CHAPTERS, areaState } from "./areas.js";
+import { FIRST } from "./boss.js";
+
+// 字不见了: the boss cannot read, so he took every character. Each place he opens tells a little more.
+// at: the map area that opens the scene, or "win" for his first medal. Lines are [who speaks, Chinese, English]; no name means the storyteller.
+const TELLER = null, GRANDMA = ["奶 nǎi|奶 nai", "Grandma"], TEACHER = ["师 shī|父 fu", "Master"], PANDA = ["熊 xióng|猫 māo", "Panda"], GRANDPA = ["爷 yé|爷 ye", "Grandpa"], CRANE = ["白 bái|鸟 niǎo", "Crane"], ME = ["我 wǒ", "Me"];
+
+export const STORY = [
+  { at: "home", zh: "字 zì|不 bú|见 jiàn|了 le", en: "The words are gone", lines: [
+    [GRANDMA, "我 wǒ|的 de|书 shū|没 méi|有 yǒu|字 zì|了 le|！", "My book has no words left!"],
+    [TELLER, "妖 yāo|王 wáng|拿 ná|走 zǒu|了 le|字 zì|。", "The boss took all the characters."],
+    [TEACHER, "你 nǐ|来 lái|帮 bāng|我 wǒ|们 men|，|好 hǎo|吗 ma|？", "Will you come and help us?"],
+    [TELLER, "学 xué|一 yí|个 gè|字 zì|，|字 zì|就 jiù|回 huí|来 lái|！", "Learn a character, and it comes back!"],
+  ] },
+  { at: "bamboo", zh: "家 jiā|在 zài|哪 nǎ|里 lǐ", en: "Which way is home?", lines: [
+    [PANDA, "我 wǒ|的 de|家 jiā|在 zài|哪 nǎ|里 lǐ|？", "Where is my home? The signs are empty!"],
+    [ME, "我 wǒ|会 huì|读 dú|这 zhè|个 ge|字 zì|！", "I can read this one!"],
+    [PANDA, "到 dào|家 jiā|了 le|！|谢 xiè|谢 xie|你 nǐ|！", "I am home! Thank you!"],
+  ] },
+  { at: "sea", zh: "天 tiān|上 shàng|的 de|黑 hēi|云 yún", en: "Dark clouds", lines: [
+    [GRANDPA, "看 kàn|！|天 tiān|上 shàng|有 yǒu|黑 hēi|云 yún|。", "Look! There are dark clouds in the sky."],
+    [ME, "云 yún|里 lǐ|有 yǒu|很 hěn|多 duō|字 zì|！", "The clouds are full of characters!"],
+    [GRANDPA, "它 tā|们 men|去 qù|了 le|黑 hēi|城 chéng|。", "They went to the Dark City."],
+  ] },
+  { at: "cloud", zh: "一 yí|个 gè|蛋 dàn", en: "An egg", lines: [
+    [CRANE, "我 wǒ|找 zhǎo|到 dào|一 yí|个 gè|蛋 dàn|。", "I found an egg."],
+    [ME, "蛋 dàn|里 lǐ|有 yǒu|一 yí|个 gè|字 zì|！", "There is a character inside!"],
+    [ME, "我 wǒ|带 dài|它 tā|回 huí|家 jiā|。", "I will take it home."],
+  ] },
+  { at: "win", zh: "妖 yāo|王 wáng|的 de|字 zì", en: "The boss's writing", lines: [
+    [TELLER, "妖 yāo|王 wáng|走 zǒu|了 le|！", "The boss ran away! He dropped something."],
+    [ME, "他 tā|在 zài|写 xiě|“|我 wǒ|”|字 zì|。", "He was trying to write 我."],
+    [ME, "他 tā|不 bú|会 huì|写 xiě|字 zì|吗 ma|？", "Can't he write?"],
+  ] },
+];
+
+const areas = CHAPTERS.flatMap((c) => c.areas);
+export const placeOf = (scene) => areas.find((a) => a.id === scene.at);
+// medals from before the two-week boss do not count: he has not met this boss yet
+export const sceneOpen = (scene, progress) => (scene.at === "win" ? Object.keys(progress.bossHistory || {}).some((day) => day >= FIRST) : areaState(WORDS, progress, placeOf(scene)).open);
+
+// progress.story: scene -> the day he saw it, or "" while it waits in the storybook.
+// The opening always comes first. Whatever is open by then waits in the book, so scenes never pile up.
+export const nextScene = (progress) => (!progress.story?.home ? STORY[0] : STORY.find((s) => !(s.at in progress.story) && sceneOpen(s, progress)));
+export function seeScene(progress, at, today) {
+  const waiting = progress.story?.home ? {} : Object.fromEntries(STORY.filter((s) => sceneOpen(s, progress)).map((s) => [s.at, ""]));
+  return { ...progress, story: { ...waiting, ...progress.story, [at]: today } };
+}

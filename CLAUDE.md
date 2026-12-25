@@ -33,10 +33,18 @@ context without the person needing to re-explain the project.
   `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
   lesson). Screens are laid out on an 1180x820 stage that scales to fit.
   Review levels change in class, and in adventures only when the character is due (`fightWord`: first answer that day, a miss
-  takes no level away); the boss never changes them. Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
+  takes no level away); the boss never changes them. `reviewWord` and `meetWord` ignore a character that is not due or already met, because another device's progress can arrive mid-class.
+  My words shows which characters are Ready! (due), as only those can fill a dot. Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
 - `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A places only) and what they ask: find, bring or chase. One a day,
   from an open place. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
+- `src/game/story.js` (what is said, when a scene opens) + `Story.jsx` (scene, storybook in My friends) + `src/art/story.js` (one picture a line).
+  A scene plays once on the way to the map when its place opens, or after the first boss win; `progress.story` = scene -> day seen, "" = open but
+  waiting in the storybook. Outline: the boss cannot read; the egg hatches when Book 1B opens; 2A he leaves notes with mistakes; end of 2B he joins the school.
+- `src/game/sound.js` (when) + `tunes.js` (what): all sounds and music, synthesised with Web Audio, no audio files.
+  `play(name)`, `music(tune)` per screen (`MUSIC` in `App.jsx`; school and My words are quiet), `hush()` turns music down for the
+  voice and off for listening questions, `fanfare()`. Nothing sounds before the first tap (`wake`). Settings are per device
+  (`zi-bao-sound`), not in progress. `design/v10/check.cjs` measures pitch and loudness.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
 - `src/game/rules.js` — belts, shop prices and belt locks, the 500 Chi daily limit

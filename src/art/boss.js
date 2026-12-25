@@ -4,7 +4,7 @@ import { path, shape, line, flat, ell, oval, ribbon, peak, cloud, INK, GOLD, PUR
 import { WEAPONS, crest } from "./chars.js";
 
 const DUSK = [[-1, 1, "#4A2E74"], [-0.5, 0.7, "#6A4596"], [0, 0.4, "#8D66B8"]];
-const MIST = [["#C9B6E6", "#A78BD0", "#8467B4"], "#6A4596"];
+export const MIST = [["#C9B6E6", "#A78BD0", "#8467B4"], "#6A4596"];
 const mistCloud = (x, y, s) => cloud(x, y, s, ...MIST);
 export const mistArt = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 460" overflow="visible">${mistCloud(110, 400, 1.3)}${mistCloud(290, 330, 1.25)}${mistCloud(140, 250, 1.35)}${mistCloud(270, 170, 1.05)}</svg>`;
 const wave = (y, amp, k) => Array.from({ length: 15 }, (_, i) => [-900 + i * 215, y + (i % 2 ? amp : -amp) * (0.6 + ((i * k) % 10) / 14)]);

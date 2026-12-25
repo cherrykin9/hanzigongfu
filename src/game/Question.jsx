@@ -3,6 +3,7 @@ import { Zh, Speaker, Grid, Listen, Scroll, Stage, Art, Life } from "./ui.jsx";
 import { hero } from "../art/chars.js";
 import { makeQuestion } from "./quiz.js";
 import { WORDS, sayOf } from "../words.js";
+import { play, hush } from "./sound.js";
 
 const RIGHT_MS = 1000, WRONG_MS = 2400; // longer after a miss so the right answer can be read
 
@@ -25,10 +26,12 @@ export function useQuestion(word, onPick, onNext, mode) {
   const [picked, setPicked] = useState(null);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { if (q.mode === "sound") return hush(0); }, [q.mode]); // no music while he has to listen
   function choose(choice) {
     if (picked !== null) return;
     const right = choice === q.answer;
     setPicked(choice);
+    play(right ? "right" : "wrong");
     onPick?.(right);
     timer.current = setTimeout(() => {
       const next = onNext(right);

@@ -133,7 +133,10 @@
 .tiles .dots { gap: 5px; margin-top: 4px; }
 .tiles .dot { width: 14px; height: 14px; border-width: 2px; }
 .tiles .cur { background: #fff; }
-.words header p { margin: 0 0 0 auto; font-size: 17px; }
+.words header p { margin: 0 0 0 auto; font-size: 17px; max-width: 560px; text-align: right; }
+.tiles i { display: block; font-style: normal; font-size: 14px; margin-top: 4px; }
+.tiles .ready { border-color: var(--red); }
+.tiles .ready i { background: var(--red); color: var(--cream); margin: 4px 6px -2px; border-radius: 8px; }
 .tiles .gold { background: #ffd977; }
 
 /* shop, belts, parent dashboard */
@@ -335,6 +338,7 @@
 .pals .bang { position: absolute; right: -12px; top: -12px; }
 .pals div > b { font-size: 14px; }
 .tab { position: relative; }
+.btn > .bang { position: absolute; right: -14px; top: -14px; }
 .tab .bang { position: absolute; right: -10px; top: -10px; width: 28px; font-size: 19px; line-height: 22px; }
 .place .sign { position: relative; }
 .newest { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); padding: 0 10px; border: 3px solid var(--ink); border-radius: 12px; background: #ffd23f; color: var(--ink); font: 700 14px/21px Andika, sans-serif; }
@@ -365,3 +369,23 @@
 .tip { margin: 20px 0 0; text-align: center; font-size: 19px; }
 .tip i { display: inline-block; width: 28px; border: 3px solid var(--ink); border-radius: 50%; background: #ffd23f; font: 700 18px/23px Andika, sans-serif; }
 @media (prefers-reduced-motion: reduce) { .asker .bang { animation: none; } }
+
+/* story */
+.tell { left: 70px; right: 70px; bottom: 26px; min-height: 150px; box-sizing: border-box; background: #fff9e8; border: 4px solid var(--ink); border-radius: 26px; box-shadow: 0 7px 0 #43262b55; display: flex; align-items: center; gap: 22px; padding: 20px 26px; }
+.tell .line { flex: 1; text-align: center; }
+.tell .line .zh { font-size: 46px; }
+.tell .line b { font-size: 22px; margin-top: 4px; }
+.tell .btn { flex: none; }
+.tell .btn.small { padding: 16px 18px; }
+.who-says { position: absolute; left: 30px; top: -46px; background: #fff9e8; border: 4px solid var(--ink); border-radius: 16px; padding: 2px 16px 5px; text-align: center; }
+.who-says .zh { font-size: 22px; }
+.who-says b { font-size: 14px; }
+.leave-story ~ .dots { left: 0; right: 0; top: 26px; justify-content: center; pointer-events: none; }
+.stage > .leave-story { position: absolute; left: auto; right: 22px; top: 20px; padding: 10px 20px; }
+.leave-story b { font-size: 18px; }
+.books { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; box-sizing: border-box; }
+.books > * { position: relative; background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 20px; padding: 10px 10px 12px; box-shadow: 0 5px 0 #c9a25e; text-align: center; }
+.books .art, .books span:first-child:not(.zh) { display: grid; place-items: center; height: 176px; border-radius: 12px; overflow: hidden; background: #d9cdb8; margin-bottom: 6px; }
+.books .zh { font-size: 27px; }
+.books b { font-size: 17px; }
+.books i { position: absolute; right: -8px; top: -12px; background: var(--red); color: var(--cream); border: 3px solid var(--ink); border-radius: 12px; padding: 2px 10px; font-style: normal; font-size: 17px; }

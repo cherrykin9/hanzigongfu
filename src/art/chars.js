@@ -9,6 +9,7 @@ const eye = (iris) => ell(98, 118, 9, 12, INK) + ell(98, 122, 6.4, 7, iris) + el
 const eyes = (iris = "#8A4A2C") => eye(iris) + `<g transform="translate(44 0)">${eye(iris).replace("M88 110 Q97 102 108 108", "M88 108 Q99 102 108 110")}</g>`;
 const brow = (a, c = INK) => both(flat(`M84 ${100 - a} Q98 ${93 - a / 3} 110 ${100 + a} L108 ${105 + a} Q97 ${99} 85 ${104 - a} Z`, c));
 const grin = path("M106 136 Q120 143 134 135 Q133 152 120 152 Q107 152 106 136 Z", "#8E2B2B") + flat("M112 148 Q120 141 129 147 Q126 151 120 151 Q114 151 112 148 Z", "#F08A7C") + flat("M109 138 Q120 143 131 138 L130 141 Q120 145 110 141 Z", "#fff");
+const worry = path("M109 146 Q120 133 131 146 Q120 141 109 146 Z", "#8E2B2B"); // for sad: true, in the story
 const smile = line("M108 137 Q120 149 132 137");
 const pout = line("M109 144 Q120 135 131 144");
 const fangs = both(path("M108 139 L111 147 L115 142 Z", "#fff", INK, 2));
@@ -88,7 +89,7 @@ const plate = ([c, trim, shine], kind) => {
 };
 const pad = ([c, trim, shine], kind) => shape("M100 150 C78 148 60 164 54 184 C64 194 80 194 92 186 C98 176 102 164 100 150 Z", c, line("M66 166 C76 176 88 178 98 174 M58 178 C68 187 82 188 94 182", trim, 3) + line("M92 153 C78 154 68 162 62 172", shine, 4, 0.9) + flat("M88 190 L104 150 L110 190 Z", SH, 0.16)) + (kind === "gold" ? path("M60 172 C50 166 46 156 48 146 C56 150 66 156 72 162 Z", c, INK, 2.6) : "");
 
-export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape } = {}) {
+export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad } = {}) {
   const [ll, rl, la, ra] = POSES[pose];
   const skin = "#FAD3AC", [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
   const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
@@ -108,7 +109,7 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
     shape("M61 122 C48 98 48 70 62 54 C56 50 54 44 54 38 C66 42 74 40 82 34 C92 20 108 14 124 18 C134 8 150 8 162 16 C158 20 158 24 160 28 C178 36 190 52 188 66 C194 68 198 74 198 80 C190 80 187 84 187 88 C187 102 184 112 178 122 C177 108 174 96 169 86 C164 90 157 88 153 78 C147 90 136 90 131 76 C124 92 106 94 99 78 C93 90 82 92 77 82 C69 92 63 106 61 122 Z", hair,
       line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", hairShine, 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) +
     (headband === "tiger" ? tigerHat : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
-    brow(4, hairId === "silver" ? "#6F7488" : hair) + eyes() + cheeks() + grin
+    brow(4, hairId === "silver" ? "#6F7488" : hair) + eyes() + cheeks() + (sad ? worry : grin)
   );
 }
 
@@ -183,7 +184,7 @@ function beast(ox) {
 export const niuTou = () => beast(true);
 export const maMian = () => beast(false);
 
-export function necromancer() {
+export function necromancer({ sad } = {}) {
   const p = "#4B2A6C", d = "#2A1442", lit = "#8D66B8", skin = "#A9BCCB", glow = "#7CF0C4";
   const V = [[-1, 1, "#53337A"], [-0.5, 0.7, "#7E5BA8"], [0, 0.4, "#B79BE0"]];
   return wrap(
@@ -195,8 +196,8 @@ export function necromancer() {
     both(arm(p, lit, skin)) +
     shape("M50 118 C42 64 62 22 118 12 C128 4 142 2 150 6 C146 10 146 16 150 20 C184 34 198 72 190 118 C186 150 158 172 120 172 C82 172 54 150 50 118 Z", p, flat("M150 10 C176 50 184 110 150 180 H210 V0 Z", d, 0.5) + line("M66 74 C74 46 94 32 116 28", lit, 5, 0.8)) +
     shape("M70 108 C68 70 90 50 120 50 C150 50 172 70 170 108 C168 140 146 158 120 158 C94 158 72 140 70 108 Z", skin, flat("M60 40 H180 V92 Q120 62 60 92 Z", d, 0.55) + flat("M176 60 C176 120 160 150 120 162 H190 Z", "#3A4E78", 0.25)) +
-    both(ell(99, 104, 6.5, 8.5, INK) + ell(97, 101, 2.3, 2.8, "#fff")) + both(line("M84 88 L108 96", INK, 5)) +
-    shape("M82 118 Q120 134 158 118 C156 146 140 152 120 152 C100 152 84 146 82 118 Z", "#FFF6DC", line("M86 134 Q120 148 154 134 M97 118 V150 M109 122 V154 M121 124 V154 M133 122 V154 M145 118 V150", INK, 2.2)) +
+    both(ell(99, 104, 6.5, 8.5, INK) + ell(97, 101, 2.3, 2.8, "#fff")) + both(line(sad ? "M84 98 L108 88" : "M84 88 L108 96", INK, 5)) +
+    (sad ? path("M98 146 Q120 118 142 146 Q120 134 98 146 Z", "#2A1442") : shape("M82 118 Q120 134 158 118 C156 146 140 152 120 152 C100 152 84 146 82 118 Z", "#FFF6DC", line("M86 134 Q120 148 154 134 M97 118 V150 M109 122 V154 M121 124 V154 M133 122 V154 M145 118 V150", INK, 2.2))) +
     shape("M76 158 Q120 188 164 158 L172 176 Q120 212 68 176 Z", "#6A4596", line("M80 170 Q120 198 160 170", lit, 2.6)) + oval(120, 190, 10, 10, glow) + ell(117, 187, 3, 3, "#fff"), 74
   );
 }
@@ -270,7 +271,7 @@ export function nian() {
 const happy = both(line("M88 120 Q98 108 109 120", INK, 4));
 const laugh = path("M108 139 Q120 148 132 139 Q129 152 120 152 Q111 152 108 139 Z", "#8E2B2B", INK, 2.4);
 
-export function grandma() {
+export function grandma({ sad } = {}) {
   const skin = "#F9D2AE", hair = "#D3CDD6", g = "#A79FB0", plum = "#A34A6B";
   return wrap(
     legs("#5B4A6B") + robe(LONG, plum, line("M66 254 Q94 266 120 262 Q146 266 174 254", GOLD, 5) + [[88, 232], [156, 226], [80, 250], [164, 246]].map(([x, y]) => ell(x, y, 4, 4, "#F6C1CF")).join("")) + collar(CREAM, "#F3B9A0") +
@@ -279,7 +280,7 @@ export function grandma() {
     both(arm(plum, CREAM, skin)) + oval(120, 26, 24, 20, hair) + line("M104 24 Q120 12 136 24 M106 34 Q120 24 134 34", g, 3) + line("M88 22 L152 34", INK, 7) + line("M89 22 L151 34", "#E0A23C", 4) + ell(89, 22, 6, 6, RED) +
     both(oval(66, 114, 10, 13, skin)) + both(oval(64, 130, 4.5, 4.5, "#6FB79A", 2.2)) + face(skin) +
     shape("M62 108 C54 62 86 38 120 38 C154 38 186 62 178 108 C172 84 150 70 120 66 C90 70 68 84 62 108 Z", hair, line("M80 70 Q98 50 116 52 M160 70 Q142 50 124 52", g, 4)) +
-    happy + both(`<circle cx="98" cy="117" r="17" fill="#fff" fill-opacity=".25" stroke="#8A5A3A" stroke-width="3.2"/>`) + line("M115 116 Q120 112 125 116", "#8A5A3A", 3.2) + cheeks() + laugh
+    (sad ? eyes() : happy) + both(`<circle cx="98" cy="117" r="17" fill="#fff" fill-opacity=".25" stroke="#8A5A3A" stroke-width="3.2"/>`) + line("M115 116 Q120 112 125 116", "#8A5A3A", 3.2) + cheeks() + (sad ? worry : laugh)
   );
 }
 

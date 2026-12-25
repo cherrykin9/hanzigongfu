@@ -7,7 +7,7 @@ const sky = (x = -900, w = 3000) => `<rect x="${x}" y="-900" width="${w}" height
 const mist = (y, h, x = -900, w = 3000) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#mist)"/>`;
 
 const roof = (x, y, w, h, c) => { const k = w / 2; return shape(`M${x - k - 10} ${y - 10} C${x - k + 4} ${y - 2} ${x - k * 0.55} ${y - h * 0.4} ${x - k * 0.34} ${y - h} L${x + k * 0.34} ${y - h} C${x + k * 0.55} ${y - h * 0.4} ${x + k - 4} ${y - 2} ${x + k + 10} ${y - 10} C${x + k + 8} ${y + 2} ${x + k} ${y + 7} ${x + k - 10} ${y + 7} L${x - k + 10} ${y + 7} C${x - k} ${y + 7} ${x - k - 8} ${y + 2} ${x - k - 10} ${y - 10} Z`, c, [-0.4, -0.2, 0, 0.2, 0.4].map((t) => line(`M${x + t * w * 0.6} ${y - h} Q${x + t * w * 0.75} ${y - h * 0.4} ${x + t * w * 1.2} ${y + 8}`, INK, 2, 0.35)).join("")) + line(`M${x - k * 0.36} ${y - h} H${x + k * 0.36}`, GOLD, 5); };
-const house = (x, y, w, c, wall = "#FFF0CF") => path(`M${x - w * 0.36} ${y} V${y - w * 0.42} H${x + w * 0.36} V${y} Z`, wall) + path(`M${x - w * 0.11} ${y} V${y - w * 0.27} Q${x} ${y - w * 0.36} ${x + w * 0.11} ${y - w * 0.27} V${y} Z`, "#9A4B34", INK, 2.4) + ell(x - w * 0.23, y - w * 0.2, w * 0.055, w * 0.055, "#F2B64C") + ell(x + w * 0.23, y - w * 0.2, w * 0.055, w * 0.055, "#F2B64C") + roof(x, y - w * 0.42, w, w * 0.34, c);
+export const house = (x, y, w, c, wall = "#FFF0CF") => path(`M${x - w * 0.36} ${y} V${y - w * 0.42} H${x + w * 0.36} V${y} Z`, wall) + path(`M${x - w * 0.11} ${y} V${y - w * 0.27} Q${x} ${y - w * 0.36} ${x + w * 0.11} ${y - w * 0.27} V${y} Z`, "#9A4B34", INK, 2.4) + ell(x - w * 0.23, y - w * 0.2, w * 0.055, w * 0.055, "#F2B64C") + ell(x + w * 0.23, y - w * 0.2, w * 0.055, w * 0.055, "#F2B64C") + roof(x, y - w * 0.42, w, w * 0.34, c);
 export const pagoda = (x, y, w, n, c, wall) => { let o = "", yy = y; for (let i = 0; i < n; i++) { const k = w * (1 - i * 0.17); o += path(`M${x - k * 0.32} ${yy} V${yy - 40} H${x + k * 0.32} V${yy} Z`, wall) + path(`M${x - 8} ${yy - 4} V${yy - 24} Q${x} ${yy - 32} ${x + 8} ${yy - 24} V${yy - 4} Z`, "#7CF0C4", INK, 2); yy -= 40; } let o2 = ""; yy = y; for (let i = 0; i < n; i++) { yy -= 40; o2 += roof(x, yy, w * (1 - i * 0.17), 20, c); } return o + o2 + line(`M${x} ${yy - 20} V${yy - 44}`, INK, 5) + oval(x, yy - 44, 5, 5, GOLD, 2); };
 const bamboo = (x, y, h, lean = 0, s = 1) => { const top = x + lean; let o = path(`M${x - 6 * s} ${y} Q${(x + top) / 2 - 7 * s} ${y - h / 2} ${top - 4 * s} ${y - h} L${top + 4 * s} ${y - h} Q${(x + top) / 2 + 6 * s} ${y - h / 2} ${x + 7 * s} ${y} Z`, "#5FA45A", INK, 2.4); for (let i = 1; i < h / (38 * s); i++) { const t = (i * 38 * s) / h, px = x + lean * t * t; o += line(`M${px - 7 * s} ${y - h * t} H${px + 7 * s}`, "#2C6650", 3 * s); } const leaf = (a, k) => { const ly = y - h * k, lx = x + lean * k * k; return `<g transform="translate(${lx} ${ly}) rotate(${a}) scale(${s})">${path("M0 0 C12 -11 34 -11 48 0 C34 7 12 8 0 0 Z", a % 2 ? "#7DBE6A" : "#4E9A5E", INK, 2)}</g>`; }; return o + [[-25, 0.98], [20, 0.97], [205, 0.98], [165, 0.95], [31, 0.75], [190, 0.72], [-12, 0.55]].map(([a, k]) => leaf(a, k)).join(""); };
 const lotus = (x, y, s, c = "#F2A09A") => `<g transform="translate(${x} ${y}) scale(${s})">${[-62, 62, -34, 34, 0].map((a, i) => `<g transform="rotate(${a})">${path("M0 0 C-17 -16 -13 -38 0 -50 C13 -38 17 -16 0 0 Z", i < 2 ? "#E07F7C" : i < 4 ? c : "#FCD3C8", INK, 2.6)}</g>`).join("")}${path("M-34 2 Q0 14 34 2 Q22 -8 0 -6 Q-22 -8 -34 2 Z", "#5FA45A", INK, 2.6)}</g>`;
@@ -38,6 +38,9 @@ const island4 = [
 const PURPLE_BANDS = [[-1, 1, "#6A4596"], [-0.4, 0.6, "#9A78BD"]];
 
 // open: which of the four islands are unlocked; heroSvg stands on island heroAt
+// the boss's home, floating at 1040, 312
+export const darkCity = () => [170, 145, 120, 95].map((k) => ell(1040, 235, k, k * 0.72, "#3B2459", 0.12)).join("") + island(1040, 312, 230, ["#4B2A6C", "#73509B"], ["#2A1442", "#3B2459", "#53337A"]) + pagoda(975, 308, 78, 2, "#53337A", "#2F1B4A") + pagoda(1108, 308, 78, 2, "#53337A", "#2F1B4A") + pagoda(1041, 314, 122, 3, "#6A4596", "#3B2459") + ribbon([[910, 335], [980, 350], [1050, 330], [1120, 354], [1180, 330]], 34, PURPLE_BANDS, { stroke: "#2A1442" });
+
 export function mapScene(open, heroSvg, heroAt) {
   const [hx, hy] = ISLANDS[heroAt].hero;
   return svg(sky() + farPeaks(-820, 2000) + wavy(-900, 2100, 135, 42, 92, GOLD_BANDS, { w: 1.8 }) + mist(320, 240) + `<rect x="-900" y="690" width="3000" height="172" fill="url(#fade)"/>` +
@@ -45,7 +48,7 @@ export function mapScene(open, heroSvg, heroAt) {
     ribbon([[40, 700], [240, 600], [360, 500], [540, 490], [660, 570], [830, 550], [890, 430], [830, 340], [950, 285], [1080, 280]], 84, GOLD_BANDS, { taper: 0.3, wave: 0.22, stroke: "#C98639", w: 2.4 }) +
     cloud(70, 690, 0.72) +
     island4.map((draw, i) => draw() + (open[i] ? "" : ISLANDS[i].cover.map(([x, y]) => cloud(x, y, 0.78)).join(""))).join("") +
-    [170, 145, 120, 95].map((k) => ell(1040, 235, k, k * 0.72, "#3B2459", 0.12)).join("") + island(1040, 312, 230, ["#4B2A6C", "#73509B"], ["#2A1442", "#3B2459", "#53337A"]) + pagoda(975, 308, 78, 2, "#53337A", "#2F1B4A") + pagoda(1108, 308, 78, 2, "#53337A", "#2F1B4A") + pagoda(1041, 314, 122, 3, "#6A4596", "#3B2459") + ribbon([[910, 335], [980, 350], [1050, 330], [1120, 354], [1180, 330]], 34, PURPLE_BANDS, { stroke: "#2A1442" }) +
+    darkCity() +
     `<rect x="-900" y="815" width="3000" height="286" fill="url(#fade)"/>` + use(heroSvg, hx, hy, 128) + cloud(1130, 600, 0.8) + cloud(610, 790, 1));
 }
 

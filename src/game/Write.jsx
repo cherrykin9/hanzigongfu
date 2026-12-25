@@ -5,6 +5,7 @@ import { dojoScene } from "../art/scenes.js";
 import { INK, RED } from "../art/kit.js";
 import { sayOf } from "../words.js";
 import { writeLevel } from "../write.js";
+import { play } from "./sound.js";
 import { Zh, Art, Stage, Scroll, Back, Listen } from "./ui.jsx";
 
 const SIZE = 480;
@@ -50,7 +51,7 @@ export default function Write({ word, speak, onDone, onBack, doneLabel = ["下 x
       leniency: 1.2, showHintAfterMisses: 3, markStrokeCorrectAfterMisses: 8, // never stuck for good
       onMistake: (d) => !gone && setMisses(d.mistakesOnStroke),
       onCorrectStroke: (d) => { if (!gone) { setStroke(d.strokeNum + 1); setMisses(0); } },
-      onComplete: () => { timer = setTimeout(() => !gone && setStep(step + 1), 900); },
+      onComplete: () => { play("right"); timer = setTimeout(() => !gone && setStep(step + 1), 900); },
     });
     return () => { gone = true; clearTimeout(timer); writer.cancelQuiz(); svg.remove(); };
   }, [kit, step]);
