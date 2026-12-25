@@ -5,12 +5,12 @@ import { cityScene, MIST } from "./boss.js";
 import { hero, teacher, necromancer, FRIENDS } from "./chars.js";
 
 const glyph = (c, x, y, size, fill = INK, turn = 0, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-family="'LXGW WenKai','Kaiti SC',KaiTi,sans-serif" transform="rotate(${turn} ${x} ${y})" ${extra}>${c}</text>`;
-const glow = (x, y, r, c = "#FFE27A") => [1, 0.76, 0.52].map((k) => ell(x, y, r * k, r * k, c, 0.28)).join("");
+export const glow = (x, y, r, c = "#FFE27A") => [1, 0.76, 0.52].map((k) => ell(x, y, r * k, r * k, c, 0.28)).join("");
 // a character flying free, lit up
 const spirit = (c, x, y, size = 70, turn = 0) => glow(x, y, size * 0.95) + glyph(c, x, y, size, "#8A3A1E", turn, 'stroke="#FFF6DC" stroke-width="7" paint-order="stroke" stroke-linejoin="round"');
-const stand = (svg, x, feet, w, mirror) => use(svg, x - w / 2, feet - w * 1.19, w, mirror);
-const place = (scene, up = 110, under = "#7E4F3E") => `<g transform="translate(0 ${-up})">${scene.replace("<svg ", '<svg width="1180" height="820" ')}</g>${under && `<rect x="-900" y="${800 - up}" width="3000" height="1200" fill="${under}"/>`}`;
-const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 820" overflow="visible">${body}</svg>`;
+export const stand = (svg, x, feet, w, mirror) => use(svg, x - w / 2, feet - w * 1.19, w, mirror);
+export const place = (scene, up = 110, under = "#7E4F3E") => `<g transform="translate(0 ${-up})">${scene.replace("<svg ", '<svg width="1180" height="820" ')}</g>${under && `<rect x="-900" y="${800 - up}" width="3000" height="1200" fill="${under}"/>`}`;
+export const svg = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 820" overflow="visible">${body}</svg>`;
 const G = 612; // where feet stand
 
 const book = (x, y, s, words = "") => {
@@ -18,8 +18,8 @@ const book = (x, y, s, words = "") => {
   return `<g transform="translate(${x} ${y}) scale(${s})">${path("M-162 -70 V92 C-110 76 -40 74 0 94 C40 74 110 76 162 92 V-70 Z", RED, INK, 4)}${page(-1)}${page(1)}${line("M0 -78 V78", INK, 3)}${[...words].map((c, i) => glyph(c, -112 + (i % 2) * 58 + (i > 3 ? 138 : 0) + (i > 3 ? 26 : 0), -36 + (Math.floor(i / 2) % 2) * 62, 46)).join("")}</g>`;
 };
 const sign = (x, y, words, dir = 1, lit) => `${path(`M${x - 9} ${G + 8} V${y - 60} H${x + 9} V${G + 8} Z`, "#8A5A48")}${lit ? glow(x, y, 150) : ""}<g transform="translate(${x} ${y})"><g transform="scale(${dir} 1)">${shape("M-98 -44 H72 L112 0 L72 44 H-98 Q-90 0 -98 -44 Z", "#D3A273", line("M-90 -24 H60 M-80 4 H92 M-90 28 H50", "#A87650", 3, 0.7), 4)}</g>${words ? glyph(words, -4 * dir, 2, 58) : ""}</g>`;
-const EGG = "M0 -100 C48 -100 78 -26 78 22 C78 70 44 98 0 98 C-44 98 -78 70 -78 22 C-78 -26 -48 -100 0 -100 Z";
-const egg = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${shape(EGG, "#FFF3D0", flat("M78 -100 V98 H-20 C40 80 62 20 40 -60 Z", "#F3D9A0", 0.8) + [[-46, -34, 15], [44, 52, 17], [-34, 66, 11], [30, -62, 10]].map(([a, b, r]) => ell(a, b, r, r, "#7FC0B0")).join("") + ell(-30, -58, 9, 16, "#FFFFFF", 0.9), 4)}${c ? ell(0, 14, 44, 44, "#FFE27A", 0.75) + glyph(c, 0, 14, 70, "#C2611F") : ""}</g>`;
+export const EGG = "M0 -100 C48 -100 78 -26 78 22 C78 70 44 98 0 98 C-44 98 -78 70 -78 22 C-78 -26 -48 -100 0 -100 Z";
+export const egg = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})">${shape(EGG, "#FFF3D0", flat("M78 -100 V98 H-20 C40 80 62 20 40 -60 Z", "#F3D9A0", 0.8) + [[-46, -34, 15], [44, 52, 17], [-34, 66, 11], [30, -62, 10]].map(([a, b, r]) => ell(a, b, r, r, "#7FC0B0")).join("") + ell(-30, -58, 9, 16, "#FFFFFF", 0.9), 4)}${c ? ell(0, 14, 44, 44, "#FFE27A", 0.75) + glyph(c, 0, 14, 70, "#C2611F") : ""}</g>`;
 const nest = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${shape("M-120 0 Q0 34 120 0 Q108 62 0 66 Q-108 62 -120 0 Z", "#C08A4A", line("M-110 12 Q-30 46 60 22 M-90 34 Q10 58 104 18 M-60 52 Q20 60 84 40", "#8A5A2E", 5), 4)}</g>`;
 const darkMist = (list) => list.map(([x, y, s]) => cloud(x, y, s, ...MIST)).join("");
 const trail = (pts, w = 60) => ribbon(pts, w, [[-1, 1, "#8467B4"], [-0.6, 0.7, "#A78BD0"], [-0.1, 0.4, "#C9B6E6"]], { stroke: "#6A4596", taper: 0.4 });
