@@ -1,3 +1,5 @@
+import { chest as chestArt } from "../art/chest.js";
+import { sealCount } from "./hunt.js";
 import { useMemo, useState } from "react";
 import { hero, FRIENDS } from "../art/chars.js";
 import { mapScene, ISLANDS, BOSS_BOX } from "../art/scenes.js";
@@ -24,7 +26,7 @@ const BESIDE_HERO = 532; // the third one waits on the path when the hero is the
 const PET_BY = [[84, 6], [-56, 6], [-62, 8], [-62, 6]], PET_ACROSS = [80, 28];
 
 // boss: { ready, note, lanterns }
-export default function MapHome({ progress, belt, look, streak, boss, quest, onQuest, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, quest, chest, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
@@ -43,7 +45,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
   const [muted, setMuted] = useState(soundSettings().muted);
   const mute = () => { setSound({ muted: !muted }); setMuted(!muted); };
   const petArt = useMemo(() => look.pet && petOf(look.pet).draw("idle"), [look.pet?.id]), petW = look.pet && 66 * (together ? 1 : PET_SCALE[look.pet.size]), [heroX, heroY] = ISLANDS[heroAt].hero, [petX, petY] = together ? PET_ACROSS : PET_BY[heroAt];
-  const medalArt = useMemo(medal, []);
+  const medalArt = useMemo(medal, []), boxArt = useMemo(chestArt, []);
 
   return (
     <Stage art={art} onParent={onParent}>
@@ -59,6 +61,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
       </div>
 
       <button className="pill pals" style={{ left: 20, top: 152 }} onClick={onFriends}><Sticker svg={friends[0]} size={46} /><div><Zh t="朋 péng|友 you" /><b>My friends</b></div>{quest && <i className="bang">!</i>}</button>
+
+      {(chest || sealCount(progress) > 0) && <button className="pill pals" style={{ left: 20, top: 246 }} onClick={onTreasure}><Art svg={boxArt} style={{ width: 52 }} /><div><Zh t="寻 xún|宝 bǎo" /><b>Treasure</b></div>{chest?.isNew && <i className="newest">New clue!</i>}</button>}
 
       <button className="round" style={{ left: 208, top: 164 }} aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
 

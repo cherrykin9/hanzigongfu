@@ -38,6 +38,9 @@ context without the person needing to re-explain the project.
 - `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A and 1B places) and what they ask: find, bring or chase. One a day,
   from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
+- `src/game/hunt.js` (which place, clues) + `Chest.jsx` (clue, locks, seals) + `src/art/chest.js`: the weekly treasure chest. From Monday one hides in an open place;
+  a Chinese clue on the map says where (`CLUES`, one per area: a new area needs one), and it is only there once the clue is read. In `world.js` it counts as one more foe.
+  Each chest gives the next zodiac seal and 200 Chi on top of the daily limit; a missed week loses no seal. 蛇 and 猴 are not in the MOE lists: names only, never questions.
 - `src/game/story.js` (what is said, when a scene opens) + `Story.jsx` (scene, storybook in My friends) + `src/art/story.js` (one picture a line).
   A scene plays once on the way to the map when its place opens, or after the first boss win; `progress.story` = scene -> day seen, "" = open but
   waiting in the storybook. Outline: the boss cannot read; the egg hatches when Book 1B opens; 2A he leaves notes with mistakes; end of 2B he joins the school.

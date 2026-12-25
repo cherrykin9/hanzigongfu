@@ -13,8 +13,11 @@ export const chest = ({ locks = 3, open = false } = {}) => svg("-110 -140 220 23
   ? lidOpen + [150, 112, 76].map((r) => ell(0, -34, r * 0.72, r * 0.5, "#FFE27A", 0.3)).join("") + [[-52, -12], [-20, -20], [16, -22], [50, -12], [-34, -30], [32, -32], [0, -38]].map(([x, y]) => oval(x, y, 19, 13, GOLD, 3) + path(`M${x - 5} ${y - 4} H${x + 5} V${y + 4} H${x - 5} Z`, CREAM, INK, 2)).join("") + box
   : box + lidShut + [-30, 0, 30].map((x, i) => lock(x, i >= 3 - locks)).join(""));
 
-// a bush that hides it, and paw prints for the clue
-export const bush = () => svg("-130 -110 260 130", shape("M-120 12 C-136 -26 -104 -52 -78 -44 C-72 -84 -26 -98 -4 -72 C20 -104 74 -84 76 -46 C108 -52 134 -20 118 12 Q0 22 -120 12 Z", "#4F9A5C", flat("M-124 20 C-90 -20 -40 2 -10 -16 C30 -34 70 4 124 -14 V24 Z", "#3A7F4E") + line("M-84 -22 q10 -12 20 0 M-14 -46 q10 -12 20 0 M52 -28 q10 -12 20 0", "#8CCB7E", 4), 4) + [[-60, -10], [28, -24], [84, -4]].map(([x, y]) => ell(x, y, 6, 6, "#F0AE9C")).join(""));
+const leaves = () => shape("M-120 12 C-136 -26 -104 -52 -78 -44 C-72 -84 -26 -98 -4 -72 C20 -104 74 -84 76 -46 C108 -52 134 -20 118 12 Q0 22 -120 12 Z", "#4F9A5C", flat("M-124 20 C-90 -20 -40 2 -10 -16 C30 -34 70 4 124 -14 V24 Z", "#3A7F4E") + line("M-84 -22 q10 -12 20 0 M-14 -46 q10 -12 20 0 M52 -28 q10 -12 20 0", "#8CCB7E", 4), 4) + [[-60, -10], [28, -24], [84, -4]].map(([x, y]) => ell(x, y, 6, 6, "#F0AE9C")).join("");
+export const bush = () => svg("-130 -110 260 130", leaves());
+// the chest peeping out from behind the bush, for the adventure; the ground is at y = 14
+export const HIDDEN_SIZE = [260, 176];
+export const hiddenChest = () => svg("-130 -152 260 176", `<g transform="translate(0 -84) scale(.8)">${box + lidShut}</g>` + leaves());
 
 // --- zodiac seals, in their order
 const eyes = (x = 15, y = -2, r = 5) => both(ell(x, y, r, r * 1.15, INK) + ell(x + 1.5, y - 2, r * 0.35, r * 0.35, "#fff")), blush = (y = 11, x = 24) => both(ell(x, y, 6, 4, "#F08A7A", 0.6));

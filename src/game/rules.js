@@ -173,6 +173,7 @@ export const defaultProgress = () => ({
   totalStars: 0,
   bossHistory: {},
   helped: {}, // day -> villager helped
+  chests: {}, // Monday of the week -> treasure chest opened
   history: [],
   answers: {},
   unlocked: {},
