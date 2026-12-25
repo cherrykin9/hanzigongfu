@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { questOn, VILLAGERS, KINDS, areaOf } from "./quests.js";
+import { newDeck } from "./quiz.js";
+import { GIFT_AT, PRESENTS, defaultProgress, owns, wear } from "./rules.js";
+import { combine } from "../save.js";
+import { addDays } from "../dates.js";
+import { WORDS } from "../words.js";
+import { FRIENDS, OUTFITS, HEADBANDS, CAPES, WEAPONS } from "../art/chars.js";
+
+const TODAY = "2027-01-05";
+const knows = (ids, extra) => ({ ...defaultProgress(), words: Object.fromEntries(ids.map((id) => [id, { level: 1, dueDate: "2030-01-01" }])), ...extra });
+const ids = WORDS.map((w) => w.id);
+
+test("one villager from an open place asks each day, until helped", () => {
+  assert.equal(questOn(TODAY, knows(ids.slice(0, 2))), null);
+  assert.equal(questOn(TODAY, knows(ids.slice(0, 5))).villager.id, "home");
+  assert.equal(questOn(TODAY, knows(ids, { helped: { [TODAY]: "home" } })), null);
+  for (const [n, open] of [[29, 1], [84, 2], [142, 3], [182, 4]]) {
+    const seen = new Set();
+    for (let d = 0; d < 36; d++) { const q = questOn(addDays(TODAY, d), knows(ids.slice(0, n))); seen.add(q.villager.id + q.kind); }
+    assert.equal(seen.size, open * Object.keys(KINDS).length, `${n} characters`); // everyone asks for everything
+  }
+});
+
+test("a present comes after five days of help, and every one is drawn", () => {
+  const helped = (n) => ({ helped: Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(TODAY, i), "home"])) });
+  assert.equal(owns(knows([], helped(GIFT_AT - 1)), "headband", "tiger"), false);
+  assert.equal(wear(knows([], helped(GIFT_AT)), "headband", "tiger").equipped.headband, "tiger");
+  assert.equal(owns(knows([], helped(9)), "outfit", "panda"), false);
+  const drawn = { outfit: OUTFITS, headband: HEADBANDS, cape: CAPES, weapon: WEAPONS };
+  for (const v of VILLAGERS) assert.ok(areaOf(v.id) && FRIENDS[v.id] && PRESENTS.some((p) => p.friend === v.id && drawn[p.slot][p.id]), v.id);
+});
+
+test("help on two devices is kept, and the same day counts once", () => {
+  const base = knows([]), both = combine(base, knows([], { helped: { [TODAY]: "home" } }), knows([], { helped: { [TODAY]: "home", "2027-01-04": "sea" } }));
+  assert.deepEqual(both.helped, { [TODAY]: "home", "2027-01-04": "sea" });
+});
+
+test("characters due today are asked first", () => {
+  const progress = knows(ids.slice(0, 8)), due = new Set([ids[2], ids[5]]);
+  for (const id of due) progress.words[id].dueDate = TODAY;
+  const deck = newDeck(WORDS.slice(0, 8), progress, TODAY);
+  assert.deepEqual(new Set([deck.pop().id, deck.pop().id]), due);
+  assert.equal(deck.length, 6);
+});

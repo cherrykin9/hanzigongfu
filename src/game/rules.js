@@ -54,10 +54,20 @@ export const TREASURES = [
   { slot: "headband", id: "phoenix", zh: "凤 fèng|凰 huáng|头 tóu|带 dài", en: "Phoenix band", medals: 6 },
   { slot: "weapon", id: "jade", zh: "玉 yù|剑 jiàn", en: "Jade sword", medals: 9 },
 ];
+// given by a villager after enough help, never sold; `friend` is an id in quests.js
+export const GIFT_AT = 5;
+export const PRESENTS = [
+  { slot: "headband", id: "tiger", zh: "虎 hǔ|头 tóu|帽 mào", en: "Tiger hat", friend: "home" },
+  { slot: "outfit", id: "panda", zh: "熊 xióng|猫 māo|衣 yī", en: "Panda robe", friend: "bamboo" },
+  { slot: "weapon", id: "rod", zh: "鱼 yú|竿 gān", en: "Fishing rod", friend: "sea" },
+  { slot: "cape", id: "feather", zh: "羽 yǔ|毛 máo|披 pī|风 fēng", en: "Feather cape", friend: "cloud" },
+];
+export const helpedCount = (progress, friend) => Object.values(progress.helped || {}).filter((id) => id === friend).length;
 export const medalCount = (progress) => Object.keys(progress.bossHistory || {}).length;
-const find = (slot, id) => [...SHOP.find((s) => s.slot === slot).items, ...TREASURES.filter((t) => t.slot === slot)].find((i) => i.id === id);
+const find = (slot, id) => [...SHOP.find((s) => s.slot === slot).items, ...[...TREASURES, ...PRESENTS].filter((t) => t.slot === slot)].find((i) => i.id === id);
 export function owns(progress, slot, id) {
-  const { cost, medals } = find(slot, id);
+  const { cost, medals, friend } = find(slot, id);
+  if (friend) return helpedCount(progress, friend) >= GIFT_AT;
   return medals ? medalCount(progress) >= medals : cost === 0 || (progress.unlocked[slot] || []).includes(id);
 }
 export const wear = (progress, slot, id) => (owns(progress, slot, id) ? { ...progress, equipped: { ...progress.equipped, [slot]: id } } : progress);
@@ -138,6 +148,7 @@ export const defaultProgress = () => ({
   lastActiveDate: null,
   totalStars: 0,
   bossHistory: {},
+  helped: {}, // day -> villager helped
   history: [],
   answers: {},
   unlocked: {},

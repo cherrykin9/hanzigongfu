@@ -11,6 +11,8 @@ export const Zh = ({ t, className = "" }) => (
   </span>
 );
 
+export const plainZh = (t) => t.split("|").map((p) => p.split(" ")[0]).join(""); // for the voice
+
 export function Art({ svg, className = "", style }) {
   const html = useMemo(() => ({ __html: svg }), [svg]);
   return <div className={"art " + className} style={style} aria-hidden="true" dangerouslySetInnerHTML={html} />;
@@ -63,6 +65,8 @@ export const Grid = ({ hanzi, size }) => (
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100" /></svg><span>{hanzi}</span>
   </div>
 );
+// head and shoulders of a character in a round sticker
+export const Sticker = ({ svg, size }) => <Art className="sticker" style={{ width: size, height: size }} svg={svg.replace('viewBox="0 0 240 300"', 'viewBox="22 0 196 196"').replace('overflow="visible"', "")} />;
 export const Listen = ({ onClick }) => <button className="btn small jade" onClick={onClick}><Speaker /><Zh t="听 tīng" /><b>Listen</b></button>;
 export const Scroll = ({ children, className = "", style }) => <div className={"scroll " + className} style={style}>{children}</div>;
 export const MovedUp = ({ n }) => n > 0 && <p>{n} character{n === 1 ? "" : "s"} moved up!</p>;

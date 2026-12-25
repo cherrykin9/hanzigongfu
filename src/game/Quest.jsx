@@ -1,0 +1,81 @@
+// A villager asks for help, he helps, they say thank you.
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { hero, FRIENDS } from "../art/chars.js";
+import { villageScene, raysArt } from "../art/scenes.js";
+import { WORDS, sayOf } from "../words.js";
+import { todayStr } from "../dates.js";
+import { wordsIn } from "./areas.js";
+import { wordPool, newDeck } from "./quiz.js";
+import { QUEST_CHI, FINDS, KINDS, areaOf } from "./quests.js";
+import { GIFT_AT, PRESENTS, helpedCount } from "./rules.js";
+import { Zh, Art, Stage, Scroll, Back, Coin, Dots, Listen, MovedUp, Sticker, plainZh } from "./ui.jsx";
+import { useQuestion, QuestionScroll } from "./Question.jsx";
+import { presentArt } from "./Friends.jsx";
+import Loading from "./Loading.jsx";
+
+const Adventure = lazy(() => import("./Adventure.jsx"));
+const FindIt = lazy(() => import("./FindIt.jsx"));
+
+function BringIt({ room, nextWord, onAnswer, speak, onWin }) {
+  const got = useRef(0), [done, setDone] = useState(0);
+  const state = useQuestion(useMemo(nextWord, []), (right) => {
+    onAnswer(state.q.word, right);
+    if (right) setDone(++got.current);
+  }, () => { if (got.current === FINDS) onWin(); else return { word: nextWord(), mode: "sound" }; }, "sound");
+  useEffect(() => { speak(sayOf(state.q.word)); }, [state.q.word]);
+  return room(<QuestionScroll state={state} speak={speak} style={{ left: 350, top: 34, width: 480 }} say={["请 qǐng|给 gěi|我 wǒ|……", "Listen, then bring what I ask for"]} top={<Dots done={done} total={FINDS} />} />);
+}
+
+// onDone saves the help and gives back the Chi it paid
+export default function Quest({ quest: { villager, kind }, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, onDone, onWear, onExit }) {
+  const [phase, setPhase] = useState("ask"); // ask | play | thanks
+  const [paid, setPaid] = useState(0);
+  const [up, setUp] = useState(0);
+  const deck = useRef([]), area = areaOf(villager.id), ask = KINDS[kind];
+  const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
+  const art = useMemo(() => ({ scene: villageScene(area.type), friend: FRIENDS[villager.id](), rays: raysArt() }), []);
+  useEffect(() => { speak(plainZh(ask.zh)); }, []);
+
+  const nextWord = () => { if (!deck.current.length) deck.current = newDeck(pool, progress, todayStr()); return deck.current.pop(); };
+  const answer = (word, right) => { const more = onAnswer(word, right); if (more) setUp((n) => n + 1); return more; };
+  const win = () => { setPaid(onDone()); setPhase("thanks"); speak("谢谢你！"); };
+  const room = (children, kid = look, behind) => (
+    <Stage art={art.scene}>
+      {behind}
+      <Art svg={art.friend} style={{ left: 50, top: 352, width: 285 }} />
+      <Art svg={hero(kid)} className="mirrored" style={{ left: 908, top: 396, width: 250 }} />
+      {phase !== "thanks" && <Back onClick={onExit} style={{ left: 20, top: 20 }} />}
+      {children}
+    </Stage>
+  );
+
+  const times = helpedCount(progress, villager.id), more = GIFT_AT - times;
+
+  if (phase === "ask") return room(
+    <Scroll className="plea" style={{ left: 350, top: 104, width: 510 }}>
+      <Zh className="from" t={villager.zh} /><Zh t={ask.zh} /><b>{ask.en}</b>
+      <div className="gift"><Sticker svg={art.friend} size={84} /><div><b>You get</b><p><Coin /> {Math.min(QUEST_CHI, chiLeft)} Chi{times ? "" : ` and a ${villager.en} sticker`}</p>{times > 0 && more > 0 && <small>{more} more for a present</small>}</div></div>
+      <div className="row"><button className="btn big" onClick={() => setPhase("play")}><Zh t="好 hǎo|！" /><b>I will help!</b></button><Listen onClick={() => speak(plainZh(ask.zh))} /></div>
+    </Scroll>);
+
+  if (phase === "play" && kind === "bring") return <BringIt {...{ room, nextWord, speak }} onAnswer={answer} onWin={win} />;
+  if (phase === "play") return (
+    <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
+      {kind === "find" ? <FindIt {...{ area, look, speak, nextWord, onHints, onExit }} friend={art.friend} hints={progress.hints || []} onAnswer={answer} onWin={win} />
+        : <Adventure {...{ area, progress, look, speak, chiLeft, onEarn, onHints, onExit }} friend={art.friend} onAnswer={answer} onWin={win} />}
+    </Suspense>
+  );
+
+  const present = PRESENTS.find((p) => p.friend === villager.id);
+  const home = <button className={"btn" + (more ? "" : " jade")} onClick={onExit}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>;
+  return room(
+    <Scroll className="result" style={{ left: 350, top: more ? 80 : 60, width: 510 }}>
+      <Zh t="谢 xiè|谢 xie|你 nǐ|！" /><b>Thank you for helping me!</b>
+      {more ? <><div className="won-sticker"><Sticker svg={art.friend} size={170} /></div>{times === 1 && <b>New sticker: {villager.en}!</b>}</>
+        : <div className="gift"><Art svg={presentArt(present, look)} /><div><Zh t={present.zh} /><b>{present.en}</b><p>A present from {villager.en}. Chi can't buy this one!</p></div></div>}
+      <div className="earned"><Coin /> +{paid} Chi</div>
+      <MovedUp n={up} />
+      {more > 0 && <p>Help {villager.en} {more} more time{more === 1 ? "" : "s"} for a present.</p>}
+      <div className="row">{!more && <button className="btn" onClick={() => { onWear(present.slot, present.id); onExit(); }}><Zh t="穿 chuān|上 shàng" /><b>Wear it</b></button>}{home}</div>
+    </Scroll>, { ...look, ...(!more && { [present.slot]: present.id }), pose: "jump" }, <Art svg={art.rays} style={{ left: -360, top: -540, width: 1900 }} />);
+}

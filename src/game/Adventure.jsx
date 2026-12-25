@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createWorld, foesIn } from "./world.js";
-import { shuffle, wordPool } from "./quiz.js";
+import { newDeck, wordPool } from "./quiz.js";
 import { wordsIn } from "./areas.js";
 import { WORDS } from "../words.js";
+import { todayStr } from "../dates.js";
 import { MovedUp, Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger } from "./ui.jsx";
 import Loading from "./Loading.jsx";
 import { Duel, useQuestion } from "./Question.jsx";
@@ -23,7 +24,7 @@ function Fight({ word, heroHp, foeHp, foe, heroMax, look, speak, onHit, onDone }
 
 const OFF = ["出 chū|发 fā|！", "Off we go…"];
 
-export default function Adventure({ area, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, onExit }) {
+export default function Adventure({ area, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, onWin, onExit }) {
   const HP = look.armour === "none" ? 3 : 4; // armour gives one extra heart
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
@@ -53,14 +54,14 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, foes, onCoin: () => earn(1), onAttack: attack, onDid })
+    createWorld(holder.current, { look, type: area.type, foes, friend, onCoin: () => earn(1), onAttack: attack, onDid })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
   }, []);
 
   function nextWord() {
-    if (!deck.current.length) deck.current = shuffle(pool);
+    if (!deck.current.length) deck.current = newDeck(pool, progress, todayStr());
     return deck.current.pop();
   }
   function attack() {
@@ -83,7 +84,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
     world.current.defeat(fight.monster);
     earn(MONSTER_CHI);
     bank();
-    if (monsterHp.every((v) => v === 0)) return setEnd("win");
+    if (monsterHp.every((v) => v === 0)) return onWin ? onWin() : setEnd("win");
     world.current.setPaused(false);
   }
   const nextRef = useRef(next);

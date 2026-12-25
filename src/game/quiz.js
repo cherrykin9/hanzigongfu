@@ -40,6 +40,12 @@ export function gapQuestion(word, allWords) {
   return { answer: word.hanzi, parts: word.example.split(word.hanzi), choices: shuffle([word.hanzi, ...shuffle(others).slice(0, 2).map((w) => w.hanzi)]) };
 }
 
+// The order to ask them in, dealt from the end: characters due today first, as only those can fill a dot.
+export function newDeck(pool, progress, today) {
+  const due = (w) => progress.words?.[w.id]?.dueDate <= today;
+  return [...shuffle(pool.filter((w) => !due(w))), ...shuffle(pool.filter(due))];
+}
+
 // What monsters ask in an area: characters learned there, topped up with others already learned.
 // Someone who has not been to class yet gets the area's first few.
 export function wordPool(areaWords, allWords, progress) {

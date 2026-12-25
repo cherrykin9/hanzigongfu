@@ -42,6 +42,7 @@
 
 .btn { background: var(--red); color: var(--cream); text-align: center; border: 4px solid var(--ink); border-radius: 22px; padding: 11px 26px 10px; box-shadow: 0 7px 0 #6e1f1a, inset 0 0 0 4px var(--red), inset 0 0 0 6px var(--gold); }
 .btn.big { padding: 13px 38px 12px; }
+.btn.school { padding-inline: 58px; }
 .btn.big .zh { font-size: 42px; }
 .btn.big b { font-size: 21px; }
 .btn.jade { background: #2e7f72; box-shadow: 0 6px 0 #17493f, inset 0 0 0 4px #2e7f72, inset 0 0 0 6px var(--gold); }
@@ -321,3 +322,46 @@
 .hint.attack svg { margin-right: 19px; rotate: 180deg; }
 @keyframes tap { from { transform: translateY(12px); } to { transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .bob, .hint svg { animation: none; } .opening .bar i { animation-duration: 4s; } }
+
+/* villagers and quests */
+.sticker { flex: none; margin: 0 auto; box-sizing: border-box; border: 5px solid #fff; border-radius: 50%; background: #bfe0cf; overflow: hidden; box-shadow: 0 0 0 3px var(--ink), 0 5px 0 3px #43262b55; }
+.bang { display: block; width: 34px; border: 3px solid var(--ink); border-radius: 50%; background: #ffd23f; color: var(--ink); font: 700 24px/28px Andika, sans-serif; text-align: center; }
+.asker { width: 118px; background: none; border: 0; padding: 0; }
+.asker .bang { width: 56px; font-size: 40px; line-height: 50px; border-width: 4px; margin: 0 auto 4px; animation: tap .7s ease-in-out infinite alternate; }
+.asker .art { margin: 0 6px; }
+.pals { padding: 7px 18px 7px 12px; }
+.pals .zh { font-size: 21px; }
+.pals .sticker { border-width: 3px; }
+.pals .bang { position: absolute; right: -12px; top: -12px; }
+.pals div > b { font-size: 14px; }
+.tab { position: relative; }
+.tab .bang { position: absolute; right: -10px; top: -10px; width: 28px; font-size: 19px; line-height: 22px; }
+.place .sign { position: relative; }
+.newest { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); padding: 0 10px; border: 3px solid var(--ink); border-radius: 12px; background: #ffd23f; color: var(--ink); font: 700 14px/21px Andika, sans-serif; }
+.sign:has(.newest) { padding-top: 13px; }
+.plea > .zh { display: block; font-size: 46px; }
+.plea > .from { font-size: 28px; margin-bottom: 4px; }
+.plea > b { font-size: 21px; line-height: 1.35; margin-top: 6px; }
+.gift .sticker { margin: 4px 8px; }
+.gift p { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 19px; }
+.won-sticker { margin: 16px 0; }
+.find { gap: 14px; padding-left: 12px; }
+.find .btn { pointer-events: auto; padding: 12px 14px; }
+.find strong { display: block; font-size: 20px; }
+.find em { font-style: normal; font-size: 26px; color: #b8322e; }
+.friends { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.friend { text-align: center; background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 22px; padding: 18px 10px 16px; box-shadow: 0 5px 0 #c9a25e; min-height: 418px; box-sizing: border-box; }
+.friend > .zh { display: block; font-size: 32px; margin-top: 12px; }
+.friend > b { font-size: 18px; margin-bottom: 8px; }
+.friend .dot { width: 20px; height: 20px; }
+.friend.none { background: #e9e5d6; }
+.friend.none .sticker svg { filter: brightness(0); opacity: .35; }
+.present { display: flex; align-items: center; gap: 10px; text-align: left; border-top: 3px dashed #d9b97a; margin: 12px 4px 10px; padding-top: 10px; }
+.present .art { width: 72px; height: 88px; flex: none; display: grid; place-items: center; }
+.present .art svg { height: 88px; width: 72px; }
+.present.wait .art { opacity: .55; }
+.present small { font-size: 14px; }
+.friend .btn { padding: 8px 22px; border-radius: 16px; }
+.tip { margin: 20px 0 0; text-align: center; font-size: 19px; }
+.tip i { display: inline-block; width: 28px; border: 3px solid var(--ink); border-radius: 50%; background: #ffd23f; font: 700 18px/23px Andika, sans-serif; }
+@media (prefers-reduced-motion: reduce) { .asker .bang { animation: none; } }

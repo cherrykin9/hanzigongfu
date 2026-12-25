@@ -72,6 +72,9 @@ export function nearLayer(type) {
   }[type]();
   return svg(hills + mist(520, 200, 0, 2800) + `<g opacity=".85">${extra}</g>`, ...NEAR_SIZE);
 }
+// a still picture of an area, for talking to its villager
+export const villageScene = (type) => svg([[farLayer(), -560, 0, FAR_SIZE], [nearLayer(type), -780, 0, NEAR_SIZE], ...[-1200, 400].map((x) => [groundTile().replace('"visible"', '"hidden"'), x, 686, GROUND_SIZE])]
+  .map(([s, x, y, [w, h]]) => s.replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${h}" `)).join(""));
 // walking surface is 14 below the top edge; both ends match so it can repeat
 export const groundTile = () => svg(shape("M-20 14 H1620 V190 H-20 Z", "#6FAF68", flat("M-20 56 Q200 40 420 60 Q700 82 980 56 Q1300 34 1620 56 V190 H-20 Z", "#A06C50") + flat("M-20 92 Q400 72 800 98 Q1200 116 1620 92 V190 H-20 Z", "#7E4F3E") + line("M-20 22 H1620", "#B9DE8E", 5) + line("M-20 56 Q200 40 420 60 Q700 82 980 56 Q1300 34 1620 56", INK, 3, 0.6), 4), ...GROUND_SIZE);
 export const ledgeArt = (w) => svg(ledge(14, 20, w - 28), w, 84);
@@ -81,5 +84,5 @@ export const coinArt = () => svg(`<circle cx="22" cy="22" r="19" fill="${GOLD}" 
 export const cloudArt = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -130 400 190">${cloud(0, 0, 1.75)}</svg>`;
 export const raysArt = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-380 -380 760 760" overflow="visible">${Array.from({ length: 18 }, (_, i) => `<path d="M0 0 L-34 -380 L34 -380 Z" transform="rotate(${i * 20})" fill="#FFF3C4" opacity=".5"/>`).join("")}</svg>`;
 export const beltArt = (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72">${shape("M4 14 Q60 34 116 14 L118 34 Q60 54 2 34 Z", c, line("M8 22 Q60 41 112 22", "#fff", 3, 0.4), 4) + path("M52 34 L34 62 L50 68 L62 40 Z M60 36 L70 70 L86 64 L72 32 Z", c, INK, 4) + path("M48 24 H74 V44 H48 Z", c, INK, 4)}</svg>`;
-const ITEM_BOX = { fan: "-96 -104 192 124", nunchaku: "-54 -94 74 124" };
+const ITEM_BOX = { fan: "-96 -104 192 124", nunchaku: "-54 -94 74 124", rod: "-82 -152 114 226" };
 export const itemSvg = (id, weapon) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ITEM_BOX[id] || "-50 -152 100 230"}">${weapon}</svg>`;
