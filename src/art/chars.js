@@ -42,16 +42,19 @@ const POSES = {
 export const HERO_POSES = Object.keys(POSES);
 
 // Everything the shop sells. Ids match those already saved in players' `unlocked` lists.
-export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"] }; // robe, scarf if not red, sleeves if not like the robe
+export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"] }; // robe, scarf if not red, sleeves if not like the robe
 export const HAIRS = { black: ["#2B2036", "#7C6A9C"], brown: ["#7A4A2C", "#C08A5A"], blue: ["#2D6FA8", "#8CC4E8"], silver: ["#B9BDCB", "#FFFFFF"] };
-export const HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8", phoenix: "#E4672E", tiger: "#F2A03C" };
-export const CAPES = { red: ["#B8322E", "#E8BE4A"], gold: ["#E6AC38", "#FFF0B8"], dragon: ["#1F6F5C", GOLD],
+export const HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8", phoenix: "#E4672E", tiger: "#F2A03C", monkey: "#EDB73C" };
+export const CAPES = { red: ["#B8322E", "#E8BE4A"], gold: ["#E6AC38", "#FFF0B8"], dragon: ["#1F6F5C", GOLD], shell: ["#8FBF7A"],
   feather: ["#FFFDF6", "#39435C", line("M52 214 q9 12 18 0 M78 218 q9 12 18 0 M146 218 q9 12 18 0 M172 214 q9 12 18 0 M60 186 q9 12 18 0 M164 186 q9 12 18 0", "#B9C6DA", 3) + line("M40 246 L36 260 M62 250 L60 266 M100 256 V270 M142 256 V270 M180 250 L182 266 M202 246 L206 260", "#39435C", 11)] }; // cape, hem, pattern
 // Grandma's tiger hat
 const tigerHat = both(shape("M62 40 C46 34 38 14 50 4 C68 2 84 12 90 26 Z", "#F2A03C", flat("M62 32 C54 28 50 18 55 12 C66 12 74 18 78 26 Z", "#F9C9B6"))) +
   shape("M50 100 C40 46 74 6 121 6 C168 6 202 46 192 100 C172 84 148 77 121 77 C94 77 70 84 50 100 Z", "#F2A03C",
     line("M62 58 L80 62 M58 74 L74 75 M180 58 L162 62 M184 74 L168 75", "#8A4B2F", 6) + line("M52 96 Q80 72 121 72 Q162 72 190 96", "#FFF6DC", 9) + flat("M150 0 C178 30 184 70 176 104 H210 V0 Z", "#8A4B2F", 0.16)) +
   line("M107 18 H135 M110 29 H132 M107 41 H135 M121 18 V41", "#8E2420", 5) + both(oval(94, 55, 8.5, 9.5, "#fff", 2.6) + ell(95, 56, 4, 5, INK)) + shape("M113 53 Q121 49 129 53 Q127 62 121 62 Q115 62 113 53 Z", RED, "", 2.4);
+// Monkey's crown: gold, with two long pheasant feathers
+const plume = both(shape("M104 60 C98 14 66 -24 8 -34 C2 -34 2 -30 7 -28 C52 -14 78 20 84 66 Z", "#C23A34", line("M95 60 C86 18 56 -16 14 -31", "#F9B48A", 2.4) + line("M90 42 L76 48 M80 20 L66 28 M66 2 L54 12 M48 -12 L40 -3 M32 -22 L26 -14", "#6E1F1C", 4), 2.8));
+const monkeyCrown = shape("M68 84 C66 66 78 60 86 66 C84 50 98 42 106 54 C108 40 116 34 121 28 C126 34 134 40 136 54 C144 42 158 50 156 66 C164 60 176 66 174 84 Q121 62 68 84 Z", GOLD, flat("M136 30 H180 V90 H140 Z", "#A8641E", 0.3) + line("M80 78 Q121 58 162 78", "#FFF0B8", 3)) + oval(121, 58, 9, 10, "#D8432F", 2.6) + ell(118, 54, 2.8, 3, "#fff", 0.8) + both(oval(88, 70, 4.5, 4.5, "#5DBE93", 2));
 // the phoenix band's gold wings
 export const crest = path("M0 0 C-10 -8 -26 -8 -38 -22 C-24 -22 -18 -24 -12 -20 C-18 -30 -16 -38 -10 -46 C-8 -36 -4 -32 0 -34 C4 -32 8 -36 10 -46 C16 -38 18 -30 12 -20 C18 -24 24 -22 38 -22 C26 -8 10 -8 0 0 Z", GOLD, INK, 2.8) + line("M-24 -16 Q-12 -14 0 -6 Q12 -14 24 -16", "#FFF0B8", 2.4) + oval(0, -9, 7, 7, "#D8432F", 2.6);
 export const ARMOURS = { leather: ["#A5683C", "#6E4027", "#D9A066"], iron: ["#8FA3B5", "#51647A", "#D5E0E8"], gold: ["#F0C04A", "#A8641E", "#FFF0B4"] }; // plate, trim, shine
@@ -61,6 +64,7 @@ const grip = (a, b, c = "#8E2420") => path(`M-5 ${a} H5 V${b} H-5 Z`, c, INK, 2.
 export const WEAPONS = {
   rod: () => `<g transform="scale(-1 1)">${line("M0 66 C0 -20 4 -90 26 -142", INK, 9) + line("M0 66 C0 -20 4 -90 26 -142", "#B98254", 5) + path("M-5 -14 H6 V22 H-5 Z", "#2E7F72", INK, 2.6) + line("M26 -142 L48 -92", INK, 2)}
     <g transform="translate(48 -94) rotate(10) scale(.95)">${shape("M0 0 C16 8 20 30 12 46 L20 62 L2 54 L-14 64 L-8 46 C-18 30 -14 8 0 0 Z", "#F08A5C", flat("M4 0 C22 10 20 40 8 50 H30 V0 Z", "#B9472E", 0.35) + line("M-8 26 q5 5 10 0 q5 5 10 0 M-7 36 q5 5 10 0 q4 4 7 0", "#B9472E", 2), 2.6)}${ell(-4, 14, 3, 3.6, INK)}</g></g>`,
+  umbrella: () => path("M-4 -96 H4 V54 H-4 Z", "#B98254", INK, 2.6) + path("M-6 46 H6 V62 H-6 Z", GOLD, INK, 2.6) + shape("M0 -148 C38 -144 66 -120 74 -84 Q60 -94 48 -84 Q36 -94 24 -84 Q12 -94 0 -84 Q-12 -94 -24 -84 Q-36 -94 -48 -84 Q-60 -94 -74 -84 C-66 -120 -38 -144 0 -148 Z", "#E98A9C", flat("M10 -150 C40 -130 48 -100 48 -78 H80 V-150 Z", "#A83A56", 0.3) + line("M0 -146 C-14 -128 -24 -106 -24 -84 M0 -146 C14 -128 24 -106 24 -84 M0 -146 C-30 -134 -44 -108 -48 -84 M0 -146 C30 -134 44 -108 48 -84", "#A83A56", 2, 0.6) + petals(-34, -112, 7, "#FFF6F0", 0) + petals(8, -118, 8, "#FFF6F0", 0) + petals(44, -106, 6, "#FFF6F0", 0)) + path("M-4 -156 H4 V-145 H-4 Z", GOLD, INK, 2.4),
   jade: () => shape("M-9 -24 L-8 -116 L0 -134 L8 -116 L9 -24 Z", "#A9EBCB", flat("M0 -136 H12 V-20 H0 Z", "#5DBE93", 0.8)) + line("M0 -112 V-34", "#fff", 2.4, 0.9) + path("M-26 -20 C-26 -34 -10 -34 0 -26 C10 -34 26 -34 26 -20 C16 -22 8 -14 0 -14 C-8 -14 -16 -22 -26 -20 Z", GOLD) + path("M-6 -14 H6 V16 H-6 Z", "#1F6F5C") + line("M-6 -6 L6 0 M-6 4 L6 10", GOLD, 2.4) + oval(0, 21, 8, 8, "#5DBE93", 2.8) + line("M0 29 Q-8 40 -4 54 M0 29 Q5 42 7 52", "#1F6F5C", 4),
   sword: () => shape("M-8 -24 L-7 -112 L0 -128 L7 -112 L8 -24 Z", "#DCE8EE", flat("M0 -130 H12 V-20 H0 Z", "#8FA9BC", 0.7)) + line("M0 -108 V-34", "#fff", 2, 0.8) + path("M-20 -26 Q0 -34 20 -26 L17 -15 Q0 -21 -17 -15 Z", GOLD) + grip(-18, 16) + oval(0, 20, 7, 7, GOLD, 2.6) + line("M0 27 Q-8 38 -4 50 M0 27 Q4 40 6 48", RED, 4),
   staff: () => path("M-6 -118 H6 V66 H-6 Z", "#A8532E") + line("M-2 -96 V44", "#E09A62", 2.4, 0.8) + path("M-8 -126 H8 V-100 H-8 Z M-8 48 H8 V74 H-8 Z", GOLD) + line("M-8 -112 H8 M-8 61 H8", INK, 2),
@@ -95,20 +99,22 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
   const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
   const [turned, lean] = HOLD[pose];
   const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${WEAPONS[weapon]()}</g>` : "";
+  const badge = outfit === "star" ? star(72, 188, 0.85, "#FFE48A", 0) + star(88, 170, 0.5, "#FFE48A", 0) : "";
   const shoulder = metal ? pad(metal, armour) : "";
   return wrap(
-    (CAPES[cape] ? shape("M92 150 C64 176 44 220 34 262 Q56 274 78 264 Q100 278 122 266 Q146 278 166 264 Q188 272 206 260 C196 216 176 176 148 150 Z", CAPES[cape][0], line("M34 256 Q56 268 78 258 Q100 272 122 260 Q146 272 166 258 Q188 266 206 254", CAPES[cape][1], 5) + (CAPES[cape][2] || "") + line("M74 190 Q60 226 56 262 M166 190 Q180 226 184 262", SH, 3, 0.3)) : "") +
+    (cape === "shell" ? shell("#4F8656", "#8FBF7A", "#C5DE9C", 90, 80) : CAPES[cape] ? shape("M92 150 C64 176 44 220 34 262 Q56 274 78 264 Q100 278 122 266 Q146 278 166 264 Q188 272 206 260 C196 216 176 176 148 150 Z", CAPES[cape][0], line("M34 256 Q56 268 78 258 Q100 272 122 260 Q146 272 166 258 Q188 266 206 254", CAPES[cape][1], 5) + (CAPES[cape][2] || "") + line("M74 190 Q60 226 56 262 M166 190 Q180 226 184 262", SH, 3, 0.3)) : "") +
+    (headband === "monkey" ? plume : "") +
     ribbon([[140, 156], [172, 150], [190, 176], [214, 178], [236, 152]], 30, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     ribbon([[140, 160], [166, 172], [180, 200], [204, 206], [226, 196]], 20, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     turn(ll, leg("#35506E", "#3B2A3E", GOLD)) + flip(turn(rl, leg("#35506E", "#3B2A3E", GOLD))) +
-    robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4) + flat("M100 206 H140 L146 252 H94 Z", CREAM) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, sleeves)) +
-    collar(CREAM, "#E4573F") + (metal ? plate(metal, armour) : "") + sash(belt) + knot(belt) + turn(la, held + arm(sleeves, CREAM, skin) + shoulder) + flip(turn(ra, arm(sleeves, CREAM, skin) + shoulder)) +
+    robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4) + flat("M100 206 H140 L146 252 H94 Z", CREAM) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, sleeves) + (outfit === "star" ? [[82, 225], [160, 223], [102, 184], [139, 188]].map(([x, y]) => star(x, y, 0.75, "#FFE48A", 0)).join("") : "")) +
+    collar(CREAM, "#E4573F") + (metal ? plate(metal, armour) : "") + sash(belt) + knot(belt) + turn(la, held + arm(sleeves, CREAM, skin) + badge + shoulder) + flip(turn(ra, arm(sleeves, CREAM, skin) + badge + shoulder)) +
     path("M88 150 Q120 170 152 150 L154 160 Q120 182 86 160 Z", scarf) + line("M94 157 Q120 172 146 157", scarf === RED ? "#F9A98A" : "#FCE3A8", 2.4) +
     both(oval(66, 114, 10, 12, skin)) + face(skin) +
     shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", band, line("M64 96 Q120 78 176 96", "#fff", 2.4, 0.45), 2.6) +
     shape("M61 122 C48 98 48 70 62 54 C56 50 54 44 54 38 C66 42 74 40 82 34 C92 20 108 14 124 18 C134 8 150 8 162 16 C158 20 158 24 160 28 C178 36 190 52 188 66 C194 68 198 74 198 80 C190 80 187 84 187 88 C187 102 184 112 178 122 C177 108 174 96 169 86 C164 90 157 88 153 78 C147 90 136 90 131 76 C124 92 106 94 99 78 C93 90 82 92 77 82 C69 92 63 106 61 122 Z", hair,
       line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", hairShine, 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) +
-    (headband === "tiger" ? tigerHat : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
+    (headband === "tiger" ? tigerHat : headband === "monkey" ? monkeyCrown : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
     brow(4, hairId === "silver" ? "#6F7488" : hair) + eyes() + cheeks() + (sad ? worry : grin)
   );
 }
@@ -322,4 +328,72 @@ export function crane() {
     shape("M80 160 Q100 172 112 172 L120 180 L128 172 Q140 172 160 160 C162 176 146 188 130 190 L136 214 L118 206 L104 216 L108 190 C94 188 78 176 80 160 Z", teal, line("M88 170 Q104 180 114 180 M152 170 Q138 180 126 180", "#9AD8C8", 2.6)), 56
   );
 }
-export const FRIENDS = { home: grandma, bamboo: panda, sea: fisherman, cloud: crane }; // by villager id
+// --- and in the Book 1B places
+const STAR = "M0 -12 L3.4 -4 L12 -3.4 L5.4 2.4 L7.6 11 L0 6.2 L-7.6 11 L-5.4 2.4 L-12 -3.4 L-3.4 -4 Z";
+const star = (x, y, s, c = "#FFD95A", w = 2.4) => `<g transform="translate(${x} ${y}) scale(${s})">${path(STAR, c, w ? INK : "none", w / s)}</g>`;
+const hexes = [[120, 150], [84, 168], [156, 168], [66, 208], [174, 208], [84, 248], [156, 248]].map(([x, y]) => `M${x - 14} ${y - 8} L${x} ${y - 17} L${x + 14} ${y - 8} V${y + 8} L${x} ${y + 17} L${x - 14} ${y + 8} Z`).join(" ");
+const shell = (rim, top, dark, rx = 82, ry = 76) => oval(120, 206, rx, ry, rim) + shape(`M${120 - rx + 11} 206 A${rx - 11} ${ry - 11} 0 1 1 ${120 + rx - 11} 206 A${rx - 11} ${ry - 11} 0 1 1 ${120 - rx + 11} 206 Z`, top, path(hexes, dark, INK, 2.2) + flat("M150 120 C186 160 186 250 140 290 H220 V120 Z", SH, 0.16), 2.6);
+const petals = (x, y, r, c, w = 2) => [0, 72, 144, 216, 288].map((d) => `<g transform="rotate(${d} ${x} ${y})">${oval(x, y - r, r * 0.72, r * 0.85, c, w)}</g>`).join("") + oval(x, y, r * 0.55, r * 0.55, "#FFD95A", w);
+
+export function tortoise() {
+  const g = "#8FBF7A", d = "#4F8656", belly = "#F6E7B4", stone = "#9AA9A6";
+  return wrap(
+    shell("#6F827F", stone, "#C3CDC8") + ell(58, 158, 12, 6, "#6FAF5C") + ell(180, 252, 13, 6, "#6FAF5C") + line("M46 160 q6 -8 12 -2 M174 250 q6 -8 14 0", "#3E7A45", 2.4) +
+    both(shape("M84 236 C66 244 60 264 66 282 C76 290 104 290 110 281 C114 262 110 246 104 236 Z", g, line("M76 284 V277 M87 286 V279 M98 285 V278", d, 3))) +
+    shape("M90 154 C104 146 136 146 150 154 C166 178 172 214 164 238 C152 256 88 256 76 238 C68 214 74 178 90 154 Z", belly, line("M74 192 H166 M72 216 H168 M78 238 H162", "#D3B878", 3) + flat("M144 146 C160 180 160 220 138 260 H190 V146 Z", SH, 0.12)) +
+    both(shape("M98 158 C74 160 54 180 44 206 C42 222 60 230 72 222 C82 204 96 192 106 182 Z", g, line("M64 186 q7 2 8 9 M54 202 q7 2 9 8", d, 3))) +
+    // mallet, for his stone work
+    `<g transform="translate(54 214) rotate(-16)">${path("M-5 -58 H5 V26 H-5 Z", "#B98254", INK, 2.6) + shape("M-26 -86 H26 V-54 H-26 Z", stone, flat("M8 -90 H30 V-50 H8 Z", SH, 0.18) + line("M-18 -78 H-4", "#fff", 3, 0.7))}</g>` + oval(54, 214, 12, 11, g, 2.8) +
+    shape("M58 106 C56 68 86 48 120 48 C154 48 184 68 182 106 C181 142 152 160 120 160 C88 160 59 142 58 106 Z", g, flat("M182 60 C184 124 166 150 118 162 L196 172 Z", SH, 0.14) + ell(120, 148, 44, 22, "#BBDC9E") + ell(96, 66, 30, 10, "#fff", 0.25) + line("M152 66 q8 4 9 12 M140 58 q9 3 10 10 M66 96 q6 -4 10 1", d, 3)) +
+    both(shape("M110 98 C99 88 84 90 74 102 C86 98 98 102 110 106 Z", "#FBF7EC", "", 2.4)) + happy + cheeks() + both(ell(113, 131, 2.4, 3, INK)) + laugh +
+    shape("M80 158 Q120 182 160 158 C162 172 142 184 130 185 L138 208 L119 200 L104 210 L110 185 C96 182 78 172 80 158 Z", "#D9803A", line("M88 168 Q120 184 152 168", "#F9C79A", 2.4)), 70
+  );
+}
+
+export function monkey() {
+  const f = "#A9693C", d = "#7A4626", skin = "#F8D3AE", gold = "#EDB73C";
+  return wrap(
+    line("M164 246 C206 262 226 232 214 206 C206 188 184 194 190 210", INK, 15) + line("M164 246 C206 262 226 232 214 206 C206 188 184 194 190 210", f, 9) +
+    both(shape("M97 226 C82 240 78 262 84 282 C92 289 112 289 117 281 C121 262 121 244 120 228 Z", f, ell(99, 284, 14, 7, skin))) +
+    robe(ROBE, "#E4A13A", line("M66 231 Q94 243 120 239 Q146 243 174 231", "#C23A34", 5)) + shape("M102 152 C112 158 128 158 138 152 C146 170 146 188 142 202 H98 C94 188 94 170 102 152 Z", skin, "", 2.4) + sash("#C23A34") + knot("#C23A34") +
+    both(shape("M98 153 C78 156 58 176 45 200 C42 218 60 226 71 218 C82 200 96 187 104 180 Z", f, line("M62 184 q6 4 8 10", d, 3) + ell(56, 212, 13, 10, skin))) +
+    // a peach
+    `<g transform="translate(46 206)">${shape("M0 -30 C-10 -40 -34 -34 -34 -12 C-34 8 -14 16 0 20 C14 16 30 8 30 -12 C30 -34 10 -40 0 -30 Z", "#F9B7A4", ell(-16, -4, 18, 20, "#F07F78", 0.75) + line("M0 -30 Q10 -14 2 6", "#C4503A", 2.6), 2.8) + shape("M0 -32 C6 -50 24 -52 34 -46 C28 -34 14 -28 0 -32 Z", "#6FAF5C", line("M4 -34 Q18 -40 28 -44", "#3E7A45", 2), 2.4)}</g>` + oval(50, 224, 13, 9, f, 2.6) +
+    both(oval(58, 108, 21, 23, f) + ell(58, 109, 12, 14, "#F2B79A")) +
+    shape("M62 102 C60 66 88 44 106 44 C108 34 116 26 124 24 C122 32 126 36 134 32 C134 38 134 42 136 45 C160 50 180 70 178 102 C177 138 150 160 120 160 C90 160 63 138 62 102 Z", f, flat("M178 60 C182 124 164 150 118 162 L196 172 Z", SH, 0.16) + ell(92, 62, 24, 9, "#fff", 0.18)) +
+    shape("M120 86 C110 74 78 78 76 108 C75 124 84 128 82 138 C86 152 104 157 120 157 C136 157 154 152 158 138 C156 128 165 124 164 108 C162 78 130 74 120 86 Z", skin, ell(120, 146, 36, 18, "#FCE4CB"), 2.6) +
+    brow(-3, d) + eyes("#8A4A2C") + cheeks() + both(ell(115, 131, 2, 2.6, INK)) + path("M102 138 Q120 146 138 138 Q136 156 120 156 Q104 156 102 138 Z", "#8E2B2B", INK, 2.4) + flat("M110 152 Q120 145 130 152 Q126 155 120 155 Q114 155 110 152 Z", "#F08A7C") + both(ell(66, 130, 4, 4, gold)), 62
+  );
+}
+
+export function sister() {
+  const skin = "#FBD6B4", hair = "#5A3426", pink = "#E98A9C", leaf = "#5DA673";
+  const plait = both(shape("M66 122 C52 128 50 142 58 150 C46 156 46 172 57 178 C48 186 52 200 62 204 C74 200 78 186 70 178 C80 170 80 156 70 150 C80 142 78 128 66 122 Z", hair, line("M54 148 Q64 154 72 150 M54 176 Q64 182 72 178", "#A8694C", 3)) + path("M54 200 H71 V210 H54 Z", RED, INK, 2.2) + shape("M56 210 C50 220 54 228 62 232 C70 228 74 220 69 210 Z", hair, "", 2.4));
+  // drawn last, in front of her plait
+  const pot = `<g transform="translate(186 218)">${line("M-10 -12 C-16 -30 -18 -38 -16 -46 M2 -12 V-58 M12 -12 C18 -26 24 -32 26 -38", INK, 6) + line("M-10 -12 C-16 -30 -18 -38 -16 -46 M2 -12 V-58 M12 -12 C18 -26 24 -32 26 -38", leaf, 3)}${petals(-18, -48, 9, "#F6B23C")}${petals(28, -42, 9, "#E4573F")}${petals(3, -64, 11, "#FFF6F0")}${shape("M-22 -14 H26 L20 24 H-16 Z", "#C9713F", flat("M10 -16 H30 V28 H8 Z", SH, 0.16), 2.8)}${path("M-26 -18 H30 V-6 H-26 Z", "#DD8A52", INK, 2.6)}</g>` + oval(166, 226, 11, 10, skin, 2.8);
+  return wrap(
+    shape("M56 108 C48 60 82 28 120 28 C158 28 192 60 184 108 C182 132 170 144 160 150 H80 C70 144 58 132 56 108 Z", hair) +
+    legs("#FFF3E4", "#B8574F", CREAM) + robe(LONG, pink, line("M66 254 Q94 266 120 262 Q146 266 174 254", CREAM, 5) + [[86, 238], [158, 234], [104, 250], [142, 250]].map(([x, y]) => petals(x, y, 4.6, "#FFF6F0", 0)).join("")) + collar(CREAM, "#F6C9B8") + sash(leaf) + knot(leaf) + both(arm(pink, CREAM, skin)) +
+    both(oval(66, 114, 10, 12, skin)) + face(skin) + plait +
+    shape("M61 116 C52 66 84 36 120 36 C156 36 188 66 179 116 C172 104 168 92 166 80 C150 92 134 90 124 74 C112 92 90 96 76 84 C74 96 68 106 61 116 Z", hair, line("M78 62 Q94 46 114 46 M130 46 Q150 50 160 64", "#A8694C", 5)) +
+    petals(166, 52, 11, "#F6A6B4") + petals(184, 68, 7, "#FFF6F0") + eyes("#6A7A3A") + cheeks() + laugh + pot
+  );
+}
+
+export function deer() {
+  const c = "#CF8F55", d = "#96592E", w = "#FFF6E4", night = "#34477F";
+  return wrap(
+    both(line("M92 60 C80 40 82 20 66 4 M84 38 C70 36 58 32 50 22 M82 22 C88 14 92 10 92 0", INK, 11) + line("M92 60 C80 40 82 20 66 4 M84 38 C70 36 58 32 50 22 M82 22 C88 14 92 10 92 0", "#A8703A", 6)) +
+    both(shape("M96 228 C84 242 82 258 86 270 H112 C118 256 120 244 120 230 Z", c, "") + shape("M85 268 H113 L116 286 H80 Z", "#5A3A2E", line("M98 274 V288", INK, 2.4))) +
+    // night cloak with stars
+    shape("M92 150 C60 172 44 214 38 254 Q60 266 80 256 Q100 268 120 258 Q140 268 160 256 Q180 266 202 254 C196 214 180 172 148 150 Z", night, line("M38 248 Q60 260 80 250 Q100 262 120 252 Q140 262 160 250 Q180 260 202 248", GOLD, 5)) +
+    shape("M92 152 C104 146 136 146 148 152 C166 176 172 212 164 236 C152 252 88 252 76 236 C68 212 74 176 92 152 Z", c, ell(120, 212, 30, 42, w) + flat("M146 146 C162 180 162 220 138 256 H190 V146 Z", SH, 0.14)) +
+    both(shape("M98 153 C74 156 54 182 46 210 C50 222 64 224 72 216 C84 198 98 188 106 180 Z", night, "") + star(70, 188, 0.7, "#FFE48A", 0) + shape("M47 206 C40 220 48 230 58 230 C68 230 74 222 72 214 C62 218 54 214 47 206 Z", "#5A3A2E", "", 2.6)) +
+    both(shape("M68 92 C48 74 28 76 18 88 C26 106 48 116 70 112 Z", c, flat("M60 96 C48 86 36 86 28 91 C36 101 50 106 62 105 Z", "#F6C9B0"))) +
+    shape("M64 102 C62 66 88 48 120 48 C152 48 178 66 176 102 C175 138 150 160 120 160 C90 160 65 138 64 102 Z", c, both(shape("M58 128 C76 116 98 126 112 138 L120 170 H58 Z", w, "", 0, "none")) + [[104, 64], [120, 58], [136, 64], [112, 76], [129, 76]].map(([x, y]) => ell(x, y, 4, 3.4, w)).join("") + flat("M178 60 C180 124 162 150 118 162 L196 172 Z", SH, 0.12)) +
+    eyes("#4A62A8") + cheeks() + path("M110 130 Q120 125 130 130 Q128 140 120 141 Q112 140 110 130 Z", INK, INK, 2) + line("M120 141 V145 M108 145 Q114 152 120 145 Q126 152 132 145") + both(line("M92 82 q8 -5 14 -1", d, 3)) +
+    star(66, 3, 1.05) + star(50, 20, 0.8) + star(174, 3, 1.05) + star(190, 20, 0.8) + star(92, -2, 0.7) + star(148, -2, 0.7) +
+    shape("M82 156 Q120 180 158 156 L160 170 Q120 194 80 170 Z", GOLD, line("M90 166 Q120 182 150 166", "#FFF0B8", 2.4), 2.8) + star(120, 184, 1.3, "#FFF0B8", 2.6), 62
+  );
+}
+export const FRIENDS = { home: grandma, bamboo: panda, sea: fisherman, cloud: crane, school: tortoise, forest: monkey, garden: sister, star: deer }; // by villager id
