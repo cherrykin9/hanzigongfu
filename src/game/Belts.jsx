@@ -27,10 +27,10 @@ export default function Belts({ belt, speak, onBack }) {
         </header>
         <ol>
           <li><Grid hanzi={word} size={112} /><Zh t="学 xué|一 yí|学 xué" /><b>Learn it in class</b></li>
-          <li><div className="thrice"><Dots done={DOTS} total={DOTS} /></div><Zh t="答 dá|对 duì|三 sān|次 cì" /><b>Get it right 3 times in class</b></li>
+          <li><div className="thrice"><Dots done={DOTS} total={DOTS} /></div><Zh t="答 dá|对 duì|三 sān|次 cì" /><b>Get it right 3 times</b></li>
           <li className="gold"><Grid hanzi={word} size={112} /><Zh t="学 xué|会 huì|了 le|！" /><b>It turns gold. Mastered!</b></li>
         </ol>
-        <p>Characters come back on different days, so each one takes about a week. If you miss one, just try again next class.</p>
+        <p>Characters come back on different days, so each one takes about a week. When one comes back, get it right in class or against a monster!</p>
         <p className="chi"><Coin /> Chi is for the shop. Earn up to {DAILY_CHI} a day in class and adventures. The boss gives extra!</p>
       </div>
       <Ladder belt={belt} style={{ left: 24, top: 648, width: 1132 }} />

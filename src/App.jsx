@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 
 import { todayStr, addDays } from "./dates.js";
 import { shuffle } from "./game/quiz.js";
-import { DOTS, dotsOf, meetWord, reviewWord, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, logAnswers, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
+import { DOTS, dotsOf, meetWord, reviewWord, fightWord, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Medals from "./game/Medals.jsx";
@@ -356,10 +356,17 @@ export default function App() {
     else backToHome();
   }
 
-  function saveAdventure(chi, answers) {
+  // Adventures are saved as they happen too, and go online on the way back to the map. Says whether a dot was filled.
+  function handleFightAnswer(word, right) {
+    const now = latest(), next = fightWord(now, word.id, right, todayStr());
+    saveProgress(next, false);
+    return dotsOf(next.words[word.id]) > dotsOf(now.words[word.id]);
+  }
+
+  function saveAdventure(chi) {
     const today = todayStr();
-    const { paid, progress: rewarded } = payChi(progress, today, chi);
-    saveProgress({ ...logAnswers(rewarded, answers), history: logHistory(progress.history, today, { chi: paid }) });
+    const { paid, progress: next } = payChi(latest(), today, chi);
+    saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) }, false);
   }
 
   function saveBoss(fight, answers, hits) {
@@ -368,7 +375,7 @@ export default function App() {
     saveProgress({ ...next, history: logHistory(progress.history, today, { chi }) });
   }
 
-  function backToHome() { setScreen("home"); setSession(null); }
+  function backToHome() { saverRef.current?.sync(); setScreen("home"); setSession(null); }
 
   if (needsFamilyCode) return <FamilyCode onSubmit={handleFamilyCodeSubmit} />;
 
@@ -420,7 +427,7 @@ export default function App() {
   if (screen === "adventure") {
     return (
       <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
-        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onEarn={saveAdventure} onHints={(hints) => saveProgress({ ...progress, hints })} onExit={backToHome} />
+        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={(hints) => saveProgress({ ...latest(), hints }, false)} onExit={backToHome} />
       </Suspense>
     );
   }

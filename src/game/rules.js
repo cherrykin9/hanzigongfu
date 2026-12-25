@@ -95,6 +95,14 @@ export function reviewWord(progress, id, right, today) {
   return logAnswers(setLevel(progress, id, level, right ? INTERVALS[level] : 1, today), [[id, right]]);
 }
 
+// An answer in a fight counts once, on a day the character is due. A miss takes no dot away: it is asked again tomorrow.
+export function fightWord(progress, id, right, today) {
+  const word = progress.words?.[id], due = word?.dueDate <= today;
+  if (due && right) return reviewWord(progress, id, true, today);
+  const next = logAnswers(progress, [[id, right]]);
+  return due ? setLevel(next, id, word.level, 1, today) : next;
+}
+
 // characters not met yet, from the level the parent chose first
 export const newWords = (progress) => WORDS
   .filter((w) => isEnabled(w, progress.enabledUnits) && !progress.words?.[w.id])

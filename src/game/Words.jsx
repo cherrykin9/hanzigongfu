@@ -14,7 +14,7 @@ export default function Words({ progress, speak, onWritten, onBack }) {
   if (writing) return <Write word={open} speak={speak} doneLabel={["写 xiě|好 hǎo|了 le", "Done"]} onBack={() => setWriting(false)} onDone={(wrote) => { if (wrote) onWritten(open); setWriting(false); }} />;
   return (
     <div className="hz words">
-      <header><Back onClick={onBack} /><div><Zh t="我 wǒ|的 de|生 shēng|字 zì" /><b>{learned.length} learned · {learned.filter(mastered).length} mastered</b></div><p>Get one right in class to fill a dot. {DOTS} dots turn it gold!</p></header>
+      <header><Back onClick={onBack} /><div><Zh t="我 wǒ|的 de|生 shēng|字 zì" /><b>{learned.length} learned · {learned.filter(mastered).length} mastered</b></div><p>Get one right when it comes back to fill a dot. {DOTS} dots turn it gold!</p></header>
       {learned.length ? (
         <div className="tiles">{learned.map((w) => <button key={w.id} className={mastered(w) ? "gold" : ""} onClick={() => setOpen(w)} aria-label={`${w.hanzi}, ${w.meaning}, ${dots(w)} of ${DOTS} dots`}><span className="zh" lang="zh-CN">{w.hanzi}</span><small>{w.pinyin}</small><Dots done={dots(w)} total={DOTS} /></button>)}</div>
       ) : <p>No words yet. Go to class to learn your first ones!</p>}

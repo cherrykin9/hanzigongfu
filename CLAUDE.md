@@ -32,8 +32,8 @@ context without the person needing to re-explain the project.
   `Boss.jsx`, `Words.jsx`, `Question.jsx` (shared question and duel), `ui.jsx` +
   `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
   lesson). Screens are laid out on an 1180x820 stage that scales to fit.
-  Adventures save Chi and answers; review levels change only in class. Class saves every answer on the device at once
-  (`saveInClass`) and goes online when it ends or the app is put away, to spare Vercel's monthly allowance.
+  Review levels change in class, and in adventures only when the character is due (`fightWord`: first answer that day, a miss
+  takes no level away); the boss never changes them. Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
 - `src/game/rules.js` — belts, shop prices and belt locks, the 500 Chi daily limit

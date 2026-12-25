@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
+import { fightWord, meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
 import { WRITE, writeLevel } from "../write.js";
 import { readFileSync } from "node:fs";
 import { WORDS } from "../words.js";
@@ -114,4 +114,15 @@ test("a character is mastered after three right answers on later days, and a mis
   for (const day of ["2026-12-28", "2026-12-30", "2027-01-03"]) p = reviewWord(p, id, true, day);
   assert.deepEqual(at(), ["2027-01-10", 3, 1]);
   assert.equal(p.answers[id], "10111");
+});
+
+test("a fight fills a dot only when the character is due, once a day, and a miss takes nothing away", () => {
+  const id = WORDS[0].id, start = { ...defaultProgress(), words: { [id]: { level: 2, dueDate: "2026-12-25" } } };
+  const fight = (p, right, day) => fightWord(p, id, right, day);
+  assert.equal(fight(start, true, "2026-12-24").words[id].level, 2); // not due yet
+  const won = fight(fight(start, true, "2026-12-25"), true, "2026-12-25");
+  assert.deepEqual([won.words[id], won.answers[id]], [{ level: 3, dueDate: "2026-12-29" }, "11"]);
+  const missed = fight(fight(start, false, "2026-12-25"), true, "2026-12-25");
+  assert.deepEqual([missed.words[id], missed.answers[id]], [{ level: 2, dueDate: "2026-12-26" }, "01"]);
+  assert.deepEqual(fightWord(defaultProgress(), id, true, "2026-12-25").words, {}); // monsters never teach new ones
 });

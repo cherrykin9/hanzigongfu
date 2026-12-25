@@ -3,7 +3,7 @@ import { createWorld, foesIn } from "./world.js";
 import { shuffle, wordPool } from "./quiz.js";
 import { wordsIn } from "./areas.js";
 import { WORDS } from "../words.js";
-import { Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger } from "./ui.jsx";
+import { MovedUp, Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger } from "./ui.jsx";
 import Loading from "./Loading.jsx";
 import { Duel, useQuestion } from "./Question.jsx";
 
@@ -23,9 +23,9 @@ function Fight({ word, heroHp, foeHp, foe, heroMax, look, speak, onHit, onDone }
 
 const OFF = ["出 chū|发 fā|！", "Off we go…"];
 
-export default function Adventure({ area, progress, look, speak, chiLeft, onEarn, onHints, onExit }) {
+export default function Adventure({ area, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, onExit }) {
   const HP = look.armour === "none" ? 3 : 4; // armour gives one extra heart
-  const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft), answers = useRef([]);
+  const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
   const foes = useMemo(() => foesIn(area), []);
   const [ready, setReady] = useState(false);
@@ -41,14 +41,15 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
     saveHints.current(did.current);
   }
   const [chi, setChi] = useState(0);
+  const [up, setUp] = useState(0); // characters that filled a dot
   const [hp, setHp] = useState(HP);
   const [monsterHp, setMonsterHp] = useState(fullHP);
   const [fight, setFight] = useState(null); // { monster, word }
   const [end, setEnd] = useState(null); // "win" | "lose"
 
   const earn = (most) => { const n = Math.min(most, left.current); left.current -= n; earned.current += n; setChi((c) => c + n); };
-  // save the Chi and answers since the last time
-  const bank = () => { if (earned.current || answers.current.length) onEarn(earned.current, answers.current); earned.current = 0; answers.current = []; };
+  // save the Chi since the last time
+  const bank = () => { if (earned.current) onEarn(earned.current); earned.current = 0; };
 
   useEffect(() => {
     let gone = false;
@@ -70,7 +71,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
     setFight({ monster, word: nextWord() });
   }
   function hit(right) {
-    answers.current.push([fight.word.id, right]);
+    if (onAnswer(fight.word, right)) setUp((n) => n + 1);
     if (right) setMonsterHp((all) => all.map((v, i) => (i === fight.monster ? v - 1 : v)));
     else setHp((v) => v - 1);
   }
@@ -81,7 +82,8 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
     setFight(null);
     world.current.defeat(fight.monster);
     earn(MONSTER_CHI);
-    if (monsterHp.every((v) => v === 0)) { setEnd("win"); return bank(); }
+    bank();
+    if (monsterHp.every((v) => v === 0)) return setEnd("win");
     world.current.setPaused(false);
   }
   const nextRef = useRef(next);
@@ -125,6 +127,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onEarn
           <Scroll className="result" style={{ left: 340, top: 180, width: 500 }}>
             <Zh t={end === "win" ? "太 tài|棒 bàng|了 le|！" : "再 zài|来 lái|！"} />
             <b>{end === "win" ? "You chased them all away!" : "Good try! Rest, then go again."}</b>
+            <MovedUp n={up} />
             <div className="earned"><Coin /> +{chi} Chi</div>
             {left.current === 0 && <b>That is all the Chi for today!</b>}
             <div className="row">
