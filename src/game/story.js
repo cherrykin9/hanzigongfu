@@ -1,6 +1,10 @@
+import { WORDS } from "../words.js";
+import { CHAPTERS, areaState } from "./areas.js";
+import { FIRST } from "./boss.js";
+
 // 字不见了: the boss cannot read, so he took every character. Each place he opens tells a little more.
 // at: the map area that opens the scene, or "win" for his first medal. Lines are [who speaks, Chinese, English]; no name means the storyteller.
-const TELLER = "", GRANDMA = "奶 nǎi|奶 nai", TEACHER = "师 shī|父 fu", PANDA = "熊 xióng|猫 māo", GRANDPA = "爷 yé|爷 ye", CRANE = "白 bái|鸟 niǎo", ME = "我 wǒ";
+const TELLER = null, GRANDMA = ["奶 nǎi|奶 nai", "Grandma"], TEACHER = ["师 shī|父 fu", "Master"], PANDA = ["熊 xióng|猫 māo", "Panda"], GRANDPA = ["爷 yé|爷 ye", "Grandpa"], CRANE = ["白 bái|鸟 niǎo", "Crane"], ME = ["我 wǒ", "Me"];
 
 export const STORY = [
   { at: "home", zh: "字 zì|不 bú|见 jiàn|了 le", en: "The words are gone", lines: [
@@ -30,3 +34,16 @@ export const STORY = [
     [ME, "他 tā|不 bú|会 huì|写 xiě|字 zì|吗 ma|？", "Can't he write?"],
   ] },
 ];
+
+const areas = CHAPTERS.flatMap((c) => c.areas);
+export const placeOf = (scene) => areas.find((a) => a.id === scene.at);
+// medals from before the two-week boss do not count: he has not met this boss yet
+export const sceneOpen = (scene, progress) => (scene.at === "win" ? Object.keys(progress.bossHistory || {}).some((day) => day >= FIRST) : areaState(WORDS, progress, placeOf(scene)).open);
+
+// progress.story: scene -> the day he saw it, or "" while it waits in the storybook.
+// The opening always comes first. Whatever is open by then waits in the book, so scenes never pile up.
+export const nextScene = (progress) => (!progress.story?.home ? STORY[0] : STORY.find((s) => !(s.at in progress.story) && sceneOpen(s, progress)));
+export function seeScene(progress, at, today) {
+  const waiting = progress.story?.home ? {} : Object.fromEntries(STORY.filter((s) => sceneOpen(s, progress)).map((s) => [s.at, ""]));
+  return { ...progress, story: { ...waiting, ...progress.story, [at]: today } };
+}

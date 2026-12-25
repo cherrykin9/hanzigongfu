@@ -69,4 +69,4 @@ export const Grid = ({ hanzi, size }) => (
 export const Sticker = ({ svg, size }) => <Art className="sticker" style={{ width: size, height: size }} svg={svg.replace('viewBox="0 0 240 300"', 'viewBox="22 0 196 196"').replace('overflow="visible"', "")} />;
 export const Listen = ({ onClick }) => <button className="btn small jade" onClick={onClick}><Speaker /><Zh t="听 tīng" /><b>Listen</b></button>;
 export const Scroll = ({ children, className = "", style }) => <div className={"scroll " + className} style={style}>{children}</div>;
-export const MovedUp = ({ n }) => n > 0 && <p>{n} character{n === 1 ? "" : "s"} moved up!</p>;
+export const MovedUp = ({ n, none }) => n === 0 ? none && <p>{none}</p> : <p>{n} character{n === 1 ? "" : "s"} moved up!</p>;

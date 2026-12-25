@@ -9,10 +9,9 @@ const F = new URL("../../node_modules/", import.meta.url).href, HERE = new URL("
 const zh = (t) => `<span class="zh">${t.split("|").map((p) => { const [a, r] = p.split(" "); return r ? `<ruby>${a}<rt>${r}</rt></ruby>` : a; }).join("")}</span>`;
 const look = { belt: "#FFD23F", outfit: "blue" };
 const ear = `<svg width="30" height="28" viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" fill="currentColor" d="M3 10H9L16 4V24L9 18H3Z"/><path stroke-width="2.8" d="M20 9Q23 14 20 19M24 5Q30 14 24 23"/></svg>`;
-const NAMES = { "奶": "Grandma", "师": "Master", "熊": "Panda", "爷": "Grandpa", "白": "Crane", "我": "Me" };
 const stage = (body) => `<div class="hz stage-wrap"><div class="stage" style="left:0;top:0">${body}</div></div>`;
 const panel = (s, i) => { const [who, line, en] = s.lines[i]; return stage(`<div class="scene art">${storyPicture(s.at, i, look)}</div>
-  <div class="tell">${who ? `<div class="who-says">${zh(who)}<b>${NAMES[who[0]]}</b></div>` : ""}<button class="btn small jade">${ear}</button><div class="line">${zh(line)}<b>${en}</b></div><button class="btn next">${i === s.lines.length - 1 ? zh("好 hǎo|！") : zh("下 xià|一 yí|个 gè")}<b>${i === s.lines.length - 1 ? "Let's go!" : "Next"}</b></button></div>
+  <div class="tell">${who ? `<div class="who-says">${zh(who[0])}<b>${who[1]}</b></div>` : ""}<button class="btn small jade">${ear}</button><div class="line">${zh(line)}<b>${en}</b></div><button class="btn next">${i === s.lines.length - 1 ? zh("好 hǎo|！") : zh("下 xià|一 yí|个 gè")}<b>${i === s.lines.length - 1 ? "Let's go!" : "Next"}</b></button></div>
   <div class="dots" style="left:0;right:0;top:26px;justify-content:center">${s.lines.map((_, k) => `<span class="dot ${k < i ? "on" : k === i ? "cur" : ""}"></span>`).join("")}</div><button class="tab" style="position:absolute;left:auto;right:22px;top:20px"><b>Skip</b></button>`); };
 const style = `<style>*{box-sizing:border-box}body{margin:0}.stage-wrap{position:relative!important;width:1180px;height:820px;overflow:hidden}.stage{transform:none!important}
 .tell{left:70px;right:70px;bottom:26px;min-height:150px;background:#fff9e8;border:4px solid var(--ink);border-radius:26px;box-shadow:0 7px 0 #43262b55;display:flex;align-items:center;gap:22px;padding:20px 26px}

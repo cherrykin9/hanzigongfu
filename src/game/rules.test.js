@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { nextScene, seeScene } from "./story.js";
 import { fightWord, meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
 import { WRITE, writeLevel } from "../write.js";
 import { readFileSync } from "node:fs";
@@ -105,6 +106,17 @@ test("class asks him to write only characters he has met: new ones first, then t
   assert.equal(ids(toWrite(known("一兄", { enabledUnits: ["P2 Lesson 1"] }))), "");
 });
 
+test("story scenes: the opening first, places already open wait in the book, a new place plays once", () => {
+  const met = (n) => Object.fromEntries(WORDS.filter((w) => !w.unit.startsWith("P2") && Number(w.unit.split(" ")[1]) <= n).map((w) => [w.id, { level: 1, dueDate: "2027-01-01" }]));
+  let p = { ...defaultProgress(), words: met(5), bossHistory: { "2026-12-01": true } };
+  const next = () => nextScene(p)?.at, see = () => { p = seeScene(p, next(), "2026-12-26"); };
+  assert.equal(next(), "home"); see();
+  assert.deepEqual([next(), p.story], [undefined, { home: "2026-12-26", bamboo: "" }]);
+  p = { ...p, words: met(6) }; assert.equal(next(), "sea"); see();
+  p = { ...p, bossHistory: { ...p.bossHistory, "2027-01-08": true } }; assert.equal(next(), "win"); see();
+  assert.equal(next(), undefined);
+});
+
 test("a character is mastered after three right answers on later days, and a miss takes one step back", () => {
   const id = WORDS[0].id; let p = meetWord(defaultProgress(), id, "2026-12-24");
   const at = () => [p.words[id].dueDate, dotsOf(p.words[id]), masteredCount(p)];
@@ -114,6 +126,9 @@ test("a character is mastered after three right answers on later days, and a mis
   for (const day of ["2026-12-28", "2026-12-30", "2027-01-03"]) p = reviewWord(p, id, true, day);
   assert.deepEqual(at(), ["2027-01-10", 3, 1]);
   assert.equal(p.answers[id], "10111");
+  // a class begun before the other device's progress arrived
+  assert.deepEqual(meetWord(p, id, "2027-01-04"), p);
+  assert.deepEqual(reviewWord(p, id, true, "2027-01-04").words, p.words);
 });
 
 test("a fight fills a dot only when the character is due, once a day, and a miss takes nothing away", () => {

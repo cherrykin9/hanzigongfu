@@ -98,16 +98,19 @@ const INTERVALS = [0, 1, 2, 4, 7, 14]; // days until the next review, by level
 export const DOTS = MASTERED - 1; // right answers in class to master a character; meeting it gives level 1
 export const dotsOf = (word) => Math.min(DOTS, Math.max(0, (word?.level || 0) - 1));
 const setLevel = (progress, id, level, days, today) => ({ ...progress, words: { ...progress.words, [id]: { level, dueDate: addDays(today, days) } } });
-export const meetWord = (progress, id, today) => setLevel(progress, id, 1, INTERVALS[1], today);
+// Another device may have taught or reviewed a character since this class began: neither may wipe its dots or count twice.
+export const isDue = (word, today) => word?.dueDate <= today;
+export const meetWord = (progress, id, today) => (progress.words?.[id] ? progress : setLevel(progress, id, 1, INTERVALS[1], today));
 export function reviewWord(progress, id, right, today) {
-  const was = progress.words?.[id]?.level || 0;
+  if (!isDue(progress.words?.[id], today)) return logAnswers(progress, [[id, right]]);
+  const was = progress.words[id].level;
   const level = right ? Math.min(was + 1, INTERVALS.length - 1) : Math.max(was - 1, 0);
   return logAnswers(setLevel(progress, id, level, right ? INTERVALS[level] : 1, today), [[id, right]]);
 }
 
 // An answer in a fight counts once, on a day the character is due. A miss takes no dot away: it is asked again tomorrow.
 export function fightWord(progress, id, right, today) {
-  const word = progress.words?.[id], due = word?.dueDate <= today;
+  const word = progress.words?.[id], due = isDue(word, today);
   if (due && right) return reviewWord(progress, id, true, today);
   const next = logAnswers(progress, [[id, right]]);
   return due ? setLevel(next, id, word.level, 1, today) : next;
