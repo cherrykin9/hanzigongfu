@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { nextScene, seeScene } from "./story.js";
-import { fightWord, meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
+import { hatchPet, petGrowth, fightWord, meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
 import { WRITE, writeLevel } from "../write.js";
 import { readFileSync } from "node:fs";
 import { WORDS } from "../words.js";
@@ -115,6 +115,15 @@ test("story scenes: the opening first, places already open wait in the book, a n
   p = { ...p, words: met(6) }; assert.equal(next(), "sea"); see();
   p = { ...p, bossHistory: { ...p.bossHistory, "2027-01-08": true } }; assert.equal(next(), "win"); see();
   assert.equal(next(), undefined);
+});
+
+test("a pet hatches small, grows with characters mastered since then, and never shrinks", () => {
+  const mastered = (n) => Object.fromEntries(WORDS.slice(0, n).map((w) => [w.id, { level: 4, dueDate: "2027-01-01" }]));
+  let p = hatchPet({ ...defaultProgress(), words: mastered(130) }, "dragon");
+  assert.deepEqual(petGrowth(p), { size: 0, more: 60 });
+  p = { ...p, words: mastered(190) }; assert.deepEqual(petGrowth(p), { size: 1, more: 90 });
+  p = { ...p, pet: { ...p.pet, size: 1 }, words: mastered(120) }; assert.deepEqual(petGrowth(p), { size: 1, more: 150 });
+  p = { ...p, words: mastered(280) }; assert.deepEqual(petGrowth(p), { size: 2, more: 0 });
 });
 
 test("a character is mastered after three right answers on later days, and a miss takes one step back", () => {

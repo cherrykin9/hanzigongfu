@@ -41,6 +41,9 @@ context without the person needing to re-explain the project.
 - `src/game/story.js` (what is said, when a scene opens) + `Story.jsx` (scene, storybook in My friends) + `src/art/story.js` (one picture a line).
   A scene plays once on the way to the map when its place opens, or after the first boss win; `progress.story` = scene -> day seen, "" = open but
   waiting in the storybook. Outline: the boss cannot read; the egg hatches when Book 1B opens; 2A he leaves notes with mistakes; end of 2B he joins the school.
+- `src/art/pets.js` + `Pet.jsx`: the pet he chooses when the egg hatches (story scene "school", when Book 1B opens). `progress.pet` = { id, from, size };
+  it follows him (`follow` in `world.js`), cheers, and grows with characters mastered since it hatched (`PET_GROWS`). It never helps with answers and never
+  gets sad about missed days, on purpose. Never mirror a pet: the 友 on its tag would read backwards.
 - `src/game/sound.js` (when) + `tunes.js` (what): all sounds and music, synthesised with Web Audio, no audio files.
   `play(name)`, `music(tune)` per screen (`MUSIC` in `App.jsx`; school and My words are quiet), `hush()` turns music down for the
   voice and off for listening questions, `fanfare()`. Nothing sounds before the first tap (`wake`). Settings are per device

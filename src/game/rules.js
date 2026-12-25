@@ -31,6 +31,14 @@ export function beltOf(progress) {
   return { ...BELTS[idx], idx, next, mastered: n, more: next ? next.at - n : 0 };
 }
 
+// --- pet. progress.pet = { id, from: characters mastered when it hatched, size: the last size celebrated }. It never shrinks.
+export const PET_GROWS = [0, 60, 150]; // characters mastered since it hatched
+export const hatchPet = (progress, id) => ({ ...progress, pet: { id, from: masteredCount(progress), size: 0 } });
+export function petGrowth(progress) {
+  const since = Math.max(0, masteredCount(progress) - progress.pet.from), size = Math.max(progress.pet.size, PET_GROWS.findLastIndex((n) => since >= n));
+  return { size, more: size < 2 ? PET_GROWS[size + 1] - since : 0 };
+}
+
 // --- shop. Ids for hair, outfit, headband, weapon and cape are the ones already in saved progress.
 const item = (id, zh, en, cost = 0, belt = 0) => ({ id, zh, en, cost, belt });
 export const SHOP = [
