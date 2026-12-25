@@ -53,7 +53,7 @@ const tigerHat = both(shape("M62 40 C46 34 38 14 50 4 C68 2 84 12 90 26 Z", "#F2
     line("M62 58 L80 62 M58 74 L74 75 M180 58 L162 62 M184 74 L168 75", "#8A4B2F", 6) + line("M52 96 Q80 72 121 72 Q162 72 190 96", "#FFF6DC", 9) + flat("M150 0 C178 30 184 70 176 104 H210 V0 Z", "#8A4B2F", 0.16)) +
   line("M107 18 H135 M110 29 H132 M107 41 H135 M121 18 V41", "#8E2420", 5) + both(oval(94, 55, 8.5, 9.5, "#fff", 2.6) + ell(95, 56, 4, 5, INK)) + shape("M113 53 Q121 49 129 53 Q127 62 121 62 Q115 62 113 53 Z", RED, "", 2.4);
 // Monkey's crown: gold, with two long pheasant feathers
-const plume = both(shape("M104 60 C98 14 66 -24 8 -34 C2 -34 2 -30 7 -28 C52 -14 78 20 84 66 Z", "#C23A34", line("M95 60 C86 18 56 -16 14 -31", "#F9B48A", 2.4) + line("M90 42 L76 48 M80 20 L66 28 M66 2 L54 12 M48 -12 L40 -3 M32 -22 L26 -14", "#6E1F1C", 4), 2.8));
+const plume = both(shape("M106 60 C100 20 64 -10 4 -15 C-2 -15 -2 -10 3 -9 C50 0 78 26 84 66 Z", "#C23A34", line("M95 60 C86 24 56 -4 10 -12", "#F9B48A", 2.4) + line("M90 46 L76 52 M80 26 L66 34 M65 11 L53 20 M46 1 L38 9 M29 -7 L23 0", "#6E1F1C", 4), 2.8)); // above y = -18 the adventure picture cuts it off
 const monkeyCrown = shape("M68 84 C66 66 78 60 86 66 C84 50 98 42 106 54 C108 40 116 34 121 28 C126 34 134 40 136 54 C144 42 158 50 156 66 C164 60 176 66 174 84 Q121 62 68 84 Z", GOLD, flat("M136 30 H180 V90 H140 Z", "#A8641E", 0.3) + line("M80 78 Q121 58 162 78", "#FFF0B8", 3)) + oval(121, 58, 9, 10, "#D8432F", 2.6) + ell(118, 54, 2.8, 3, "#fff", 0.8) + both(oval(88, 70, 4.5, 4.5, "#5DBE93", 2));
 // the phoenix band's gold wings
 export const crest = path("M0 0 C-10 -8 -26 -8 -38 -22 C-24 -22 -18 -24 -12 -20 C-18 -30 -16 -38 -10 -46 C-8 -36 -4 -32 0 -34 C4 -32 8 -36 10 -46 C16 -38 18 -30 12 -20 C18 -24 24 -22 38 -22 C26 -8 10 -8 0 0 Z", GOLD, INK, 2.8) + line("M-24 -16 Q-12 -14 0 -6 Q12 -14 24 -16", "#FFF0B8", 2.4) + oval(0, -9, 7, 7, "#D8432F", 2.6);
@@ -383,6 +383,7 @@ export function sister() {
 export function deer() {
   const c = "#CF8F55", d = "#96592E", w = "#FFF6E4", night = "#34477F";
   return wrap(
+    '<g transform="translate(5.4 12.9) scale(.955)">' + // antlers and all inside the picture
     both(line("M92 60 C80 40 82 20 66 4 M84 38 C70 36 58 32 50 22 M82 22 C88 14 92 10 92 0", INK, 11) + line("M92 60 C80 40 82 20 66 4 M84 38 C70 36 58 32 50 22 M82 22 C88 14 92 10 92 0", "#A8703A", 6)) +
     both(shape("M96 228 C84 242 82 258 86 270 H112 C118 256 120 244 120 230 Z", c, "") + shape("M85 268 H113 L116 286 H80 Z", "#5A3A2E", line("M98 274 V288", INK, 2.4))) +
     // night cloak with stars
@@ -393,7 +394,7 @@ export function deer() {
     shape("M64 102 C62 66 88 48 120 48 C152 48 178 66 176 102 C175 138 150 160 120 160 C90 160 65 138 64 102 Z", c, both(shape("M58 128 C76 116 98 126 112 138 L120 170 H58 Z", w, "", 0, "none")) + [[104, 64], [120, 58], [136, 64], [112, 76], [129, 76]].map(([x, y]) => ell(x, y, 4, 3.4, w)).join("") + flat("M178 60 C180 124 162 150 118 162 L196 172 Z", SH, 0.12)) +
     eyes("#4A62A8") + cheeks() + path("M110 130 Q120 125 130 130 Q128 140 120 141 Q112 140 110 130 Z", INK, INK, 2) + line("M120 141 V145 M108 145 Q114 152 120 145 Q126 152 132 145") + both(line("M92 82 q8 -5 14 -1", d, 3)) +
     star(66, 3, 1.05) + star(50, 20, 0.8) + star(174, 3, 1.05) + star(190, 20, 0.8) + star(92, -2, 0.7) + star(148, -2, 0.7) +
-    shape("M82 156 Q120 180 158 156 L160 170 Q120 194 80 170 Z", GOLD, line("M90 166 Q120 182 150 166", "#FFF0B8", 2.4), 2.8) + star(120, 184, 1.3, "#FFF0B8", 2.6), 62
+    shape("M82 156 Q120 180 158 156 L160 170 Q120 194 80 170 Z", GOLD, line("M90 166 Q120 182 150 166", "#FFF0B8", 2.4), 2.8) + star(120, 184, 1.3, "#FFF0B8", 2.6) + "</g>", 62
   );
 }
 export const FRIENDS = { home: grandma, bamboo: panda, sea: fisherman, cloud: crane, school: tortoise, forest: monkey, garden: sister, star: deer }; // by villager id

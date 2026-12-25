@@ -2,6 +2,7 @@
 import { daysBetween } from "../dates.js";
 import { WORDS } from "../words.js";
 import { CHAPTERS, areaState } from "./areas.js";
+import { GIFT_AT, helpedCount } from "./rules.js";
 
 export const QUEST_CHI = 30, FINDS = 3;
 // ids are in saved progress and match the area each lives in
@@ -10,19 +11,26 @@ export const VILLAGERS = [
   { id: "bamboo", zh: "熊 xióng|猫 māo", en: "Panda" },
   { id: "sea", zh: "爷 yé|爷 ye", en: "Grandpa" },
   { id: "cloud", zh: "白 bái|鸟 niǎo", en: "Crane" },
+  { id: "school", zh: "石 shí|龟 guī", en: "Stone Tortoise" },
+  { id: "forest", zh: "小 xiǎo|猴 hóu", en: "Little Monkey" },
+  { id: "garden", zh: "姐 jiě|姐 jie", en: "Big Sister" },
+  { id: "star", zh: "星 xīng|鹿 lù", en: "Star Deer" },
 ];
 export const KINDS = {
   find: { zh: "我 wǒ|的 de|字 zì|不 bú|见 jiàn|了 le|！", en: "The wind blew my words away! Can you find 3 of them?" },
   bring: { zh: "请 qǐng|给 gěi|我 wǒ|三 sān|个 gè|字 zì|！", en: "Listen, and bring me the 3 characters I ask for!" },
   chase: { zh: "妖 yāo|怪 guài|来 lái|了 le|！", en: "Monsters are here! Can you chase all 3 away?" },
 };
-export const areaOf = (id) => CHAPTERS[0].areas.find((a) => a.id === id);
+export const areaOf = (id) => CHAPTERS.flatMap((c) => c.areas).find((a) => a.id === id);
+export const bookOf = (id) => CHAPTERS.findIndex((c) => c.areas.some((a) => a.id === id));
 
 // Who asks today and for what, or nothing once he has helped or before he knows a few characters.
 export function questOn(today, progress) {
   if (progress.helped?.[today] || Object.keys(progress.words || {}).length < 3) return null;
   const open = VILLAGERS.filter((v) => areaState(WORDS, progress, areaOf(v.id)).open);
+  // whoever has given a present rests until the others have too
+  const owing = open.filter((v) => helpedCount(progress, v.id) < GIFT_AT), asking = owing.length ? owing : open;
   const n = daysBetween("2026-01-01", today);
   // the extra step every third day keeps a villager from always asking for the same thing
-  return { villager: open[n % open.length], kind: Object.keys(KINDS)[(n + Math.floor(n / 3)) % 3] };
+  return { villager: asking[n % asking.length], kind: Object.keys(KINDS)[(n + Math.floor(n / 3)) % 3] };
 }
