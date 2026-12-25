@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { nextScene, seeScene } from "./story.js";
-import { hatchPet, petGrowth, fightWord, meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
+import { quizWords, QUIZ, hatchPet, petGrowth, fightWord, meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
 import { WRITE, writeLevel } from "../write.js";
 import { readFileSync } from "node:fs";
 import { WORDS } from "../words.js";
@@ -31,14 +31,14 @@ test("buying needs the Chi and the belt, and charges once", () => {
   assert.equal(wear(mastered(0), "weapon", "sword").equipped.weapon, "none");
 });
 
-test("Chi stops at 500 a day and starts again the next", () => {
-  let { progress, paid } = payChi(defaultProgress(), "2026-12-24", 450);
-  assert.equal(paid, 450);
+test("Chi stops at 700 a day and starts again the next", () => {
+  let { progress, paid } = payChi(defaultProgress(), "2026-12-24", 650);
+  assert.equal(paid, 650);
   ({ progress, paid } = payChi(progress, "2026-12-24", 150));
   assert.equal(paid, 50);
-  assert.equal(progress.totalStars, 500);
+  assert.equal(progress.totalStars, 700);
   assert.equal(chiLeft(progress, "2026-12-24"), 0);
-  assert.equal(chiLeft(progress, "2026-12-25"), 500);
+  assert.equal(chiLeft(progress, "2026-12-25"), 700);
 });
 
 test("an old save keeps everything, with the blue robe refunded once", () => {
@@ -126,7 +126,7 @@ test("a pet hatches small, grows with characters mastered since then, and never 
   p = { ...p, words: mastered(280) }; assert.deepEqual(petGrowth(p), { size: 2, more: 0 });
 });
 
-test("a character is mastered after three right answers on later days, and a miss takes one step back", () => {
+test("a character is mastered after three right answers, and a missed review takes one step back", () => {
   const id = WORDS[0].id; let p = meetWord(defaultProgress(), id, "2026-12-24");
   const at = () => [p.words[id].dueDate, dotsOf(p.words[id]), masteredCount(p)];
   assert.deepEqual(at(), ["2026-12-25", 0, 0]);
@@ -140,13 +140,29 @@ test("a character is mastered after three right answers on later days, and a mis
   assert.deepEqual(reviewWord(p, id, true, "2027-01-04").words, p.words);
 });
 
-test("a fight fills a dot only when the character is due, once a day, and a miss takes nothing away", () => {
-  const id = WORDS[0].id, start = { ...defaultProgress(), words: { [id]: { level: 2, dueDate: "2026-12-25" } } };
-  const fight = (p, right, day) => fightWord(p, id, right, day);
-  assert.equal(fight(start, true, "2026-12-24").words[id].level, 2); // not due yet
-  const won = fight(fight(start, true, "2026-12-25"), true, "2026-12-25");
-  assert.deepEqual([won.words[id], won.answers[id]], [{ level: 3, dueDate: "2026-12-29" }, "11"]);
-  const missed = fight(fight(start, false, "2026-12-25"), true, "2026-12-25");
-  assert.deepEqual([missed.words[id], missed.answers[id]], [{ level: 2, dueDate: "2026-12-26" }, "01"]);
-  assert.deepEqual(fightWord(defaultProgress(), id, true, "2026-12-25").words, {}); // monsters never teach new ones
+test("every right answer fills a dot, even on the day he learns it", () => {
+  const id = WORDS[0].id, day = "2026-12-25";
+  for (const answer of [reviewWord, fightWord]) {
+    let p = meetWord(defaultProgress(), id, day);
+    for (const dots of [1, 2, 3, 3]) { p = answer(p, id, true, day); assert.equal(dotsOf(p.words[id]), dots); }
+    assert.deepEqual(p.words[id], { level: 4, dueDate: "2027-01-01" }); // mastered: comes back in a week, more answers change nothing
+    assert.deepEqual(answer({ ...p, words: { [id]: { level: 0, dueDate: "2027-01-01" } } }, id, true, day).words[id].level, 2);
+    assert.deepEqual(answer(defaultProgress(), id, true, day).words, {}); // only class teaches new ones
+  }
+});
+
+test("a miss in a fight or the pop quiz takes nothing away", () => {
+  const id = WORDS[0].id, p = { ...defaultProgress(), words: { [id]: { level: 3, dueDate: "2026-12-25" } } };
+  const missed = fightWord(p, id, false, "2026-12-25");
+  assert.deepEqual([missed.words[id], missed.answers[id]], [{ level: 3, dueDate: "2026-12-26" }, "0"]);
+  assert.deepEqual(fightWord(p, id, false, "2026-12-24").words, p.words);
+});
+
+test("the pop quiz asks five he has learned, P1 or P2, never this class's reviews or an unticked lesson", () => {
+  const known = [...WORDS.slice(0, 4), ...WORDS.slice(-4)], p = { ...defaultProgress(), words: Object.fromEntries(known.map((w) => [w.id, { level: 1, dueDate: "2030-01-01" }])) };
+  const quiz = quizWords(p, known.slice(0, 2));
+  assert.equal(new Set(quiz).size, QUIZ);
+  assert.ok(quiz.every((w) => known.slice(2).includes(w)) && quiz.some((w) => w.unit.startsWith("P2")) && quiz.some((w) => !w.unit.startsWith("P2")));
+  assert.deepEqual(new Set(quizWords({ ...p, enabledUnits: [WORDS[0].unit] }, [])), new Set(known.slice(0, 4)));
+  assert.deepEqual(quizWords(defaultProgress(), []), []);
 });

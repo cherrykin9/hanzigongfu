@@ -44,9 +44,10 @@ test("help on two devices is kept, and the same day counts once", () => {
   assert.deepEqual(both.helped, { [TODAY]: "home", "2027-01-04": "sea" });
 });
 
-test("characters due today are asked first", () => {
+test("characters that still need dots, or are due, are asked first", () => {
   const progress = knows(ids.slice(0, 8)), due = new Set([ids[2], ids[5]]);
-  for (const id of due) progress.words[id].dueDate = TODAY;
+  for (const id of ids.slice(0, 8)) progress.words[id] = { level: 4, dueDate: "2030-01-01" };
+  progress.words[ids[2]].level = 3; progress.words[ids[5]].dueDate = TODAY;
   const deck = newDeck(WORDS.slice(0, 8), progress, TODAY);
   assert.deepEqual(new Set([deck.pop().id, deck.pop().id]), due);
   assert.equal(deck.length, 6);

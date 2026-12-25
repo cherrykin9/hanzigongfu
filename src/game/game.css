@@ -136,8 +136,6 @@
 .tiles .cur { background: #fff; }
 .words header p { margin: 0 0 0 auto; font-size: 17px; max-width: 560px; text-align: right; }
 .tiles i { display: block; font-style: normal; font-size: 14px; margin-top: 4px; }
-.tiles .ready { border-color: var(--red); }
-.tiles .ready i { background: var(--red); color: var(--cream); margin: 4px 6px -2px; border-radius: 8px; }
 .tiles .gold { background: #ffd977; }
 
 /* shop, belts, parent dashboard */

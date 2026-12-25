@@ -32,9 +32,9 @@ context without the person needing to re-explain the project.
   `Boss.jsx`, `Words.jsx`, `Question.jsx` (shared question and duel), `ui.jsx` +
   `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
   lesson). Screens are laid out on an 1180x820 stage that scales to fit.
-  Review levels change in class, and in adventures only when the character is due (`fightWord`: first answer that day, a miss
-  takes no level away); the boss never changes them. `reviewWord` and `meetWord` ignore a character that is not due or already met, because another device's progress can arrive mid-class.
-  My words shows which characters are Ready! (due), as only those can fill a dot. Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
+  Every right answer in class, fights and quests fills a dot, on any day (the parent asked for this; no waiting days). A missed due review takes a dot away;
+  a miss in a fight, quest or the pop quiz (`quizWords`: 5 learned characters, P1 or P2, before the new ones) does not. The boss and the class games change no dots.
+  Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
 - `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A and 1B places) and what they ask: find, bring or chase. One a day,
   from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
@@ -50,7 +50,7 @@ context without the person needing to re-explain the project.
   (`zi-bao-sound`), not in progress. `design/v10/check.cjs` measures pitch and loudness.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
-- `src/game/rules.js` — belts, shop prices and belt locks, the 500 Chi daily limit
+- `src/game/rules.js` — belts, shop prices and belt locks, the 700 Chi daily limit
   (boss is on top), pausing new characters above 16 waiting reviews, tricky
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved
   progress, so never rename them. Belts are never taken away. Weapons are looks
