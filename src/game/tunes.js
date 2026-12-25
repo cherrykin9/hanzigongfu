@@ -115,6 +115,7 @@ export const SOUNDS = {
   tap: (c, o, t) => wood(c, o, t, 0.4),
   jump: (c, o, t) => { noise(c, o, t, 500, 2200, 0.2, 0.9, 0.05, 1.4); tone(c, o, t, "sine", 260, 560, 0.17, 0.3, 0.03); },
   land: (c, o, t) => { tone(c, o, t, "sine", 130, 58, 0.13, 0.6); noise(c, o, t, 400, 200, 0.06, 0.35); },
+  splash: (c, o, t) => { noise(c, o, t, 900, 2600, 0.12, 0.6, 0.01, 0.9); noise(c, o, t + 0.07, 2200, 420, 0.4, 0.5, 0.03, 0.9); tone(c, o, t, "sine", 320, 120, 0.2, 0.3, 0.01); },
   coin: (c, o, t) => { bell(c, o, t, 86, 0.22, 0.25); bell(c, o, t + 0.07, 91, 0.26, 0.7); },
   right: (c, o, t) => { pluck(c, o, t, 74, 0.5, 0.9); bell(c, o, t, 74, 0.14); pluck(c, o, t + 0.13, 81, 0.55, 1.3); bell(c, o, t + 0.13, 81, 0.18); },
   wrong: (c, o, t) => { tone(c, o, t, "triangle", hz(57), hz(54), 0.4, 0.38, 0.02); wood(c, o, t, 0.16, 360); },

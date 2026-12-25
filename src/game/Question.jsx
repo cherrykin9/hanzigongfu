@@ -77,15 +77,15 @@ export function QuestionScroll({ state: { q, picked, choose, change }, speak, st
 }
 
 // Hero and monster on either side of the question
-export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeMax }) {
+export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeMax, still, big }) {
   const { right } = state, petW = look.pet && 100 * PET_SCALE[look.pet.size];
   return (
     <Stage tint>
       <Art svg={hero({ ...look, pose: right ? "attack" : "idle" })} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
-      <Art svg={foe} className={"fighter foe" + (right === false ? " lunge" : right ? " hurt" : "")} style={{ left: 870 }} />
+      <Art svg={foe} className={"fighter foe" + (right === false && !still ? " lunge" : right ? " hurt" : "")} style={big ? { left: 820, top: 268, width: 350 } : { left: 870 }} />
       {look.pet && <Art svg={petOf(look.pet).draw(right ? "happy" : "idle")} className={right ? "hop" : ""} style={{ left: 336 - petW, top: 790 - petW * 1.19, width: petW }} />}
       <Life hp={heroHp} max={heroMax} style={{ left: 62 - (heroMax - 3) * 23, top: 262 }} />
-      <Life hp={foeHp} max={foeMax} style={{ left: 934, top: 262 }} />
+      <Life hp={foeHp} max={foeMax} style={{ left: big ? 900 : 934, top: big ? 212 : 262 }} />
       <QuestionScroll state={state} speak={speak} style={{ left: 350, top: 34, width: 480 }} />
     </Stage>
   );

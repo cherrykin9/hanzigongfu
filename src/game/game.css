@@ -122,7 +122,10 @@
 .act .zh { font-size: 40px; }
 .act:active { transform: translateY(5px); }
 .act.red { width: 134px; height: 134px; right: 18px; bottom: calc(54px + env(safe-area-inset-bottom)); background: var(--red); box-shadow: 0 7px 0 #6e1f1a, inset 0 0 0 4px var(--red), inset 0 0 0 6px var(--gold); }
-@media (max-width: 760px) { .quest b { display: none; } .quest .zh { font-size: 18px; } }
+.race { position: relative; width: 230px; height: 12px; margin: 0 26px 0 8px; border: 3px solid var(--ink); border-radius: 9px; background: #fff; }
+.race i { display: block; height: 100%; border-radius: 6px; background: var(--red); transition: width .6s; }
+.race span { position: absolute; top: 50%; transform: translate(-30%, -50%); transition: left .6s; }
+@media (max-width: 760px) { .race { width: 120px; } .quest b { display: none; } .quest .zh { font-size: 18px; } }
 
 /* my words */
 .words { min-height: 100vh; background: linear-gradient(#9bd0bf, #f8e6b0); padding: 20px; box-sizing: border-box; }

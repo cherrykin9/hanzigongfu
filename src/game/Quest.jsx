@@ -2,6 +2,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { hero, FRIENDS } from "../art/chars.js";
 import { villageScene, raysArt } from "../art/scenes.js";
+import { tinted } from "../art/stages.js";
 import { WORDS, sayOf } from "../words.js";
 import { todayStr } from "../dates.js";
 import { wordsIn } from "./areas.js";
@@ -34,7 +35,7 @@ export default function Quest({ quest: { villager, kind }, progress, look, speak
   const [up, setUp] = useState(0);
   const deck = useRef([]), area = areaOf(villager.id), ask = KINDS[kind];
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
-  const art = useMemo(() => ({ scene: villageScene(area.type), friend: FRIENDS[villager.id](), rays: raysArt() }), []);
+  const art = useMemo(() => ({ scene: tinted(villageScene(area.type), area.type), friend: FRIENDS[villager.id](), rays: raysArt() }), []);
   useEffect(() => { speak(plainZh(ask.zh)); }, []);
 
   const nextWord = () => { if (!deck.current.length) deck.current = newDeck(pool, progress, todayStr()); return deck.current.pop(); };

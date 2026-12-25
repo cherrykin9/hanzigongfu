@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createWorld } from "./world.js";
 import { GROUND } from "./moves.js";
+import { PATHS } from "./paths.js";
 import { shuffle, soundOthers, plain } from "./quiz.js";
 import { FINDS } from "./quests.js";
 import { WORDS, sayOf } from "../words.js";
@@ -9,7 +10,7 @@ import { Zh, Stage, Scroll, Life, Dots, Back, Speaker } from "./ui.jsx";
 import { play } from "./sound.js";
 import Loading from "./Loading.jsx";
 
-const SPOTS = [[740, GROUND], [1180, 545], [1520, 415], [1430, GROUND]]; // close enough to see all four from the start
+const SPOTS = [[740, GROUND], [1180, 545], [1520, 415], [1430, GROUND]]; // close enough to see all four from the start, so always on the first path
 const RIGHT_MS = 1000, WRONG_MS = 2400;
 
 export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, onHints, hints, onWin, onExit }) {
@@ -25,7 +26,7 @@ export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, 
   useEffect(() => {
     let gone = false;
     const onDid = (what) => { if (!did.current.includes(what)) onHints((did.current = [...did.current, what])); };
-    createWorld(holder.current, { look, type: area.type, spots: SPOTS, start: 1080, friend, friendAt: 930, onAttack: () => pickRef.current(), onDid })
+    createWorld(holder.current, { look, type: area.type, path: PATHS.home[0], start: 1080, friend, friendAt: 930, onAttack: () => pickRef.current(), onDid })
       .then(async (w) => { if (gone) return w.destroy(); world.current = w; await deal(); setState("play"); })
       .catch(() => setState("failed"));
     return () => { gone = true; clearTimeout(timer.current); world.current?.destroy(); world.current = null; };
@@ -38,7 +39,7 @@ export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, 
     await document.fonts?.load('700 80px "LXGW WenKai"', cards.join("")).catch(() => {});
     if (!world.current) return;
     round.current = { word: next, cards };
-    world.current.deal(cards);
+    world.current.deal(cards, SPOTS);
     world.current.setPaused(false);
     setWord(next);
     speak(sayOf(next));
