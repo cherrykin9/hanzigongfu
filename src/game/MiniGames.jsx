@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { WORDS, sayOf } from "../words.js";
 import { gapQuestion, makeQuestion, plain, shuffle } from "./quiz.js";
+import { play } from "./sound.js";
 import { Zh, Dots, Grid } from "./ui.jsx";
 import { useQuestion, useNumberKeys, QuestionScroll } from "./Question.jsx";
 
@@ -45,13 +46,14 @@ export function Lightning({ words, speak, onComplete }) {
     const t = setInterval(() => {
       const rest = Math.max(0, LIMIT - (Date.now() - start));
       setLeft(rest);
-      if (!rest) setPicked("");
+      if (!rest) { play("wrong"); setPicked(""); }
     }, 50);
     return () => clearInterval(t);
   }, [idx, done]);
 
   function choose(c) {
     if (done) return;
+    play(c === q.answer ? "right" : "wrong");
     if (c === q.answer) chi.current += 10 + Math.round((left / LIMIT) * 15);
     setPicked(c);
   }
@@ -85,6 +87,7 @@ export function Match({ words: all, onComplete }) {
     if (!chosen) return;
     setChosen(null);
     clearTimeout(timer.current);
+    play(id === chosen ? "right" : "wrong");
     if (id !== chosen) {
       setWrong(id);
       timer.current = setTimeout(() => setWrong(null), 600);
@@ -100,7 +103,7 @@ export function Match({ words: all, onComplete }) {
       <Dots done={matched.length} total={words.length} />
       <Zh t="找 zhǎo|朋 péng|友 you" /><b>Tap a character, then {byMeaning ? "what it means" : "how to read it"}</b>
       <div className="pairs">
-        <div>{left.map((w) => tile(w, () => setChosen(w.id), chosen === w.id ? "sel" : "", <span className="zh" lang="zh-CN">{w.hanzi}</span>))}</div>
+        <div>{left.map((w) => tile(w, () => { play("tap"); setChosen(w.id); }, chosen === w.id ? "sel" : "", <span className="zh" lang="zh-CN">{w.hanzi}</span>))}</div>
         <div>{right.map((w) => tile(w, () => pair(w.id), wrong === w.id ? "bad" : "", label(w)))}</div>
       </div>
     </Card>
@@ -120,11 +123,12 @@ export function FillGap({ words, speak, onComplete }) {
     if (done) return;
     setPicked(c);
     if (c === q.answer) right.current += 1;
-    speak(word.example);
+    play(c === q.answer ? "right" : "wrong");
+    setTimeout(() => speak(word.example), 450); // after the chime
     timer.current = setTimeout(() => {
       if (idx + 1 === words.length) return onComplete(right.current * 15);
       setIdx(idx + 1); setQ(gapQuestion(words[idx + 1], WORDS)); setPicked(null);
-    }, c === q.answer ? 2200 : 3200); // long enough to hear the sentence
+    }, c === q.answer ? 2600 : 3600); // long enough to hear the sentence
   }
   useNumberKeys(q.choices, choose);
   return (

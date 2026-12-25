@@ -5,6 +5,7 @@ import { cityScene, lantern, medal, mistArt, ITEM } from "../art/boss.js";
 import { WORDS, sayOf } from "../words.js";
 import { TREASURES, medalCount } from "./rules.js";
 import { HIT_CHI, WIN_CHI, newFight, roundOf, afterAnswer, heartsFor, lanternHearts } from "./boss.js";
+import { play, fanfare } from "./sound.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Heart } from "./ui.jsx";
 import { QuestionScroll, useQuestion } from "./Question.jsx";
 
@@ -18,7 +19,8 @@ function Fight({ art, look, maxHp, start, total, speak, onAnswer, onWin, onLose,
   const modeOf = (i) => (muted.current && i.mode === "sound" ? "pinyin" : i.mode);
   const state = useQuestion(wordOf(item), (right) => {
     left.current = afterAnswer(left.current, right);
-    if (!right) hp.current -= 1;
+    if (right) play("hit", 0.2);
+    else hp.current -= 1;
     onAnswer(item.id, right, left.current);
   }, () => {
     if (!left.current.length) return onWin();
@@ -81,7 +83,7 @@ export default function Boss({ progress, visit, look, speak, onSave, onWear, onE
   const leave = () => { bank(); onExit(); };
   const home = <button className="btn jade" onClick={leave}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>;
 
-  if (phase === "fight") return <Fight art={art.city} look={look} maxHp={maxHp} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => finish("win")} onLose={() => finish("rest")} onBack={leave} />;
+  if (phase === "fight") return <Fight art={art.city} look={look} maxHp={maxHp} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => { finish("win"); fanfare(); }} onLose={() => finish("rest")} onBack={leave} />;
 
   if (phase === "rest") return (
     <Stage art={art.room}>

@@ -6,6 +6,7 @@ import { shuffle, soundOthers, plain } from "./quiz.js";
 import { FINDS } from "./quests.js";
 import { WORDS, sayOf } from "../words.js";
 import { Zh, Stage, Scroll, Life, Dots, Back, Speaker } from "./ui.jsx";
+import { play } from "./sound.js";
 import Loading from "./Loading.jsx";
 
 const SPOTS = [[740, GROUND], [1180, 545], [1520, 415], [1430, GROUND]]; // close enough to see all four from the start
@@ -50,6 +51,7 @@ export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, 
     round.current = null;
     world.current.setPaused(true);
     world.current.mark(i, right);
+    play(right ? "right" : "wrong");
     if (!right) world.current.mark(cards.indexOf(asked.hanzi), true);
     onAnswer(asked, right);
     const left = right ? hp : hp - 1, got = right ? found + 1 : found;

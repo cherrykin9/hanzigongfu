@@ -6,7 +6,8 @@ import { WORDS } from "../words.js";
 import { lantern, medal } from "../art/boss.js";
 import { LANTERNS } from "./boss.js";
 import { medalCount } from "./rules.js";
-import { Zh, Art, Stage, Flame, Coin, Sticker } from "./ui.jsx";
+import { soundSettings, setSound } from "./sound.js";
+import { Zh, Art, Stage, Flame, Coin, Sticker, Speaker } from "./ui.jsx";
 
 const box = ([left, top, width, height]) => ({ left, top, width, height });
 
@@ -34,6 +35,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
   const lights = useMemo(() => SPOTS.map((_, i) => lantern(i < boss.lanterns, i % 5 === 4)), [boss.lanterns]);
   const friends = useMemo(() => Object.values(FRIENDS).map((draw) => draw()), []);
   const asks = quest ? CHAPTERS[0].areas.findIndex((a) => a.id === quest.villager.id) : -1;
+  const [muted, setMuted] = useState(soundSettings().muted);
+  const mute = () => { setSound({ muted: !muted }); setMuted(!muted); };
   const medalArt = useMemo(medal, []);
 
   return (
@@ -50,6 +53,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
       </div>
 
       <button className="pill pals" style={{ left: 20, top: 152 }} onClick={onFriends}><Sticker svg={friends[0]} size={46} /><div><Zh t="朋 péng|友 you" /><b>My friends</b></div>{quest && <i className="bang">!</i>}</button>
+
+      <button className="round" style={{ left: 208, top: 164 }} aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
 
       <div className="pages" style={{ left: 300, top: 24 }}>
         {CHAPTERS.map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b>{i === 0 && page !== 0 && quest && <i className="bang" aria-label="Someone needs help">!</i>}</button>)}

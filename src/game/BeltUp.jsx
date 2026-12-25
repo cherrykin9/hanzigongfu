@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { hero, teacher } from "../art/chars.js";
 import { dojoScene, cloudArt, beltArt, raysArt } from "../art/scenes.js";
 import { BELTS, openedBy, masteredCount } from "./rules.js";
+import { fanfare } from "./sound.js";
 import { Zh, Art, Stage, Scroll } from "./ui.jsx";
 
 export function Ladder({ belt, style }) {
@@ -17,6 +18,7 @@ export function Ladder({ belt, style }) {
 export default function BeltUp({ progress, belt, from, look, onDone, onParent }) {
   const items = from === null ? [] : openedBy(from, belt.idx);
   const art = useMemo(() => ({ room: dojoScene({ lanterns: false }), rays: raysArt(), cloud: cloudArt(), master: teacher(), kid: hero({ ...look, pose: "jump" }) }), []);
+  useEffect(fanfare, []);
   const gift = useMemo(() => items[0] && hero({ ...look, [items[0].slot]: items[0].id }), []);
   return (
     <Stage art={art.room} onParent={onParent}>

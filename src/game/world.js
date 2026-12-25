@@ -2,6 +2,7 @@
 // World units match the 820-high design stage.
 import Phaser from "phaser";
 import { hero, HERO_POSES, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, maMian, lanternGhost, foxSpirit, stoneLion, nian } from "../art/chars.js";
+import { play } from "./sound.js";
 import { GROUND, LEDGES, tapGoal, nextMove } from "./moves.js";
 import { farLayer, nearLayer, groundTile, ledgeArt, coinArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../art/scenes.js";
 
@@ -35,7 +36,7 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
   ]);
   const keys = new Set();
   // landing: where the jump he is in should come down
-  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, monsters = [], ready;
+  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready;
   const whenReady = new Promise((r) => (ready = r));
   const bob = (m, i) => { m.scene.tweens.add({ targets: m, y: m.y - 14, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }); return m; };
 
@@ -81,7 +82,7 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
 
   const me = () => ({ x: player.x, feet: player.body.bottom });
   const standing = () => player.body.blocked.down;
-  const jump = () => { if (standing()) { player.setVelocityY(-880); onDid("jump"); } };
+  const jump = () => { if (standing()) { player.setVelocityY(-880); play("jump"); onDid("jump"); } };
   const inReach = (m) => m.visible && Math.abs(m.x - player.x) < 200 && Math.abs(m.y - player.y) < 130;
   const stop = () => { goal = held = landing = null; };
 
@@ -106,6 +107,8 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
   const dropKeys = () => keys.clear(); // keyup is lost when the window loses focus
 
   function update(time) {
+    if (!standing()) airborne ||= time;
+    else { if (airborne && time - airborne > 150) play("land"); airborne = 0; }
     if (!held?.isDown) held = null;
     const dir = paused ? 0 : Math.sign([...keys].reduce((sum, k) => sum + DIRS[k], 0));
     if (dir) stop();
@@ -132,6 +135,7 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
 
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent, transparent: true,
+    audio: { noAudio: true }, // sound.js plays everything
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
     physics: { default: "arcade", arcade: { gravity: { y: 1900 } } },
     scene: { create, update },

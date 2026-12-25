@@ -1,4 +1,5 @@
-// All sounds and music, played by the browser itself: no recordings to download or license.
+// All sounds and music as notes, played by the browser itself: no recordings to download or license.
+// sound.js decides when to play them. design/v10/check.cjs measures them; ears have to judge them (design/v10/build.mjs).
 const hz = (note) => 440 * 2 ** ((note - 69) / 12); // note = MIDI number, 60 is middle C
 
 // ---- instruments: each plays into `out` at time t (seconds)
@@ -141,7 +142,7 @@ export const notes = (text, key) => {
 };
 const hits = (text, times) => (text + " ").repeat(times).trim().split(/\s+/).flatMap((m, at) => (m === "." ? [] : [{ at, m }]));
 
-const TUNES = {
+export const TUNES = {
   map: { beat: 60 / 80, key: 62, bars: 16,
     pluck: `5 - 6 - 1' - 6 5 | 3 - 5 - - - . . | 2 - 3 - 5 - 3 2 | 1 - 2 - - - . . | 5 - 6 - 1' - 2' - | 3' - 2' 1' 6 - - . | 5 - 3 - 2 - 3 5 | 1 - - - - - . . |
             1' - - - 6 - 5 - | 6 - - - - - . . | 5 - - - 3 - 2 - | 3 - - - - - . . | 6 - 1' - 2' - 1' 6 | 5 - 6 - 3 - - . | 2 - 3 - 5 - 2 - | 1 - - - - - . .`,
@@ -162,8 +163,6 @@ const TUNES = {
     low: `${"6,, . 6,, 6,, . 6,, 3, . | 6,, . 6,, 6,, . 6,, 5,, . | ".repeat(4)}${"6,, . 6,, 6,, . 6,, 3, . | 5,, . 5,, 5,, . 5,, 2, . | ".repeat(3)} 5,, . 5,, 5,, . 5,, 2, . | 6,, . 6,, 6,, 6,, - . .`,
     beat8: "D . d D . d D d", gongs: [0, 64] },
 };
-export const MUSIC = Object.keys(TUNES);
-
 // Plays a tune once into a buffer, then folds the ring of its last notes back onto the start, so it loops without a gap.
 export async function makeLoop(name, rate = 44100) {
   const { beat, key, bars, beat8, gongs = [], ...parts } = TUNES[name];
@@ -186,36 +185,4 @@ export async function makeLoop(name, rate = 44100) {
   l.set(d.subarray(0, length));
   for (let i = 0; i < tail; i++) l[i] += d[length + i];
   return loop;
-}
-
-// ---- the player. Make it inside a tap: iPad stays silent otherwise.
-export function createPlayer() {
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const limit = ctx.createDynamicsCompressor(), sfx = ctx.createGain(), music = ctx.createGain(), duck = ctx.createGain();
-  limit.threshold.value = -10;
-  limit.connect(ctx.destination);
-  sfx.connect(limit);
-  music.connect(duck).connect(limit);
-  music.gain.value = 0.55;
-  const loops = {};
-  let now = null, want = null;
-  return {
-    wake: () => ctx.resume(), // the iPad pauses sound after a call or when the app is put away
-    play: (name) => SOUNDS[name](ctx, sfx, ctx.currentTime + 0.01),
-    async music(name) {
-      if (want === name) return;
-      want = name;
-      if (now) { const old = now; now = null; old.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.15); old.source.stop(ctx.currentTime + 1); }
-      if (!name) return;
-      const loop = await (loops[name] ||= makeLoop(name, 44100));
-      if (want !== name || now) return; // another tune was asked for meanwhile
-      const source = ctx.createBufferSource(), gain = ctx.createGain();
-      source.buffer = loop;
-      source.loop = true;
-      source.connect(gain).connect(music);
-      source.start();
-      now = { source, gain };
-    },
-    hush: (on) => duck.gain.setTargetAtTime(on ? 0.12 : 1, ctx.currentTime, on ? 0.05 : 0.4), // while a character is read aloud
-  };
 }

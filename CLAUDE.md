@@ -37,6 +37,10 @@ context without the person needing to re-explain the project.
 - `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A places only) and what they ask: find, bring or chase. One a day,
   from an open place. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
+- `src/game/sound.js` (when) + `tunes.js` (what): all sounds and music, synthesised with Web Audio, no audio files.
+  `play(name)`, `music(tune)` per screen (`MUSIC` in `App.jsx`; school and My words are quiet), `hush()` turns music down for the
+  voice and off for listening questions, `fanfare()`. Nothing sounds before the first tap (`wake`). Settings are per device
+  (`zi-bao-sound`), not in progress. `design/v10/check.cjs` measures pitch and loudness.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
 - `src/game/rules.js` — belts, shop prices and belt locks, the 500 Chi daily limit

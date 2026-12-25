@@ -55,7 +55,7 @@ small{display:block;font:400 15px/1.4 Andika,sans-serif;margin-top:3px}
 <p role="status" id="say"></p>
 </main>
 <script type="module">
-import { createPlayer } from "./sound.js";
+import * as player from "./sound.js";
 const $ = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const ICON = { play: '<svg viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg>', stop: '<svg viewBox="0 0 24 24"><path d="M5 5H19V19H5Z"/></svg>' };
 const TUNES = [
@@ -67,20 +67,20 @@ const PADS = [["tap", "Tap", "pressing any button"], ["jump", "Jump", "when he j
 $("tunes").innerHTML = TUNES.map(([id, name, what, pic]) => `<button class="tune" id="t-${id}" aria-pressed="false"><span class="pic">${pic}<span class="play">${ICON.play}</span></span><span>${name}<small>${what}</small></span></button>`).join("");
 $("pads").innerHTML = PADS.map(([id, name, when]) => `<button class="pad" id="p-${id}">${name}<small>${when}</small></button>`).join("");
 
-let player, on = null, busy = false;
-const wake = () => { player ||= createPlayer(); player.wake(); return player; };
-const tune = async (id) => {
+let on = null, busy = false;
+const wake = () => { player.wake(); return player; };
+const tune = (id) => {
   on = id;
   for (const [t] of TUNES) { $("t-" + t).classList.toggle("on", t === id); $("t-" + t).ariaPressed = t === id; $("t-" + t).querySelector(".play").innerHTML = t === id ? ICON.stop : ICON.play; }
   $("say").textContent = "";
-  try { await wake().music(id); } catch { $("say").textContent = "This browser could not play the music."; }
+  wake().music(id);
 };
 for (const [id] of TUNES) $("t-" + id).onclick = () => tune(on === id ? null : id);
 for (const [id] of PADS) $("p-" + id).onclick = async () => { wake().play(id); $("p-" + id).classList.add("hit"); await wait(180); $("p-" + id).classList.remove("hit"); };
 
 const speak = (text) => new Promise((done) => {
-  player.hush(true);
-  const end = () => { clearTimeout(late); player.hush(false); done(); }, late = setTimeout(end, 3500); // some devices never say they finished
+  const louder = player.hush();
+  const end = () => { clearTimeout(late); louder(); done(); }, late = setTimeout(end, 3500); // some devices never say they finished
   if (!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "zh-CN"; u.rate = 0.8; u.onend = end;

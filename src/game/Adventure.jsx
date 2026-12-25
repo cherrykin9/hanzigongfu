@@ -5,6 +5,7 @@ import { wordsIn } from "./areas.js";
 import { WORDS } from "../words.js";
 import { todayStr } from "../dates.js";
 import { MovedUp, Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger } from "./ui.jsx";
+import { play } from "./sound.js";
 import Loading from "./Loading.jsx";
 import { Duel, useQuestion } from "./Question.jsx";
 
@@ -54,7 +55,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, foes, friend, onCoin: () => earn(1), onAttack: attack, onDid })
+    createWorld(holder.current, { look, type: area.type, foes, friend, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
@@ -73,6 +74,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
   }
   function hit(right) {
     if (onAnswer(fight.word, right)) setUp((n) => n + 1);
+    if (right) play("hit", 0.2);
     if (right) setMonsterHp((all) => all.map((v, i) => (i === fight.monster ? v - 1 : v)));
     else setHp((v) => v - 1);
   }
@@ -82,9 +84,10 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
     if (monsterHp[fight.monster] > 0) { const word = nextWord(); setFight({ ...fight, word }); return word; }
     setFight(null);
     world.current.defeat(fight.monster);
+    play("poof");
     earn(MONSTER_CHI);
     bank();
-    if (monsterHp.every((v) => v === 0)) return onWin ? onWin() : setEnd("win");
+    if (monsterHp.every((v) => v === 0)) { if (onWin) return onWin(); play("master", 0.6); return setEnd("win"); }
     world.current.setPaused(false);
   }
   const nextRef = useRef(next);
