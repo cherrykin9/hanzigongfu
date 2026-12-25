@@ -4,8 +4,10 @@
 .hz button:disabled { cursor: default; }
 .hz button:focus-visible { outline: 4px solid #1f5e86; outline-offset: 3px; }
 .hz b { display: block; font-size: 16px; line-height: 1.25; }
-.zh { font-family: "LXGW WenKai", "Kaiti SC", KaiTi, sans-serif; font-size: 30px; line-height: 1.1; white-space: nowrap; display: inline-block; padding-top: .3em; }
-.zh rt { font: 700 .5em Andika, sans-serif; letter-spacing: .02em; padding: 0 .12em; }
+.zh { font-family: "LXGW WenKai", "Kaiti SC", KaiTi, sans-serif; font-size: 30px; line-height: 1.1; white-space: nowrap; display: inline-block; }
+/* stack the pinyin ourselves: Safari and Chrome leave different amounts of room above a normal ruby */
+.zh ruby { display: inline-flex; flex-direction: column; align-items: center; vertical-align: bottom; }
+.zh rt { display: block; order: -1; font: 700 .5em/1.3 Andika, sans-serif; letter-spacing: .02em; padding: 0 .12em; }
 
 /* stage */
 .stage-wrap { position: fixed; inset: 0; overflow: hidden; background: #9bd0bf; touch-action: manipulation; z-index: 10; }
