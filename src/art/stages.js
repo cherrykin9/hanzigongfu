@@ -30,7 +30,21 @@ export const water = (w) => svg(`0 -10 ${w} 150`, `<path d="M0 0 H${w} V140 H0 Z
 export const puff = () => svg("-105 -62 210 96", cloud(0, 0, 1, ["#FFFFFF", "#EAF1FF", "#CFDCF7"], INK));
 export const splash = () => svg("-90 -90 180 100", [-60, -34, 0, 34, 60].map((x, i) => path(`M${x * 0.6} 0 Q${x * 0.9} ${-50 - (i % 2) * 24} ${x * 1.25} ${-34 - (i % 2) * 34} Q${x * 1.1 + 12} -14 ${x * 0.6 + 14} 0 Z`, "#9ADBE0", INK, 3)).join(""));
 
+// what a ledge looks like in each kind of place: [svg, width, height, how far the top of the picture is above where he walks]
+const ROOFS = ["#4B8E8B", "#D9803A", RED];
+export const ledgeLook = (type, w, tall, i) => ({
+  home: () => [rooftop(w, tall, ROOFS[i % 3]), w + 120, tall + 30, 22],
+  bamboo: () => [plank(w), w + 40, 80, 30],
+  flower: () => [lilypad(w, i % 2 === 1), w + 28, 120, 70],
+  cloud: () => [puff(), w * 1.1, (w * 1.1 * 96) / 210, w * 0.1 + 30],
+}[type]());
+
 // --- props
+const inside = (art, x, y, w) => art.replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.25}" `);
+// a friend behind bars; `locks` still shut
+export const CAGE_SIZE = [300, 360];
+export const cage = (friend, locks = 3) => svg("-150 -330 300 360", inside(cageBack(), -150, -330, 300).replace('height="375"', 'height="360"') + inside(friend, -95, -248, 190) + inside(cageFront(locks), -150, -330, 300).replace('height="375"', 'height="360"'));
+export const thief = (fox, lantern) => fox.replace("</svg>", lantern.replace("<svg ", '<svg x="164" y="60" width="74" height="96" ') + "</svg>");
 export const cageBack = () => svg("-150 -330 300 360", shape("M-118 0 V-206 C-118 -290 118 -290 118 -206 V0 Z", "#4B2A6C", flat("M-90 0 V-196 C-90 -262 90 -262 90 -196 V0 Z", "#6A4596", 0.8), 4));
 export const cageFront = (locks = 3) => svg("-150 -330 300 360", [-118, -70, -23, 23, 70, 118].map((x) => line(`M${x} 0 V${x * x > 9000 ? -206 : x * x > 2000 ? -252 : -266}`, INK, 13) + line(`M${x} 0 V${x * x > 9000 ? -206 : x * x > 2000 ? -252 : -266}`, "#C99A35", 6)).join("") + path("M-132 -204 C-126 -300 126 -300 132 -204 C60 -226 -60 -226 -132 -204 Z", GOLD, INK, 4) + oval(0, -290, 15, 15, RED, 4) + path("M-138 0 H138 V24 H-138 Z", GOLD, INK, 4) +
   [-46, 0, 46].map((x, i) => `<g transform="translate(${x} -104)">${i >= 3 - locks ? path("M-11 -8 V-22 A11 11 0 0 1 11 -22 V-8", "none", INK, 6) + path("M-19 -10 H19 V20 Q0 30 -19 20 Z", "#E4672E", INK, 4) + ell(0, 2, 5, 5, INK) + line("M0 2 V13", INK, 4) : path("M-19 -10 H19 V20 Q0 30 -19 20 Z", "#7FC0A0", INK, 4) + line("M-9 4 L-2 12 L10 -3", CREAM, 5)}</g>`).join(""));

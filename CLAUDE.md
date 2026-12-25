@@ -51,8 +51,13 @@ context without the person needing to re-explain the project.
   `play(name)`, `music(tune)` per screen (`MUSIC` in `App.jsx`; school and My words are quiet), `hush()` turns music down for the
   voice and off for listening questions, `fanfare()`. Nothing sounds before the first tap (`wake`). Settings are per device
   (`zi-bao-sound`), not in progress. `design/v10/check.cjs` measures pitch and loudness.
+- `src/game/paths.js` — the stage of each place: ledges, gaps (water, cloud), foe spots, moving clouds. Two per kind of place, mirrored for P2.
+  Foes and the chest must stand on something that keeps still. Falling in costs nothing: back to the last safe spot. Looks: `src/art/stages.js`
+  (`tinted` skies, `ledgeLook`). `FindIt` always uses the first path of Home.
+- `src/game/aims.js` — chase, rescue (cage), race (the fox, three times), big; a new one each play, but quests and first adventures always chase.
+  `foesIn` in `world.js` casts them; `WAYS` there says which monsters hop, float or hide.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
-  and how he gets there. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
+  and how he gets there, ledge by ledge. `moves.test.js` walks every stage to every foe and back: run it after changing a path or the jump. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
 - `src/game/rules.js` — belts, shop prices and belt locks, the 700 Chi daily limit
   (boss is on top), pausing new characters above 16 waiting reviews, tricky
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved

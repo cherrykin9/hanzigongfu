@@ -1,21 +1,34 @@
 // The Phaser side: scenery, hero movement, monsters, coins. Questions and HUD live in Adventure.jsx.
 // World units match the 820-high design stage.
 import Phaser from "phaser";
-import { hero, HERO_POSES, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, maMian, lanternGhost, foxSpirit, stoneLion, nian } from "../art/chars.js";
+import { hero, HERO_POSES, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, maMian, lanternGhost, foxSpirit, stoneLion, nian, FRIENDS } from "../art/chars.js";
 import { petOf, PET_SCALE } from "../art/pets.js";
 import { play } from "./sound.js";
-import { GROUND, LEDGES, tapGoal, nextMove } from "./moves.js";
-import { hiddenChest, HIDDEN_SIZE } from "../art/chest.js";
-import { farLayer, nearLayer, groundTile, ledgeArt, coinArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../art/scenes.js";
+import { GROUND, SPEED, JUMP, GRAVITY, tapGoal, steer, nextMove, standingOn } from "./moves.js";
+import { WIDTH as W, END, ledgesAt, groundOf, coinsOn } from "./paths.js";
+import { hiddenChest, HIDDEN_SIZE, bush } from "../art/chest.js";
+import { lantern } from "../art/boss.js";
+import { tinted, ledgeLook, stalk, water, splash, moon, cage, thief, CAGE_SIZE } from "../art/stages.js";
+import { farLayer, nearLayer, groundTile, coinArt, cloudArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../art/scenes.js";
 
-const W = 3200, H = 820, RES = 1.4;
-const SPOTS = [[880, GROUND], [1540, 415], [2760, GROUND]];
-const CHEST_AT = [1840, GROUND]; // out of sight from the start
-const COINS = [[480, 650], [560, 650], [640, 650], [1120, 490], [1180, 490], [1240, 490], [2000, 490], [2060, 490], [2120, 490], [2360, 650], [2440, 650]];
+const H = 820, RES = 1.4;
 // the three monsters met in an area, first to last
 const FOES = { home: [jiangshi, hairGhost, baiWuchang], bamboo: [jiangshi, niuTou, heiWuchang], flower: [hairGhost, maMian, baiWuchang], cloud: [niuTou, maMian, heiWuchang] };
 const P2_FOES = { home: [lanternGhost, stoneLion, hairGhost], bamboo: [foxSpirit, heiWuchang, stoneLion], flower: [lanternGhost, foxSpirit, maMian], cloud: [stoneLion, niuTou, nian] };
-export const foesIn = (area) => (area.p2 ? P2_FOES : FOES)[area.type].map((draw) => draw());
+const BIG = { home: stoneLion, bamboo: niuTou, flower: maMian, cloud: nian };
+// how some of them move; the rest stay put
+const WAYS = new Map([[jiangshi, "hop"], [hairGhost, "float"], [lanternGhost, "float"], [heiWuchang, "hide"], [baiWuchang, "hide"]]);
+// whoever lives there, or in the first place of the same kind
+const friendOf = ({ id, type }) => FRIENDS[id] || FRIENDS[{ flower: "sea" }[type] || type];
+
+// Who stands where for an aim (aims.js), first to last: { art, at, way, size, locked: the cage's picture for so many locks, free }.
+export function foesIn(area, aim, path) {
+  const foes = (area.p2 ? P2_FOES : FOES)[area.type].map((draw, i) => ({ art: draw(), way: WAYS.get(draw), at: path.foes[i] }));
+  if (aim === "big") return [{ art: BIG[area.type](), at: [END, GROUND], size: 2 }];
+  if (aim === "race") { const art = thief(foxSpirit(), lantern(true)); return path.foes.map((at) => ({ art, at })); }
+  if (aim === "rescue") { const friend = friendOf(area), locked = (n) => cage(friend({ sad: true }), n); return [...foes.slice(0, 2), { art: locked(3), locked, free: friend(), at: [END, GROUND] }]; }
+  return foes;
+}
 
 const loadImage = (svg, w, h) => new Promise((resolve, reject) => {
   const img = new Image();
@@ -24,26 +37,37 @@ const loadImage = (svg, w, h) => new Promise((resolve, reject) => {
   // Safari needs explicit pixel sizes on the svg
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", `<svg width="${w}" height="${h}" `));
 });
+const HIDE = 120; // how far down behind its bush a monster hides
 const layer = (svg, [w, h]) => loadImage(svg, Math.round(w * RES), Math.round(h * RES));
 
 // extra space around the hero so a long weapon is not cut off
 const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 500 320"');
 
-// chest: hide the weekly treasure chest, which counts as one more foe after the others; onNear says when he can open it.
-// spots: where foes stand. start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
-export async function createWorld(parent, { look, type, foes = [], spots = SPOTS, start = 200, friend, friendAt = 420, chest, onNear, onCoin, onAttack, onDid }) {
-  const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", ...foes.map((_, i) => "m" + i), ...(friend ? ["friend"] : []), ...HERO_POSES, ...(look.pet ? ["petidle", "pethappy"] : []), ...(chest ? ["chest"] : [])];
-  if (chest) spots = [...spots.slice(0, foes.length), CHEST_AT];
-  const images = await Promise.all([
-    layer(farLayer(), FAR_SIZE), layer(nearLayer(type), NEAR_SIZE), layer(groundTile(), GROUND_SIZE), loadImage(coinArt(), 88, 88),
-    loadImage(ledgeArt(230), 460, 168), loadImage(ledgeArt(330), 660, 168),
-    ...[...foes, ...(friend ? [friend] : [])].map((art) => loadImage(art, 480, 600)), ...HERO_POSES.map((pose) => loadImage(roomy(hero({ ...look, pose })), 1000, 640)),
-    ...(look.pet ? ["idle", "happy"].map((mood) => loadImage(petOf(look.pet).draw(mood).replace('viewBox="0 0 240 300"', 'viewBox="-20 -20 280 350"'), 448, 560)) : []),
-    ...(chest ? [loadImage(hiddenChest(), ...HIDDEN_SIZE.map((n) => n * 2))] : []),
-  ]);
+// path: the stage (paths.js). foes: from foesIn; relay: only one is there at a time, and it runs to the next spot when beaten.
+// chest: hide the weekly treasure chest, which counts as one more foe after the others. onNear: which foe is in reach, or null.
+// start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
+export async function createWorld(parent, { look, type, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onCoin, onAttack, onDid }) {
+  const pieces = path.ledges.map(([, top, w], i) => ledgeLook(type, w, GROUND - top, i));
+  const wanted = {
+    far: layer(tinted(farLayer(), type), FAR_SIZE), near: layer(tinted(nearLayer(type), type), NEAR_SIZE), ground: layer(groundTile(), GROUND_SIZE), coin: loadImage(coinArt(), 88, 88),
+    bush: loadImage(bush(), 520, 260), splash: loadImage(splash(), 360, 200),
+    ...(type === "cloud" && { moon: layer(moon(), [170, 170]), cloud: layer(cloudArt(), [400, 190]) }),
+    ...(type === "bamboo" && { stalk: layer(stalk(H), [60, H]) }),
+    ...(type === "flower" && { water: layer(water(GROUND_SIZE[0]), [GROUND_SIZE[0], 150]) }),
+    ...(chest && { chest: loadImage(hiddenChest(), ...HIDDEN_SIZE.map((n) => n * 2)) }),
+    ...(friend && { friend: loadImage(friend, 480, 600) }),
+  };
+  pieces.forEach(([art, w, h], i) => (wanted["ledge" + i] = layer(art, [w, h])));
+  foes.forEach((f, i) => { wanted["m" + i] = f.locked ? loadImage(f.art, 600, 720) : loadImage(f.art, 480 * (f.size || 1), 600 * (f.size || 1)); if (f.free) wanted["free" + i] = loadImage(f.free, 480, 600); });
+  HERO_POSES.forEach((pose) => (wanted[pose] = loadImage(roomy(hero({ ...look, pose })), 1000, 640)));
+  if (look.pet) ["idle", "happy"].forEach((mood) => (wanted["pet" + mood] = loadImage(petOf(look.pet).draw(mood).replace('viewBox="0 0 240 300"', 'viewBox="-20 -20 280 350"'), 448, 560)));
+  const names = Object.keys(wanted), images = await Promise.all(Object.values(wanted));
   const keys = new Set();
-  // landing: where the jump he is in should come down
-  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = false;
+  // landing: { ledge, dx } where the jump he is in should come down
+  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = null;
+  // clock: how long the clouds have been moving; safe: where he last stood on something that keeps still
+  let clock = 0, ledges = ledgesAt(path), movers = [], safe = { x: start, feet: GROUND };
+  const rest = ledges, grounds = groundOf(path).length;
   const whenReady = new Promise((r) => (ready = r));
   const bob = (m, i) => { m.scene.tweens.add({ targets: m, y: m.y - 14, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }); return m; };
 
@@ -52,23 +76,36 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
     names.forEach((name, i) => scene.textures.addImage(name, images[i]));
     const put = (key, x, y, [w, h], speed) => scene.add.image(x, y, key).setOrigin(0).setDisplaySize(w, h).setScrollFactor(speed, 1);
     put("far", 0, 0, FAR_SIZE, 0.3);
+    if (type === "cloud") put("moon", 800, 40, [170, 170], 0.1);
     put("near", 0, 0, NEAR_SIZE, 0.6);
-    for (let x = 0; x < W; x += GROUND_SIZE[0]) put("ground", x, GROUND - 14, GROUND_SIZE, 1);
-    LEDGES.forEach(([x, top, w]) => put("ledge" + w, x - w / 2, top - 14, [w, 84], 1));
+    if (type === "flower" && path.gaps) for (let x = 0; x < W; x += GROUND_SIZE[0]) put("water", x, GROUND + 4, [GROUND_SIZE[0], 150], 1);
+    if (type === "bamboo") path.ledges.filter(([x, top]) => !path.ledges.some((o) => o[0] === x && o[1] < top)).forEach(([x, top, w]) => [-1, 1].forEach((d) => put("stalk", x + d * (w / 2 - 22) - 30, top - 100, [60, H], 1)));
+    groundOf(path).forEach(([mid, , w]) => {
+      for (let x = mid - w / 2, end = mid + w / 2; x < end; x += GROUND_SIZE[0]) put("ground", x, GROUND - 14, GROUND_SIZE, 1).setCrop(0, 0, Math.min(end - x, GROUND_SIZE[0]) * RES, GROUND_SIZE[1] * RES);
+    });
+    if (type === "cloud") (path.gaps || []).forEach(([a, b]) => { for (let x = a - 40, i = 0; x < b - 250; x += 230, i++) put("cloud", x, 610 + (i % 2) * 24, [400, 190], 1); });
+    const drawn = path.ledges.map(([x, top], i) => { const [, w, h, above] = pieces[i]; return put("ledge" + i, x - w / 2, top - above, [w, h], 1); });
 
     scene.physics.world.setBounds(0, 0, W, H);
     const solid = scene.physics.add.staticGroup();
-    solid.add(scene.add.rectangle(W / 2, GROUND + 60, W, 120));
+    groundOf(path).forEach(([x, , w]) => solid.add(scene.add.rectangle(x, GROUND + 60, w, 120)));
     // one-way ledges: jump up through them, land on top
-    LEDGES.forEach(([x, top, w]) => {
+    path.ledges.forEach(([x, top, w, move], i) => {
       const r = scene.add.rectangle(x, top + 12, w - 30, 24);
       solid.add(r);
+      if (move) movers.push({ i: grounds + i, parts: [r, drawn[i]], body: r.body });
       Object.assign(r.body.checkCollision, { down: false, left: false, right: false });
     });
 
     if (friend) scene.add.image(friendAt, GROUND, "friend").setOrigin(0.5, 0.953).setDisplaySize(176, 220);
-    monsters = foes.map((_, i) => bob(scene.add.image(...spots[i], "m" + i).setOrigin(0.5, 0.953).setDisplaySize(176, 220), i));
-    if (chest) monsters.push(scene.add.image(...CHEST_AT, "chest").setOrigin(0.5, 0.943).setDisplaySize(300, 203));
+    monsters = foes.map(({ at, way = "bob", size = 1, locked }, i) => {
+      const [x, top] = at, m = scene.add.image(x, top, "m" + i).setOrigin(0.5, 0.953).setDisplaySize(176 * size, 220 * size);
+      if (locked) m.setOrigin(0.5, 0.917).setDisplaySize(...CAGE_SIZE);
+      if (way === "hide") m.bush = scene.add.image(x, top, "bush").setOrigin(0.5, 0.86).setDisplaySize(190, 95);
+      if (relay && i) { m.out = true; m.setVisible(false); }
+      return Object.assign(m, { home: x, top, way: locked ? null : way, down: way === "hide" ? HIDE : 0, nth: i });
+    });
+    if (chest) monsters.push(Object.assign(scene.add.image(...path.chest, "chest").setOrigin(0.5, 0.943).setDisplaySize(300, 203), { top: path.chest[1] }));
 
     if (look.pet) { const w = 117 * PET_SCALE[look.pet.size]; pet = scene.add.image(start - 100, GROUND, "petidle").setOrigin(0.5, 0.876).setDisplaySize(w, w * 1.25); }
 
@@ -78,11 +115,16 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
     scene.physics.add.collider(player, solid);
 
     coins = scene.physics.add.staticGroup();
-    if (onCoin) COINS.forEach(([x, y]) => coins.add(scene.add.image(x, y, "coin").setDisplaySize(44, 44)));
+    if (onCoin) coinsOn(path).forEach(([x, y]) => coins.add(scene.add.image(x, y, "coin").setDisplaySize(44, 44)));
     scene.physics.add.overlap(player, coins, (_, c) => { c.disableBody ? c.disableBody(true, true) : (c.body.enable = false, c.setVisible(false)); onCoin(); });
 
     const cam = scene.cameras.main;
-    const fit = () => cam.setZoom(scene.scale.height / H);
+    // the slow layers start at the left edge at any zoom
+    const slow = scene.children.list.filter((o) => o.scrollFactorX < 1).map((o) => [o, o.x]);
+    const fit = () => {
+      cam.setZoom(scene.scale.height / H);
+      slow.forEach(([o, x]) => (o.x = x + ((cam.width - cam.width / cam.zoom) / 2) * (1 - o.scrollFactorX)));
+    };
     fit();
     scene.scale.on("resize", fit);
     cam.setBounds(0, 0, W, H).startFollow(player, true, 0.12, 0.12);
@@ -92,16 +134,23 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
 
   const me = () => ({ x: player.x, feet: player.body.bottom });
   const standing = () => player.body.blocked.down;
-  const jump = () => { if (standing()) { player.setVelocityY(-880); play("jump"); onDid("jump"); } };
-  const inReach = (m) => m.visible && Math.abs(m.x - player.x) < 200 && Math.abs(m.y - player.y) < 130;
+  const jump = () => { if (standing()) { player.setVelocityY(-JUMP); play("jump"); onDid("jump"); } };
+  const inReach = (m) => !m.out && Math.abs(m.x - player.x) < 200 && Math.abs(m.top - player.body.bottom) < 130;
   const stop = () => { goal = held = landing = null; };
 
   function tap(p) {
     if (paused) return;
     held = p;
-    goal = tapGoal(p.positionToCamera(game.scene.scenes[0].cameras.main), me(), monsters.map((m, i) => ({ x: spots[i][0], top: spots[i][1], alive: m.visible })));
-    if (goal.jump) jump();
+    goal = tapGoal(p.positionToCamera(game.scene.scenes[0].cameras.main), me(), monsters.map((m) => ({ x: m.x, top: m.top, alive: !m.out })), ledges);
+    const from = standing() ? standingOn(me(), ledges) : -1;
+    if (!goal.jump || from < 0) return;
+    // up and towards the finger, but not off the edge
+    const [x, , w] = ledges[from], most = w / 2 - 35;
+    landing = route().land || { ledge: from, dx: Math.min(Math.max(ledges[goal.ledge][0] + goal.dx - x, -most), most) };
+    jump();
   }
+
+  const route = () => nextMove(goal, me(), ledges, ledgesAt(path, clock + 650), rest);
 
   const DIRS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
   function onKey(e) {
@@ -118,31 +167,75 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
 
   function update(time, delta) {
     if (pet) follow(time, delta);
-    if (chest && near !== inReach(monsters.at(-1))) onNear((near = !near));
+    drift(Math.min(delta, 34));
+    const on = standing() ? standingOn(me(), ledges) : -1;
+    if (on >= 0 && !movers.some((m) => m.i === on)) { const [x, feet, w] = ledges[on]; safe = { x: Math.min(Math.max(player.x, x - w / 2 + 50), x + w / 2 - 50), feet }; }
+    monsters.forEach((m) => m.way && !m.out && stir(m, time, delta));
+    const close = monsters.findIndex(inReach), now = close < 0 ? null : close;
+    if (near !== now) onNear?.((near = now));
+    if (player.body.bottom > GROUND + 60) fell();
     if (!standing()) airborne ||= time;
     else { if (airborne && time - airborne > 150) play("land"); airborne = 0; }
     if (!held?.isDown) held = null;
     const dir = paused ? 0 : Math.sign([...keys].reduce((sum, k) => sum + DIRS[k], 0));
     if (dir) stop();
     // a held finger keeps steering as the camera scrolls, unless it was a tap on a ledge or monster
-    if (held && (!(goal?.ledge || goal?.foe >= 0) || held.getDistance() > 24)) goal = { x: held.positionToCamera(this.cameras.main).x };
+    if (held && (!goal?.picked || held.getDistance() > 24)) goal = steer(held.positionToCamera(this.cameras.main), me(), ledges);
 
     if (goal?.foe >= 0 && standing() && inReach(monsters[goal.foe])) { stop(); onAttack(); }
-    let x = goal ? landing ?? goal.x : player.x;
-    if (goal && standing()) {
-      const move = nextMove(goal, me());
-      x = move.x;
-      landing = move.jump ? x : null;
-      if (move.jump) jump();
+    let x = landing ? ledges[landing.ledge][0] + landing.dx : player.x, wait = false;
+    if (standing() && player.body.velocity.y >= 0) {
+      landing = null;
+      x = player.x;
+      if (goal) {
+        if (goal.foe >= 0) goal.dx = monsters[goal.foe].x - ledges[goal.ledge][0];
+        const move = route();
+        ({ x, wait } = move);
+        landing = move.land || null;
+        if (move.jump) jump();
+      }
     }
     const dx = dir ? dir * 1000 : x - player.x;
     const moving = Math.abs(dx) > 10;
-    if (goal && !moving && standing() && landing === null) goal = null;
-    player.setVelocityX(moving ? Math.sign(dx) * 350 : 0);
+    if (goal && !moving && standing() && !landing && !wait) goal = null;
+    player.setVelocityX(moving ? Math.sign(dx) * SPEED : 0);
     if (moving) player.setFlipX(dx > 0); // scarf trails behind
     if (moving && standing() && Math.abs(player.x - start) > 60) onDid("walk");
     const pose = time < attackUntil ? "attack" : !standing() ? "jump" : moving ? ["walkA", "idle", "walkB", "idle"][Math.floor(time / 110) % 4] : "idle";
     if (player.texture.key !== pose) player.setTexture(pose);
+  }
+
+  // Clouds that move, and him with the one he stands on.
+  function drift(ms) {
+    if (!movers.length) return;
+    const on = standing() ? standingOn(me(), ledges) : -1, was = ledges;
+    if (!paused) clock += ms;
+    ledges = ledgesAt(path, clock);
+    movers.forEach(({ i, parts, body }) => {
+      const dx = ledges[i][0] - was[i][0], dy = ledges[i][1] - was[i][1];
+      for (const thing of i === on ? [...parts, player] : parts) { thing.x += dx; thing.y += dy; }
+      body.updateFromGameObject();
+    });
+  }
+  // Into the water or through the clouds: back to where he last stood, nothing lost.
+  function fell() {
+    play("splash");
+    const s = scene();
+    if (type === "flower") { const drops = s.add.image(player.x, GROUND + 26, "splash").setOrigin(0.5, 0.9).setDisplaySize(180, 100); s.tweens.add({ targets: drops, alpha: 0, y: GROUND - 10, duration: 700, onComplete: () => drops.destroy() }); }
+    stop();
+    player.setPosition(safe.x, safe.feet - 60).setVelocity(0, 0);
+    s.tweens.add({ targets: player, alpha: { from: 0.2, to: 1 }, duration: 250, repeat: 2 });
+  }
+  // How each monster moves on its spot.
+  function stir(m, time, delta) {
+    if (m.way === "hop") { const t = time + m.nth * 400, k = Math.min(1, (t % 1300) / 500), d = Math.floor(t / 1300) % 2 ? 1 : -1; m.x = m.home + 40 * d * (2 * k - 1); m.y = m.top - 240 * k * (1 - k); }
+    else if (m.way === "float") { m.x = m.home + 60 * Math.sin(time / 900); m.y = m.top - 24 + 10 * Math.sin(time / 420); }
+    else if (m.way === "hide") { // up from behind the bush when he comes near
+      const near = Math.abs(m.x - player.x) < 320 && Math.abs(m.top - player.body.bottom) < 200;
+      m.down += ((near ? 0 : HIDE) - m.down) * (1 - Math.exp(-delta / 90));
+      m.y = m.top + m.down;
+      m.setCrop(0, 0, 480, 600 * (0.953 - m.down / 220) + 12);
+    } else m.y = m.top - 7 + 7 * Math.sin(time / 300 + m.nth);
   }
 
   // The pet trots behind him; closer on a ledge, so it is not left standing on air.
@@ -162,7 +255,7 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
     type: Phaser.AUTO, parent, transparent: true,
     audio: { noAudio: true }, // sound.js plays everything
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
-    physics: { default: "arcade", arcade: { gravity: { y: 1900 } } },
+    physics: { default: "arcade", arcade: { gravity: { y: GRAVITY } } },
     scene: { create, update },
   });
   await whenReady;
@@ -182,17 +275,23 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
     },
     defeat(i) {
       cheer();
-      const m = monsters[i];
-      scene().tweens.add({ targets: m, alpha: 0, angle: 60, duration: 500, onComplete: () => m.setVisible(false) });
+      const m = monsters[i], next = relay && monsters[i + 1], s = scene();
+      m.out = true;
+      if (m.bush) s.tweens.add({ targets: m.bush, alpha: 0, duration: 500 });
+      if (foes[i].free) { m.setTexture("free" + i).setOrigin(0.5, 0.953).setDisplaySize(176, 220); s.tweens.add({ targets: m, y: m.y - 40, duration: 260, yoyo: true, repeat: 5 }); }
+      else if (next) {
+        // the thief runs for it and waits further on
+        s.tweens.add({ targets: m, x: m.x + 900, y: m.y - 60, duration: 1100, ease: "Quad.easeIn", onComplete: () => { m.setVisible(false); next.out = false; next.setVisible(true); } });
+      } else s.tweens.add({ targets: m, alpha: 0, angle: 60, duration: 500, onComplete: () => m.setVisible(false) });
     },
     // characters to find, one per spot, in place of the last ones
-    deal(characters) {
+    deal(characters, spots) {
       stop();
       monsters.forEach((m) => { scene().tweens.killTweensOf(m); m.destroy(); });
       monsters = characters.map((hanzi, i) => {
         const card = scene().add.rectangle(0, -76, 112, 112, 0xfff9e8).setStrokeStyle(5, 0x43262b).setRounded(24);
         const text = scene().add.text(0, -76, hanzi, { fontFamily: '"LXGW WenKai", "Kaiti SC", KaiTi, sans-serif', fontStyle: "bold", fontSize: 80, color: "#43262b", resolution: 2 }).setOrigin(0.5);
-        return bob(scene().add.container(spots[i][0], spots[i][1], [card, text]), i);
+        return bob(Object.assign(scene().add.container(...spots[i], [card, text]), { top: spots[i][1] }), i);
       });
       scene().children.bringToTop(player);
     },
@@ -200,7 +299,6 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
     reset() {
       stop();
       player.setPosition(start, GROUND - 100).setVelocity(0, 0).setFlipX(true);
-      monsters.forEach((m) => m.setVisible(true).setAlpha(1).setAngle(0));
     },
     destroy() {
       window.removeEventListener("keydown", onKey);
