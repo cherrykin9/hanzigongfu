@@ -28,6 +28,13 @@ export const STORY = [
     [ME, "蛋 dàn|里 lǐ|有 yǒu|一 yí|个 gè|字 zì|！", "There is a character inside!"],
     [ME, "我 wǒ|带 dài|它 tā|回 huí|家 jiā|。", "I will take it home."],
   ] },
+  // after line `pick` he chooses who hatches; {pet} is its name
+  { at: "school", zh: "你 nǐ|是 shì|谁 shéi", en: "Who are you?", pick: 1, lines: [
+    [GRANDMA, "看 kàn|！|蛋 dàn|在 zài|动 dòng|！", "Look! The egg is moving!"],
+    [ME, "谁 shéi|在 zài|里 lǐ|面 mian|？", "Who is inside?"],
+    [ME, "你 nǐ|好 hǎo|，|{pet}|！", "Hello, {pet}!"],
+    [ME, "我 wǒ|们 men|是 shì|好 hǎo|朋 péng|友 you|！", "We are good friends!"],
+  ] },
   { at: "win", zh: "妖 yāo|王 wáng|的 de|字 zì", en: "The boss's writing", lines: [
     [TELLER, "妖 yāo|王 wáng|走 zǒu|了 le|！", "The boss ran away! He dropped something."],
     [ME, "他 tā|在 zài|写 xiě|“|我 wǒ|”|字 zì|。", "He was trying to write 我."],

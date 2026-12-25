@@ -82,6 +82,10 @@ function bird(mood) {
       : path("M103 157 Q120 143 137 157 Q130 172 120 177 Q110 172 103 157 Z", "#F6B23C") + line("M105 159 Q120 166 135 159", INK, 2.6)), mood);
 }
 
+// how much bigger each size is than the last one hatched
+export const PET_SCALE = [1, 1.25, 1.5];
+export const petOf = ({ id }) => PETS.find((p) => p.id === id);
+
 export const PETS = [
   { id: "dragon", zh: "小 xiǎo|龙 lóng", en: "Little dragon", draw: dragon },
   { id: "tiger", zh: "小 xiǎo|虎 hǔ", en: "Tiger cub", draw: tiger },

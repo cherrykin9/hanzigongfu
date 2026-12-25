@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { hero, FRIENDS } from "../art/chars.js";
 import { mapScene, ISLANDS, BOSS_BOX } from "../art/scenes.js";
+import { petOf, PET_SCALE } from "../art/pets.js";
 import { CHAPTERS, areaState } from "./areas.js";
 import { WORDS } from "../words.js";
 import { lantern, medal } from "../art/boss.js";
@@ -18,8 +19,11 @@ const SPOTS = [[905, 636], [955, 628], [1005, 634], [1055, 626], [1105, 632], [1
 const CORNERS = [[62, 372], [510, 292], [620, 362], [826, 152]];
 const BESIDE_HERO = 532; // Grandpa waits on the path when the hero is at the sea
 
+// where the pet sits, from the hero's feet: clear of the signs on every page
+const PET_BY = [[84, 6], [-56, 6], [-62, 8], [-62, 6]];
+
 // boss: { ready, note, lanterns }
-export default function MapHome({ progress, belt, look, streak, boss, quest, onQuest, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, quest, onQuest, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
@@ -37,6 +41,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
   const asks = quest ? CHAPTERS[0].areas.findIndex((a) => a.id === quest.villager.id) : -1;
   const [muted, setMuted] = useState(soundSettings().muted);
   const mute = () => { setSound({ muted: !muted }); setMuted(!muted); };
+  const petArt = useMemo(() => look.pet && petOf(look.pet).draw("idle"), [look.pet?.id]), petW = look.pet && 66 * PET_SCALE[look.pet.size], [heroX, heroY] = ISLANDS[heroAt].hero, [petX, petY] = PET_BY[heroAt];
   const medalArt = useMemo(medal, []);
 
   return (
@@ -71,6 +76,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
       {page === 0 && asks >= 0 && (
         <button className="asker" style={{ left: asks === 2 && heroAt === 2 ? BESIDE_HERO : CORNERS[asks][0], top: CORNERS[asks][1] }} aria-label={`${quest.villager.en} needs help`} onClick={onQuest}><i className="bang">!</i><Art svg={friends[asks]} /></button>
       )}
+      {petArt && <button className="pet" style={{ left: heroX + 64 + petX - petW / 2, top: heroY + 152 + petY - petW * 1.19, width: petW }} aria-label="My pet" onClick={onPet}><Art svg={petArt} /></button>}
       <button className="place" style={box(BOSS_BOX)} disabled={!boss.ready} onClick={onBoss}>
         <span className="sign dark"><Zh t="黑 hēi|城 chéng" /><b>Dark City</b><small>{boss.note}</small></span>
       </button>

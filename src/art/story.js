@@ -2,6 +2,7 @@
 import { INK, GOLD, RED, CREAM, path, line, flat, ell, oval, shape, ribbon, cloud, use, flip } from "./kit.js";
 import { villageScene, dojoScene, darkCity, house } from "./scenes.js";
 import { cityScene, MIST } from "./boss.js";
+import { petOf } from "./pets.js";
 import { hero, teacher, necromancer, FRIENDS } from "./chars.js";
 
 const glyph = (c, x, y, size, fill = INK, turn = 0, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-family="'LXGW WenKai','Kaiti SC',KaiTi,sans-serif" transform="rotate(${turn} ${x} ${y})" ${extra}>${c}</text>`;
@@ -30,6 +31,14 @@ const paper = (x, y, s, turn = 0) => {
   return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${shape("M-176 -126 L170 -130 L176 96 L150 104 L138 122 L-60 126 L-84 116 L-174 124 Z", "#FFFDF4", flat("M-176 90 Q40 70 176 96 V130 H-176 Z", "#EADDBE", 0.7), 4)}${[glyph("找", 0, 0, 74, ink, -9), `<g transform="scale(-1 1)">${glyph("我", 0, 2, 72, ink, 6)}</g>`, glyph("戈", 6, 4, 62, ink, 14) + line("M-34 -20 L-14 -30", ink, 6), glyph("我", 4, 2, 48, ink, -26), glyph("找", -2, 0, 86, ink, 12) + line("M-40 -36 Q0 10 40 34 M40 -34 Q0 6 -38 38", RED, 5), glyph("？", 0, 0, 70, ink, 8)].map((b, i) => cell(i, b)).join("")}</g>`;
 };
 
+const CRACK = "M-77 -4 L-52 -14 L-26 12 L0 -14 L26 12 L52 -14 L77 -4";
+const shake = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${line("M-112 -40 Q-126 0 -112 40 M-136 -26 Q-146 0 -136 26 M112 -40 Q126 0 112 40 M136 -26 Q146 0 136 26", INK, 6)}</g>`;
+const cracked = (x, y, s, c, turn = 0) => `<g transform="rotate(${turn} ${x} ${y})">${egg(x, y, s, c)}<g transform="translate(${x} ${y - 34 * s}) scale(${s * 0.84} ${s})">${line(CRACK, INK, 4)}</g></g>`;
+// half an eggshell: the bottom one he sits in, or the top one flying off
+const half = (x, y, s, top) => `<g transform="translate(${x} ${y}) rotate(${top ? 24 : 0}) scale(${s})"><clipPath id="half${top}"><path d="${CRACK.replace("M-77 -4", "M-120 10")} L120 10 V${top ? -130 : 130} H-120 Z"/></clipPath><g clip-path="url(#half${top})">${shape(EGG, "#FFF3D0", flat("M78 -100 V98 H-20 C40 80 62 20 40 -60 Z", "#F3D9A0", 0.8) + ell(-46, -34, 15, 15, "#7FC0B0") + ell(44, 52, 17, 17, "#7FC0B0") + ell(-34, 66, 11, 11, "#7FC0B0"), 4)}</g>${line(CRACK, INK, 4)}</g>`;
+const star = (x, y, s) => path(`M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z`, CREAM, GOLD, 3);
+const pet = (look, mood) => petOf(look.pet).draw(mood);
+
 const friend = (id) => FRIENDS[id]();
 const PICTURES = {
   home: [
@@ -53,6 +62,12 @@ const PICTURES = {
     () => place(villageScene("cloud")) + glow(790, 440, 210) + egg(790, 440, 1.25) + nest(790, 540, 1.35) + stand(friend("cloud"), 370, G, 360),
     (look) => place(villageScene("cloud")) + glow(590, 350, 360) + stand(friend("cloud"), 190, G + 30, 380) + stand(hero(look), 1000, G + 30, 370) + egg(590, 350, 2.15, "友"),
     (look) => place(villageScene("cloud")) + glow(700, 440, 270) + stand(friend("cloud"), 270, G, 270) + stand(hero(look), 700, G, 390, true) + egg(700, 520, 0.72, "友"),
+  ],
+  school: [
+    (look) => place(villageScene("home")) + glow(620, 420, 230) + shake(620, 440, 1.15) + cracked(620, 440, 1.25, "", 7) + nest(620, 540, 1.35) + stand(FRIENDS.home(), 300, G, 320) + stand(hero(look), 930, G, 320),
+    (look) => place(villageScene("home")) + glow(690, 330, 360) + shake(690, 340, 1.9) + cracked(690, 340, 2.15, "友", -5) + stand(hero(look), 230, G + 20, 370, true),
+    (look) => place(villageScene("home")) + glow(640, 380, 330) + stand(hero(look), 230, G, 310, true) + use(pet(look, "happy"), 500, 215, 280) + half(640, 520, 1.5, 0) + half(900, 260, 1.1, 1) + star(460, 250, 30) + star(790, 150, 24) + star(500, 140, 18),
+    (look) => place(villageScene("home")) + glow(560, 380, 330) + stand(FRIENDS.home(), 990, G, 260) + stand(hero({ ...look, pose: "jump" }), 390, G - 16, 330, true) + stand(pet(look, "happy"), 680, G, 260),
   ],
   win: [
     (look) => place(cityScene(), 80, "#33204F") + trail([[600, 560], [760, 400], [900, 420], [1010, 260]], 110) + `<g transform="rotate(14 930 260)">${stand(necromancer({ sad: true }), 940, 440, 300)}</g>` + darkMist([[840, 470, 1.2], [1090, 440, 1.3]]) + stand(hero({ ...look, pose: "attack" }), 270, G, 340, true) + paper(600, 250, 0.52, -16),

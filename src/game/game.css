@@ -110,6 +110,7 @@
 /* explore */
 .explore { position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #9bd0bf; }
 .world { position: absolute; inset: 0; }
+.world canvas { position: absolute; left: 0; top: 0; } /* two exist for a moment in development, and one below the other gets its taps wrong */
 .explore > .round, .loading { position: absolute; }
 .loading { inset: 0; margin: 0; display: grid; place-content: center; text-align: center; font-size: 20px; }
 .hud { position: absolute; top: max(18px, env(safe-area-inset-top)); left: 20px; right: 20px; display: flex; gap: 14px; align-items: flex-start; pointer-events: none; }
@@ -389,3 +390,25 @@
 .books .zh { font-size: 27px; }
 .books b { font-size: 17px; }
 .books i { position: absolute; right: -8px; top: -12px; background: var(--red); color: var(--cream); border: 3px solid var(--ink); border-radius: 12px; padding: 2px 10px; font-style: normal; font-size: 17px; }
+
+/* pet */
+.pet { background: none; border: 0; padding: 0; }
+.hop { animation: hop .4s ease-in-out 3; }
+@keyframes hop { 50% { transform: translateY(-22px); } }
+@media (prefers-reduced-motion: reduce) { .hop { animation: none; } }
+.pick-pet { box-sizing: border-box; text-align: center; padding: 16px 26px 20px; }
+.pick-pet > .zh { font-size: 36px; }
+.pick-pet > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 12px 0; }
+.pick-pet > div button { background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 20px; padding: 10px 8px 8px; box-shadow: 0 5px 0 #c9a25e; }
+.pick-pet > div button[aria-pressed="true"] { background: #ffd977; outline: 5px solid var(--red); }
+.pick-pet .art { width: 136px; margin: 0 auto; }
+.pick-pet button .zh { font-size: 30px; }
+.pet-card { box-sizing: border-box; text-align: center; }
+.pet-card > .zh { font-size: 46px; }
+.pet-card > b { font-size: 24px; margin-bottom: 10px; }
+.pet-card ol { list-style: none; display: flex; align-items: flex-end; justify-content: space-around; margin: 18px 0; padding: 0; }
+.pet-card li { padding: 8px 12px; border-radius: 18px; border: 3.5px solid transparent; }
+.pet-card li .art { margin: 0 auto; }
+.pet-card li.now { background: #ffd977; border-color: var(--ink); }
+.pet-card li.todo .art svg { filter: brightness(0); opacity: .3; }
+.pet-card p { font-size: 21px; margin: 0 0 12px; }
