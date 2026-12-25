@@ -7,6 +7,7 @@ import { WORDS } from "../words.js";
 import { lantern, medal } from "../art/boss.js";
 import { LANTERNS } from "./boss.js";
 import { medalCount } from "./rules.js";
+import { bookOf } from "./quests.js";
 import { soundSettings, setSound } from "./sound.js";
 import { Zh, Art, Stage, Flame, Coin, Sticker, Speaker } from "./ui.jsx";
 
@@ -15,12 +16,12 @@ const box = ([left, top, width, height]) => ({ left, top, width, height });
 // ten lanterns wind up from class to the Dark City
 const SPOTS = [[905, 636], [955, 628], [1005, 634], [1055, 626], [1105, 632], [1142, 588], [1108, 560], [1060, 566], [1012, 558], [964, 566]];
 
-// where a villager stands on each island of Book 1A, clear of the hero
+// where a villager stands on each island, clear of the hero
 const CORNERS = [[62, 372], [510, 292], [620, 362], [826, 152]];
-const BESIDE_HERO = 532; // Grandpa waits on the path when the hero is at the sea
+const BESIDE_HERO = 532; // the third one waits on the path when the hero is there too, and the pet sits small on the other side, under a sign
 
 // where the pet sits, from the hero's feet: clear of the signs on every page
-const PET_BY = [[84, 6], [-56, 6], [-62, 8], [-62, 6]];
+const PET_BY = [[84, 6], [-56, 6], [-62, 8], [-62, 6]], PET_ACROSS = [80, 28];
 
 // boss: { ready, note, lanterns }
 export default function MapHome({ progress, belt, look, streak, boss, quest, onQuest, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
@@ -37,11 +38,11 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
   const art = useMemo(() => mapScene(state.map((a) => a.open), kid, heroAt), [page, openKey, kid]);
 
   const lights = useMemo(() => SPOTS.map((_, i) => lantern(i < boss.lanterns, i % 5 === 4)), [boss.lanterns]);
-  const friends = useMemo(() => Object.values(FRIENDS).map((draw) => draw()), []);
-  const asks = quest ? CHAPTERS[0].areas.findIndex((a) => a.id === quest.villager.id) : -1;
+  const friends = useMemo(() => [FRIENDS.home(), quest && FRIENDS[quest.villager.id]()], [quest?.villager.id]);
+  const asksOn = quest ? bookOf(quest.villager.id) : -1, asks = asksOn === page ? areas.findIndex((a) => a.id === quest.villager.id) : -1, together = asks === 2 && heroAt === 2;
   const [muted, setMuted] = useState(soundSettings().muted);
   const mute = () => { setSound({ muted: !muted }); setMuted(!muted); };
-  const petArt = useMemo(() => look.pet && petOf(look.pet).draw("idle"), [look.pet?.id]), petW = look.pet && 66 * PET_SCALE[look.pet.size], [heroX, heroY] = ISLANDS[heroAt].hero, [petX, petY] = PET_BY[heroAt];
+  const petArt = useMemo(() => look.pet && petOf(look.pet).draw("idle"), [look.pet?.id]), petW = look.pet && 66 * (together ? 1 : PET_SCALE[look.pet.size]), [heroX, heroY] = ISLANDS[heroAt].hero, [petX, petY] = together ? PET_ACROSS : PET_BY[heroAt];
   const medalArt = useMemo(medal, []);
 
   return (
@@ -62,7 +63,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
       <button className="round" style={{ left: 208, top: 164 }} aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
 
       <div className="pages" style={{ left: 300, top: 24 }}>
-        {CHAPTERS.map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b>{i === 0 && page !== 0 && quest && <i className="bang" aria-label="Someone needs help">!</i>}</button>)}
+        {CHAPTERS.map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b>{i === asksOn && i !== page && <i className="bang" aria-label="Someone needs help">!</i>}</button>)}
       </div>
 
       {areas.map((a, i) => (
@@ -73,8 +74,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, onQ
           </span>
         </button>
       ))}
-      {page === 0 && asks >= 0 && (
-        <button className="asker" style={{ left: asks === 2 && heroAt === 2 ? BESIDE_HERO : CORNERS[asks][0], top: CORNERS[asks][1] }} aria-label={`${quest.villager.en} needs help`} onClick={onQuest}><i className="bang">!</i><Art svg={friends[asks]} /></button>
+      {asks >= 0 && (
+        <button className="asker" style={{ left: together ? BESIDE_HERO : CORNERS[asks][0], top: CORNERS[asks][1] }} aria-label={`${quest.villager.en} needs help`} onClick={onQuest}><i className="bang">!</i><Art svg={friends[1]} /></button>
       )}
       {petArt && <button className="pet" style={{ left: heroX + 64 + petX - petW / 2, top: heroY + 152 + petY - petW * 1.19, width: petW }} aria-label="My pet" onClick={onPet}><Art svg={petArt} /></button>}
       <button className="place" style={box(BOSS_BOX)} disabled={!boss.ready} onClick={onBoss}>

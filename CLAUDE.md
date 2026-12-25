@@ -35,8 +35,8 @@ context without the person needing to re-explain the project.
   Review levels change in class, and in adventures only when the character is due (`fightWord`: first answer that day, a miss
   takes no level away); the boss never changes them. `reviewWord` and `meetWord` ignore a character that is not due or already met, because another device's progress can arrive mid-class.
   My words shows which characters are Ready! (due), as only those can fill a dot. Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
-- `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A places only) and what they ask: find, bring or chase. One a day,
-  from an open place. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
+- `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A and 1B places) and what they ask: find, bring or chase. One a day,
+  from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
 - `src/game/story.js` (what is said, when a scene opens) + `Story.jsx` (scene, storybook in My friends) + `src/art/story.js` (one picture a line).
   A scene plays once on the way to the map when its place opens, or after the first boss win; `progress.story` = scene -> day seen, "" = open but
@@ -95,7 +95,8 @@ a Claude.ai artifact preview). Based on that:
    device copy first (`zi-bao-save-<code>`), sends saves one at a time with the version
    they were based on, and combines both copies when another device saved in between
    (`combine`, against the last shared copy). A new progress field that both devices can
-   change may need its own rule there. A reset sets `resetAt`, which beats older copies.
+   change may need its own rule there. A reset sets `resetAt`, which beats older copies;
+   the device keeps the copy from before it (`zi-bao-before-reset-<code>`) for the undo in the dashboard. Where that is gone, `putback.js` rebuilds progress from what a parent remembers.
 3. **Function unreachable** (e.g. plain `vite dev` without `vercel dev`, or a
    network hiccup): falls back to plain `localStorage`, which is fine outside
    the Claude sandbox.

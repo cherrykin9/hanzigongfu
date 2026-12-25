@@ -69,6 +69,10 @@ export const PRESENTS = [
   { slot: "outfit", id: "panda", zh: "熊 xióng|猫 māo|衣 yī", en: "Panda robe", friend: "bamboo" },
   { slot: "weapon", id: "rod", zh: "鱼 yú|竿 gān", en: "Fishing rod", friend: "sea" },
   { slot: "cape", id: "feather", zh: "羽 yǔ|毛 máo|披 pī|风 fēng", en: "Feather cape", friend: "cloud" },
+  { slot: "cape", id: "shell", zh: "龟 guī|壳 ké", en: "Tortoise shell", friend: "school" },
+  { slot: "headband", id: "monkey", zh: "猴 hóu|王 wáng|冠 guān", en: "Monkey crown", friend: "forest" },
+  { slot: "weapon", id: "umbrella", zh: "花 huā|伞 sǎn", en: "Flower umbrella", friend: "garden" },
+  { slot: "outfit", id: "star", zh: "星 xīng|星 xing|衣 yī", en: "Star robe", friend: "star" },
 ];
 export const helpedCount = (progress, friend) => Object.values(progress.helped || {}).filter((id) => id === friend).length;
 export const medalCount = (progress) => Object.keys(progress.bossHistory || {}).length;
