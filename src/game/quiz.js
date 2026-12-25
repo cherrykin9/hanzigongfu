@@ -1,4 +1,5 @@
 import { isP2, sayOf } from "../words.js";
+import { MASTERED } from "./rules.js";
 
 export function shuffle(arr) {
   const a = [...arr];
@@ -40,10 +41,10 @@ export function gapQuestion(word, allWords) {
   return { answer: word.hanzi, parts: word.example.split(word.hanzi), choices: shuffle([word.hanzi, ...shuffle(others).slice(0, 2).map((w) => w.hanzi)]) };
 }
 
-// The order to ask them in, dealt from the end: characters due today first, as only those can fill a dot.
+// The order to ask them in, dealt from the end: characters that still need dots, or are due, first.
 export function newDeck(pool, progress, today) {
-  const due = (w) => progress.words?.[w.id]?.dueDate <= today;
-  return [...shuffle(pool.filter((w) => !due(w))), ...shuffle(pool.filter(due))];
+  const first = (w) => { const word = progress.words?.[w.id]; return word && (word.level < MASTERED || word.dueDate <= today); };
+  return [...shuffle(pool.filter((w) => !first(w))), ...shuffle(pool.filter(first))];
 }
 
 // What monsters ask in an area: characters learned there, topped up with others already learned.

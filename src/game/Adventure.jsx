@@ -131,7 +131,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
           <Scroll className="result" style={{ left: 340, top: 180, width: 500 }}>
             <Zh t={end === "win" ? "太 tài|棒 bàng|了 le|！" : "再 zài|来 lái|！"} />
             <b>{end === "win" ? "You chased them all away!" : "Good try! Rest, then go again."}</b>
-            <MovedUp n={up} none="No new dots this time. Look for Ready! in My words." />
+            <MovedUp n={up} none="No new dots this time. Try again!" />
             <div className="earned"><Coin /> +{chi} Chi</div>
             {left.current === 0 && <b>That is all the Chi for today!</b>}
             <div className="row">

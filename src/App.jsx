@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { todayStr, addDays } from "./dates.js";
 import { shuffle } from "./game/quiz.js";
 import { play, music, hush, listenForTaps } from "./game/sound.js";
-import { hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
+import { hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, quizWords, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Quest from "./game/Quest.jsx";
@@ -31,7 +31,7 @@ import { Review, NewWord, GameRoom, Summary } from "./game/ClassRoom.jsx";
 const Adventure = lazy(() => import("./game/Adventure.jsx"));
 
 // a class, in order; empty parts are skipped
-const PARTS = [["review", (s) => s.review.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2]];
+const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2]];
 
 // School, My words and the parent pages stay quiet
 const MUSIC = { home: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", adventure: "adventure", quest: "adventure", boss: "boss" };
@@ -177,6 +177,7 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [step, setStep] = useState("review");
   const [reviewIdx, setReviewIdx] = useState(0);
+  const [quizIdx, setQuizIdx] = useState(0);
   const [newIdx, setNewIdx] = useState(0);
   const [writeIdx, setWriteIdx] = useState(0);
   const [area, setArea] = useState(null);
@@ -291,9 +292,10 @@ export default function App() {
     const due = dueWords(progress, today);
     const review = due.slice(0, 8);
     const fresh = due.length > PAUSE_ABOVE ? [] : newWords(progress).slice(0, 5);
-    const gamePool = shuffle([...review, ...fresh]).slice(0, 6);
+    const quiz = quizWords(progress, review);
+    const gamePool = shuffle([...review, ...fresh, ...quiz]).slice(0, 6);
     const gameType = shuffle(["match", "listening", "speed", "gap"])[0];
-    return { review, fresh, write: toWrite(progress, fresh), gamePool, gameType };
+    return { review, quiz, fresh, write: toWrite(progress, fresh), gamePool, gameType };
   }
 
   function startLesson() {
@@ -302,6 +304,7 @@ export default function App() {
     s.write.forEach((w) => loadWriting(w).catch(() => {})); // have the strokes ready by then
     setSession(s);
     setReviewIdx(0);
+    setQuizIdx(0);
     setNewIdx(0);
     setWriteIdx(0);
     setScreen("lesson");
@@ -333,7 +336,7 @@ export default function App() {
 
   function handleReviewAnswer(word, right) {
     const run = runRef.current, now = latest(), was = dotsOf(now.words[word.id]);
-    const next = reviewWord(now, word.id, right, todayStr()), dots = dotsOf(next.words[word.id]);
+    const next = (step === "quiz" ? fightWord : reviewWord)(now, word.id, right, todayStr()), dots = dotsOf(next.words[word.id]);
     run.reviewed++;
     if (dots > was) run.up++;
     if (dots > was && dots === DOTS) run.mastered++;
@@ -344,6 +347,11 @@ export default function App() {
   function handleReviewNext() {
     if (reviewIdx + 1 < session.review.length) setReviewIdx(reviewIdx + 1);
     else goOn(session, "review");
+  }
+
+  function handleQuizNext() {
+    if (quizIdx + 1 < session.quiz.length) setQuizIdx(quizIdx + 1);
+    else goOn(session, "quiz");
   }
 
   function handleNewWordDone() {
@@ -520,6 +528,10 @@ export default function App() {
   if (step === "review") {
     const word = session.review[reviewIdx];
     return <Review key={word.id} word={word} onAnswer={handleReviewAnswer} onNext={handleReviewNext} {...room} />;
+  }
+  if (step === "quiz") {
+    const word = session.quiz[quizIdx];
+    return <Review key={"quiz" + word.id} quiz={{ index: quizIdx, total: session.quiz.length }} word={word} onAnswer={handleReviewAnswer} onNext={handleQuizNext} {...room} />;
   }
   if (step === "new") return <NewWord word={session.fresh[newIdx]} index={newIdx} total={session.fresh.length} onDone={handleNewWordDone} {...room} />;
   if (step === "write") { const word = session.write[writeIdx]; return <Write key={word.id} word={word} speak={speak} onDone={handleWritten} onBack={leaveClass} />; }

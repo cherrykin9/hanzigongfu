@@ -2,6 +2,7 @@
 import { WORDS, isP2 } from "../words.js";
 import { WRITE } from "../write.js";
 import { addDays } from "../dates.js";
+import { shuffle } from "./quiz.js";
 
 // `at` = mastered characters needed
 export const BELTS = [
@@ -92,7 +93,7 @@ export function buy(progress, slot, id) {
 export const openedBy = (from, to) => SHOP.flatMap((s) => s.items.filter((i) => i.belt > from && i.belt <= to).map((i) => ({ ...i, slot: s.slot })));
 
 // --- Chi: class and adventures share a daily limit, boss rewards are on top
-export const DAILY_CHI = 500;
+export const DAILY_CHI = 700;
 export const chiLeft = (progress, today) => DAILY_CHI - (progress.chiDay?.date === today ? progress.chiDay.earned : 0);
 export function payChi(progress, today, amount) {
   const left = chiLeft(progress, today), paid = Math.max(0, Math.min(amount, left));
@@ -107,26 +108,34 @@ export const dueWords = (progress, today) => WORDS
   .sort((a, b) => (progress.words[a.id].dueDate < progress.words[b.id].dueDate ? -1 : 1));
 
 const INTERVALS = [0, 1, 2, 4, 7, 14]; // days until the next review, by level
-export const DOTS = MASTERED - 1; // right answers in class to master a character; meeting it gives level 1
+export const DOTS = MASTERED - 1; // right answers to master a character; meeting it gives level 1
 export const dotsOf = (word) => Math.min(DOTS, Math.max(0, (word?.level || 0) - 1));
 const setLevel = (progress, id, level, days, today) => ({ ...progress, words: { ...progress.words, [id]: { level, dueDate: addDays(today, days) } } });
-// Another device may have taught or reviewed a character since this class began: neither may wipe its dots or count twice.
-export const isDue = (word, today) => word?.dueDate <= today;
 export const meetWord = (progress, id, today) => (progress.words?.[id] ? progress : setLevel(progress, id, 1, INTERVALS[1], today));
+// Every right answer fills a dot, on any day. Once mastered, only a due review moves the next one further away.
+const isDue = (word, today) => word?.dueDate <= today;
+function rightAnswer(progress, id, today) {
+  const word = progress.words?.[id], next = logAnswers(progress, [[id, true]]);
+  if (!word || (word.level >= MASTERED && !isDue(word, today))) return next;
+  const level = Math.min(Math.max(word.level, 1) + 1, INTERVALS.length - 1);
+  return setLevel(next, id, level, INTERVALS[level], today);
+}
+// A due review in class: a miss takes a dot away, unless another device has asked it since this class began.
 export function reviewWord(progress, id, right, today) {
-  if (!isDue(progress.words?.[id], today)) return logAnswers(progress, [[id, right]]);
-  const was = progress.words[id].level;
-  const level = right ? Math.min(was + 1, INTERVALS.length - 1) : Math.max(was - 1, 0);
-  return logAnswers(setLevel(progress, id, level, right ? INTERVALS[level] : 1, today), [[id, right]]);
+  if (right) return rightAnswer(progress, id, today);
+  const next = logAnswers(progress, [[id, false]]), word = progress.words?.[id];
+  return isDue(word, today) ? setLevel(next, id, Math.max(word.level - 1, 0), 1, today) : next;
+}
+// Fights, quests and the pop quiz: a miss takes no dot away, and one that was due is asked again tomorrow.
+export function fightWord(progress, id, right, today) {
+  if (right) return rightAnswer(progress, id, today);
+  const next = logAnswers(progress, [[id, false]]), word = progress.words?.[id];
+  return isDue(word, today) ? setLevel(next, id, word.level, 1, today) : next;
 }
 
-// An answer in a fight counts once, on a day the character is due. A miss takes no dot away: it is asked again tomorrow.
-export function fightWord(progress, id, right, today) {
-  const word = progress.words?.[id], due = isDue(word, today);
-  if (due && right) return reviewWord(progress, id, true, today);
-  const next = logAnswers(progress, [[id, right]]);
-  return due ? setLevel(next, id, word.level, 1, today) : next;
-}
+// The pop quiz before new characters: any he has learned, P1 or P2, except this class's reviews.
+export const QUIZ = 5;
+export const quizWords = (progress, review) => shuffle(WORDS.filter((w) => progress.words?.[w.id] && isEnabled(w, progress.enabledUnits) && !review.includes(w))).slice(0, QUIZ);
 
 // characters not met yet, from the level the parent chose first
 export const newWords = (progress) => WORDS

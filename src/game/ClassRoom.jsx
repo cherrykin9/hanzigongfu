@@ -18,9 +18,9 @@ function Room({ look, say, onBack, children }) {
   );
 }
 
-export function Review({ word, look, speak, onAnswer, onNext, onBack }) {
+export function Review({ word, quiz, look, speak, onAnswer, onNext, onBack }) {
   const state = useQuestion(word, (right) => onAnswer(word, right), onNext);
-  const say = state.right === null ? ["还 hái|记 jì|得 de|吗 ma|？", "Do you remember?"] : state.right ? ["很 hěn|好 hǎo|！", "Very good!"] : ["再 zài|看 kàn|看 kan|。", "Look once more."];
+  const say = state.right === null ? quiz ? ["小 xiǎo|测 cè|验 yàn|！", `Pop quiz! ${quiz.index + 1} of ${quiz.total}`] : ["还 hái|记 jì|得 de|吗 ma|？", "Do you remember?"] : state.right ? ["很 hěn|好 hǎo|！", "Very good!"] : ["再 zài|看 kàn|看 kan|。", "Look once more."];
   return <Room look={look} say={say} onBack={onBack}><QuestionScroll state={state} speak={speak} style={{ left: 410, top: 34, width: 480 }} /></Room>;
 }
 
