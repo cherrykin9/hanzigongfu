@@ -418,3 +418,16 @@
 .putback legend { font-weight: 700; padding: 0 0 4px; }
 .putback .had { font-weight: 400; display: flex; align-items: center; min-height: 40px; }
 .putback form > p, .putback form > button { grid-column: 1 / -1; margin: 0; }
+
+/* weekly treasure chest */
+.pals .newest { left: auto; right: -34px; top: -16px; transform: none; }
+.clue > b { font-size: 21px; }
+.clue > .zh { display: block; font-size: 50px; margin-top: 10px; }
+.hideout { position: relative; width: 230px; margin: 22px auto 16px; }
+.hideout span { position: absolute; inset: 14px 0 0; text-align: center; font: 700 78px/1 Andika, sans-serif; color: var(--cream); -webkit-text-stroke: 3px var(--ink); paint-order: stroke; }
+.clue .row { margin-top: 16px; }
+.strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 14px 6px 10px; }
+.seals { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px 16px; text-align: center; }
+.seals button { background: none; border: 0; padding: 0; }
+.seals .art { width: 122px; margin: 0 auto 6px; }
+.seals .none { color: #74654f; }

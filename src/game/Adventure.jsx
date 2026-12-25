@@ -25,7 +25,7 @@ function Fight({ word, heroHp, foeHp, foe, heroMax, look, speak, onHit, onDone }
 
 const OFF = ["出 chū|发 fā|！", "Off we go…"];
 
-export default function Adventure({ area, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, onWin, onExit }) {
+export default function Adventure({ area, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onChest, onWin, onExit }) {
   const HP = look.armour === "none" ? 3 : 4; // armour gives one extra heart
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
@@ -47,6 +47,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
   const [hp, setHp] = useState(HP);
   const [monsterHp, setMonsterHp] = useState(fullHP);
   const [fight, setFight] = useState(null); // { monster, word }
+  const [near, setNear] = useState(false); // next to the treasure chest
   const [end, setEnd] = useState(null); // "win" | "lose"
 
   const earn = (most) => { const n = Math.min(most, left.current); left.current -= n; earned.current += n; setChi((c) => c + n); };
@@ -55,7 +56,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, foes, friend, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid })
+    createWorld(holder.current, { look, type: area.type, foes, friend, chest, onNear: setNear, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
@@ -69,6 +70,7 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
     const monster = world.current.attack();
     if (monster === null) return;
     world.current.setPaused(true);
+    if (monster === foes.length) { bank(); return onChest(); }
     onDid("attack");
     setFight({ monster, word: nextWord() });
   }
@@ -119,8 +121,9 @@ export default function Adventure({ area, progress, look, speak, chiLeft, onAnsw
               <Dots done={beaten} total={3} />
             </div>
           </div>
-          <button className="act red" onClick={(e) => { if (e.detail) e.currentTarget.blur(); attack(); }}><Zh t="打 dǎ" /><b>Attack</b></button>
-          {hint && <div key={hint[0]} className={"hint " + hint[0]} role="status" style={hint[3]}><div className="pill"><Zh t={hint[1]} /><b>{hint[2]}</b></div><Finger /></div>}
+          <button className="act red" onClick={(e) => { if (e.detail) e.currentTarget.blur(); attack(); }}><Zh t={near ? "开 kāi" : "打 dǎ"} /><b>{near ? "Open" : "Attack"}</b></button>
+          {near && <div className="hint" role="status" style={HINTS[1][3]}><div className="pill"><Zh t="你 nǐ|找 zhǎo|到 dào|了 le|！" /><b>You found it! Open the chest!</b></div></div>}
+          {hint && !near && <div key={hint[0]} className={"hint " + hint[0]} role="status" style={hint[3]}><div className="pill"><Zh t={hint[1]} /><b>{hint[2]}</b></div><Finger /></div>}
         </>
       )}
 

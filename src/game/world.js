@@ -5,10 +5,12 @@ import { hero, HERO_POSES, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, 
 import { petOf, PET_SCALE } from "../art/pets.js";
 import { play } from "./sound.js";
 import { GROUND, LEDGES, tapGoal, nextMove } from "./moves.js";
+import { hiddenChest, HIDDEN_SIZE } from "../art/chest.js";
 import { farLayer, nearLayer, groundTile, ledgeArt, coinArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../art/scenes.js";
 
 const W = 3200, H = 820, RES = 1.4;
 const SPOTS = [[880, GROUND], [1540, 415], [2760, GROUND]];
+const CHEST_AT = [1840, GROUND]; // out of sight from the start
 const COINS = [[480, 650], [560, 650], [640, 650], [1120, 490], [1180, 490], [1240, 490], [2000, 490], [2060, 490], [2120, 490], [2360, 650], [2440, 650]];
 // the three monsters met in an area, first to last
 const FOES = { home: [jiangshi, hairGhost, baiWuchang], bamboo: [jiangshi, niuTou, heiWuchang], flower: [hairGhost, maMian, baiWuchang], cloud: [niuTou, maMian, heiWuchang] };
@@ -27,18 +29,21 @@ const layer = (svg, [w, h]) => loadImage(svg, Math.round(w * RES), Math.round(h 
 // extra space around the hero so a long weapon is not cut off
 const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 500 320"');
 
+// chest: hide the weekly treasure chest, which counts as one more foe after the others; onNear says when he can open it.
 // spots: where foes stand. start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
-export async function createWorld(parent, { look, type, foes = [], spots = SPOTS, start = 200, friend, friendAt = 420, onCoin, onAttack, onDid }) {
-  const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", ...foes.map((_, i) => "m" + i), ...(friend ? ["friend"] : []), ...HERO_POSES, ...(look.pet ? ["petidle", "pethappy"] : [])];
+export async function createWorld(parent, { look, type, foes = [], spots = SPOTS, start = 200, friend, friendAt = 420, chest, onNear, onCoin, onAttack, onDid }) {
+  const names = ["far", "near", "ground", "coin", "ledge230", "ledge330", ...foes.map((_, i) => "m" + i), ...(friend ? ["friend"] : []), ...HERO_POSES, ...(look.pet ? ["petidle", "pethappy"] : []), ...(chest ? ["chest"] : [])];
+  if (chest) spots = [...spots.slice(0, foes.length), CHEST_AT];
   const images = await Promise.all([
     layer(farLayer(), FAR_SIZE), layer(nearLayer(type), NEAR_SIZE), layer(groundTile(), GROUND_SIZE), loadImage(coinArt(), 88, 88),
     loadImage(ledgeArt(230), 460, 168), loadImage(ledgeArt(330), 660, 168),
     ...[...foes, ...(friend ? [friend] : [])].map((art) => loadImage(art, 480, 600)), ...HERO_POSES.map((pose) => loadImage(roomy(hero({ ...look, pose })), 1000, 640)),
     ...(look.pet ? ["idle", "happy"].map((mood) => loadImage(petOf(look.pet).draw(mood).replace('viewBox="0 0 240 300"', 'viewBox="-20 -20 280 350"'), 448, 560)) : []),
+    ...(chest ? [loadImage(hiddenChest(), ...HIDDEN_SIZE.map((n) => n * 2))] : []),
   ]);
   const keys = new Set();
   // landing: where the jump he is in should come down
-  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0;
+  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = false;
   const whenReady = new Promise((r) => (ready = r));
   const bob = (m, i) => { m.scene.tweens.add({ targets: m, y: m.y - 14, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }); return m; };
 
@@ -63,6 +68,7 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
 
     if (friend) scene.add.image(friendAt, GROUND, "friend").setOrigin(0.5, 0.953).setDisplaySize(176, 220);
     monsters = foes.map((_, i) => bob(scene.add.image(...spots[i], "m" + i).setOrigin(0.5, 0.953).setDisplaySize(176, 220), i));
+    if (chest) monsters.push(scene.add.image(...CHEST_AT, "chest").setOrigin(0.5, 0.943).setDisplaySize(300, 203));
 
     if (look.pet) { const w = 117 * PET_SCALE[look.pet.size]; pet = scene.add.image(start - 100, GROUND, "petidle").setOrigin(0.5, 0.876).setDisplaySize(w, w * 1.25); }
 
@@ -112,6 +118,7 @@ export async function createWorld(parent, { look, type, foes = [], spots = SPOTS
 
   function update(time, delta) {
     if (pet) follow(time, delta);
+    if (chest && near !== inReach(monsters.at(-1))) onNear((near = !near));
     if (!standing()) airborne ||= time;
     else { if (airborne && time - airborne > 150) play("land"); airborne = 0; }
     if (!held?.isDown) held = null;
