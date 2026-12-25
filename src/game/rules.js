@@ -1,6 +1,7 @@
 // Belts, shop, daily Chi limit and saved-progress upgrades. Plain functions on the saved `progress`.
 import { WORDS, isP2 } from "../words.js";
 import { WRITE } from "../write.js";
+import { addDays } from "../dates.js";
 
 // `at` = mastered characters needed
 export const BELTS = [
@@ -82,6 +83,17 @@ export const isEnabled = (word, units) => !units?.length || units.includes(word.
 export const dueWords = (progress, today) => WORDS
   .filter((w) => isEnabled(w, progress.enabledUnits) && progress.words?.[w.id]?.dueDate <= today)
   .sort((a, b) => (progress.words[a.id].dueDate < progress.words[b.id].dueDate ? -1 : 1));
+
+const INTERVALS = [0, 1, 2, 4, 7, 14]; // days until the next review, by level
+export const DOTS = MASTERED - 1; // right answers in class to master a character; meeting it gives level 1
+export const dotsOf = (word) => Math.min(DOTS, Math.max(0, (word?.level || 0) - 1));
+const setLevel = (progress, id, level, days, today) => ({ ...progress, words: { ...progress.words, [id]: { level, dueDate: addDays(today, days) } } });
+export const meetWord = (progress, id, today) => setLevel(progress, id, 1, INTERVALS[1], today);
+export function reviewWord(progress, id, right, today) {
+  const was = progress.words?.[id]?.level || 0;
+  const level = right ? Math.min(was + 1, INTERVALS.length - 1) : Math.max(was - 1, 0);
+  return logAnswers(setLevel(progress, id, level, right ? INTERVALS[level] : 1, today), [[id, right]]);
+}
 
 // characters not met yet, from the level the parent chose first
 export const newWords = (progress) => WORDS

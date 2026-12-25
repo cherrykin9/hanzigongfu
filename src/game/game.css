@@ -127,6 +127,10 @@
 .tiles button { background: var(--cream); border: 3.5px solid var(--ink); border-radius: 16px; padding: 4px 0 8px; box-shadow: 0 4px 0 #43262b55; }
 .tiles .zh { font-size: 46px; padding: 0; }
 .tiles small { display: block; font-size: 16px; }
+.tiles .dots { gap: 5px; margin-top: 4px; }
+.tiles .dot { width: 14px; height: 14px; border-width: 2px; }
+.tiles .cur { background: #fff; }
+.words header p { margin: 0 0 0 auto; font-size: 17px; }
 .tiles .gold { background: #ffd977; }
 
 /* shop, belts, parent dashboard */
