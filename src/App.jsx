@@ -20,6 +20,8 @@ import { nextScene, seeScene } from "./game/story.js";
 import { questPay, questOn } from "./game/quests.js";
 import { Clue, Chest, Prize, Seals } from "./game/Chest.jsx";
 import { chestOn, prizeWaits, CHEST_CHI } from "./game/hunt.js";
+import PetRoom from "./game/PetRoom.jsx";
+import { finishTidy } from "./game/petroom.js";
 import Books from "./game/Books.jsx";
 import { finishBook } from "./game/books.js";
 import Naughty from "./game/Naughty.jsx";
@@ -52,7 +54,7 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2], ["order", (s) => s.sentences.length === 4]];
 
 // School, My words and the parent pages stay quiet
-const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", newyear: "map", naughty: "adventure", adventure: "adventure", quest: "adventure", boss: "boss" };
+const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", petroom: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", newyear: "map", naughty: "adventure", adventure: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -520,6 +522,13 @@ export default function App() {
     return paid;
   }
 
+  // the pet's room tidied, the first time each day: bonus Jin, on top of the daily limit
+  function saveTidy() {
+    const today = todayStr(), { paid, progress: next } = finishTidy(latest(), today);
+    if (paid) saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
+    return paid;
+  }
+
   // a New Year visit: Jin on top of the daily limit, once a day
   function saveVisit(day) {
     const now = latest(), key = "visit:" + day;
@@ -565,7 +574,7 @@ export default function App() {
   const scene = screen === "home" && nextScene(progress);
   if (scene) return <Story key={scene.at} scene={scene} look={look} king={progress.king} speak={speak} onPick={hatch} onDone={() => seen(scene.at)} onParent={() => setScreen("parentGate")} />;
   const growth = progress.pet && petGrowth(progress), grew = screen === "home" && growth?.size > progress.pet?.size;
-  if (grew || screen === "pet") return <Pet key={`${grew}`} progress={progress} onFeed={() => saveProgress(feed(latest(), todayStr()), false)} onName={() => setScreen("petname")} growth={growth} grew={grew} speak={speak} onDone={() => (grew ? saveProgress({ ...latest(), pet: { ...progress.pet, size: growth.size } }) : backOut())} onParent={() => setScreen("parentGate")} />;
+  if (grew || screen === "pet") return <Pet key={`${grew}`} progress={progress} onFeed={() => saveProgress(feed(latest(), todayStr()), false)} onName={() => setScreen("petname")} onRoom={() => setScreen("petroom")} growth={growth} grew={grew} speak={speak} onDone={() => (grew ? saveProgress({ ...latest(), pet: { ...progress.pet, size: growth.size } }) : backOut())} onParent={() => setScreen("parentGate")} />;
 
   const asking = questOn(todayStr(), progress), startQuest = () => { setQuest(asking); goFight("quest"); };
   const chest = chestOn(todayStr(), progress);
@@ -680,6 +689,7 @@ export default function App() {
   if (screen === "rest") return <Rest progress={progress} look={look} going={going} speak={speak} onRested={() => saveProgress({ ...latest(), hurt: null })} onGo={(lost) => { setAgain(lost.again ? lost : null); setScreen(lost.screen); }} onHouse={() => { setInside(true); setScreen("house"); }} />;
   if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} {...losing} onRename={() => setScreen("name")} onExit={backToHome} />;
   if (screen === "name") return <NameIt progress={progress} speak={speak} onName={(king) => { saveProgress({ ...latest(), king }); if (facing.ready && !facing.demon.mode) { setVisit(facing.next); goFight("boss"); } else backToHome(); }} onBack={backToHome} />;
+  if (screen === "petroom") return <PetRoom progress={progress} look={look} speak={speak} onSave={saveProgress} onTidied={saveTidy} onBack={() => setScreen("pet")} />;
   if (screen === "petname") return <NameIt progress={progress} pet={progress.pet} speak={speak} onName={(petName) => { saveProgress({ ...latest(), petName }); setScreen("pet"); }} onBack={() => setScreen("pet")} />;
   if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={startQuest} onStories={() => setScreen("stories")} onWear={onWear} onBack={backOut} />;
   if (screen === "stories") return <Storybook progress={progress} look={look} speak={speak} onPick={hatch} onSeen={seen} onBack={() => setScreen("friends")} />;

@@ -39,7 +39,7 @@ function Eat({ pet, meals, speak, onFeed, onHappy }) {
   );
 }
 
-export default function Pet({ progress, growth: { size, more }, grew, speak, onFeed, onName, onDone, onParent }) {
+export default function Pet({ progress, growth: { size, more }, grew, speak, onRoom, onFeed, onName, onDone, onParent }) {
   const { pet } = progress, { zh, en, draw } = petOf(pet), kind = en.toLowerCase(), name = nameFrom(progress.petName) || { zh, en };
   const art = useMemo(() => ({ room: dojoScene({ lanterns: false }), rays: raysArt(), idle: draw("idle"), happy: draw("happy"), asleep: draw("asleep") }), [pet.id]);
   const meals = mealsOn(progress, todayStr()), [tab, setTab] = useState(meals < MEALS ? "eat" : "tricks");
@@ -49,7 +49,7 @@ export default function Pet({ progress, growth: { size, more }, grew, speak, onF
   const act = (doing) => { clearTimeout(timer.current); setMood({ ...doing, at: Date.now() }); timer.current = setTimeout(() => setMood(null), TRICK_MS); };
   const open = (id) => { play("tap"); clearTimeout(timer.current); setMood(null); id === "name" ? onName() : setTab(id); };
   const width = 250 * PET_SCALE[size], top = 650 - width * 1.19;
-  const says = mood?.says || (mood?.food ? [mood.food.zh.startsWith("喝") ? "好 hǎo|喝 hē|！" : "好 hǎo|吃 chī|！", "Yummy!"] : !mood && !grew && tab === "eat" && meals < MEALS ? [`我 wǒ|想 xiǎng|${mealOf(pet, todayStr(), meals).want.zh}|！`] : null);
+  const says = mood?.says || (mood?.food ? [mood.food.zh.startsWith("喝") ? "好 hǎo|喝 hē|！" : "好 hǎo|吃 chī|！", "Yummy!"] : !mood && !grew && tab === "eat" && meals < MEALS ? [`我 wǒ|想 xiǎng|${mealOf(pet, todayStr(), meals).want.zh}|！`] : !mood && !grew && tab === "eat" ? ["来 lái|我 wǒ|的 de|房 fáng|间 jiān|！", "Come to my room!"] : null);
   return (
     <Stage art={art.room} onParent={onParent}>
       {grew && <Art svg={art.rays} style={{ left: -660, top: -510, width: 1900 }} />}
@@ -60,6 +60,7 @@ export default function Pet({ progress, growth: { size, more }, grew, speak, onF
       {mood?.food && <><Art svg={foodArt(mood.food.id)} style={{ left: 300 + width / 2, top: 560, width: 110 }} /><div className="loves" style={{ left: 130, top: top + 10 }} aria-hidden="true"><Heart on /><Heart on /><Heart on /></div></>}
       {mood?.look === "sings" && <div className="loves notes" style={{ left: 120, top: top + 10 }} aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></div>}
       {mood?.look === "sleeps" && <div className="loves notes" style={{ left: 330, top: top + 10 }} aria-hidden="true"><i>z</i><i>z</i><i>Z</i></div>}
+      {!grew && <button className="btn gold" style={{ left: 176, top: 690 }} onClick={onRoom}><Zh t="它 tā|的 de|房 fáng|间 jiān" /><b>Its room</b></button>}
       <div className="case pet-card" style={{ left: 590, top: 110, width: 530 }}>
         {!grew && <div className="pages" role="tablist">{TABS.map(([id, z, e]) => <button key={id} role="tab" aria-selected={id === tab} className={"tab" + (id === tab ? " on" : "")} onClick={() => open(id)}><Zh t={z} /><b>{e}</b></button>)}</div>}
         {(grew || tab === "size") && <>

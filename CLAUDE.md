@@ -58,6 +58,10 @@ context without the person needing to re-explain the project.
   gets sad about missed days, on purpose. Never mirror a pet: the 友 on its tag would read backwards.
 - `Pet.jsx` + `petplay.js`: he feeds the pet by reading what it wants (`progress.fed`, three meals a day), calls out tricks it knows once he has met the character (only the bird and the dragon fly), and names it
   (`progress.petName`). Play only: no Jin, no dots. `Cheer` in `Question.jsx` is the pet cheering in fights. Art: `src/art/food.js`.
+- `PetRoom.jsx` + `petroom.js` (rules) + `src/art/petroom.js`: the pet's own room, from the pet's page. Six places, two things each (`PET_THINGS`), bought and put out with the living room's `room.js` and `Buy`, so the spots
+  are named "pet-bed" and so on in the same `unlocked.room` and `progress.room`. Tidy up (收拾房间): the pet says where three things go, in Chinese only; just the place words he has learned (上 and 下 always).
+  `ASKS` says which places clash and are never shown together; 左 and 右 only with the table, as the pet faces him. 30 Jin the first time a day (`progress.tidied` = day), on top of the daily limit.
+  Bath: rub the part it names; no Jin. A new pet needs its ears and tail in `partsOf`. No hearts, no dots, and the pet is never dirty or sad because he stayed away.
 - `RedPacket.jsx` over the map: the red packet of the day (`GIFTS`, `giftOn` in `rules.js`, `progress.gift` = { day, n }), on top of the daily limit. Missed days lose nothing.
 - The map's buttons down the left are pictures only (the parent asked); their words are inside and in the `aria-label`.
 - `House.jsx` + `src/art/house.js`: his house (all he has earned, wardrobe, pet, bed) and `Rest`: he sleeps, dreams of up to four

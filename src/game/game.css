@@ -611,3 +611,9 @@
 .ask .tale p { justify-content: center; margin: 0; } .sc-opts .opt { padding: 0 0 6px; } .sc-row { margin-top: 18px; display: flex; gap: 14px; justify-content: center; }
 .sc-shelf .bang { position: absolute; right: -12px; top: -12px; }
 .side-talk::after { left: -13px; bottom: 34px; border-width: 0 0 3.5px 3.5px; }
+/* the pet's room */
+.furniture.few .till { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 24px; } .furniture.few .till .btn { width: 300px; }
+.pr-row { right: 24px; top: 14px; display: flex; gap: 14px; } .pr-row .btn { position: static; } .pr-n { right: 24px; top: 20px; padding: 12px 18px; } .pr-ask .zh { font-size: 44px; } .pr-ask .mark { color: var(--red); }
+.pr-ring { width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 0; border-radius: 50%; border: 4px dashed var(--ink); background: #ffd23f48; } .pr-ring.good, .pr-ring.bad { border: 8px solid #3f9b72; background: none; } .pr-ring.bad { border-color: var(--red); }
+.pr-hand { width: 136px; height: 124px; box-sizing: border-box; padding: 6px; background: #fff9e8; border: 4px solid var(--ink); border-radius: 26px; box-shadow: 0 0 0 7px #ffd23f; touch-action: none; cursor: grab; } .pr-hand .art { pointer-events: none; }
+.pr-part { width: 120px; height: 104px; margin: -52px 0 0 -60px; border: 0; background: none; border-radius: 50%; } .pr-tub { inset: 0; touch-action: none; } .pr-brush { width: 130px; margin: -54px 0 0 -65px; pointer-events: none; } .pet-card > .pr-what { display: flex; justify-content: center; font-size: 76px; }
