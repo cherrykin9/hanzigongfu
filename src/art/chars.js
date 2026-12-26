@@ -100,7 +100,7 @@ const plate = ([c, trim, shine], kind) => {
 };
 const pad = ([c, trim, shine], kind) => shape("M100 150 C78 148 60 164 54 184 C64 194 80 194 92 186 C98 176 102 164 100 150 Z", c, line("M66 166 C76 176 88 178 98 174 M58 178 C68 187 82 188 94 182", trim, 3) + line("M92 153 C78 154 68 162 62 172", shine, 4, 0.9) + flat("M88 190 L104 150 L110 190 Z", SH, 0.16)) + (kind === "gold" ? path("M60 172 C50 166 46 156 48 146 C56 150 66 156 72 162 Z", c, INK, 2.6) : "");
 
-export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad } = {}) {
+export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep } = {}) {
   const [ll, rl, la, ra] = POSES[pose];
   const skin = "#FAD3AC", [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
   const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
@@ -122,7 +122,7 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
     shape("M61 122 C48 98 48 70 62 54 C56 50 54 44 54 38 C66 42 74 40 82 34 C92 20 108 14 124 18 C134 8 150 8 162 16 C158 20 158 24 160 28 C178 36 190 52 188 66 C194 68 198 74 198 80 C190 80 187 84 187 88 C187 102 184 112 178 122 C177 108 174 96 169 86 C164 90 157 88 153 78 C147 90 136 90 131 76 C124 92 106 94 99 78 C93 90 82 92 77 82 C69 92 63 106 61 122 Z", hair,
       line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", hairShine, 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) +
     (headband === "tiger" ? tigerHat : headband === "elephant" ? elephantHat : headband === "monkey" ? monkeyCrown : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
-    brow(4, hairId === "silver" ? "#6F7488" : hair) + eyes() + cheeks() + (sad ? worry : grin)
+    brow(4, hairId === "silver" ? "#6F7488" : hair) + (asleep ? both(line("M86 116 Q98 126 110 116", INK, 4)) : eyes()) + cheeks() + (asleep ? smile : sad ? worry : grin)
   );
 }
 

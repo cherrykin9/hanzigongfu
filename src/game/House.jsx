@@ -1,0 +1,115 @@
+// His house: what he has earned, somewhere to change clothes, and a bed. After a lost fight, sleep brings his hearts back.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { hero, FRIENDS, WEAPONS } from "../art/chars.js";
+import { itemSvg } from "../art/scenes.js";
+import { houseScene } from "../art/house.js";
+import { petOf } from "../art/pets.js";
+import { WORDS, sayOf } from "../words.js";
+import { VILLAGERS } from "./quests.js";
+import { SHOP, TREASURES, PRESENTS, helpedCount, medalCount, owns } from "./rules.js";
+import { sealCount } from "./hunt.js";
+import { dreamsOf, heartsAfter } from "./rest.js";
+import { plain } from "./quiz.js";
+import { play } from "./sound.js";
+import { Zh, Art, Stage, Back, Life, useTime } from "./ui.jsx";
+
+const thingsFor = (slot) => [...SHOP.find((s) => s.slot === slot).items, ...TREASURES.filter((t) => t.slot === slot), ...PRESENTS.filter((p) => p.slot === slot)];
+const had = (progress) => {
+  const mine = (slot, most) => thingsFor(slot).filter((i) => i.id !== "none" && owns(progress, slot, i.id)).map((i) => i.id).slice(-most);
+  return { outfits: mine("outfit", 4), bands: mine("headband", 4), weapons: mine("weapon", 7), armour: mine("armour", 3), medals: medalCount(progress), seals: sealCount(progress), friends: VILLAGERS.map((v) => (helpedCount(progress, v.id) ? FRIENDS[v.id]() : null)) };
+};
+
+function Closet({ progress, look, slot, onSlot, onWear, onClose }) {
+  const items = thingsFor(slot), key = JSON.stringify(look);
+  const pictures = useMemo(() => items.map((i) => (slot === "weapon" && WEAPONS[i.id] ? itemSvg(i.id, WEAPONS[i.id]()) : hero({ ...look, weapon: "none", [slot]: i.id }))), [slot, key]);
+  return (
+    <>
+      <div className="dim" onClick={onClose} />
+      <Art svg={useMemo(() => hero(look), [key])} style={{ left: 20, top: 330, width: 270 }} />
+      <Back onClick={onClose} style={{ left: 20, top: 14 }} />
+      <div className="case closet" style={{ left: 300, top: 24, width: 850 }}>
+        <div className="stabs">{SHOP.map((s) => <button key={s.slot} className={"tab" + (s.slot === slot ? " on" : "")} aria-pressed={s.slot === slot} onClick={() => onSlot(s.slot)}><Zh t={s.zh} /><b>{s.en}</b></button>)}</div>
+        <div className="things">
+          {items.map((i, k) => {
+            const mine = owns(progress, slot, i.id), on = mine && look[slot] === i.id;
+            return (
+              <button key={i.id} className={on ? "on" : mine ? "" : "none"} disabled={!mine} aria-pressed={on} onClick={() => onWear(slot, i.id)}>
+                <Art svg={pictures[k]} /><Zh t={mine ? i.zh : "？"} /><b>{on ? "✓ Wearing" : mine ? i.en : i.friend ? "A friend has it" : i.medals ? "The boss has it" : "In the shop"}</b>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function House({ progress, look, tired, onRest, onWear, onFriends, onMedals, onSeals, onPet, onBack }) {
+  const [slot, setSlot] = useState(null), time = useTime();
+  const art = useMemo(() => houseScene(had(progress), time), [progress, time]);
+  const kid = useMemo(() => hero({ ...look, weapon: "none" }), [JSON.stringify(look)]);
+  const spot = (box, label, onClick) => <button className="hot" aria-label={label} style={box} onClick={onClick} />;
+  const sign = (left, top, zh, en, onClick, extra = "") => <button className={"spot" + extra} style={{ left, top }} onClick={onClick}><Zh t={zh} /><b>{en}</b></button>;
+  return (
+    <Stage art={art}>
+      {!slot && <>
+        {spot({ left: 40, top: 108, width: 288, height: 214 }, "Pictures of my friends", onFriends)}
+        {spot({ left: 50, top: 335, width: 280, height: 330 }, "My bed", onRest)}
+        {spot({ left: 604, top: 96, width: 262, height: 80 }, "My medals", onMedals)}
+        {spot({ left: 604, top: 180, width: 262, height: 160 }, "My zodiac seals", onSeals)}
+        {spot({ left: 596, top: 372, width: 278, height: 200 }, "My weapons", () => setSlot("weapon"))}
+        {spot({ left: 880, top: 118, width: 296, height: 510 }, "My wardrobe", () => setSlot("outfit"))}
+        <Art svg={kid} style={{ left: 395, top: 506, width: 210 }} />
+        {look.pet && <button className="hot" aria-label="My pet" style={{ left: 682, top: 595, width: 120, height: 150 }} onClick={onPet}><Art svg={petOf(look.pet).draw("idle")} /></button>}
+        <Back onClick={onBack} style={{ left: 20, top: 14 }} />
+        <div className="sign now" style={{ left: 96, top: 10 }}><Zh t="我 wǒ|的 de|家 jiā" /><b>My house</b></div>
+        {sign(136, 676, "休 xiū|息 xi", tired ? "Rest, get hearts" : "Rest", onRest, " go")}
+        {sign(690, 30, "奖 jiǎng|牌 pái", "Medals", onMedals)}
+        {sign(806, 600, "武 wǔ|器 qì", "Weapons", () => setSlot("weapon"))}
+        {sign(966, 644, "衣 yī|服 fu", "Clothes", () => setSlot("outfit"))}
+      </>}
+      {slot && <Closet {...{ progress, look, slot, onWear }} onSlot={setSlot} onClose={() => setSlot(null)} />}
+    </Stage>
+  );
+}
+
+const NOD_OFF = 1200, DREAM = 3000;
+
+// tired: { words: ids he missed, hearts } after a lost fight, else a nap he ends with a tap. onRested as soon as the hearts are full.
+export function Rest({ progress, look, tired, speak, onRested, onGo, onHouse }) {
+  const lost = useRef(tired).current; // the app forgets it once he is rested
+  const dreams = useMemo(() => (lost ? dreamsOf(lost.words) : []).map((id) => WORDS.find((w) => w.id === id)), []);
+  const [step, setStep] = useState(0); // dreams so far
+  const [awake, setAwake] = useState(false);
+  const has = useMemo(() => had(progress), []), time = useTime();
+  const art = useMemo(() => (awake ? houseScene(has, time) : houseScene(has, "night", { dark: true, sleeper: hero({ ...look, weapon: "none", asleep: true }) })), [awake, time]);
+  const word = !awake && dreams[step - 1];
+
+  useEffect(() => {
+    if (!lost || awake) return;
+    if (word) { speak(sayOf(word)); play("dot"); }
+    const t = setTimeout(() => { if (step < dreams.length) return setStep(step + 1); setAwake(true); play("master"); onRested(); }, step ? DREAM : NOD_OFF);
+    return () => clearTimeout(t);
+  }, [step, awake]);
+
+  const wake = () => { play("tap"); setAwake(true); };
+  return (
+    <Stage art={art}>
+      {awake && <Art svg={hero({ ...look, pose: "jump" })} style={{ left: 430, top: 366, width: 260 }} />}
+      {look.pet && <Art svg={petOf(look.pet).draw(awake ? "happy" : "asleep")} style={awake ? { left: 740, top: 512, width: 140 } : { left: 682, top: 595, width: 120 }} />}
+      {word && <><div className="puffs" aria-hidden="true"><i style={{ left: 318, top: 392, width: 26 }} /><i style={{ left: 362, top: 342, width: 42 }} /><i style={{ left: 424, top: 286, width: 60 }} /></div>
+        <div key={step} className="dream" role="status"><Zh t={`${word.hanzi} ${word.pinyin}`} /><b>{plain(word.meaning)}</b></div></>}
+      {lost && <Life hp={awake ? lost.hearts : heartsAfter(lost.hearts, step, dreams.length)} max={lost.hearts} style={awake ? { left: 476, top: 286 } : { left: 440, top: 560 }} />}
+      {(awake || !lost) && (
+        <div className="row wake" style={{ left: 0, right: 0, top: 672 }}>
+          {!awake ? <button className="btn big" onClick={wake}><Zh t="起 qǐ|床 chuáng" /><b>Wake up</b></button> : <>
+            {lost && <button className="btn big" onClick={() => onGo(lost)}><Zh t={lost.again ? "再 zài|去 qù|打 dǎ" : "出 chū|发 fā|！"} /><b>{lost.again ? "Back to the fight" : "Let's go!"}</b></button>}
+            <button className="btn big jade" onClick={onHouse}><Zh t="我 wǒ|的 de|家 jiā" /><b>My house</b></button></>}
+        </div>
+      )}
+    </Stage>
+  );
+}
+
+// for the end of a lost fight
+export const RestButton = ({ onClick }) => <button className="btn" onClick={onClick}><Zh t="回 huí|家 jiā|休 xiū|息 xi" /><b>Go home and rest</b></button>;

@@ -1,4 +1,5 @@
 // Shared pieces of the game's look. Screens are laid out on an 1180x820 stage that scales to fit.
+import { timeAt } from "../art/time.js";
 import { useEffect, useMemo, useState } from "react";
 import "@fontsource/andika/700.css";
 import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
@@ -51,6 +52,12 @@ export const Lock = () => <Svg w={22} h={24}><path {...ink} strokeWidth="3" fill
 export const Heart = ({ on }) => <Svg w={38} h={34}><path {...ink} strokeWidth="2.8" fill={on ? "#D8432F" : "#D9CDB8"} d="M19 31C4 21 3 13 5 8C8 1 16 2 19 9C22 2 30 1 33 8C35 13 34 21 19 31Z" /></Svg>;
 export const Finger = () => <Svg w={92} h={104}><path {...ink} strokeWidth="5" fill="#FFF6DC" d="M34 58V20Q34 10 43 10Q52 10 52 20V46Q66 44 78 52Q84 56 82 68L78 88Q76 98 64 98H46Q38 98 32 90L14 68Q10 60 18 58Q24 57 34 68Z" /></Svg>;
 export const Speaker = ({ off }) => <svg width="30" height="28" viewBox="0 0 30 28" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path strokeWidth="2" fill="currentColor" d="M3 10H9L16 4V24L9 18H3Z" /><path strokeWidth="2.8" d={off ? "M20 10L28 18M28 10L20 18" : "M20 9Q23 14 20 19M24 5Q30 14 24 23"} /></svg>;
+// "day", "sunset" or "night", by the clock on this device
+export function useTime() {
+  const [time, setTime] = useState(() => timeAt());
+  useEffect(() => { const t = setInterval(() => setTime(timeAt()), 30000); return () => clearInterval(t); }, []);
+  return time;
+}
 export const Back = ({ onClick, ...rest }) => <button className="round" aria-label="Back" onClick={onClick} {...rest}><Svg w={26} h={26}><path {...ink} strokeWidth="4.5" fill="none" d="M16 4L7 13L16 22" /></Svg></button>;
 
 export const Life = ({ hp, max, className = "", style }) => (

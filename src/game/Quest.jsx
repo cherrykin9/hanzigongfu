@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { hero, FRIENDS } from "../art/chars.js";
 import { villageScene, raysArt } from "../art/scenes.js";
-import { tinted } from "../art/stages.js";
+import { lit } from "../art/stages.js";
 import { WORDS, sayOf } from "../words.js";
 import { todayStr } from "../dates.js";
 import { wordsIn } from "./areas.js";
@@ -29,14 +29,14 @@ function BringIt({ room, nextWord, onAnswer, speak, onWin }) {
 }
 
 // onDone saves the help and gives back the Chi it paid
-export default function Quest({ quest: { villager, kind }, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, onDone, onWear, onExit }) {
-  const [phase, setPhase] = useState("ask"); // ask | play | thanks
+export default function Quest({ quest: { villager, kind }, progress, look, speak, chiLeft, again, onAnswer, onEarn, onHints, onDone, onWear, onTired, onRest, onExit }) {
+  const [phase, setPhase] = useState(again ? "play" : "ask"); // ask | play | thanks; straight back in after a rest
   const [paid, setPaid] = useState(0);
   const [up, setUp] = useState(0);
   const deck = useRef([]), area = areaOf(villager.id), ask = KINDS[kind];
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
-  const art = useMemo(() => ({ scene: tinted(villageScene(area.type), area.type), friend: FRIENDS[villager.id](), rays: raysArt() }), []);
-  useEffect(() => { speak(plainZh(ask.zh)); }, []);
+  const art = useMemo(() => ({ scene: lit(villageScene(area.type), area.type), friend: FRIENDS[villager.id](), rays: raysArt() }), []);
+  useEffect(() => { if (!again) speak(plainZh(ask.zh)); }, []);
 
   const nextWord = () => { if (!deck.current.length) deck.current = newDeck(pool, progress, todayStr()); return deck.current.pop(); };
   const answer = (word, right) => { const more = onAnswer(word, right); if (more) setUp((n) => n + 1); return more; };
@@ -70,13 +70,13 @@ export default function Quest({ quest: { villager, kind }, progress, look, speak
   if (phase === "play" && kind === "bring") return <BringIt {...{ room, nextWord, speak }} onAnswer={answer} onWin={win} />;
   if (phase === "play") return (
     <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
-      {kind === "find" ? <FindIt {...{ area, look, speak, nextWord, onHints, onExit }} friend={art.friend} hints={progress.hints || []} onAnswer={answer} onWin={win} />
-        : <Adventure {...{ area, progress, look, speak, chiLeft, onEarn, onHints, onExit }} friend={art.friend} onAnswer={answer} onWin={win} />}
+      {kind === "find" ? <FindIt {...{ area, look, speak, nextWord, onHints, onTired, onRest, onExit }} friend={art.friend} hints={progress.hints || []} onAnswer={answer} onWin={win} />
+        : <Adventure {...{ area, progress, look, speak, chiLeft, onEarn, onHints, onTired, onRest, onExit }} friend={art.friend} onAnswer={answer} onWin={win} />}
     </Suspense>
   );
 
   const present = PRESENTS.find((p) => p.friend === villager.id);
-  const home = <button className={"btn" + (more ? "" : " jade")} onClick={onExit}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>;
+  const home = <button className={"btn" + (more ? "" : " jade")} onClick={onExit}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>;
   return room(
     <Scroll className="result" style={{ left: 350, top: more ? 80 : 60, width: 510 }}>
       <Zh t="谢 xiè|谢 xie|你 nǐ|！" /><b>Thank you for helping me!</b>

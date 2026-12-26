@@ -1,4 +1,5 @@
 // What makes each kind of place its own stage: sky colours, things to stand on, and props for the new aims.
+import { atTime, timeAt } from "./time.js";
 import { INK, GOLD, RED, CREAM, path, line, flat, ell, oval, shape, cloud, FAR } from "./kit.js";
 
 const svg = (box, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" overflow="visible">${body}</svg>`;
@@ -16,6 +17,9 @@ export function tinted(art, type) {
   const [sky, far] = SKIES[type], from = ["#4FA9A6", "#9BD0BF", "#F8E6B0", ...FAR], to = [...sky, ...far];
   return from.reduce((s, c, i) => s.replaceAll(c, to[i]), art);
 }
+
+// ...and by the time of day. Every place shares one orange sunset.
+export const lit = (art, type, time = timeAt()) => atTime(time === "sunset" ? art : tinted(art, type), time);
 
 // --- to stand on; the walking surface is at y = 0
 // a long low house: w across the ridge, tall from the ridge to the ground
