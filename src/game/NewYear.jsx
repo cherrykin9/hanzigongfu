@@ -25,7 +25,7 @@ const LAMP = redLantern(), BIG_LAMP = LAMP.replace('viewBox="-60 -74 120 170"', 
 const HomeButton = ({ onClick, jade }) => <button className={"btn" + (jade ? " jade" : "")} onClick={onClick}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>;
 
 // One right answer among three. A wrong tap only takes that one away, so he can read again; onRight fires once.
-function useChoice(choices, right, onRight) {
+export function useChoice(choices, right, onRight) {
   const [order] = useState(() => shuffle(choices)), [wrong, setWrong] = useState([]), [done, setDone] = useState(false);
   function choose(c) {
     if (done || wrong.includes(c)) return;

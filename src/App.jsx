@@ -20,6 +20,8 @@ import { nextScene, seeScene } from "./game/story.js";
 import { questPay, questOn } from "./game/quests.js";
 import { Clue, Chest, Prize, Seals } from "./game/Chest.jsx";
 import { chestOn, prizeWaits, CHEST_CHI } from "./game/hunt.js";
+import Books from "./game/Books.jsx";
+import { finishBook } from "./game/books.js";
 import Naughty from "./game/Naughty.jsx";
 import { askAgain, catchWord } from "./game/naughty.js";
 import NewYear from "./game/NewYear.jsx";
@@ -511,6 +513,13 @@ export default function App() {
     return paid;
   }
 
+  // a book in Story corner, read for the first time: bonus Jin, on top of the daily limit
+  function saveBook(id) {
+    const today = todayStr(), { paid, progress: next } = finishBook(latest(), id, today);
+    if (paid) saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
+    return paid;
+  }
+
   // a New Year visit: Jin on top of the daily limit, once a day
   function saveVisit(day) {
     const now = latest(), key = "visit:" + day;
@@ -666,7 +675,8 @@ export default function App() {
       onRobe={(robe) => { const now = latest(); saveProgress({ ...now, equipped: { ...now.equipped, outfit: robe }, unlocked: { ...now.unlocked, outfit: robe === "blue" ? [] : [robe] } }, false); }}
       onDone={() => { saverRef.current?.sync(); setScreen(fresh ? "home" : "house"); }} />;
   }
-  if (screen === "room") return <Room progress={progress} look={look} speak={speak} onSave={saveProgress} onPet={() => setScreen("pet")} onBack={() => setScreen("house")} />;
+  if (screen === "room") return <Room progress={progress} look={look} speak={speak} onSave={saveProgress} onPet={() => setScreen("pet")} onBooks={() => setScreen("books")} onBack={() => setScreen("house")} />;
+  if (screen === "books") return <Books progress={progress} look={look} speak={speak} onFinish={saveBook} onBack={() => setScreen("room")} />;
   if (screen === "rest") return <Rest progress={progress} look={look} going={going} speak={speak} onRested={() => saveProgress({ ...latest(), hurt: null })} onGo={(lost) => { setAgain(lost.again ? lost : null); setScreen(lost.screen); }} onHouse={() => { setInside(true); setScreen("house"); }} />;
   if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} {...losing} onRename={() => setScreen("name")} onExit={backToHome} />;
   if (screen === "name") return <NameIt progress={progress} speak={speak} onName={(king) => { saveProgress({ ...latest(), king }); if (facing.ready && !facing.demon.mode) { setVisit(facing.next); goFight("boss"); } else backToHome(); }} onBack={backToHome} />;

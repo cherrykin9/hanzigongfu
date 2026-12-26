@@ -125,6 +125,10 @@ context without the person needing to re-explain the project.
   Which monsters live where: `FOES` and `P2_FOES` in `world.js`.
 - `Sentences.jsx` + `src/sentences.js`: 排句子 (put the words in order), in every class after the random game (he likes it best) and for villagers. The sentences are the examples in `words.js`, cut by hand,
   with every right order listed: after changing an example, change it there too (`npm test` checks). Rules: `sentenceRound`, `checkOrder` in `quiz.js`.
+- `src/tales.js` (six short books, first choice in `asks` is the right one) + `src/game/books.js` (rules) + `Books.jsx` + `src/art/tales.js` (four pictures a book, covers, shelf): Story corner (故事角), on his living room wall.
+  A book opens when he knows all but 3 of its characters (`toLearn`). Pinyin is hidden except over characters he has not learned; tapping one shows and says it. Every character must be in the MOE lists,
+  P1 books only P1 (`npm test` checks). `progress.books` = book id -> day first finished: 50 Jin once, on top of the daily limit. No hearts, no dots. The question screen shows no page picture: it gave answers away.
+  A new book needs its pictures in `PAGES` and a cover. The hero's "sit" pose is for the books only, so it is not in `HERO_POSES`.
 - `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
   is UTC, and in Singapore it broke streaks and made reviews a day early.
 - `npm test` runs the date, question and map tests.

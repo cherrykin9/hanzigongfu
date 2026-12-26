@@ -38,8 +38,9 @@ const POSES = {
   walkB: [step[1], step[0], step[3], step[2]],
   jump: ["translate(-4 -14) rotate(18 100 232)", "translate(-4 -14) rotate(18 100 232)", "rotate(86 98 162)", "rotate(86 98 162)"],
   attack: ["translate(-10 0)", "translate(-8 0)", "rotate(62 98 162)", "rotate(-10 98 162)"],
+  sit: ["translate(-2 -6) rotate(56 100 236)", "translate(-2 -6) rotate(56 100 236)", "rotate(-14 98 162)", "rotate(-14 98 162)"], // on the floor, in the books only
 };
-export const HERO_POSES = Object.keys(POSES);
+export const HERO_POSES = ["idle", "walkA", "walkB", "jump", "attack"]; // the ones an adventure loads
 
 // Everything the shop sells. Ids match those already saved in players' `unlocked` lists.
 export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"], frog: ["#7CC85A", "#F08AA6"], carrot: ["#F0883A", "#5FAE4E"], newyear: ["#D2342F", "#F6C945", "#B3261F"] }; // robe, scarf if not red, sleeves if not like the robe
@@ -103,7 +104,7 @@ export const WEAPONS = {
     `<g transform="translate(-37 -74) rotate(16)">${path("M-6 0 H6 V74 H-6 Z", "#2E7F72") + path("M-7 -2 H7 V10 H-7 Z M-7 64 H7 V76 H-7 Z", GOLD)}</g>`,
 };
 // lean of a held weapon, in degrees, once the arm has moved: [arm turn, weapon lean]
-const HOLD = { idle: [0, -30], walkA: [-12, -38], walkB: [28, -30], jump: [86, -30], attack: [62, -78] };
+const HOLD = { idle: [0, -30], walkA: [-12, -38], walkB: [28, -30], jump: [86, -30], attack: [62, -78], sit: [-14, -30] };
 
 const plate = ([c, trim, shine], kind) => {
   const rows = { leather: line("M84 168 L156 196 M156 168 L84 196", trim, 5) + [[120, 182], [98, 172], [142, 172]].map(([x, y]) => oval(x, y, 4.5, 4.5, GOLD, 2)).join(""),
@@ -141,7 +142,7 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
   const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${WEAPONS[weapon]()}</g>` : "";
   const badge = outfit === "star" ? star(72, 188, 0.85, "#FFE48A", 0) + star(88, 170, 0.5, "#FFE48A", 0) : outfit === "carrot" ? shape("M66 176 C54 168 48 152 52 140 C64 142 70 150 74 158 C74 146 82 136 92 134 C94 148 90 164 80 176 Z", "#5FAE4E", line("M70 172 L60 150 M76 170 L84 146", "#2F7A4C", 2.4), 2.6) : outfit === "frog" ? oval(76, 164, 10, 10, "#7CC85A", 2.6) + ell(75, 163, 6.5, 6.5, "#fff") + ell(75, 164, 3.4, 4, INK) : "";
   const shoulder = metal ? pad(metal, armour) : "";
-  return wrap(
+  const body =
     (cape === "bee" ? wings : cape === "shell" ? shell("#4F8656", "#8FBF7A", "#C5DE9C", 90, 80) : CAPES[cape] ? shape("M92 150 C64 176 44 220 34 262 Q56 274 78 264 Q100 278 122 266 Q146 278 166 264 Q188 272 206 260 C196 216 176 176 148 150 Z", CAPES[cape][0], line("M34 256 Q56 268 78 258 Q100 272 122 260 Q146 272 166 258 Q188 266 206 254", CAPES[cape][1], 5) + (CAPES[cape][2] || "") + line("M74 190 Q60 226 56 262 M166 190 Q180 226 184 262", SH, 3, 0.3)) : "") +
     (headband === "monkey" ? plume : "") + (style.back?.(hair, hairShine) || "") +
     ribbon([[140, 156], [172, 150], [190, 176], [214, 178], [236, 152]], 30, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
@@ -154,8 +155,8 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
     shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", band, line("M64 96 Q120 78 176 96", "#fff", 2.4, 0.45), 2.6) +
     style.front(hair, hairShine) + (style.side?.(hair, hairShine) || "") + (style.top && !hat ? style.top(hair, hairShine) : "") +
     (headband === "tiger" ? tigerHat : headband === "elephant" ? elephantHat : headband === "lion" ? lionHat : headband === "goat" ? goatHat : headband === "monkey" ? monkeyCrown : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
-    brow(4, hairId === "silver" ? "#6F7488" : hair) + (asleep ? both(line("M86 116 Q98 126 110 116", INK, 4)) : eyes(EYES[eyeId])) + (lashes && !asleep ? both(line("M89 110 L80 106 M91 106 L84 99", INK, 3)) : "") + (glasses ? both(path("M80 119 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0", "none", "#3D3850", 3.4) + line("M80 116 L68 112", "#3D3850", 3.4)) + line("M116 116 Q120 112 124 116", "#3D3850", 3.4) : "") + cheeks() + (asleep ? smile : sad ? worry : grin)
-  );
+    brow(4, hairId === "silver" ? "#6F7488" : hair) + (asleep ? both(line("M86 116 Q98 126 110 116", INK, 4)) : eyes(EYES[eyeId])) + (lashes && !asleep ? both(line("M89 110 L80 106 M91 106 L84 99", INK, 3)) : "") + (glasses ? both(path("M80 119 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0", "none", "#3D3850", 3.4) + line("M80 116 L68 112", "#3D3850", 3.4)) + line("M116 116 Q120 112 124 116", "#3D3850", 3.4) : "") + cheeks() + (asleep ? smile : sad ? worry : grin);
+  return wrap(pose === "sit" ? `<g transform="translate(0 26)">${body}</g>` : body);
 }
 
 export function teacher() {
@@ -408,7 +409,19 @@ export function monkey() {
   );
 }
 
-export function sister() {
+// Mum and Dad, in the books
+export function parent(dad) {
+  const skin = "#F9D0A8", hair = dad ? "#2B2A3A" : "#4A2E3A", c = dad ? "#3F6E9A" : "#D9823B";
+  return wrap(
+    (dad ? "" : shape("M60 90 C44 120 50 160 62 176 H178 C190 160 196 120 180 90 Z", hair)) +
+    (dad ? legs("#4A4458", "#5A3A2E", GOLD) + robe(ROBE, c, line("M66 231 Q94 243 120 239 Q146 243 174 231", CREAM, 4)) : legs("#FFF3E4", "#8A4A3A", CREAM) + robe(LONG, c, line("M66 254 Q94 266 120 262 Q146 266 174 254", CREAM, 5))) +
+    collar(CREAM, "#F3B9A0") + sash(dad ? "#2B3A55" : "#A8412E") + both(arm(c, CREAM, skin)) + both(oval(66, 114, 10, 12, skin)) + face(skin) +
+    (dad ? STYLES.neat.front(hair, "#6A6C8E") : shape("M61 118 C50 66 84 34 120 34 C156 34 190 66 179 118 C174 100 166 86 150 74 C122 90 92 88 80 80 C70 92 64 106 61 118 Z", hair, line("M78 62 Q94 46 114 46 M130 46 Q150 50 160 64", "#8A5A6A", 5))) +
+    brow(0, hair) + eyes("#6A4630") + cheeks() + (dad ? laugh + shape("M120 130 C110 124 98 128 94 138 C104 140 114 138 120 135 C126 138 136 140 146 138 C142 128 130 124 120 130 Z", hair, "", 2) : laugh)
+  );
+}
+
+export function sister({ pot: carries = true } = {}) {
   const skin = "#FBD6B4", hair = "#5A3426", pink = "#E98A9C", leaf = "#5DA673";
   const plait = both(shape("M66 122 C52 128 50 142 58 150 C46 156 46 172 57 178 C48 186 52 200 62 204 C74 200 78 186 70 178 C80 170 80 156 70 150 C80 142 78 128 66 122 Z", hair, line("M54 148 Q64 154 72 150 M54 176 Q64 182 72 178", "#A8694C", 3)) + path("M54 200 H71 V210 H54 Z", RED, INK, 2.2) + shape("M56 210 C50 220 54 228 62 232 C70 228 74 220 69 210 Z", hair, "", 2.4));
   // drawn last, in front of her plait
@@ -418,7 +431,7 @@ export function sister() {
     legs("#FFF3E4", "#B8574F", CREAM) + robe(LONG, pink, line("M66 254 Q94 266 120 262 Q146 266 174 254", CREAM, 5) + [[86, 238], [158, 234], [104, 250], [142, 250]].map(([x, y]) => petals(x, y, 4.6, "#FFF6F0", 0)).join("")) + collar(CREAM, "#F6C9B8") + sash(leaf) + knot(leaf) + both(arm(pink, CREAM, skin)) +
     both(oval(66, 114, 10, 12, skin)) + face(skin) + plait +
     shape("M61 116 C52 66 84 36 120 36 C156 36 188 66 179 116 C172 104 168 92 166 80 C150 92 134 90 124 74 C112 92 90 96 76 84 C74 96 68 106 61 116 Z", hair, line("M78 62 Q94 46 114 46 M130 46 Q150 50 160 64", "#A8694C", 5)) +
-    petals(166, 52, 11, "#F6A6B4") + petals(184, 68, 7, "#FFF6F0") + eyes("#6A7A3A") + cheeks() + laugh + pot
+    petals(166, 52, 11, "#F6A6B4") + petals(184, 68, 7, "#FFF6F0") + eyes("#6A7A3A") + cheeks() + laugh + (carries ? pot : "")
   );
 }
 

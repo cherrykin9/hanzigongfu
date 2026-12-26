@@ -6,10 +6,12 @@ import { FURNITURE, SPOTS, PLACE, livingRoom, pieceArt } from "../art/furniture.
 import { buyPiece, isOut, outIn, ownsPiece, setOut } from "./room.js";
 import { goatLantern } from "../art/newyear.js";
 import { won } from "./newyear.js";
+import { shelf } from "../art/tales.js";
+import { newBook } from "./books.js";
 import { play } from "./sound.js";
 import { Zh, Art, Stage, Back, Coin, useTime, plainZh } from "./ui.jsx";
 
-const GOAT = goatLantern();
+const GOAT = goatLantern(), SHELF = shelf();
 const num = (n) => n.toLocaleString("en");
 
 function Buy({ progress, picked, onPick, onSave, onBought }) {
@@ -35,7 +37,7 @@ function Buy({ progress, picked, onPick, onSave, onBought }) {
   );
 }
 
-export default function Room({ progress, look, speak, onSave, onPet, onBack }) {
+export default function Room({ progress, look, speak, onSave, onPet, onBooks, onBack }) {
   const [buying, setBuying] = useState(false), [picked, setPicked] = useState(null), [said, setSaid] = useState(null);
   const time = useTime(), art = useMemo(() => livingRoom(progress.room || {}, time), [progress.room, time]);
   const kid = useMemo(() => hero({ ...look, weapon: "none" }), [JSON.stringify(look)]), pet = useMemo(() => look.pet && petOf(look.pet).draw("idle"), [look.pet?.id]);
@@ -57,6 +59,8 @@ export default function Room({ progress, look, speak, onSave, onPet, onBack }) {
   );
   return (
     <Stage art={art}>
+      <button className="hot sc-shelf" aria-label="Story corner" style={{ left: 58, top: 128, width: 190 }} onClick={onBooks}><Art svg={SHELF} />{newBook(progress) && <i className="bang" aria-label="A new story">!</i>}</button>
+      <div className="talk side-talk" style={{ left: 262, top: 226, pointerEvents: "none" }}><Zh t="故 gù|事 shì|角 jiǎo" /><b>{newBook(progress) ? "A new story!" : "Story corner"}</b></div>
       <Art svg={kid} style={{ left: 652, top: 554, width: 200 }} />
       {Object.keys(SPOTS).map((spot) => { const f = things.find((t) => t.spot === spot); return (f || spot !== "table") && <button key={spot} className="hot" aria-label={f ? f.en : "Empty place: buy furniture"} style={box(spot)} onClick={() => (f ? say(f) : open())} />; })}
       {won(progress).riddles && <button className="hot" aria-label="Goat lantern" style={{ left: 708, top: 32, width: 180 }} onClick={() => speak("羊灯")}><Art svg={GOAT} /></button>}
