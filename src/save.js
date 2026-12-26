@@ -1,5 +1,5 @@
 // Keeps the copy on this device and the one online in step. The device copy is always written first.
-import { loadSave, defaultProgress } from "./game/rules.js";
+import { GIFTS, loadSave, defaultProgress } from "./game/rules.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const keysOf = (...objects) => [...new Set(objects.flatMap((o) => Object.keys(o || {})))];
@@ -29,6 +29,12 @@ export function combine(base, mine, theirs) {
   out.helped = { ...theirs.helped, ...mine.helped };
   out.unlocked = Object.fromEntries(keysOf(mine.unlocked, theirs.unlocked).map((slot) => [slot, [...new Set([...(theirs.unlocked?.[slot] || []), ...(mine.unlocked?.[slot] || [])])]]));
   out.totalStars = total(old?.totalStars, mine.totalStars, theirs.totalStars);
+  // the same day's red packet opened on both: paid once
+  const [g, h] = [mine.gift, theirs.gift];
+  if (g && h) {
+    out.gift = g.n >= h.n ? g : h;
+    if (old && g.day === h.day && old.gift?.day !== g.day) out.totalStars = Math.max(0, out.totalStars - GIFTS[(Math.min(g.n, h.n) - 1) % GIFTS.length]);
+  }
   out.belt = mine.belt == null || theirs.belt == null ? mine.belt ?? theirs.belt : Math.max(mine.belt, theirs.belt);
 
   const day = (p, date) => (p?.history || []).find((h) => h.date === date);

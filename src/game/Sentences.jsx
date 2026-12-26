@@ -1,4 +1,4 @@
-// 排句子, the fifth class game: put the words of a sentence in order. Words right from the start stay after a miss.
+// 排句子, in every class and for the villagers: put the words of a sentence in order. Words right from the start stay after a miss.
 import { useState } from "react";
 import { READINGS } from "../sentences.js";
 import { checkOrder, ordersOf, shuffle } from "./quiz.js";
@@ -17,12 +17,15 @@ function mixed(orders) {
   return tiles;
 }
 
-export function Sentences({ words, look, speak, onComplete }) {
+const inClass = (look) => ({ done, tried, wide, children }) => <GameRoom look={look} wide={wide} pose={done ? "jump" : undefined} say={done ? SAY.right : tried ? SAY.again : undefined}>{children}</GameRoom>;
+
+// frame draws the room around it; onRight is told of each sentence put right without a miss
+export function Sentences({ words, look, speak, frame = inClass(look), onRight, onComplete }) {
   const [idx, setIdx] = useState(0);
-  return <Sentence key={idx} word={words[idx]} index={idx} total={words.length} look={look} speak={speak} onDone={() => (idx + 1 === words.length ? onComplete(words.length * 15) : setIdx(idx + 1))} />;
+  return <Sentence key={idx} word={words[idx]} index={idx} total={words.length} frame={frame} speak={speak} onRight={onRight} onDone={() => (idx + 1 === words.length ? onComplete(words.length * 15) : setIdx(idx + 1))} />;
 }
 
-function Sentence({ word, index, total, look, speak, onDone }) {
+function Sentence({ word, index, total, frame, speak, onRight, onDone }) {
   const [orders] = useState(() => ordersOf(word));
   const [tiles] = useState(() => mixed(orders));
   const [placed, setPlaced] = useState([]); // places in tiles
@@ -38,14 +41,13 @@ function Sentence({ word, index, total, look, speak, onDone }) {
     const { right } = checkOrder(orders, now.map((k) => tiles[k]));
     setKept(right); setPlaced(now.slice(0, right));
     play(right === tiles.length ? "right" : "wrong");
-    if (right === tiles.length) setTimeout(() => speak(word.example), 450); // after the chime
+    if (right === tiles.length) { if (!misses) onRight?.(word); setTimeout(() => speak(word.example), 450); } // after the chime
     else setMisses(misses + 1);
   }
   function back(i) { play("tap"); setPlaced(placed.filter((k) => k !== i)); }
   useNumberKeys(tiles.map((_, i) => String(i)), (i) => put(Number(i)));
 
-  return (
-    <GameRoom look={look} wide pose={done ? "jump" : undefined} say={done ? SAY.right : tried ? SAY.again : undefined}>
+  return frame({ done, tried, wide: true, children: (
       <div className={"gap order" + (tiles.length > 5 ? " many" : "")}>
         <Dots done={done ? index + 1 : index} total={total} />
         <Zh t="排 pái|句 jù|子 zi" /><b>Put the words in order</b>
@@ -62,6 +64,5 @@ function Sentence({ word, index, total, look, speak, onDone }) {
           <p role="status">{tried && (kept ? `The ${COUNT[kept]} right!` : "Which word comes first?")}</p>
         </>}
       </div>
-    </GameRoom>
-  );
+  ) });
 }
