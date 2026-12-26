@@ -10,6 +10,7 @@ import { WORDS } from "../words.js";
 import { lantern, medal } from "../art/boss.js";
 import { LANTERNS } from "./boss.js";
 import { giftOn, medalCount } from "./rules.js";
+import { newBook } from "./books.js";
 import { naughty, wantsOut } from "./naughty.js";
 import { mealOf, mealsOn } from "./petplay.js";
 import { todayStr } from "../dates.js";
@@ -81,7 +82,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
       <div className="side" style={{ left: 20, top: 146 }}>
         <button className="round" aria-label="My friends" onClick={onFriends}><Sticker svg={friends[0]} size={62} />{quest && <i className="bang">!</i>}</button>
         {newYear && <button className="round fu" aria-label="Chinese New Year" onClick={onNewYear}><Art svg={FU} />{newYear.task && <i className="bang">!</i>}</button>}
-        <button className="round" aria-label="My house" onClick={onHouse}><Art svg={HOUSE} />{!hearts && <i className="bang" aria-label="Time to rest">!</i>}</button>
+        <button className="round" aria-label="My house" onClick={onHouse}><Art svg={HOUSE} />{(!hearts || newBook(progress)) && <i className="bang" aria-label={hearts ? "A new story" : "Time to rest"}>!</i>}</button>
         {(chest || sealCount(progress) > 0) && <button className="round" aria-label="Treasure" onClick={onTreasure}><Art svg={boxArt} />{prizeWaits(progress) ? <i className="bang" aria-label="A prize to open">!</i> : chest?.isNew && <i className="bang" aria-label="A new clue">!</i>}</button>}
         {onSpelling && <button className="round" aria-label="Spelling practice" onClick={onSpelling}><Art svg={PENCIL} />{progress.spellDay?.day !== today && <i className="bang" aria-label="Practise today">!</i>}</button>}
         <button className="round" aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>

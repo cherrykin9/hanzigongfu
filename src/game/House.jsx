@@ -1,4 +1,5 @@
 // His house: what he has earned, somewhere to change clothes, and a bed. After a lost fight, sleep brings his hearts back.
+import { newBook } from "./books.js";
 import { useEffect, useMemo, useState } from "react";
 import { hero, FRIENDS, WEAPONS } from "../art/chars.js";
 import { itemSvg } from "../art/scenes.js";
@@ -72,7 +73,7 @@ export function House({ progress, look, tired, onRest, onWear, onFriends, onMeda
         {sign(690, 30, "奖 jiǎng|牌 pái", "Medals", onMedals)}
         {sign(806, 600, "武 wǔ|器 qì", "Weapons", () => setSlot("weapon"))}
         {sign(966, 636, "衣 yī|服 fu", "Clothes", () => setSlot("outfit"))}
-        <button className="btn gold" style={{ right: 24, top: 716 }} onClick={onRoom}><Zh t="客 kè|厅 tīng" /><b>Living room</b></button>
+        <button className="btn gold" style={{ right: 24, top: 716 }} onClick={onRoom}>{newBook(progress) && <i className="bang" aria-label="A new story">!</i>}<Zh t="客 kè|厅 tīng" /><b>Living room</b></button>
       </>}
       {slot && <Closet {...{ progress, look, slot, onWear }} onSlot={setSlot} onClose={() => setSlot(null)} />}
     </Stage>
