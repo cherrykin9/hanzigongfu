@@ -4,7 +4,8 @@ import { unlinkSync, writeFileSync } from "node:fs";
 import { hero } from "../../src/art/chars.js";
 import { petOf } from "../../src/art/pets.js";
 import { FURNITURE, livingRoom, pieceArt } from "../../src/art/furniture.js";
-import { goldCloud, drum, ring } from "../../src/art/prize.js";
+import { goldCloud } from "../../src/art/prize.js";
+import { INK, GOLD, RED, CREAM, path, oval } from "../../src/art/kit.js";
 import { dojoScene, villageScene, raysArt, coinArt } from "../../src/art/scenes.js";
 import { ZODIAC, seal } from "../../src/art/chest.js";
 import { houseScene } from "../../src/art/house.js";
@@ -25,9 +26,13 @@ const spot = (x, y, z, e, c = "") => `<button class="spot ${c}" style="left:${x}
 const talk = (x, y, z, e) => `<div class="talk" style="left:${x}px;top:${y}px">${zh(z)}<b>${e}</b></div>`;
 const ride = (x, y, w, kid = look, pose = "idle") => put(goldCloud(), x - w * 0.72, y - w * 0.33, w * 1.44, w * 0.624) + stand(hero({ ...kid, pose }), x, y, w) ;
 
+// the drum was not chosen, so it lives only here
+const wrap = (box, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" overflow="visible">${body}</svg>`;
+const circle = (r, size) => ZODIAC.map(([id], i) => put(seal(id), r * Math.sin((i * Math.PI) / 6) - size / 2, -r * Math.cos((i * Math.PI) / 6) - size / 2, size, size)).join("");
+const drum = () => wrap("-190 -200 380 400", path("M-120 190 L-84 90 M120 190 L84 90", "none", INK, 26) + path("M-120 190 L-84 90 M120 190 L84 90", "none", "#8A5A3A", 17) + oval(0, 0, 178, 178, RED, 5) + Array.from({ length: 24 }, (_, i) => oval(167 * Math.sin((i * Math.PI) / 12), 167 * Math.cos((i * Math.PI) / 12), 5, 5, GOLD, 2)).join("") + oval(0, 0, 155, 155, "#FBE9C0", 4) + circle(116, 62) + oval(0, 0, 66, 66, CREAM, 4) + `<text y="26" text-anchor="middle" font-family="LXGW WenKai" font-weight="700" font-size="76" fill="${RED}">福</text>`);
 // the prize
 const seals = stage(scene(dojoScene({ lanterns: false })) + back + sign(96, 10, "印 yìn|章 zhāng", "My seals") + `<div class="case" style="left:60px;top:128px;width:1060px"><div class="seals">${ZODIAC.map(([id, z, e]) => `<div>${`<div class="art">${seal(id)}</div>`}${zh(z)}<b>${e}</b></div>`).join("")}</div><div style="display:flex;justify-content:center;align-items:center;gap:24px;margin-top:16px"><b style="font-size:24px">You found all 12!</b><button class="btn" style="position:static">${zh("打 dǎ|开 kāi|！")}<b>Open the prize</b></button></div></div>`);
-const opening = (art) => stage(scene(dojoScene({ lanterns: false }), `<rect x="-900" y="-900" width="3000" height="2600" fill="#17333f" opacity=".45"/>` + put(raysArt(), -310, -500, 1800, 1800) + on(590, 356, ring(284, 104)) + art));
+const opening = (art) => stage(scene(dojoScene({ lanterns: false }), `<rect x="-900" y="-900" width="3000" height="2600" fill="#17333f" opacity=".45"/>` + put(raysArt(), -310, -500, 1800, 1800) + on(590, 356, circle(284, 104)) + art));
 const cloudWin = opening(ride(590, 480, 220, look, "jump")).replace(/<\/div><\/div>$/, "") + `<div class="sign now" style="left:0;right:0;margin:0 auto;width:max-content;top:716px">${zh("金 jīn|色 sè|的 de|云 yún|！")}<b>The golden cloud is yours!</b></div></div></div>`;
 const flying = stage(scene(villageScene("bamboo"), ride(470, 590, 200, look, "attack") + stand(pet.draw("happy"), 270, 690, 118)) + talk(560, 230, "飞 fēi|起 qǐ|来 lái|了 le|！", "He flies instead of walking") );
 const drumRoom = stage(scene(livingRoom({ picture: "hills", sofa: "red", fish: "tank", rug: "red", lamp: "lantern", plant: "pine" }, "day", false), put(drum(), 880, 384, 270, 284) + stand(hero({ ...look, pose: "attack" }), 800, 770, 200) + stand(pet.draw("happy"), 560, 770, 118)) + back + talk(850, 292, "龙 lóng|！", "Tap an animal, hear its name"));

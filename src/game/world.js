@@ -9,6 +9,7 @@ import { WIDTH as W, END, ledgesAt, groundOf, coinsOn } from "./paths.js";
 import { hiddenChest, HIDDEN_SIZE, bush } from "../art/chest.js";
 import { lantern } from "../art/boss.js";
 import { atTime, timeAt, withSky } from "../art/time.js";
+import { goldCloud } from "../art/prize.js";
 import { lit, ledgeLook, stalk, water, splash, moon, cage, thief, CAGE_SIZE } from "../art/stages.js";
 import { farLayer, nearLayer, groundTile, coinArt, cloudArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../art/scenes.js";
 
@@ -38,6 +39,7 @@ const loadImage = (svg, w, h) => new Promise((resolve, reject) => {
   // Safari needs explicit pixel sizes on the svg
   img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", `<svg width="${w}" height="${h}" `));
 });
+const LIFT = 40; // how high he rides on the golden cloud; what he bumps into stays where it was
 const HIDE = 120; // how far down behind its bush a monster hides
 const layer = (svg, [w, h]) => loadImage(svg, Math.round(w * RES), Math.round(h * RES));
 
@@ -63,11 +65,12 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
   pieces.forEach(([art, w, h], i) => (wanted["ledge" + i] = layer(dusk(art), [w, h])));
   foes.forEach((f, i) => { wanted["m" + i] = f.locked ? loadImage(f.art, 600, 720) : loadImage(f.art, 480 * (f.size || 1), 600 * (f.size || 1)); if (f.free) wanted["free" + i] = loadImage(f.free, 480, 600); });
   HERO_POSES.forEach((pose) => (wanted[pose] = loadImage(roomy(hero({ ...look, pose })), 1000, 640)));
+  if (look.cloud) wanted.ride = loadImage(goldCloud(), 440, 191);
   if (look.pet) ["idle", "happy"].forEach((mood) => (wanted["pet" + mood] = loadImage(petOf(look.pet).draw(mood).replace('viewBox="0 0 240 300"', 'viewBox="-20 -20 280 350"'), 448, 560)));
   const names = Object.keys(wanted), images = await Promise.all(Object.values(wanted));
   const keys = new Set();
   // landing: { ledge, dx } where the jump he is in should come down
-  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = null, way = 0;
+  let player, ride, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = null, way = 0;
   // clock: how long the clouds have been moving; safe: where he last stood on something that keeps still
   let clock = 0, ledges = ledgesAt(path), movers = [], safe = { x: start, feet: GROUND };
   const rest = ledges, grounds = groundOf(path).length;
@@ -112,9 +115,12 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
 
     if (look.pet) { const w = 117 * PET_SCALE[look.pet.size]; pet = scene.add.image(start - 100, GROUND, "petidle").setOrigin(0.5, 0.876).setDisplaySize(w, w * 1.25); }
 
+    if (look.cloud) ride = scene.add.image(start, GROUND, "ride").setOrigin(0.5, 0.4).setDisplaySize(220, 95);
     player = scene.physics.add.sprite(start, GROUND - 100, "idle").setOrigin(0.5, 0.956).setDisplaySize(367, 235).setFlipX(true); // faces the way he will walk
     player.body.setSize(180, 440).setOffset(410, 172);
+    if (ride) { const up = LIFT / player.scaleY; player.setOrigin(0.5, 0.956 + up / 640); player.body.setOffset(410, 172 + up); }
     player.setCollideWorldBounds(true);
+    if (ride) scene.events.on("postupdate", () => ride.setPosition(player.x, player.y - LIFT + 3 * Math.sin(scene.time.now / 260)).setFlipX(!player.flipX).setAlpha(player.alpha));
     scene.physics.add.collider(player, solid);
 
     coins = scene.physics.add.staticGroup();
@@ -207,7 +213,7 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
     player.setVelocityX(moving ? Math.sign(dx) * SPEED : 0);
     if (moving) player.setFlipX(dx > 0); // scarf trails behind
     if (moving && standing() && Math.abs(player.x - start) > 60) onDid("walk");
-    const pose = time < attackUntil ? "attack" : !standing() ? "jump" : moving ? ["walkA", "idle", "walkB", "idle"][Math.floor(time / 110) % 4] : "idle";
+    const pose = time < attackUntil ? "attack" : !standing() ? "jump" : moving && !ride ? ["walkA", "idle", "walkB", "idle"][Math.floor(time / 110) % 4] : "idle";
     if (player.texture.key !== pose) player.setTexture(pose);
   }
 

@@ -1,5 +1,5 @@
 import { chest as chestArt } from "../art/chest.js";
-import { sealCount } from "./hunt.js";
+import { prizeWaits, sealCount } from "./hunt.js";
 import { useMemo, useState } from "react";
 import { hero, FRIENDS } from "../art/chars.js";
 import { mapScene, ISLANDS, BOSS_BOX } from "../art/scenes.js";
@@ -74,7 +74,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
       <div className="side" style={{ left: 20, top: 146 }}>
         <button className="round" aria-label="My friends" onClick={onFriends}><Sticker svg={friends[0]} size={62} />{quest && <i className="bang">!</i>}</button>
         <button className="round" aria-label="My house" onClick={onHouse}><Art svg={HOUSE} />{!hearts && <i className="bang" aria-label="Time to rest">!</i>}</button>
-        {(chest || sealCount(progress) > 0) && <button className="round" aria-label="Treasure" onClick={onTreasure}><Art svg={boxArt} />{chest?.isNew && <i className="bang" aria-label="A new clue">!</i>}</button>}
+        {(chest || sealCount(progress) > 0) && <button className="round" aria-label="Treasure" onClick={onTreasure}><Art svg={boxArt} />{prizeWaits(progress) ? <i className="bang" aria-label="A prize to open">!</i> : chest?.isNew && <i className="bang" aria-label="A new clue">!</i>}</button>}
         <button className="round" aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
       </div>
       <Life hp={hearts} max={maxHearts} style={{ left: 102, top: 152 }} />

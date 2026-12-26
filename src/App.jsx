@@ -8,6 +8,7 @@ import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Quest from "./game/Quest.jsx";
 import Friends from "./game/Friends.jsx";
+import Room from "./game/Room.jsx";
 import Story, { Storybook } from "./game/Story.jsx";
 import Pet from "./game/Pet.jsx";
 import { putBack } from "./game/putback.js";
@@ -17,8 +18,8 @@ import { hurtOn, loseHeart, heartsLeft, maxHearts } from "./game/rest.js";
 import { House, Rest } from "./game/House.jsx";
 import { nextScene, seeScene } from "./game/story.js";
 import { questPay, questOn } from "./game/quests.js";
-import { Clue, Chest, Seals } from "./game/Chest.jsx";
-import { chestOn, CHEST_CHI } from "./game/hunt.js";
+import { Clue, Chest, Prize, Seals } from "./game/Chest.jsx";
+import { chestOn, prizeWaits, CHEST_CHI } from "./game/hunt.js";
 import Medals from "./game/Medals.jsx";
 import { createSaver } from "./save.js";
 import { demonOn, nameOf, visitOn, saveFight } from "./game/boss.js";
@@ -41,7 +42,7 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2], ["order", (s) => s.sentences.length === 4]];
 
 // School, My words and the parent pages stay quiet
-const MUSIC = { home: "map", house: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
+const MUSIC = { home: "map", house: "map", room: "map", prize: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -461,7 +462,7 @@ export default function App() {
   if (loading || !progress) return <Loading />;
 
   const belt = beltOf(progress);
-  const look = { ...progress.equipped, belt: belt.color, pet: progress.pet };
+  const look = { ...progress.equipped, belt: belt.color, pet: progress.pet, cloud: progress.cloud };
 
   if (screen === "home" && belt.idx !== progress.belt) {
     return <BeltUp progress={progress} belt={belt} from={progress.belt} look={look} onDone={() => saveProgress({ ...progress, belt: belt.idx })} onParent={() => setScreen("parentGate")} />;
@@ -478,7 +479,7 @@ export default function App() {
   const chest = chestOn(todayStr(), progress);
   function openTreasure() {
     if (chest?.isNew) saveProgress({ ...latest(), hunt: { week: chest.week, at: chest.at } }); // it stays there, even if a new place opens
-    setScreen(chest ? "clue" : "seals");
+    setScreen(chest && !prizeWaits(progress) ? "clue" : "seals");
   }
   // who is in the Dark City, or comes next
   const next = visitOn(todayStr(), progress), facing = { next, demon: demonOn(next.start), ready: next.here && Object.keys(progress.words || {}).length >= 3 };
@@ -523,8 +524,9 @@ export default function App() {
 
   if (screen === "belts") return <Belts belt={belt} speak={speak} onBack={backToHome} />;
   if (screen === "clue" && chest) return <Clue at={chest.at} speak={speak} onSeals={() => setScreen("seals")} onDone={backToHome} />;
-  if (screen === "chest") return <Chest at={hunt.at} progress={progress} speak={speak} onAnswer={handleFightAnswer} onDone={saveChest} onExit={backToHome} />;
-  if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onBack={backOut} />;
+  if (screen === "chest") return <Chest at={hunt.at} progress={progress} speak={speak} onAnswer={handleFightAnswer} onDone={saveChest} onPrize={() => setScreen("prize")} onExit={backToHome} />;
+  if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onPrize={() => setScreen("prize")} onRide={(cloud) => saveProgress({ ...latest(), cloud })} onBack={backOut} />;
+  if (screen === "prize") return <Prize look={look} speak={speak} onDone={() => { saveProgress({ ...latest(), cloud: true }); backToHome(); }} />;
   if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onBack={backToHome} />;
 
   if (screen === "shop") {
@@ -561,7 +563,8 @@ export default function App() {
   }
 
   const onWear = (slot, id) => saveProgress(wear(progress, slot, id));
-  if (screen === "house") return <House progress={progress} look={look} tired={hurtOn(progress, todayStr()).lost > 0} onRest={() => { setGoing(null); setScreen("rest"); }} onWear={onWear} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onPet={() => setScreen("pet")} onBack={backToHome} />;
+  if (screen === "house") return <House progress={progress} look={look} tired={hurtOn(progress, todayStr()).lost > 0} onRest={() => { setGoing(null); setScreen("rest"); }} onWear={onWear} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onRoom={() => setScreen("room")} onPet={() => setScreen("pet")} onBack={backToHome} />;
+  if (screen === "room") return <Room progress={progress} look={look} speak={speak} onSave={saveProgress} onPet={() => setScreen("pet")} onBack={() => setScreen("house")} />;
   if (screen === "rest") return <Rest progress={progress} look={look} going={going} speak={speak} onRested={() => saveProgress({ ...latest(), hurt: null })} onGo={(lost) => { setAgain(lost.again ? lost : null); setScreen(lost.screen); }} onHouse={() => { setInside(true); setScreen("house"); }} />;
   if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} {...losing} onRename={() => setScreen("name")} onExit={backToHome} />;
   if (screen === "name") return <NameIt progress={progress} speak={speak} onName={(king) => { saveProgress({ ...latest(), king }); if (facing.ready && !facing.demon.mode) { setVisit(facing.next); goFight("boss"); } else backToHome(); }} onBack={backToHome} />;

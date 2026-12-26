@@ -8,7 +8,9 @@ import { todayStr } from "../dates.js";
 import { wordsIn } from "./areas.js";
 import { areaOf } from "./quests.js";
 import { wordPool, newDeck } from "./quiz.js";
-import { CLUES, LOCKS, sealCount } from "./hunt.js";
+import { goldCloud, ring } from "../art/prize.js";
+import { hero } from "../art/chars.js";
+import { CLUES, LOCKS, prizeWaits, sealCount } from "./hunt.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Listen, MovedUp, plainZh } from "./ui.jsx";
 import { useQuestion, QuestionScroll } from "./Question.jsx";
 import { play, fanfare } from "./sound.js";
@@ -36,7 +38,7 @@ export function Clue({ at, speak, onSeals, onDone }) {
 const Strip = ({ found }) => <div className="strip" aria-hidden="true">{ZODIAC.map(([id], i) => <Art key={id} svg={seal(id, i < found)} />)}</div>;
 
 // onDone saves the find and gives back the Jin it paid
-export function Chest({ at, progress, speak, onAnswer, onDone, onExit }) {
+export function Chest({ at, progress, speak, onAnswer, onDone, onPrize, onExit }) {
   const [open, setOpen] = useState(0), [paid, setPaid] = useState(null), [up, setUp] = useState(0);
   const got = useRef(0), deck = useRef([]), area = areaOf(at);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
@@ -75,13 +77,32 @@ export function Chest({ at, progress, speak, onAnswer, onDone, onExit }) {
         <MovedUp n={up} />
         <Strip found={found} />
         <b>{found} of {ZODIAC.length} seals found</b><p>A new chest hides somewhere on Monday.</p>
-        <button className="btn" onClick={onExit}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>
+        {prizeWaits(progress) ? <button className="btn" onClick={onPrize}><Zh t="打 dǎ|开 kāi|！" /><b>Open the big prize</b></button> : <button className="btn" onClick={onExit}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>}
       </Scroll>
     </Stage>
   );
 }
 
-export function Seals({ progress, waiting, speak, onBack }) {
+// The twelve seals open the golden cloud. onDone: he rides it from now on.
+export function Prize({ look, speak, onDone }) {
+  const [open, setOpen] = useState(false);
+  const art = useMemo(() => ({ room: dojoScene({ lanterns: false }), rays: raysArt(), ring: ring(284, 104), cloud: goldCloud(), kid: hero({ ...look, weapon: "none", pose: "jump" }) }), []);
+  useEffect(() => {
+    const timers = [setTimeout(() => { setOpen(true); fanfare(); }, 1500), setTimeout(() => speak("金色的云！"), 5100)]; // once the fanfare has died down
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  return (
+    <Stage art={art.room}>
+      <div className="dim" />
+      {open && <Art svg={art.rays} style={{ left: -310, top: -540, width: 1800 }} />}
+      <Art svg={art.ring} className="ring-in" style={{ left: 202, top: -32, width: 776 }} />
+      {open && <><div className="cloud-in" style={{ left: 432, top: 212, width: 316 }}><Art svg={art.cloud} style={{ position: "absolute", left: 0, top: 194, width: 316 }} /><Art svg={art.kid} style={{ position: "absolute", left: 48, top: 6, width: 220 }} /></div>
+        <div className="row prize" style={{ left: 0, right: 0, top: 712 }}><div className="sign now" role="status"><Zh t="金 jīn|色 sè|的 de|云 yún|！" /><b>The golden cloud is yours!</b></div><button className="btn" onClick={onDone}><Zh t="飞 fēi|！" /><b>Let's fly!</b></button></div></>}
+    </Stage>
+  );
+}
+
+export function Seals({ progress, waiting, speak, onPrize, onRide, onBack }) {
   const room = useMemo(() => dojoScene({ lanterns: false }), []), found = sealCount(progress);
   return (
     <Stage art={room}>
@@ -93,6 +114,8 @@ export function Seals({ progress, waiting, speak, onBack }) {
             ? <button key={id} onClick={() => speak(plainZh(zh))} aria-label={`Listen: ${en}`}><Art svg={seal(id)} /><Zh t={zh} /><b>{en}</b></button>
             : <div key={id} className="none"><Art svg={seal(id, false)} /><Zh t="？" /><b>Not yet</b></div>)}
         </div>
+        {found === ZODIAC.length && <div className="row all-found">{prizeWaits(progress) ? <><b>You found all 12!</b><button className="btn" onClick={onPrize}><Zh t="打 dǎ|开 kāi|！" /><b>Open the prize</b></button></>
+          : <button className="btn jade" onClick={() => onRide(!progress.cloud)}><Zh t={progress.cloud ? "走 zǒu|路 lù" : "飞 fēi"} /><b>{progress.cloud ? "Walk in adventures" : "Ride the golden cloud"}</b></button>}</div>}
         <p className="tip">{waiting ? "A chest is hiding this week. Read the clue and find it!" : "You found this week's chest. A new one hides on Monday!"}</p>
       </div>
     </Stage>

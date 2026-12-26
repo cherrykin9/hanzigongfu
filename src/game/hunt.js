@@ -27,6 +27,8 @@ export const CLUES = {
   gold: "这 zhè|座 zuò|山 shān|是 shì|金 jīn|色 sè|的 de|。",
 };
 
+// all twelve found and the prize not opened yet. progress.cloud: true = he rides it, false = he walks
+export const prizeWaits = (progress) => sealCount(progress) === ZODIAC.length && progress.cloud === undefined;
 export const sealCount = (progress) => Math.min(Object.keys(progress.chests || {}).length, ZODIAC.length);
 
 // This week's chest, or nothing once he has opened it or before he knows a few characters. isNew: he has not read the clue.
