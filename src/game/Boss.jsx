@@ -19,7 +19,7 @@ const Hearts = ({ n, max = n }) => Array.from({ length: max }, (_, i) => <Heart 
 
 const SAYS = { gold: ["他 tā|说 shuō|什 shén|么 me|？", "What did he shout?"] };
 
-function Fight({ art, look, demon, name, maxHp, startHp, start, total, speak, onAnswer, onWin, onLose, onBack }) {
+function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, speak, onAnswer, onWin, onLose, onBack }) {
   const left = useRef(start), hp = useRef(startHp), muted = useRef(false);
   const [item, setItem] = useState(start[0]); // the one being asked; the round changes with it, not with the hit
   const modeOf = (i) => (muted.current && i.mode === "sound" ? "pinyin" : i.mode);
@@ -41,7 +41,7 @@ function Fight({ art, look, demon, name, maxHp, startHp, start, total, speak, on
   const round = roundOf(item), done = total - left.current.length;
   const struck = right ? " hurt" : right === false ? " lunge" : "";
   const kid = useMemo(() => hero({ ...look, pose: right ? "attack" : "idle" }), [right]);
-  const foes = useMemo(() => ({ boss: necromancer(), mist: mistArt(), shades: [[niuTou(), 960, 250, 190], [hairGhost(), 842, 330, 200], [jiangshi(), 930, 388, 230]] }), []);
+  const foes = useMemo(() => ({ boss: king(), mist: mistArt(), shades: [[niuTou(), 960, 250, 190], [hairGhost(), 842, 330, 200], [jiangshi(), 930, 388, 230]] }), []);
   const beaten = demon.mode ? done / total : 0, paint = DEMON_ART[demon.id], drawn = useMemo(() => paint?.({ beaten }), [beaten]);
   const foe = (svg, left, top, width, look) => <Art key={left} svg={svg} className={`fighter foe ${look}${struck}`} style={{ left, top, width }} />;
 
@@ -66,7 +66,8 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
   const [phase, setPhase] = useState(again ? "fight" : "arrive"); // then fight, and rest or win (after "book", if it goes back there); straight back in after a rest
   const [fight, setFight] = useState(() => (progress.boss?.visit === visit.start ? { ...progress.boss, tries: progress.boss.tries + 1 } : newFight(progress, visit.start)));
   const demon = demonOn(visit.start), name = nameOf(demon, progress), maxHp = heartsFor(look, visit.lanterns), lost = hurtOn(progress, todayStr()).lost;
-  const art = useMemo(() => ({ city: cityScene(), room: dojoScene({ lanterns: false }), boss: (DEMON_ART[demon.id] || necromancer)(), kid: hero(look) }), []);
+  const friend = !demon.mode && !!progress.story?.gold, king = () => necromancer(friend ? { glad: true, pupil: true } : {}); // he has joined the school
+  const art = useMemo(() => ({ city: cityScene(), room: dojoScene({ lanterns: false }), boss: (DEMON_ART[demon.id] || king)(), kid: hero(look) }), []);
 
   // Damage, Jin and answers are saved when a try ends, and if he leaves or the iPad goes to sleep in the middle.
   const unsaved = useRef({ answers: [], hits: 0 }), latest = useRef(null);
@@ -91,7 +92,7 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
   const leave = () => { bank(); onExit(); };
   const home = <button className="btn jade" onClick={leave}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>;
 
-  if (phase === "fight") return <Fight art={art.city} look={look} demon={demon} name={name} maxHp={maxHp} startHp={maxHp - lost} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => { finish(demon.mode ? "book" : "win"); fanfare(); }} onLose={() => { finish("rest"); onTired({ max: maxHp }); }} onBack={leave} />;
+  if (phase === "fight") return <Fight art={art.city} king={king} look={look} demon={demon} name={name} maxHp={maxHp} startHp={maxHp - lost} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => { finish(demon.mode ? "book" : "win"); fanfare(); }} onLose={() => { finish("rest"); onTired({ max: maxHp }); }} onBack={leave} />;
 
   if (phase === "rest") return (
     <Stage art={art.room}>
@@ -146,6 +147,7 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
       <Back onClick={onExit} style={{ left: 20, top: 60 }} />
       <Art svg={art.boss} className="glow" style={{ left: 690, top: 150, width: 470 }} />
       <Art svg={art.kid} className="mirrored" style={{ left: 30, top: 300, width: 330 }} />
+      {friend && <div className="talk" style={{ left: 836, top: 52 }}><Zh t="我 wǒ|们 men|一 yì|起 qǐ|练 liàn|功 gōng|吧 ba|！" /><b>Let's practise kung fu together!</b></div>}
       <Scroll className="arrive" style={{ left: 370, top: 128, width: 430 }}>
         <Zh t={`${name.zh}|来 lái|了 le|！`} /><b>{name.en} is here!</b>
         <p>{fight.left.length < fight.total ? `Only ${fight.left.length} left to beat!` : "Leaves on Sunday night"}</p>

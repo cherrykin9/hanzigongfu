@@ -470,7 +470,7 @@ export default function App() {
   const seen = (at) => saveProgress(seeScene(latest(), at, todayStr()));
   const hatch = (id) => saveProgress(hatchPet(latest(), id));
   const scene = screen === "home" && nextScene(progress);
-  if (scene) return <Story key={scene.at} scene={scene} look={look} speak={speak} onPick={hatch} onDone={() => seen(scene.at)} onParent={() => setScreen("parentGate")} />;
+  if (scene) return <Story key={scene.at} scene={scene} look={look} king={progress.king} speak={speak} onPick={hatch} onDone={() => seen(scene.at)} onParent={() => setScreen("parentGate")} />;
   const growth = progress.pet && petGrowth(progress), grew = screen === "home" && growth?.size > progress.pet?.size;
   if (grew || screen === "pet") return <Pet key={`${grew}`} progress={progress} onFeed={() => saveProgress(feed(latest(), todayStr()), false)} onName={() => setScreen("petname")} growth={growth} grew={grew} speak={speak} onDone={() => (grew ? saveProgress({ ...latest(), pet: { ...progress.pet, size: growth.size } }) : backOut())} onParent={() => setScreen("parentGate")} />;
 

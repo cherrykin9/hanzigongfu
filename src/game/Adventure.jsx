@@ -59,6 +59,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
   const [monsterHp, setMonsterHp] = useState(full);
   const [fight, setFight] = useState(null); // { monster, word }
   const [near, setNear] = useState(null); // the foe in reach; the treasure chest comes after the last
+  const [way, setWay] = useState(0); // where to go when no foe is on the screen
   const [end, setEnd] = useState(null); // "win" | "lose"
 
   const earn = (most) => { const n = Math.min(most, left.current); left.current -= n; earned.current += n; setChi((c) => c + n); };
@@ -67,7 +68,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, path, foes, relay: aim === "race", friend, chest, onNear: setNear, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid })
+    createWorld(holder.current, { look, type: area.type, path, foes, relay: aim === "race", friend, chest, onNear: setNear, onWay: setWay, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
@@ -131,6 +132,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
           <button className="act red" onClick={(e) => { if (e.detail) e.currentTarget.blur(); attack(); }}><Zh t={atChest || atCage ? "开 kāi" : "打 dǎ"} /><b>{atChest || atCage ? "Open" : "Attack"}</b></button>
           {atCage && <div className="hint" role="status" style={HINTS[1][3]}><div className="pill"><Zh t="救 jiù|救 jiu|我 wǒ|！" /><b>Help me! Open the cage!</b></div></div>}
           {atChest && <div className="hint" role="status" style={HINTS[1][3]}><div className="pill"><Zh t="你 nǐ|找 zhǎo|到 dào|了 le|！" /><b>You found it! Open the chest!</b></div></div>}
+          {!!way && !hint && !atChest && <div className={"hint way" + (way < 0 ? " back" : "")} role="status"><div className="pill"><Zh t="这 zhè|边 biān|！" /><b>This way!</b></div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 21H30V7L54 30L30 53V39H8Z" /></svg></div>}
           {hint && !atChest && <div key={hint[0]} className={"hint " + hint[0]} role="status" style={hint[3]}><div className="pill"><Zh t={hint[1]} /><b>{hint[2]}</b></div><Finger /></div>}
         </>
       )}

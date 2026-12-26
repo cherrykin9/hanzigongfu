@@ -24,6 +24,9 @@ test("meals start again each day, and tricks come from characters he has met", (
   assert.deepEqual([mealsOn(p, "2027-01-01"), mealsOn(p, "2027-01-02")], [2, 0]);
   const sit = WORDS.find((w) => w.hanzi === "坐").id;
   assert.deepEqual(tricksOf({ words: { [sit]: { level: 1 } } }).filter((t) => t.known).map((t) => t.en), ["sit"]);
+  const can = (id) => tricksOf({ words: {}, pet: { id } }).map((t) => t.en);
+  assert.deepEqual(PETS.map((x) => x.id).filter((id) => can(id).includes("fly")), ["dragon", "bird"]);
+  assert.ok(PETS.every((x) => can(x.id).includes("jump")));
 });
 
 test("one red packet a day, on top of the limit; a missed day loses nothing and day 8 starts again", () => {

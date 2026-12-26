@@ -20,6 +20,10 @@ export const VILLAGERS = [
   { id: "bridge", zh: "大 dà|象 xiàng", en: "Elephant" },
   { id: "pond", zh: "青 qīng|蛙 wā", en: "Frog" },
   { id: "rainbow", zh: "孔 kǒng|雀 què", en: "Peacock" },
+  { id: "market", zh: "阿 ā|姨 yí", en: "Auntie" },
+  { id: "island", zh: "老 lǎo|鼠 shǔ", en: "Mouse" },
+  { id: "street", zh: "蜜 mì|蜂 fēng", en: "Bee" },
+  { id: "gold", zh: "狮 shī|子 zi", en: "Lion" },
 ];
 export const KINDS = {
   find: { zh: "我 wǒ|的 de|字 zì|不 bú|见 jiàn|了 le|！", en: "The wind blew my words away! Can you find 3 of them?" },

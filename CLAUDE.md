@@ -35,7 +35,7 @@ context without the person needing to re-explain the project.
   Every right answer in class, fights and quests fills a dot, on any day (the parent asked for this; no waiting days). A missed due review takes a dot away;
   a miss in a fight, quest or the pop quiz (`quizWords`: 5 learned characters, P1 or P2, before the new ones) does not. The boss and the class games change no dots.
   Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
-- `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A, 1B and 2A places) and what they ask: find, bring, chase or order (three sentences; pays more, `questPay`). One a day,
+- `src/game/quests.js` — villagers (`VILLAGERS`, one per map place) and what they ask: find, bring, chase or order (three sentences; pays more, `questPay`). One a day,
   from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
 - `src/game/hunt.js` (which place, clues) + `Chest.jsx` (clue, locks, seals) + `src/art/chest.js`: the weekly treasure chest. From Monday one hides in an open place;
@@ -45,11 +45,13 @@ context without the person needing to re-explain the project.
   A scene plays once on the way to the map when its place opens, after the first win over the Demon King, or (`book`) once his first visit is over; `progress.story` = scene -> day seen, "" = open but
   waiting in the storybook. Outline: the boss cannot read; the egg hatches when Book 1B opens; 2A he leaves letters with one mistake each; end of 2B he joins the school.
   The 2A scenes have a `fix`: after the first line he puts the letter right (`FixLetter`). The pinyin over the wrong character is the sound the boss meant:
-  a clue the parent chose to keep. No dots or Jin. The storybook has a page for Primary 1 and one for Book 2A.
+  a clue the parent chose to keep. No dots or Jin. The storybook has a page for Primary 1, one for Book 2A and one for 2B.
+  The 2B scenes have a `teach`: he traces a character and the king copies each stroke (`Teach.jsx`); "name" means the name he gave the king.
+  After the last one (`progress.story.gold`) the king comes to the Dark City as a glad pupil; the fight itself is the same.
 - `src/art/pets.js` + `Pet.jsx`: the pet he chooses when the egg hatches (story scene "school", when Book 1B opens). `progress.pet` = { id, from, size };
   it follows him (`follow` in `world.js`), cheers, and grows with characters mastered since it hatched (`PET_GROWS`). It never helps with answers and never
   gets sad about missed days, on purpose. Never mirror a pet: the 友 on its tag would read backwards.
-- `Pet.jsx` + `petplay.js`: he feeds the pet by reading what it wants (`progress.fed`, three meals a day), calls out tricks it knows once he has met the character, and names it
+- `Pet.jsx` + `petplay.js`: he feeds the pet by reading what it wants (`progress.fed`, three meals a day), calls out tricks it knows once he has met the character (only the bird and the dragon fly), and names it
   (`progress.petName`). Play only: no Jin, no dots. `Cheer` in `Question.jsx` is the pet cheering in fights. Art: `src/art/food.js`.
 - `RedPacket.jsx` over the map: the red packet of the day (`GIFTS`, `giftOn` in `rules.js`, `progress.gift` = { day, n }), on top of the daily limit. Missed days lose nothing.
 - The map's buttons down the left are pictures only (the parent asked); their words are inside and in the `aria-label`.
@@ -66,6 +68,7 @@ context without the person needing to re-explain the project.
   Foes and the chest must stand on something that keeps still. Falling in costs nothing: back to the last safe spot. Looks: `src/art/stages.js`
   (`tinted` skies, `ledgeLook`). `FindIt` always uses the first path of Home.
 - `src/game/aims.js` — chase, rescue (cage), race (the fox, three times), big; a new one each play, but quests and first adventures always chase.
+  When no foe is on the screen an arrow shows the way (`onWay`), as he got stuck without it; it never points at the treasure chest.
   `foesIn` in `world.js` casts them; `WAYS` there says which monsters hop, float or hide.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there, ledge by ledge. `moves.test.js` walks every stage to every foe and back: run it after changing a path or the jump. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.

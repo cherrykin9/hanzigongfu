@@ -18,7 +18,8 @@ export function mealOf(pet, today, n) {
 
 // Tricks it knows once he has met the character. look: a class in game.css; says: what it calls out
 const TRICKS = [["坐", "sit", "sits"], ["笑", "laugh", "laughs"], ["跑", "run", "runs"], ["飞", "fly", "flies"], ["唱", "sing", "sings"], ["叫", "call", "calls"], ["跳", "jump", "jumps"], ["睡", "sleep", "sleeps"], ["爬", "climb", "climbs"]];
-export const tricksOf = (progress) => TRICKS.map(([hanzi, en, look]) => { const word = WORDS.find((w) => w.hanzi === hanzi); return { word, en, look, known: !!progress.words[word.id] }; });
+const FLIERS = ["bird", "dragon"];
+export const tricksOf = (progress) => TRICKS.filter(([, en]) => en !== "fly" || FLIERS.includes(progress.pet?.id)).map(([hanzi, en, look]) => { const word = WORDS.find((w) => w.hanzi === hanzi); return { word, en, look, known: !!progress.words[word.id] }; });
 export const CALLS = { dragon: ["吼 hǒu|！", "Roar!"], tiger: ["吼 hǒu|！", "Roar!"], rabbit: ["吱 zhī|吱 zhī|！", "Squeak!"], dog: ["汪 wāng|汪 wāng|！", "Woof!"], cat: ["喵 miāo|喵 miāo|！", "Meow!"], bird: ["叽 jī|叽 jī|！", "Cheep!"] };
 
 // What it calls to him in a fight. It never helps with the answer.

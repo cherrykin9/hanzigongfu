@@ -4,7 +4,9 @@ import { storyPicture } from "../art/story.js";
 import { dojoScene } from "../art/scenes.js";
 import { PETS, petOf } from "../art/pets.js";
 import { play } from "./sound.js";
-import { BOOK_DAY, STORY, placeOf, righted, sceneOpen } from "./story.js";
+import { BOOK_DAY, STORY, kingWords, placeOf, righted, sceneOpen, teaches } from "./story.js";
+import { DEMONS, nameOf } from "./boss.js";
+import Teach from "./Teach.jsx";
 import { CHAPTERS } from "./areas.js";
 import { useNumberKeys } from "./Question.jsx";
 import { Zh, Art, Stage, Back, Dots, Grid, Listen, Lock, Speaker, plainZh } from "./ui.jsx";
@@ -22,6 +24,8 @@ function PickPet({ speak, onPick }) {
     </div>
   );
 }
+
+const spell = (king) => kingWords(king).map((w) => w.hanzi).join("");
 
 // The boss's letter: tap the wrong character, choose the right one, see it written in. Nothing is lost by a miss; after two, the answer glows.
 function FixLetter({ fix, speak, onDone }) {
@@ -59,21 +63,22 @@ function FixLetter({ fix, speak, onDone }) {
   );
 }
 
-export default function Story({ scene, look, speak, onPick, onDone, onParent }) {
+// king: progress.king, the name he gave the Demon King
+export default function Story({ scene, look, king, speak, onPick, onDone, onParent }) {
   const [step, setStep] = useState(-1); // the cover: iPad only lets the voice start after a tap
-  const art = useMemo(() => storyPicture(scene.at, Math.max(step, 0), look), [scene, step, look.pet?.id]);
-  const [picking, setPicking] = useState(false), [fixing, setFixing] = useState(false);
+  const art = useMemo(() => storyPicture(scene.at, Math.max(step, 0), look, spell(king)), [scene, step, look.pet?.id]);
+  const [picking, setPicking] = useState(false), [fixing, setFixing] = useState(false); // or teaching
   const mustPick = scene.pick !== undefined && !look.pet, name = look.pet && petOf(look.pet);
   const [who, text, english] = scene.lines[step] || [], fill = (t, key) => t && t.replace("{pet}", name?.[key]);
   const line = fill(text, "zh"), en = fill(english, "en")?.replace(name?.en, (n) => n.toLowerCase());
-  const last = step === scene.lines.length - 1;
+  const last = step === scene.lines.length - 1, boss = nameOf(DEMONS[0], { king });
   useEffect(() => { if (line) speak(plainZh(line)); }, [line]);
   if (picking) return <Stage art={art} onParent={onParent}><PickPet speak={speak} onPick={(id) => { play("belt"); onPick(id); setPicking(false); setStep(scene.pick + 1); }} /></Stage>;
   if (fixing) return (
     <Stage art={art} onParent={onParent}>
       <div className="dim" />
       <button className="tab leave-story" onClick={onDone}><b>Skip</b></button>
-      <FixLetter fix={scene.fix} speak={speak} onDone={() => { setFixing(false); setStep(1); }} />
+      {scene.fix ? <FixLetter fix={scene.fix} speak={speak} onDone={() => { setFixing(false); setStep(1); }} /> : <Teach words={teaches(scene, king)} speak={speak} onDone={() => { setFixing(false); setStep(1); }} />}
     </Stage>
   );
   return (
@@ -85,10 +90,10 @@ export default function Story({ scene, look, speak, onPick, onDone, onParent }) 
         <>
           <Dots done={step} total={scene.lines.length} />
           <div className="tell">
-            {who && <div className="who-says"><Zh t={who[0]} /><b>{who[1]}</b></div>}
+            {who && <div className="who-says"><Zh t={who[0].replace("{king}", boss.zh)} /><b>{who[1].replace("{king}", boss.en)}</b></div>}
             <button className="btn small jade" aria-label="Listen" onClick={() => speak(plainZh(line))}><Speaker /></button>
             <div className="line" role="status"><Zh t={line} /><b>{en}</b></div>
-            <button className="btn" onClick={() => (last ? onDone() : mustPick && step === scene.pick ? setPicking(true) : scene.fix && !step ? setFixing(true) : setStep(step + 1))}><Zh t={last ? "好 hǎo|！" : "下 xià|一 yí|个 gè"} /><b>{last ? "Let's go!" : "Next"}</b></button>
+            <button className="btn" onClick={() => (last ? onDone() : mustPick && step === scene.pick ? setPicking(true) : (scene.fix || scene.teach) && !step ? setFixing(true) : setStep(step + 1))}><Zh t={last ? "好 hǎo|！" : "下 xià|一 yí|个 gè"} /><b>{last ? "Let's go!" : "Next"}</b></button>
           </div>
         </>
       )}
@@ -96,15 +101,15 @@ export default function Story({ scene, look, speak, onPick, onDone, onParent }) 
   );
 }
 
-const BOOKS = [{ zh: "一 yī|年 nián|级 jí", en: "Primary 1", scenes: STORY.filter((s) => !s.fix) }, { ...CHAPTERS[2], scenes: STORY.filter((s) => s.fix) }];
+const BOOKS = [{ zh: "一 yī|年 nián|级 jí", en: "Primary 1", scenes: STORY.filter((s) => !s.fix && !s.teach) }, { ...CHAPTERS[2], scenes: STORY.filter((s) => s.fix) }, { ...CHAPTERS[3], scenes: STORY.filter((s) => s.teach) }];
 export function Storybook({ progress, look, speak, onPick, onSeen, onBack }) {
   const [scene, setScene] = useState(null);
   const isNew = (s) => !progress.story?.[s.at] && sceneOpen(s, progress), isOpen = (s) => sceneOpen(s, progress) || progress.story?.[s.at];
   // start on the book with one he has not seen, or else the furthest he has opened
-  const [page, setPage] = useState(() => { const fresh = BOOKS.findIndex((b) => b.scenes.some(isNew)); return fresh >= 0 ? fresh : +BOOKS[1].scenes.some(isOpen); });
+  const [page, setPage] = useState(() => { const fresh = BOOKS.findIndex((b) => b.scenes.some(isNew)); return fresh >= 0 ? fresh : Math.max(0, BOOKS.findLastIndex((b) => b.scenes.some(isOpen))); });
   const room = useMemo(() => dojoScene({ lanterns: false }), []);
-  const covers = useMemo(() => BOOKS[page].scenes.map((s) => storyPicture(s.at, 1, look).replace('overflow="visible"', "")), [page]);
-  if (scene) return <Story scene={scene} look={look} speak={speak} onPick={onPick} onDone={() => { onSeen(scene.at); setScene(null); }} />;
+  const covers = useMemo(() => BOOKS[page].scenes.map((s) => storyPicture(s.at, 1, look, spell(progress.king)).replace('overflow="visible"', "")), [page]);
+  if (scene) return <Story scene={scene} look={look} king={progress.king} speak={speak} onPick={onPick} onDone={() => { onSeen(scene.at); setScene(null); }} />;
   return (
     <Stage art={room}>
       <Back onClick={onBack} style={{ left: 20, top: 60 }} />
