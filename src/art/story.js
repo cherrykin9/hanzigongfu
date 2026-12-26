@@ -4,7 +4,7 @@ import { villageScene, dojoScene, darkCity, house } from "./scenes.js";
 import { cityScene, MIST } from "./boss.js";
 import { DEMON_ART, demonAt, book as openBook } from "./demons.js";
 import { petOf } from "./pets.js";
-import { hero, teacher, necromancer, FRIENDS } from "./chars.js";
+import { hero, teacher, necromancer, WEAPONS, FRIENDS } from "./chars.js";
 
 const glyph = (c, x, y, size, fill = INK, turn = 0, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-family="'LXGW WenKai','Kaiti SC',KaiTi,sans-serif" transform="rotate(${turn} ${x} ${y})" ${extra}>${c}</text>`;
 export const glow = (x, y, r, c = "#FFE27A") => [1, 0.76, 0.52].map((k) => ell(x, y, r * k, r * k, c, 0.28)).join("");
@@ -43,7 +43,7 @@ const pet = (look, mood) => petOf(look.pet).draw(mood);
 // a letter from the boss: purple, wobbly, signed with the skull from his staff
 const skull = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${shape("M-26 -4 C-26 -26 -14 -34 0 -34 C14 -34 26 -26 26 -4 C26 8 20 12 16 14 L15 26 Q0 32 -15 26 L-16 14 C-20 12 -26 8 -26 -4 Z", "#C9B6E6", "", 3.4, "#53337A") + ell(-10, -4, 6.5, 8, "#53337A") + ell(10, -4, 6.5, 8, "#53337A") + line("M-6 17 V26 M0 18 V28 M6 17 V26", "#53337A", 2.6)}</g>`;
 const letter = (x, y, s, turn, words) => { const w = words.length * 62 + 50; return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${shape(`M${-w / 2} -62 L${w / 2 - 4} -66 L${w / 2} 56 L${w / 2 - 20} 70 L${-w / 2 + 6} 66 Z`, "#FFFDF4", flat(`M${-w / 2} 44 Q0 30 ${w / 2} 48 V80 H${-w / 2} Z`, "#EADDBE", 0.7), 4)}${[...words].map((c, i) => glyph(c, -w / 2 + 56 + i * 62, -8 + (i % 2) * 8, 54, "#53337A", [-7, 5, -4, 8][i % 4])).join("")}${skull(w / 2 - 24, 46, 0.46)}</g>`; };
-const board = (x, y, words) => path(`M${x - 9} ${G + 8} V${y} H${x + 9} V${G + 8} Z`, "#8A5A48") + `<g transform="translate(${x} ${y})">${shape("M-118 -58 L112 -64 L118 52 L-112 58 Z", "#D3A273", line("M-110 -30 H104 M-104 8 H110 M-108 38 H100", "#A87650", 3, 0.7), 4)}${glyph(words[0], -46, -4, 80, "#53337A", -7)}${glyph(words[1], 44, 0, 74, "#53337A", 6)}${skull(92, 34, 0.42)}</g>`;
+const board = (x, y, words, plain) => path(`M${x - 9} ${G + 8} V${y} H${x + 9} V${G + 8} Z`, "#8A5A48") + `<g transform="translate(${x} ${y})">${shape("M-118 -58 L112 -64 L118 52 L-112 58 Z", "#D3A273", line("M-110 -30 H104 M-104 8 H110 M-108 38 H100", "#A87650", 3, 0.7), 4)}${glyph(words[0], -46, -4, 80, "#53337A", -7)}${glyph(words[1], 44, 0, 74, "#53337A", 6)}${plain ? "" : skull(92, 34, 0.42)}</g>`;
 // a bamboo bridge over water; the loose plank tips
 const bridge = (broken) => `<rect x="330" y="${G - 14}" width="560" height="300" fill="#3F8FA8"/>` + line("M350 660 q18 10 36 0 M480 690 q18 10 36 0 M640 662 q18 10 36 0 M790 686 q18 10 36 0", "#BFE6F2", 4) +
   Array.from({ length: 10 }, (_, i) => `<g transform="translate(${338 + i * 56} ${G - 18}) rotate(${broken && i === 5 ? 38 : 0})">${path("M0 0 H50 V24 H0 Z", i % 2 ? "#D9B26A" : "#C99C54", INK, 3.4)}</g>`).join("") + [322, 898].map((x) => path(`M${x - 11} ${G + 30} V${G - 100} H${x + 11} V${G + 30} Z`, "#5FA45A") + line(`M${x - 11} ${G - 60} H${x + 11}`, "#3E7A45", 3)).join("") + line(`M322 ${G - 88} Q610 ${G - 30} 898 ${G - 88}`, "#8A5A3A", 6);
@@ -114,4 +114,40 @@ const PICTURES = {
     (look) => place(villageScene("cloud")) + glow(600, 280, 240) + `<g transform="translate(600 280)">${path("M-104 -104 H104 V104 H-104 Z", "#FFFDF4", INK, 5) + line("M-104 0 H104 M0 -104 V104", "#E3B7A6", 3)}</g>` + glyph("字", 600, 282, 170, "#53337A", 0) + stand(hero({ ...look, weapon: "brush", pose: "attack" }), 300, G, 330, true) + stand(necromancer({ sad: true }), 910, G, 350),
   ],
 };
-export const storyPicture = (at, i, look) => svg(PICTURES[at][i](look));
+// Book 2B: he teaches the Demon King to write. name: what he called him
+const NIGHT = '<rect x="-900" y="-300" width="3000" height="1500" fill="#1B2350" opacity=".5"/>';
+const lamp = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${ell(0, 34, 74, 70, "#FFD98A", 0.25)}${line("M0 -40 V0", INK, 3)}${oval(0, 34, 40, 35, RED)}${line("M-17 3 Q-28 34 -17 65 M0 0 V68 M17 3 Q28 34 17 65", "#8E2420", 2.6)}${path("M-17 -4 H17 V6 H-17 Z M-17 62 H17 V72 H-17 Z", GOLD, INK, 2.6)}</g>`;
+const lamps = line("M-300 40 Q0 150 300 60 Q600 150 900 60 Q1180 150 1500 40", INK, 4) + [[110, 122, 0.8], [330, 96, 0.9], [600, 130, 1], [850, 98, 0.9], [1070, 128, 0.8]].map((l) => lamp(...l)).join("");
+const stall = (x, w = 330) => path(`M${x + 14} 330 V${G} M${x + w - 14} 330 V${G}`, "none", INK, 16) + path(`M${x + 14} 330 V${G} M${x + w - 14} 330 V${G}`, "none", "#9A6238", 9) + path(`M${x} 500 H${x + w} V${G} H${x} Z`, "#B9743C") + line(`M${x + 10} 540 H${x + w - 10} M${x + 10} 578 H${x + w - 10}`, "#8A5A2E", 3) +
+  Array.from({ length: 6 }, (_, i) => path(`M${x - 20 + (i * (w + 40)) / 6} 250 h${(w + 40) / 6} v72 q${-(w + 40) / 12} 34 ${-(w + 40) / 6} 0 Z`, i % 2 ? CREAM : RED, INK, 3.6)).join("") + [0.2, 0.42, 0.64].map((k) => `<g transform="translate(${x + w * k} 500) scale(.62)">${WEAPONS.candy()}</g>`).join("") + path(`M${x - 8} 494 H${x + w + 8} V514 H${x - 8} Z`, "#D3A273");
+const desk = (x) => path(`M${x - 130} 520 H${x + 130} V540 H${x - 130} Z`, "#D3A273") + path(`M${x - 112} 540 h20 V${G + 6} h-20 Z M${x + 92} 540 h20 V${G + 6} h-20 Z`, "#9A6238");
+// a sheet of squares, as in his exercise book
+const sheet = (chars, x, y, k, turn = 0, ink = "#53337A") => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})">${[...chars].map((c, i) => { const a = (i - (chars.length - 1) / 2) * 150; return `<g transform="translate(${a} 0)">${path("M-75 -75 H75 V75 H-75 Z", "#FFFDF4", INK, 5) + line("M-75 0 H75 M0 -75 V75", "#E3B7A6", 3) + glyph(c, 0, 2, 122, ink, [-5, 4, -3][i % 3])}</g>`; }).join("")}</g>`;
+const sea = '<rect x="-900" y="520" width="3000" height="110" fill="#3F8FA8"/>' + line("M-60 552 q18 10 36 0 M120 574 q18 10 36 0 M430 548 q18 10 36 0 M700 578 q18 10 36 0 M960 550 q18 10 36 0 M1130 580 q18 10 36 0", "#BFE6F2", 4) + shape("M-900 612 Q-100 566 240 588 Q600 560 980 588 Q1300 566 2100 612 V680 H-900 Z", "#6FAF68", line("M-900 606 Q-100 560 240 582 Q600 554 980 582 Q1300 560 2100 606", "#B9DE8E", 7));
+const street = [[70, "#4B8E8B"], [1080, "#C2476E"]].map(([x, c]) => `<g transform="translate(${x} ${G + 6})">${house(0, 0, 400, c)}</g>`).join("");
+const flowers = Array.from({ length: 12 }, (_, i) => `<g transform="translate(${-40 + i * 112} ${G + 18 + (i % 3) * 8})">${line("M0 0 V-24", "#4E9A44", 5)}${[0, 72, 144, 216, 288].map((a) => `<g transform="translate(0 -30) rotate(${a})">${oval(0, -9, 7, 9, ["#F39AB4", "#FFF6F0", "#F2C23E"][i % 3], 2.4)}</g>`).join("")}${ell(0, -30, 6, 6, GOLD)}</g>`).join("");
+Object.assign(PICTURES, {
+  market: [
+    (look) => place(villageScene("home")) + NIGHT + lamps + stall(30) + stand(FRIENDS.market(), 250, G + 4, 300) + stand(necromancer({ sad: true }), 660, G - 26, 310) + desk(690) + sheet("找", 640, 486, 0.42, -8) + sheet("找", 740, 490, 0.42, 7) + stand(hero(look), 1010, G, 290) + glyph("？", 800, 210, 90, CREAM, 10),
+    (look) => place(villageScene("home")) + NIGHT + lamps + glow(610, 330, 210) + sheet("我", 610, 330, 1.35, -2, "#8A3A1E") + stand(hero({ ...look, weapon: "brush", pose: "attack" }), 300, G, 330, true) + stand(necromancer({ glad: true }), 930, G, 330),
+    (look) => place(villageScene("home")) + NIGHT + lamps + stand(FRIENDS.market(), 180, G, 280) + glow(620, 260, 220) + sheet("我", 620, 270, 1.35, 5) + stand(necromancer({ glad: true }), 900, G, 340) + stand(hero({ ...look, pose: "jump" }), 420, G - 16, 290, true),
+  ],
+  island: [
+    (look) => place(villageScene("bamboo")) + sea + stand(FRIENDS.island(), 170, G, 290) + stand(necromancer({ glad: true }), 880, G, 340) + stand(hero(look), 460, G, 290, true) + glyph("？", 680, 230, 96, INK, 10),
+    (look, name) => place(villageScene("bamboo")) + sea + glow(560, 250, 250) + sheet(name, 560, 250, 1.2, 3) + stand(FRIENDS.island(), 250, G, 320) + stand(necromancer({ glad: true }), 930, G, 340),
+    (look, name) => place(villageScene("bamboo")) + sea + sheet(name, 610, 180, 0.8, -3) + stand(hero({ ...look, pose: "jump" }), 330, G - 16, 310, true) + stand(necromancer({ glad: true }), 640, G, 340) + stand(FRIENDS.island(), 950, G, 290) + star(800, 210, 24) + star(440, 190, 18) + star(900, 130, 16),
+  ],
+  street: [
+    (look) => place(villageScene("flower")) + street + flowers + letter(600, 290, 1.7, -4, "　不起") + `<g transform="rotate(-4 600 290)">${path("M452 236 h94 v94 h-94 Z", "none", "#8467B4", 5, 'stroke-dasharray="12 11"')}</g>` + stand(FRIENDS.street(), 280, G, 300) + stand(hero(look), 930, G, 300),
+    (look) => place(villageScene("flower")) + street + flowers + letter(600, 190, 1.4, 2, "对不起") + stand(necromancer({ sad: true }), 600, G, 330) + stand(FRIENDS.street(), 280, G, 270) + stand(hero(look), 910, G, 290),
+    (look) => place(villageScene("flower")) + street + flowers + glow(620, 390, 300) + stand(necromancer({ glad: true }), 730, G, 340) + stand(hero(look), 480, G, 310, true) + stand(FRIENDS.street(), 200, G - 60, 250) + star(600, 180, 28) + star(720, 130, 18) + star(500, 150, 18),
+  ],
+  gold: [
+    (look) => place(villageScene("cloud")) + `<g transform="translate(980 ${G + 6})">${house(0, 0, 560, RED)}</g>` + board(735, 420, "学校", true).replaceAll("#53337A", INK) + stand(FRIENDS.gold(), 200, G, 330) + stand(hero(look), 460, G, 290, true) + stand(necromancer({ glad: true }), 990, G, 310),
+    () => place(dojoScene({ lanterns: true }), 90, "") + stand(teacher(), 330, G, 360) + stand(necromancer({ glad: true, pupil: true }), 820, G, 360),
+    (look) => place(dojoScene({ lanterns: false }), 90, "") + glow(600, 300, 330) + sheet("学生", 600, 160, 1, -2) + stand(necromancer({ glad: true, pupil: true }), 600, G + 4, 360) + stand(hero({ ...look, pose: "jump" }), 270, G - 16, 320, true) + stand(FRIENDS.gold(), 940, G, 330) + star(400, 170, 24) + star(800, 160, 24),
+    (look) => place(dojoScene({ lanterns: true }), 90, "") + [["cloud", "sea", "home", "star", "rainbow", "school", "town", "bridge"], ["bamboo", "forest", "garden", "market", "street", "island", "pond", "gold"]].flatMap((row, r) => row.map((id, i) => stand(FRIENDS[id](), 84 + i * 145, G - 225 + r * 105, 172))).join("") + stand(teacher(), 157, G + 16, 180) + (look.pet ? stand(pet(look, "happy"), 1027, G + 16, 120) : "") + stand(hero(look), 447, G + 16, 185, true) + stand(necromancer({ glad: true, pupil: true }), 737, G + 16, 185),
+  ],
+});
+export const friendly = (look) => svg(place(cityScene(), 80, "#33204F") + stand(hero({ ...look, pose: "attack" }), 300, G, 340, true) + stand(necromancer({ glad: true, pupil: true }), 880, G, 380));
+export const storyPicture = (at, i, look, name = "大王") => svg(PICTURES[at][i](look, name));
