@@ -58,6 +58,10 @@ context without the person needing to re-explain the project.
 - `House.jsx` + `src/art/house.js`: his house (all he has earned, wardrobe, pet, bed) and `Rest`: he sleeps, dreams of up to four
   characters he missed and wakes with full hearts, back in the fight he lost. With no hearts left he sleeps before any fight (`goFight` in `App.jsx`);
   it gives no Jin or dots, and never blocks School or the chest.
+- `Room.jsx` + `room.js` + `src/art/furniture.js`: the living room next door, filled with furniture he buys (no belt locks, no gain in fights). Eight places, two pieces each:
+  `unlocked.room` = what he owns ("sofa:red"), `progress.room` = spot -> the piece that is out. Tapping one says its name. 缸 and 毯 are not in the MOE lists: names only.
+- `Prize` in `Chest.jsx` + `src/art/prize.js`: all twelve seals open the golden cloud. `progress.cloud`: true = he rides it in adventures, false = he walks (switch on the seals page),
+  not there = not opened. Looks only: in `world.js` he is drawn `LIFT` higher and what he bumps into stays the same.
 - `src/art/time.js`: day, sunset (6-7pm) and night (7pm-6am) by the device's clock. `atTime` recolours scenery only; the hero, foes, coins and buttons are
   drawn on top and stay bright. Nothing extra can be earned at night, on purpose.
 - `src/game/sound.js` (when) + `tunes.js` (what): all sounds and music, synthesised with Web Audio, no audio files.

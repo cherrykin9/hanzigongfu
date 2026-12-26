@@ -535,3 +535,15 @@
 /* which way to the next monster or the cage; taps go through it */
 .hint.way { right: 26px; top: 40vh; display: flex; align-items: center; gap: 8px; pointer-events: none; } .hint.way.back { right: auto; left: 26px; flex-direction: row-reverse; } .hint.way svg { margin: 0; width: 76px; fill: #ffd23f; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; animation: way .7s ease-in-out infinite alternate; } .hint.way.back svg { rotate: 180deg; }
 @keyframes way { to { translate: 12px 0; } } @media (prefers-reduced-motion: reduce) { .hint.way svg { animation: none; } }
+
+/* living room and its shop */
+.furniture { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 10px; padding: 18px; }
+.furniture > button { background: #fbe9c0; border: 3px solid var(--ink); border-radius: 16px; padding: 6px 4px 8px; box-shadow: 0 4px 0 #c9a25e; } .furniture > button.on { background: #bfe5c4; } .furniture > button.picked { background: #ffd977; outline: 4px solid var(--red); }
+.furniture .art svg { display: block; width: 100%; height: 88px; } .furniture .zh { font-size: 24px; } .furniture > button b { display: block; font-size: 14px; } .furniture > button .cost { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 18px; margin-top: 3px; } .furniture .cost svg { width: 22px; height: 22px; }
+.furniture .till { grid-column: span 2; align-self: center; padding: 0 6px; text-align: center; } .furniture .till .note { display: block; }
+.said { transform: translateX(-50%); white-space: nowrap; pointer-events: none; } .said .zh { font-size: 34px; } .said b { display: block; font-size: 16px; }
+.row.prize { display: flex; justify-content: center; align-items: center; gap: 24px; } .prize > * { position: static; }
+.ring-in { animation: ring-in 1.4s ease-out; } .cloud-in { animation: cloud-in .7s cubic-bezier(.3, 1.5, .6, 1); }
+@keyframes ring-in { from { transform: rotate(-200deg) scale(.2); opacity: 0; } } @keyframes cloud-in { from { transform: translateY(160px) scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ring-in, .cloud-in { animation: none; } }
+.all-found { margin-top: 14px; align-items: center; gap: 22px; } .all-found > b { font-size: 24px; }

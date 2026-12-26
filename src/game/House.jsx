@@ -45,7 +45,7 @@ function Closet({ progress, look, slot, onSlot, onWear, onClose }) {
   );
 }
 
-export function House({ progress, look, tired, onRest, onWear, onFriends, onMedals, onSeals, onPet, onBack }) {
+export function House({ progress, look, tired, onRest, onWear, onFriends, onMedals, onSeals, onPet, onRoom, onBack }) {
   const [slot, setSlot] = useState(null), time = useTime();
   const art = useMemo(() => houseScene(had(progress), time), [progress, time]);
   const kid = useMemo(() => hero({ ...look, weapon: "none" }), [JSON.stringify(look)]);
@@ -67,7 +67,8 @@ export function House({ progress, look, tired, onRest, onWear, onFriends, onMeda
         {sign(136, 676, "休 xiū|息 xi", tired ? "Rest, get hearts" : "Rest", onRest, " go")}
         {sign(690, 30, "奖 jiǎng|牌 pái", "Medals", onMedals)}
         {sign(806, 600, "武 wǔ|器 qì", "Weapons", () => setSlot("weapon"))}
-        {sign(966, 644, "衣 yī|服 fu", "Clothes", () => setSlot("outfit"))}
+        {sign(966, 636, "衣 yī|服 fu", "Clothes", () => setSlot("outfit"))}
+        <button className="btn gold" style={{ right: 24, top: 716 }} onClick={onRoom}><Zh t="客 kè|厅 tīng" /><b>Living room</b></button>
       </>}
       {slot && <Closet {...{ progress, look, slot, onWear }} onSlot={setSlot} onClose={() => setSlot(null)} />}
     </Stage>
