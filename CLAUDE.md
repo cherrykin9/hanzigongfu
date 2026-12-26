@@ -76,7 +76,7 @@ context without the person needing to re-explain the project.
   `foesIn` in `world.js` casts them; `WAYS` there says which monsters hop, float or hide.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there, ledge by ledge. `moves.test.js` walks every stage to every foe and back: run it after changing a path or the jump. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
-- `src/game/rules.js` — belts, shop prices and belt locks, the 700 Jin daily limit
+- `src/game/rules.js` — belts, shop prices and belt locks, the 1,000 Jin daily limit
   (boss is on top), pausing new characters above 16 waiting reviews, tricky
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved
   progress, so never rename them. Belts are never taken away. Weapons are looks

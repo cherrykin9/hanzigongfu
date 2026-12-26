@@ -20,7 +20,7 @@ const HINTS = [
   ["jump", "点 diǎn|高 gāo|一 yì|点 diǎn|！", "Tap up high to jump", { left: "50vw", top: "24vh", transform: "translateX(-50%)" }],
   ["attack", "去 qù|打 dǎ|妖 yāo|怪 guài|！", "Walk up to a demon, then tap Attack", { right: 20, bottom: "calc(196px + env(safe-area-inset-bottom))" }],
 ];
-const HEART_CHI = 10 / 3; // 10 for a monster with three hearts
+const HEART_CHI = 20 / 3; // 20 for a monster with three hearts
 
 function Fight({ word, onHit, onDone, ...duel }) {
   return <Duel state={useQuestion(word, onHit, onDone)} {...duel} />;
