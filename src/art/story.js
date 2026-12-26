@@ -39,6 +39,15 @@ const half = (x, y, s, top) => `<g transform="translate(${x} ${y}) rotate(${top 
 const star = (x, y, s) => path(`M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z`, CREAM, GOLD, 3);
 const pet = (look, mood) => petOf(look.pet).draw(mood);
 
+// a letter from the boss: purple, wobbly, signed with the skull from his staff
+const skull = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${shape("M-26 -4 C-26 -26 -14 -34 0 -34 C14 -34 26 -26 26 -4 C26 8 20 12 16 14 L15 26 Q0 32 -15 26 L-16 14 C-20 12 -26 8 -26 -4 Z", "#C9B6E6", "", 3.4, "#53337A") + ell(-10, -4, 6.5, 8, "#53337A") + ell(10, -4, 6.5, 8, "#53337A") + line("M-6 17 V26 M0 18 V28 M6 17 V26", "#53337A", 2.6)}</g>`;
+const letter = (x, y, s, turn, words) => { const w = words.length * 62 + 50; return `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${shape(`M${-w / 2} -62 L${w / 2 - 4} -66 L${w / 2} 56 L${w / 2 - 20} 70 L${-w / 2 + 6} 66 Z`, "#FFFDF4", flat(`M${-w / 2} 44 Q0 30 ${w / 2} 48 V80 H${-w / 2} Z`, "#EADDBE", 0.7), 4)}${[...words].map((c, i) => glyph(c, -w / 2 + 56 + i * 62, -8 + (i % 2) * 8, 54, "#53337A", [-7, 5, -4, 8][i % 4])).join("")}${skull(w / 2 - 24, 46, 0.46)}</g>`; };
+const board = (x, y, words) => path(`M${x - 9} ${G + 8} V${y} H${x + 9} V${G + 8} Z`, "#8A5A48") + `<g transform="translate(${x} ${y})">${shape("M-118 -58 L112 -64 L118 52 L-112 58 Z", "#D3A273", line("M-110 -30 H104 M-104 8 H110 M-108 38 H100", "#A87650", 3, 0.7), 4)}${glyph(words[0], -46, -4, 80, "#53337A", -7)}${glyph(words[1], 44, 0, 74, "#53337A", 6)}${skull(92, 34, 0.42)}</g>`;
+// a bamboo bridge over water; the loose plank tips
+const bridge = (broken) => `<rect x="330" y="${G - 14}" width="560" height="300" fill="#3F8FA8"/>` + line("M350 660 q18 10 36 0 M480 690 q18 10 36 0 M640 662 q18 10 36 0 M790 686 q18 10 36 0", "#BFE6F2", 4) +
+  Array.from({ length: 10 }, (_, i) => `<g transform="translate(${338 + i * 56} ${G - 18}) rotate(${broken && i === 5 ? 38 : 0})">${path("M0 0 H50 V24 H0 Z", i % 2 ? "#D9B26A" : "#C99C54", INK, 3.4)}</g>`).join("") + [322, 898].map((x) => path(`M${x - 11} ${G + 30} V${G - 100} H${x + 11} V${G + 30} Z`, "#5FA45A") + line(`M${x - 11} ${G - 60} H${x + 11}`, "#3E7A45", 3)).join("") + line(`M322 ${G - 88} Q610 ${G - 30} 898 ${G - 88}`, "#8A5A3A", 6);
+const pool = () => oval(600, 640, 470, 70, "#3F8FA8", 4) + ell(600, 634, 430, 52, "#5FAFC4") + [[250, 640], [930, 650], [780, 612]].map(([x, y]) => oval(x, y, 58, 15, "#4FA66A", 3)).join("") + line("M430 640 q18 10 36 0 M560 664 q18 10 36 0 M690 642 q18 10 36 0", "#BFE6F2", 4);
+const big = (x, feet, w) => `<svg x="${x - w / 2}" y="${feet - w * 0.62}" width="${w}" height="${w * 0.66}" viewBox="-150 -125 300 132" overflow="visible">${shape("M-140 4 C-160 -30 -138 -62 -108 -62 C-104 -96 -60 -112 -34 -92 C-14 -122 38 -120 52 -88 C86 -102 118 -76 114 -52 C146 -46 152 -14 138 4 Z", "#5DA65E", flat("M-150 6 Q-60 -36 20 -14 Q90 -40 150 6 Z", "#3E7A45", 0.45) + line("M-92 -36 q14 -14 28 0 M-30 -62 q14 -14 28 0 M44 -52 q14 -14 28 0 M8 -28 q14 -14 28 0", "#A6D79A", 4), 4)}</svg>`;
 const friend = (id) => FRIENDS[id]();
 const PICTURES = {
   home: [
@@ -73,6 +82,27 @@ const PICTURES = {
     (look) => place(cityScene(), 80, "#33204F") + trail([[600, 560], [760, 400], [900, 420], [1010, 260]], 110) + `<g transform="rotate(14 930 260)">${stand(necromancer({ sad: true }), 940, 440, 300)}</g>` + darkMist([[840, 470, 1.2], [1090, 440, 1.3]]) + stand(hero({ ...look, pose: "attack" }), 270, G, 340, true) + paper(600, 250, 0.52, -16),
     () => place(cityScene(), 80, "#33204F") + glow(590, 330, 470) + paper(590, 330, 1.75, -3),
     (look) => place(dojoScene({ lanterns: false }), 90, "") + stand(teacher(), 310, G, 340) + stand(hero({ ...look, sad: true }), 860, G, 330) + paper(620, 380, 0.8, 6) + glyph("？", 1010, 170, 90, INK, 12),
+  ],
+  // Book 2A: four letters from the boss, each with one wrong character
+  town: [
+    (look) => place(villageScene("home")) + letter(590, 250, 1.75, -4, "你门好") + stand(FRIENDS.town(), 270, G, 340) + stand(hero(look), 930, G, 310),
+    (look) => place(villageScene("home")) + glow(600, 260, 260) + letter(600, 260, 1.75, 3, "你们好") + stand(FRIENDS.town(), 280, G, 330) + stand(hero({ ...look, pose: "jump" }), 930, G - 16, 310),
+    (look) => place(villageScene("home")) + stand(necromancer({ sad: true }), 775, G - 2, 300) + `<g transform="translate(960 ${G + 6})">${house(0, 0, 480, "#4B8E8B")}</g>` + stand(hero(look), 370, G, 310, true) + stand(FRIENDS.town(), 140, G, 270) + glyph("？", 510, 220, 100, INK, 10),
+  ],
+  bridge: [
+    (look) => place(villageScene("bamboo")) + bridge(true) + board(450, 300, "水心") + stand(FRIENDS.bridge(), 180, G, 330) + stand(hero(look), 1030, G, 290) + glyph("？", 350, 170, 96, INK, 10),
+    (look) => place(villageScene("bamboo")) + bridge(true) + glow(450, 300, 190) + board(450, 300, "小心") + line("M560 500 L540 470 M634 490 L634 454 M700 510 L728 484", RED, 9) + stand(FRIENDS.bridge(), 180, G, 330) + stand(hero(look), 1030, G, 290),
+    (look) => place(villageScene("bamboo")) + stand(necromancer({ sad: true }), 900, G - 40, 300) + big(920, G + 14, 430) + stand(FRIENDS.bridge(), 170, G, 300) + stand(hero({ ...look, pose: "jump" }), 470, G - 16, 300, true),
+  ],
+  pond: [
+    (look) => place(villageScene("flower")) + pool() + stand(FRIENDS.pond(), 230, G, 320) + stand(hero(look), 960, G, 300) + letter(600, 535, 1.15, -5, "我白己一个人"),
+    () => place(villageScene("flower"), 110) + `<rect x="-900" y="-100" width="3000" height="1200" fill="#33204F" opacity=".34"/>` + pool() + stand(necromancer({ sad: true }), 610, G - 26, 360) + darkMist([[930, 180, 1.4], [330, 150, 1.2]]),
+    (look) => place(villageScene("flower")) + pool() + stand(necromancer({ sad: true }), 960, G - 6, 310) + stand(hero(look), 380, G, 310, true) + stand(FRIENDS.pond(), 140, G, 260) + `<circle cx="650" cy="380" r="58" fill="${RED}" stroke="${INK}" stroke-width="4"/>` + line("M596 364 Q650 330 704 364 M596 396 Q650 430 704 396", CREAM, 7) + line("M560 330 Q540 350 536 380 M556 430 Q546 416 542 404", INK, 5),
+  ],
+  rainbow: [
+    (look) => place(villageScene("cloud")) + letter(655, 215, 1.35, -3, "请教我写子") + stand(FRIENDS.rainbow(), 290, G, 370) + stand(hero(look), 950, G, 310),
+    (look) => place(villageScene("cloud")) + letter(550, 200, 1.2, 3, "请教我写字") + stand(necromancer({ sad: true }), 980, G, 340) + stand(hero(look), 300, G, 310, true),
+    (look) => place(villageScene("cloud")) + glow(600, 280, 240) + `<g transform="translate(600 280)">${path("M-104 -104 H104 V104 H-104 Z", "#FFFDF4", INK, 5) + line("M-104 0 H104 M0 -104 V104", "#E3B7A6", 3)}</g>` + glyph("字", 600, 282, 170, "#53337A", 0) + stand(hero({ ...look, weapon: "brush", pose: "attack" }), 300, G, 330, true) + stand(necromancer({ sad: true }), 910, G, 350),
   ],
 };
 export const storyPicture = (at, i, look) => svg(PICTURES[at][i](look));
