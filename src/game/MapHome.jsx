@@ -10,6 +10,7 @@ import { WORDS } from "../words.js";
 import { lantern, medal } from "../art/boss.js";
 import { LANTERNS } from "./boss.js";
 import { giftOn, medalCount } from "./rules.js";
+import { naughty, wantsOut } from "./naughty.js";
 import { mealOf, mealsOn } from "./petplay.js";
 import { todayStr } from "../dates.js";
 import RedPacket from "./RedPacket.jsx";
@@ -114,7 +115,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
       </div>
 
       <div className="dock" style={{ left: 315, bottom: 20 }}>
-        <button className="btn jade" onClick={onWords}><Zh t="生 shēng|字 zì" /><b>My words</b></button>
+        <button className="btn jade" onClick={onWords}>{(naughty(progress).length > 0 || wantsOut(progress, today).length > 0) && <i className="bang" aria-label="Naughty words">!</i>}<Zh t="生 shēng|字 zì" /><b>My words</b></button>
         <button className="btn gold" onClick={onShop}><Zh t="商 shāng|店 diàn" /><b>Shop</b></button>
       </div>
       <button className="btn big school" style={{ right: 24, bottom: 24 }} onClick={onClass}><Zh t="学 xué|校 xiào" /><b>School</b></button>
