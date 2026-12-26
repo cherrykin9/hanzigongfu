@@ -35,7 +35,7 @@ context without the person needing to re-explain the project.
   Every right answer in class, fights and quests fills a dot, on any day (the parent asked for this; no waiting days). A missed due review takes a dot away;
   a miss in a fight, quest or the pop quiz (`quizWords`: 5 learned characters, P1 or P2, before the new ones) does not. The boss and the class games change no dots.
   Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
-- `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A and 1B places) and what they ask: find, bring or chase. One a day,
+- `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A, 1B and 2A places) and what they ask: find, bring or chase. One a day,
   from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
 - `src/game/hunt.js` (which place, clues) + `Chest.jsx` (clue, locks, seals) + `src/art/chest.js`: the weekly treasure chest. From Monday one hides in an open place;

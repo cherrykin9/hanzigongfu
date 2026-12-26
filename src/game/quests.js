@@ -15,6 +15,10 @@ export const VILLAGERS = [
   { id: "forest", zh: "小 xiǎo|猴 hóu", en: "Little Monkey" },
   { id: "garden", zh: "姐 jiě|姐 jie", en: "Big Sister" },
   { id: "star", zh: "星 xīng|鹿 lù", en: "Star Deer" },
+  { id: "town", zh: "叔 shū|叔 shu", en: "Uncle Postman" },
+  { id: "bridge", zh: "大 dà|象 xiàng", en: "Elephant" },
+  { id: "pond", zh: "青 qīng|蛙 wā", en: "Frog" },
+  { id: "rainbow", zh: "孔 kǒng|雀 què", en: "Peacock" },
 ];
 export const KINDS = {
   find: { zh: "我 wǒ|的 de|字 zì|不 bú|见 jiàn|了 le|！", en: "The wind blew my words away! Can you find 3 of them?" },
@@ -31,6 +35,7 @@ export function questOn(today, progress) {
   // whoever has given a present rests until the others have too
   const owing = open.filter((v) => helpedCount(progress, v.id) < GIFT_AT), asking = owing.length ? owing : open;
   const n = daysBetween("2026-01-01", today);
-  // the extra step every third day keeps a villager from always asking for the same thing
-  return { villager: asking[n % asking.length], kind: Object.keys(KINDS)[(n + Math.floor(n / 3)) % 3] };
+  const turn = n % asking.length, round = Math.floor(n / asking.length);
+  // one step on each round, so a villager does not always ask for the same thing
+  return { villager: asking[turn], kind: Object.keys(KINDS)[(turn + round) % 3] };
 }

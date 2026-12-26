@@ -22,7 +22,7 @@ export default function Friends({ progress, look, quest, onHelp, onStories, onWe
       <Back onClick={onBack} style={{ left: 20, top: 60 }} />
       <div className="sign now" style={{ left: 104, top: 54 }}><Zh t="朋 péng|友 you" /><b>My friends</b></div>
       <div className="pages" style={{ left: 330, top: 62 }}>
-        {CHAPTERS.slice(0, 2).map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b>{quest && i !== page && bookOf(quest.villager.id) === i && <i className="bang" aria-label="Someone needs help">!</i>}</button>)}
+        {CHAPTERS.slice(0, 3).map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b>{quest && i !== page && bookOf(quest.villager.id) === i && <i className="bang" aria-label="Someone needs help">!</i>}</button>)}
       </div>
       <button className="btn jade" style={{ left: 890, top: 48, width: 230 }} onClick={onStories}><Zh t="故 gù|事 shi|书 shū" /><b>Storybook</b>{Object.values(progress.story || {}).includes("") && <i className="bang">!</i>}</button>
       <div className="case" style={{ left: 60, top: 168, width: 1060 }}>
