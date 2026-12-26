@@ -470,4 +470,4 @@ export function peacock() {
     shape("M82 158 Q120 182 158 158 L160 172 Q120 196 80 172 Z", GOLD, line("M90 168 Q120 184 150 168", "#FFF0B8", 2.4), 2.8) + oval(120, 184, 9, 9, "#E4573F", 2.6) + ell(117, 181, 2.6, 2.6, "#fff", 0.8), 56
   );
 }
-export const FRIENDS = { home: grandma, bamboo: panda, sea: fisherman, cloud: crane, school: tortoise, forest: monkey, garden: sister, star: deer }; // by villager id
+export const FRIENDS = { home: grandma, bamboo: panda, sea: fisherman, cloud: crane, school: tortoise, forest: monkey, garden: sister, star: deer, town: postman, bridge: elephant, pond: frog, rainbow: peacock }; // by villager id
