@@ -471,3 +471,20 @@
 .letter .glows, .tile3.glows { background: #ffd977; outline: 5px solid var(--red); outline-offset: 2px; }
 .fix > .means { display: block; font-size: 25px; color: #b8322e; margin-bottom: 14px; }
 .fix .tiles3 { align-items: center; gap: 16px; min-height: 140px; }
+
+/* his house */
+.hot { background: none; border: 0; padding: 0; }
+.spot { background: var(--cream); border: 3px solid var(--ink); border-radius: 14px; padding: 4px 14px 6px; text-align: center; box-shadow: 0 4px 0 #43262b55; }
+.spot .zh { font-size: 22px; } .spot b { display: block; font-size: 14px; } .spot.go { background: var(--red); color: var(--cream); }
+.closet { box-sizing: border-box; }
+.things { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 16px; }
+.things button { background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 18px; padding: 8px 4px; box-shadow: 0 4px 0 #c9a25e; }
+.things button.on { background: #bfe5c4; } .things button.none { opacity: .55; } .things .none .art { filter: brightness(0) opacity(.35); }
+.things .art { display: grid; place-items: center; } .things .art svg { width: 104px; height: 118px; }
+.things .zh { font-size: 21px; } .things b { display: block; font-size: 14px; }
+.dream { left: 470px; top: 70px; width: 470px; height: 330px; box-sizing: border-box; background: #fff9e8; border: 4px solid var(--ink); border-radius: 50%; display: grid; place-content: center; justify-items: center; text-align: center; animation: dream .5s ease-out; }
+.dream .zh { font-size: 120px; } .dream b { font-size: 22px; max-width: 340px; }
+@keyframes dream { from { opacity: 0; transform: scale(.85); } }
+.puffs { inset: 0; pointer-events: none; } .puffs i { position: absolute; aspect-ratio: 1; box-sizing: border-box; background: #fff9e8; border: 4px solid var(--ink); border-radius: 50%; }
+.wake { justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .dream { animation: none; } }

@@ -12,8 +12,10 @@ export function atTime(art, time) {
   const { by, add, keep } = LOOKS[time];
   return art.replace(/#[0-9a-f]{6}\b/gi, (c) => keep[c.toUpperCase()] || "#" + [1, 3, 5].map((at, i) => hex(parseInt(c.slice(at, at + 2), 16) * by[i] + add[i])).join(""));
 }
-export const timeAt = (hour) => (hour >= 19 || hour < 6 ? "night" : hour >= 18 ? "sunset" : "day");
+export const timeAt = (hour = new Date().getHours()) => (hour >= 19 || hour < 6 ? "night" : hour >= 18 ? "sunset" : "day");
 
+// a picture with the moon and stars, or the low sun, on top at x, y
+export const withSky = (art, time, x, y, r, stars) => art.replace(/<\/svg>$/, (time === "night" ? moonlight(x, y, r) + twinkle(stars) : time === "sunset" ? sun(x, y, r) : "") + "</svg>");
 export const moonlight = (x, y, r) => [2.1, 1.6, 1.25].map((k) => ell(x, y, r * k, r * k, "#FFF3C4", 0.1)).join("") + path(`M${x} ${y - r} A${r} ${r} 0 1 0 ${x + r * 0.94} ${y + r * 0.34} A${r * 0.82} ${r * 0.82} 0 0 1 ${x} ${y - r} Z`, "#FFF1B8", "#D9B65A", 2.5);
 export const twinkle = (list) => list.map(([x, y, s]) => path(`M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z`, "#FFF3C4", "none", 0)).join("");
 export const sun = (x, y, r) => [1.9, 1.45].map((k) => ell(x, y, r * k, r * k, "#FFE29A", 0.25)).join("") + ell(x, y, r, r, "#FFB65C");

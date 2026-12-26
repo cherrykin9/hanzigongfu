@@ -11,6 +11,7 @@ import Friends from "./game/Friends.jsx";
 import Story, { Storybook } from "./game/Story.jsx";
 import Pet from "./game/Pet.jsx";
 import { putBack } from "./game/putback.js";
+import { House, Rest } from "./game/House.jsx";
 import { nextScene, seeScene } from "./game/story.js";
 import { QUEST_CHI, questOn } from "./game/quests.js";
 import { Clue, Chest, Seals } from "./game/Chest.jsx";
@@ -37,7 +38,7 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2]];
 
 // School, My words and the parent pages stay quiet
-const MUSIC = { home: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
+const MUSIC = { home: "map", house: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -187,6 +188,10 @@ export default function App() {
   const [quest, setQuest] = useState(null); // the quest being done
   const [hunt, setHunt] = useState(null); // the treasure chest hiding in the area he is in
   const [visit, setVisit] = useState(null); // the boss visit being fought
+  // shortcut: out of hearts is forgotten when the app is closed; put it in progress if he learns to use that
+  const [tired, setTired] = useState(null); // after a lost fight: { screen, again, words, hearts, aim }
+  const [again, setAgain] = useState(null); // the lost fight he goes straight back to after resting
+  const [inside, setInside] = useState(false); // opened from his house, so Back goes there
   const [familyCode, setFamilyCode] = useState(null);
   const [needsFamilyCode, setNeedsFamilyCode] = useState(false);
   const saverRef = useRef(null);
@@ -438,7 +443,15 @@ export default function App() {
 
   const saveHints = (hints) => saveProgress({ ...latest(), hints }, false);
 
-  function backToHome() { saverRef.current?.sync(); setScreen("home"); setSession(null); }
+  function backToHome() { saverRef.current?.sync(); setScreen("home"); setSession(null); setInside(false); }
+  const backOut = () => (inside ? setScreen("house") : backToHome());
+  // out of hearts, he sleeps before any fight; then he goes where he was heading
+  function goFight(to) {
+    setAgain(null);
+    if (tired) setTired({ ...tired, screen: to, again: false });
+    setScreen(tired ? "rest" : to);
+  }
+  const losing = { again, onTired: (lost) => setTired({ ...lost, screen, again: true }), onRest: () => setScreen("rest") };
 
   if (needsFamilyCode) return <FamilyCode onSubmit={handleFamilyCodeSubmit} />;
 
@@ -456,9 +469,9 @@ export default function App() {
   const scene = screen === "home" && nextScene(progress);
   if (scene) return <Story key={scene.at} scene={scene} look={look} speak={speak} onPick={hatch} onDone={() => seen(scene.at)} onParent={() => setScreen("parentGate")} />;
   const growth = progress.pet && petGrowth(progress), grew = screen === "home" && growth?.size > progress.pet?.size;
-  if (grew || screen === "pet") return <Pet key={`${grew}`} pet={progress.pet} growth={growth} grew={grew} speak={speak} onDone={() => (grew ? saveProgress({ ...latest(), pet: { ...progress.pet, size: growth.size } }) : setScreen("home"))} onParent={() => setScreen("parentGate")} />;
+  if (grew || screen === "pet") return <Pet key={`${grew}`} pet={progress.pet} growth={growth} grew={grew} speak={speak} onDone={() => (grew ? saveProgress({ ...latest(), pet: { ...progress.pet, size: growth.size } }) : backOut())} onParent={() => setScreen("parentGate")} />;
 
-  const asking = questOn(todayStr(), progress), startQuest = () => { setQuest(asking); setScreen("quest"); };
+  const asking = questOn(todayStr(), progress), startQuest = () => { setQuest(asking); goFight("quest"); };
   const chest = chestOn(todayStr(), progress);
   function openTreasure() {
     if (chest?.isNew) saveProgress({ ...latest(), hunt: { week: chest.week, at: chest.at } }); // it stays there, even if a new place opens
@@ -482,8 +495,10 @@ export default function App() {
         streak={displayStreak()}
         boss={boss}
         onClass={startLesson}
-        onArea={(a) => { setArea(a); setHunt(chest && !chest.isNew && chest.at === a.id ? chest : null); setScreen("adventure"); }}
-        onBoss={() => { setVisit(next); setScreen("boss"); }}
+        onArea={(a) => { setArea(a); setHunt(chest && !chest.isNew && chest.at === a.id ? chest : null); goFight("adventure"); }}
+        onBoss={() => { setVisit(next); goFight("boss"); }}
+        tired={!!tired}
+        onHouse={() => { setInside(true); setScreen("house"); }}
         quest={asking}
         onQuest={startQuest}
         chest={chest}
@@ -502,7 +517,7 @@ export default function App() {
   if (screen === "belts") return <Belts belt={belt} speak={speak} onBack={backToHome} />;
   if (screen === "clue" && chest) return <Clue at={chest.at} speak={speak} onSeals={() => setScreen("seals")} onDone={backToHome} />;
   if (screen === "chest") return <Chest at={hunt.at} progress={progress} speak={speak} onAnswer={handleFightAnswer} onDone={saveChest} onExit={backToHome} />;
-  if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onBack={backToHome} />;
+  if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onBack={backOut} />;
   if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onBack={backToHome} />;
 
   if (screen === "shop") {
@@ -512,7 +527,7 @@ export default function App() {
   if (screen === "adventure") {
     return (
       <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
-        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} chest={!!hunt} onChest={() => setScreen("chest")} onExit={backToHome} />
+        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} chest={!!hunt} onChest={() => setScreen("chest")} {...losing} onExit={backToHome} />
       </Suspense>
     );
   }
@@ -539,13 +554,15 @@ export default function App() {
   }
 
   const onWear = (slot, id) => saveProgress(wear(progress, slot, id));
-  if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} onExit={backToHome} />;
-  if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={startQuest} onStories={() => setScreen("stories")} onWear={onWear} onBack={backToHome} />;
+  if (screen === "house") return <House progress={progress} look={look} tired={!!tired} onRest={() => setScreen("rest")} onWear={onWear} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onPet={() => setScreen("pet")} onBack={backToHome} />;
+  if (screen === "rest") return <Rest progress={progress} look={look} tired={tired} speak={speak} onRested={() => setTired(null)} onGo={(lost) => { setAgain(lost.again ? lost : null); setScreen(lost.screen); }} onHouse={() => { setInside(true); setScreen("house"); }} />;
+  if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} {...losing} onExit={backToHome} />;
+  if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={startQuest} onStories={() => setScreen("stories")} onWear={onWear} onBack={backOut} />;
   if (screen === "stories") return <Storybook progress={progress} look={look} speak={speak} onPick={hatch} onSeen={seen} onBack={() => setScreen("friends")} />;
   if (screen === "quest") {
-    return <Quest quest={quest} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} onDone={saveQuest} onWear={(slot, id) => saveProgress(wear(latest(), slot, id), false)} onExit={backToHome} />;
+    return <Quest quest={quest} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} onDone={saveQuest} onWear={(slot, id) => saveProgress(wear(latest(), slot, id), false)} {...losing} onExit={backToHome} />;
   }
-  if (screen === "medals") return <Medals progress={progress} look={look} onWear={onWear} onBack={backToHome} />;
+  if (screen === "medals") return <Medals progress={progress} look={look} onWear={onWear} onBack={backOut} />;
 
   const room = { look, speak, onBack: leaveClass };
   if (step === "review") {

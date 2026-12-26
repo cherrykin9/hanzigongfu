@@ -8,14 +8,15 @@ import { FINDS } from "./quests.js";
 import { WORDS, sayOf } from "../words.js";
 import { Zh, Stage, Scroll, Life, Dots, Back, Speaker } from "./ui.jsx";
 import { play } from "./sound.js";
+import { RestButton } from "./House.jsx";
 import Loading from "./Loading.jsx";
 
 const SPOTS = [[740, GROUND], [1180, 545], [1520, 415], [1430, GROUND]]; // close enough to see all four from the start, so always on the first path
 const RIGHT_MS = 1000, WRONG_MS = 2400;
 
-export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, onHints, hints, onWin, onExit }) {
+export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, onHints, hints, onWin, onTired, onRest, onExit }) {
   const HP = look.armour === "none" ? 3 : 4;
-  const holder = useRef(null), world = useRef(null), round = useRef(null), timer = useRef(null), did = useRef(hints);
+  const holder = useRef(null), world = useRef(null), round = useRef(null), timer = useRef(null), did = useRef(hints), missed = useRef([]);
   const [word, setWord] = useState(null);
   const [state, setState] = useState("loading"); // loading | failed | play | lost
   const [hp, setHp] = useState(HP);
@@ -53,14 +54,14 @@ export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, 
     world.current.setPaused(true);
     world.current.mark(i, right);
     play(right ? "right" : "wrong");
-    if (!right) world.current.mark(cards.indexOf(asked.hanzi), true);
+    if (!right) { world.current.mark(cards.indexOf(asked.hanzi), true); missed.current.push(asked.id); }
     onAnswer(asked, right);
     const left = right ? hp : hp - 1, got = right ? found + 1 : found;
     setHp(left); setFound(got);
-    timer.current = setTimeout(() => (got === FINDS ? onWin() : left === 0 ? setState("lost") : deal()), right ? RIGHT_MS : WRONG_MS);
+    timer.current = setTimeout(() => (got === FINDS ? onWin() : left === 0 ? lose() : deal()), right ? RIGHT_MS : WRONG_MS);
   }
 
-  function again() { setHp(HP); setFound(0); setState("play"); world.current.reset(); deal(); }
+  function lose() { setState("lost"); onTired({ words: missed.current, hearts: HP }); }
 
   return (
     <div className="hz explore">
@@ -84,10 +85,10 @@ export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, 
       {state === "lost" && (
         <Stage tint>
           <Scroll className="result" style={{ left: 340, top: 220, width: 500 }}>
-            <Zh t="再 zài|来 lái|！" /><b>Good try! Rest, then go again.</b>
+            <Zh t="没 méi|力 lì|气 qi|了 le" /><b>Good try! You are out of hearts.</b>
             <div className="row">
-              <button className="btn" onClick={again}><Zh t="再 zài|玩 wán" /><b>Play again</b></button>
-              <button className="btn jade" onClick={onExit}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>
+              <RestButton onClick={onRest} />
+              <button className="btn jade" onClick={onExit}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>
             </div>
           </Scroll>
         </Stage>

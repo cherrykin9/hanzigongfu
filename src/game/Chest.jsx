@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { chest as chestArt, bush, seal, ZODIAC } from "../art/chest.js";
 import { villageScene, dojoScene, raysArt } from "../art/scenes.js";
-import { tinted } from "../art/stages.js";
+import { lit } from "../art/stages.js";
 import { WORDS } from "../words.js";
 import { todayStr } from "../dates.js";
 import { wordsIn } from "./areas.js";
@@ -40,7 +40,7 @@ export function Chest({ at, progress, speak, onAnswer, onDone, onExit }) {
   const [open, setOpen] = useState(0), [paid, setPaid] = useState(null), [up, setUp] = useState(0);
   const got = useRef(0), deck = useRef([]), area = areaOf(at);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
-  const art = useMemo(() => ({ scene: tinted(villageScene(area.type), area.type), rays: raysArt() }), []);
+  const art = useMemo(() => ({ scene: lit(villageScene(area.type), area.type), rays: raysArt() }), []);
   const box = useMemo(() => chestArt({ locks: LOCKS - open, open: paid !== null }), [open, paid]);
   const had = useRef(sealCount(progress)).current;
   const nextWord = () => { if (!deck.current.length) deck.current = newDeck(pool, progress, todayStr()); return deck.current.pop(); };
@@ -75,7 +75,7 @@ export function Chest({ at, progress, speak, onAnswer, onDone, onExit }) {
         <MovedUp n={up} />
         <Strip found={found} />
         <b>{found} of {ZODIAC.length} seals found</b><p>A new chest hides somewhere on Monday.</p>
-        <button className="btn" onClick={onExit}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>
+        <button className="btn" onClick={onExit}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>
       </Scroll>
     </Stage>
   );

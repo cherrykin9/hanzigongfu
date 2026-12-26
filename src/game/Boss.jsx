@@ -7,6 +7,7 @@ import { TREASURES, medalCount } from "./rules.js";
 import { HIT_CHI, WIN_CHI, newFight, roundOf, afterAnswer, heartsFor, lanternHearts } from "./boss.js";
 import { play, fanfare } from "./sound.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Heart } from "./ui.jsx";
+import { RestButton } from "./House.jsx";
 import { QuestionScroll, useQuestion } from "./Question.jsx";
 
 const ROUNDS = [["雾 wù", "Mist"], ["影 yǐng|子 zi", "Shadows"], ["妖 yāo|王 wáng", "Boss"]];
@@ -54,14 +55,14 @@ function Fight({ art, look, maxHp, start, total, speak, onAnswer, onWin, onLose,
   );
 }
 
-export default function Boss({ progress, visit, look, speak, onSave, onWear, onExit }) {
-  const [phase, setPhase] = useState("arrive"); // then fight, and rest or win
+export default function Boss({ progress, visit, look, speak, again, onSave, onWear, onTired, onRest, onExit }) {
+  const [phase, setPhase] = useState(again ? "fight" : "arrive"); // then fight, and rest or win; straight back in after a rest
   const [fight, setFight] = useState(() => (progress.boss?.visit === visit.start ? { ...progress.boss, tries: progress.boss.tries + 1 } : newFight(progress, visit.start)));
   const maxHp = heartsFor(look, visit.lanterns);
   const art = useMemo(() => ({ city: cityScene(), room: dojoScene({ lanterns: false }), boss: necromancer(), kid: hero(look) }), []);
 
   // Damage, Chi and answers are saved when a try ends, and if he leaves or the iPad goes to sleep in the middle.
-  const unsaved = useRef({ answers: [], hits: 0 }), latest = useRef(null);
+  const missed = useRef([]), unsaved = useRef({ answers: [], hits: 0 }), latest = useRef(null);
   latest.current = { fight, onSave };
   function bank() {
     const { answers, hits } = unsaved.current;
@@ -76,14 +77,14 @@ export default function Boss({ progress, visit, look, speak, onSave, onWear, onE
   }, []);
   function answered(id, right, left) {
     unsaved.current.answers.push([id, right]);
-    if (right) unsaved.current.hits += 1;
+    if (right) unsaved.current.hits += 1; else missed.current.push(id);
     setFight((f) => ({ ...f, left }));
   }
   const finish = (next) => { bank(); setPhase(next); };
   const leave = () => { bank(); onExit(); };
-  const home = <button className="btn jade" onClick={leave}><Zh t="回 huí|家 jiā" /><b>Back to map</b></button>;
+  const home = <button className="btn jade" onClick={leave}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>;
 
-  if (phase === "fight") return <Fight art={art.city} look={look} maxHp={maxHp} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => { finish("win"); fanfare(); }} onLose={() => finish("rest")} onBack={leave} />;
+  if (phase === "fight") return <Fight art={art.city} look={look} maxHp={maxHp} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => { finish("win"); fanfare(); }} onLose={() => { finish("rest"); onTired({ words: missed.current, hearts: maxHp }); }} onBack={leave} />;
 
   if (phase === "rest") return (
     <Stage art={art.room}>
@@ -92,8 +93,8 @@ export default function Boss({ progress, visit, look, speak, onSave, onWear, onE
       <Art svg={hero({ ...look, weapon: "none" })} style={{ left: 905, top: 460, width: 220 }} />
       <Scroll className="result" style={{ left: 400, top: 150, width: 450 }}>
         <Zh t="再 zài|来 lái|！" /><b>{fight.left.length < fight.total ? "You wore him down!" : "Good try!"}</b>
-        <div className="worn"><Art svg={art.boss} /><div><span className="bar"><i style={{ width: `${(fight.left.length / fight.total) * 100}%` }} /></span><b>Only {fight.left.length} left to beat</b><p>He keeps this damage. You start again with all {maxHp} hearts.</p></div></div>
-        <div className="row"><button className="btn" onClick={() => { setFight({ ...fight, tries: fight.tries + 1 }); setPhase("fight"); }}><Zh t="再 zài|打 dǎ" /><b>Fight again</b></button>{home}</div>
+        <div className="worn"><Art svg={art.boss} /><div><span className="bar"><i style={{ width: `${(fight.left.length / fight.total) * 100}%` }} /></span><b>Only {fight.left.length} left to beat</b><p>He keeps this damage. Rest, and you have all {maxHp} hearts again.</p></div></div>
+        <div className="row"><RestButton onClick={onRest} />{home}</div>
         <p>He stays until Sunday night.</p>
       </Scroll>
     </Stage>

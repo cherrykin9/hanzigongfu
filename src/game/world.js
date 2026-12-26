@@ -8,7 +8,8 @@ import { GROUND, SPEED, JUMP, GRAVITY, tapGoal, steer, nextMove, standingOn } fr
 import { WIDTH as W, END, ledgesAt, groundOf, coinsOn } from "./paths.js";
 import { hiddenChest, HIDDEN_SIZE, bush } from "../art/chest.js";
 import { lantern } from "../art/boss.js";
-import { tinted, ledgeLook, stalk, water, splash, moon, cage, thief, CAGE_SIZE } from "../art/stages.js";
+import { atTime, timeAt, withSky } from "../art/time.js";
+import { lit, ledgeLook, stalk, water, splash, moon, cage, thief, CAGE_SIZE } from "../art/stages.js";
 import { farLayer, nearLayer, groundTile, coinArt, cloudArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../art/scenes.js";
 
 const H = 820, RES = 1.4;
@@ -47,17 +48,18 @@ const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 5
 // chest: hide the weekly treasure chest, which counts as one more foe after the others. onNear: which foe is in reach, or null.
 // start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
 export async function createWorld(parent, { look, type, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onCoin, onAttack, onDid }) {
+  const time = timeAt(), dusk = (svg) => atTime(svg, time);
   const pieces = path.ledges.map(([, top, w], i) => ledgeLook(type, w, GROUND - top, i));
   const wanted = {
-    far: layer(tinted(farLayer(), type), FAR_SIZE), near: layer(tinted(nearLayer(type), type), NEAR_SIZE), ground: layer(groundTile(), GROUND_SIZE), coin: loadImage(coinArt(), 88, 88),
-    bush: loadImage(bush(), 520, 260), splash: loadImage(splash(), 360, 200),
-    ...(type === "cloud" && { moon: layer(moon(), [170, 170]), cloud: layer(cloudArt(), [400, 190]) }),
-    ...(type === "bamboo" && { stalk: layer(stalk(H), [60, H]) }),
-    ...(type === "flower" && { water: layer(water(GROUND_SIZE[0]), [GROUND_SIZE[0], 150]) }),
+    far: layer(type === "cloud" ? lit(farLayer(), type, time) : withSky(lit(farLayer(), type, time), time, 640, 74, 36, [[180, 60, 9], [330, 96, 6], [460, 40, 7], [820, 54, 9], [960, 100, 6], [1120, 50, 8], [1290, 90, 7]]), FAR_SIZE), near: layer(lit(nearLayer(type), type, time), NEAR_SIZE), ground: layer(dusk(groundTile()), GROUND_SIZE), coin: loadImage(coinArt(), 88, 88),
+    bush: loadImage(dusk(bush()), 520, 260), splash: loadImage(splash(), 360, 200),
+    ...(type === "cloud" && { moon: layer(moon(), [170, 170]), cloud: layer(dusk(cloudArt()), [400, 190]) }),
+    ...(type === "bamboo" && { stalk: layer(dusk(stalk(H)), [60, H]) }),
+    ...(type === "flower" && { water: layer(dusk(water(GROUND_SIZE[0])), [GROUND_SIZE[0], 150]) }),
     ...(chest && { chest: loadImage(hiddenChest(), ...HIDDEN_SIZE.map((n) => n * 2)) }),
     ...(friend && { friend: loadImage(friend, 480, 600) }),
   };
-  pieces.forEach(([art, w, h], i) => (wanted["ledge" + i] = layer(art, [w, h])));
+  pieces.forEach(([art, w, h], i) => (wanted["ledge" + i] = layer(dusk(art), [w, h])));
   foes.forEach((f, i) => { wanted["m" + i] = f.locked ? loadImage(f.art, 600, 720) : loadImage(f.art, 480 * (f.size || 1), 600 * (f.size || 1)); if (f.free) wanted["free" + i] = loadImage(f.free, 480, 600); });
   HERO_POSES.forEach((pose) => (wanted[pose] = loadImage(roomy(hero({ ...look, pose })), 1000, 640)));
   if (look.pet) ["idle", "happy"].forEach((mood) => (wanted["pet" + mood] = loadImage(petOf(look.pet).draw(mood).replace('viewBox="0 0 240 300"', 'viewBox="-20 -20 280 350"'), 448, 560)));

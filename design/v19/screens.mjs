@@ -17,7 +17,7 @@ const ear = `<svg width="30" height="28" viewBox="0 0 30 28" fill="none" stroke=
 const stage = (body) => `<div class="hz stage-wrap"><div class="stage" style="left:0;top:0">${body}</div></div>`;
 
 const PET = { id: "dragon" }, sleepLook = { ...look, asleep: true };
-const has = { outfits: ["blue", "red", "panda"], bands: ["red", "tiger"], weapons: ["fan", "staff", "rod"], medals: 2, seals: 3, friends: Object.keys(FRIENDS).slice(0, 12).map((id, i) => (i < 4 ? FRIENDS[id]() : null)) };
+const has = { outfits: ["blue", "red", "panda"], bands: ["red", "tiger"], weapons: ["fan", "staff", "rod"], armour: ["leather"], medals: 2, seals: 3, friends: Object.keys(FRIENDS).slice(0, 12).map((id, i) => (i < 4 ? FRIENDS[id]() : null)) };
 const heart = (on) => `<svg width="46" height="42" viewBox="0 0 38 34"><path stroke="#43262B" stroke-width="2.8" fill="${on ? "#D8432F" : "#D9CDB8"}" d="M19 31C4 21 3 13 5 8C8 1 16 2 19 9C22 2 30 1 33 8C35 13 34 21 19 31Z"/></svg>`;
 const hearts = (n, style = "") => `<div class="hearts2" style="${style}">${[0, 1, 2].map((i) => heart(i < n)).join("")}</div>`;
 const back = `<button class="round" style="left:20px;top:14px"><svg width="26" height="26" viewBox="0 0 26 26"><path stroke="#43262B" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round" d="M16 4L7 13L16 22"/></svg></button>`;

@@ -49,6 +49,11 @@ context without the person needing to re-explain the project.
 - `src/art/pets.js` + `Pet.jsx`: the pet he chooses when the egg hatches (story scene "school", when Book 1B opens). `progress.pet` = { id, from, size };
   it follows him (`follow` in `world.js`), cheers, and grows with characters mastered since it hatched (`PET_GROWS`). It never helps with answers and never
   gets sad about missed days, on purpose. Never mirror a pet: the 友 on its tag would read backwards.
+- `House.jsx` + `src/art/house.js`: his house (all he has earned, wardrobe, pet, bed) and `Rest`: after a lost fight he sleeps, dreams of up to four
+  characters he missed (`rest.js`) and wakes with full hearts, back in the same fight. `tired` in `App.jsx` sends him to bed before any fight (`goFight`);
+  it is not saved, gives no Chi or dots, and never blocks School or the chest.
+- `src/art/time.js`: day, sunset (6-7pm) and night (7pm-6am) by the device's clock. `atTime` recolours scenery only; the hero, foes, coins and buttons are
+  drawn on top and stay bright. Nothing extra can be earned at night, on purpose.
 - `src/game/sound.js` (when) + `tunes.js` (what): all sounds and music, synthesised with Web Audio, no audio files.
   `play(name)`, `music(tune)` per screen (`MUSIC` in `App.jsx`; school and My words are quiet), `hush()` turns music down for the
   voice and off for listening questions, `fanfare()`. Nothing sounds before the first tap (`wake`). Settings are per device

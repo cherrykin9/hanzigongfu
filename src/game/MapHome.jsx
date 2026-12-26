@@ -3,6 +3,7 @@ import { sealCount } from "./hunt.js";
 import { useMemo, useState } from "react";
 import { hero, FRIENDS } from "../art/chars.js";
 import { mapScene, ISLANDS, BOSS_BOX } from "../art/scenes.js";
+import { atTime, withSky } from "../art/time.js";
 import { petOf, PET_SCALE } from "../art/pets.js";
 import { CHAPTERS, areaState } from "./areas.js";
 import { WORDS } from "../words.js";
@@ -11,7 +12,7 @@ import { LANTERNS } from "./boss.js";
 import { medalCount } from "./rules.js";
 import { bookOf } from "./quests.js";
 import { soundSettings, setSound } from "./sound.js";
-import { Zh, Art, Stage, Flame, Coin, Sticker, Speaker } from "./ui.jsx";
+import { Zh, Art, Stage, Flame, Coin, Sticker, Speaker, useTime } from "./ui.jsx";
 
 const box = ([left, top, width, height]) => ({ left, top, width, height });
 
@@ -25,8 +26,12 @@ const BESIDE_HERO = 532; // the third one waits on the path when the hero is the
 // where the pet sits, from the hero's feet: clear of the signs on every page
 const PET_BY = [[84, 6], [-56, 6], [-62, 8], [-62, 6]], PET_ACROSS = [80, 28];
 
+const STARS = [[270, 270, 9], [588, 232, 7], [735, 66, 9], [880, 150, 7], [330, 235, 6], [540, 262, 6], [1160, 120, 8]];
+const HOUSE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 56"><path d="M10 26V52H50V26Z" fill="#FFF0CF" stroke="#43262B" stroke-width="3.4"/><path d="M24 52V38Q30 32 36 38V52Z" fill="#9A4B34" stroke="#43262B" stroke-width="2.6"/><path d="M3 30Q16 24 20 6H40Q44 24 57 30Q30 34 3 30Z" fill="#D8432F" stroke="#43262B" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
+
+// tired: he lost a fight and has not rested yet
 // boss: { ready, note, lanterns }
-export default function MapHome({ progress, belt, look, streak, boss, quest, chest, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, quest, chest, tired, onHouse, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
@@ -37,7 +42,9 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
   const openKey = state.map((a) => a.open).join();
   const kid = useMemo(() => hero(look), [JSON.stringify(look)]);
   const face = useMemo(() => kid.replace('viewBox="0 0 240 300"', 'viewBox="44 6 152 152"').replace('overflow="visible"', ""), [kid]);
-  const art = useMemo(() => mapScene(state.map((a) => a.open), kid, heroAt), [page, openKey, kid]);
+  const time = useTime();
+  // he is drawn on top, so he stays bright at night
+  const art = useMemo(() => withSky(atTime(mapScene(state.map((a) => a.open), "", heroAt), time), time, 664, 262, 32, STARS), [page, openKey, heroAt, time]);
 
   const lights = useMemo(() => SPOTS.map((_, i) => lantern(i < boss.lanterns, i % 5 === 4)), [boss.lanterns]);
   const friends = useMemo(() => [FRIENDS.home(), quest && FRIENDS[quest.villager.id]()], [quest?.villager.id]);
@@ -49,6 +56,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
 
   return (
     <Stage art={art} onParent={onParent}>
+      <Art svg={kid} style={{ left: heroX, top: heroY, width: 128 }} />
       <button className="pill who" style={{ left: 20, top: 18 }} onClick={onBelts}>
         <Art svg={face} className="face" style={{ borderColor: belt.color }} />
         <div><Zh t={`${belt.zh}|带 dài`} /><b>{belt.name} belt</b>{belt.next && <small><span className="bar"><i style={{ width: `${(belt.mastered / belt.next.at) * 100}%`, background: belt.color }} /></span>{belt.mastered} / {belt.next.at}</small>}</div>
@@ -64,7 +72,9 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
 
       {(chest || sealCount(progress) > 0) && <button className="pill pals" style={{ left: 20, top: 246 }} onClick={onTreasure}><Art svg={boxArt} style={{ width: 52 }} /><div><Zh t="寻 xún|宝 bǎo" /><b>Treasure</b></div>{chest?.isNew && <i className="newest">New clue!</i>}</button>}
 
-      <button className="round" style={{ left: 208, top: 164 }} aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
+      <button className="pill pals" style={{ left: 200, top: 152 }} onClick={onHouse}><Art svg={HOUSE} style={{ width: 48 }} /><div><Zh t="我 wǒ|的 de|家 jiā" /><b>My house</b></div>{tired && <i className="bang" aria-label="Time to rest">!</i>}</button>
+
+      <button className="round" style={{ left: 222, top: 256 }} aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
 
       <div className="pages" style={{ left: 300, top: 24 }}>
         {CHAPTERS.map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b>{i === asksOn && i !== page && <i className="bang" aria-label="Someone needs help">!</i>}</button>)}
