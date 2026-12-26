@@ -12,7 +12,7 @@ const SIZE = 480;
 const STEPS = [["看 kàn", "Watch"], ["描 miáo", "Trace"], ["写 xiě", "On your own"]];
 
 const books = {}; // one download per level; characters outside the writing list are in 64 small files
-const bookOf = (name) => (books[name] ||= fetch(`/strokes/${name}.json`)
+export const bookOf = (name) => (books[name] ||= fetch(`/strokes/${name}.json`)
   .then((r) => { if (!r.ok) throw new Error(`strokes ${r.status}`); return r.json(); })
   .catch((e) => { delete books[name]; throw e; }));
 // undefined for a character we have no strokes for

@@ -8,9 +8,14 @@ export const PART = ["#D8432F", "#2C76B8"]; // first part, second part
 // strokes: from public/strokes; split: how many of them are the first part; show: which parts to draw
 const inks = (strokes, split, show, colours) => strokes.map((d, i) => { const k = i < split ? 0 : 1; return show[k] ? `<path d="${d}" fill="${colours[k]}"/>` : ""; }).join("");
 export const built = ({ strokes }, split, { show = [true, true], colours = PART } = {}) => svg("0 0 1024 1024", `<g transform="translate(0 900) scale(1 -1)">${inks(strokes, split, show, colours)}</g>`);
+// where one part sits in a character drawn `size` wide
+export function boxOf({ medians }, split, k, size) {
+  const pts = medians.filter((_, i) => (i < split ? 0 : 1) === k).flat(), xs = pts.map((p) => p[0]), ys = pts.map((p) => 900 - p[1]), z = size / 1024, x = Math.min(...xs), y = Math.min(...ys);
+  return { x: x * z, y: y * z, w: (Math.max(...xs) - x) * z, h: (Math.max(...ys) - y) * z };
+}
 // one part by itself, big enough to fill a stone
 export function partArt({ strokes, medians }, split, k, colour = INK) {
-  const pts = medians.filter((_, i) => (i < split ? 0 : 1) === k).flat(), xs = pts.map((p) => p[0]), ys = pts.map((p) => 900 - p[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y, side = Math.max(w, h, 420) + 130;
+  const { x, y, w, h } = boxOf({ medians }, split, k, 1024), side = Math.max(w, h, 420) + 130;
   return svg(`${x + w / 2 - side / 2} ${y + h / 2 - side / 2} ${side} ${side}`, `<g transform="translate(0 900) scale(1 -1)">${inks(strokes, split, [k === 0, k === 1], [colour, colour])}</g>`);
 }
 export const stone = (c = "#C9D1D6") => svg("0 0 150 150", ell(75, 142, 62, 8, SH, 0.22) + shape("M22 14 Q75 2 126 12 Q146 16 144 44 Q150 84 140 122 Q136 142 108 140 Q64 148 28 138 Q8 134 10 104 Q2 60 8 36 Q10 18 22 14 Z", c, flat("M120 0 Q132 80 100 150 H160 V0 Z M0 118 Q80 136 160 112 V160 H0 Z", SH, 0.12) + ell(46, 26, 26, 7, "#fff", 0.55) + line("M20 96 l12 8 M126 34 l8 12", "#8C98A2", 3), 4.5));

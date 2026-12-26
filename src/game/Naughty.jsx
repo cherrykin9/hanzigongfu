@@ -183,10 +183,10 @@ export function NaughtyBand({ progress, onHunt, onJar }) {
   const show = loose.length ? loose : inJar(progress);
   return (
     <div className="case nw-band">
-      <div className="who">{show.slice(0, 3).map((w) => <Imp key={w.id} word={w} mood={loose.length ? "cheeky" : "calm"} />)}</div>
-      <div>{loose.length ? <><Zh t="快 kuài|抓 zhuā|住 zhù|它 tā|们 men|！" /><b>{loose.length} naughty word{loose.length === 1 ? "" : "s"} got away. Catch {loose.length === 1 ? "it" : "them"} for bonus Jin!</b></> : <><Zh t="真 zhēn|棒 bàng|！" /><b>No naughty words on the loose.</b></>}</div>
-      {kept > 0 && <button className="btn jade" onClick={onJar}>{out > 0 && <i className="bang" aria-label="A word wants to come out">!</i>}<Zh t="瓶 píng|子 zi" /><b>My jar</b></button>}
-      {loose.length > 0 && <button className="btn" onClick={onHunt}><Zh t="去 qù|抓 zhuā" /><b>Catch {loose.length === 1 ? "it" : "them"}</b></button>}
+      <div className="who">{show.slice(0, 2).map((w) => <Imp key={w.id} word={w} mood={loose.length ? "cheeky" : "calm"} />)}</div>
+      <div className="say">{loose.length ? <><Zh t="快 kuài|抓 zhuā|住 zhù|它 tā|们 men|！" /><b>{loose.length} naughty word{loose.length === 1 ? "" : "s"} got away. Catch {loose.length === 1 ? "it" : "them"} for bonus Jin!</b></> : <><Zh t="真 zhēn|棒 bàng|！" /><b>No naughty words on the loose.</b></>}</div>
+      <div className="go">{kept > 0 && <button className="btn jade" onClick={onJar}>{out > 0 && <i className="bang" aria-label="A word wants to come out">!</i>}<Zh t="瓶 píng|子 zi" /><b>My jar</b></button>}
+      {loose.length > 0 && <button className="btn" onClick={onHunt}><Zh t="去 qù|抓 zhuā" /><b>Catch {loose.length === 1 ? "it" : "them"}</b></button>}</div>
     </div>
   );
 }

@@ -13,8 +13,8 @@ import { Zh, Art, Stage, Scroll, Back, Coin, Dots, Listen, useTime, plainZh } fr
 const num = (n) => n.toLocaleString("en"), AFTER = 1400;
 const Title = ({ zh, en }) => <div className="sign now" style={{ left: 96, top: 10 }}><Zh t={zh} /><b>{en}</b></div>;
 // how far something is from the finger, in stage units
-const stagePoint = (e, box) => { const r = box.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 1180, ((e.clientY - r.top) / r.height) * 820]; };
-function useLater() { const timer = useRef(null); useEffect(() => () => clearTimeout(timer.current), []); return (f, ms = AFTER) => { clearTimeout(timer.current); timer.current = setTimeout(f, ms); }; }
+export const stagePoint = (e, box) => { const r = box.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 1180, ((e.clientY - r.top) / r.height) * 820]; };
+export function useLater() { const timer = useRef(null); useEffect(() => () => clearTimeout(timer.current), []); return (f, ms = AFTER) => { clearTimeout(timer.current); timer.current = setTimeout(f, ms); }; }
 
 function Tidy({ progress, pet, speak, onTidied, onBack }) {
   const round = useMemo(() => tidyRound(progress), []), [step, setStep] = useState(0), [lies, setLies] = useState({}), [tried, setTried] = useState(null), [missed, setMissed] = useState(false), [paid, setPaid] = useState(null), [drag, setDrag] = useState(null);

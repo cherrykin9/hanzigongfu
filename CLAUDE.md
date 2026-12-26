@@ -123,6 +123,10 @@ context without the person needing to re-explain the project.
 - `src/game/naughty.js` (rules) + `Naughty.jsx` + `src/art/imps.js`: naughty words (捣蛋字), the tricky words as ink creatures, opened from My words. He catches up to five: meaning, sound, trace, into the jar.
   10 Jin each, on top of the daily limit (the parent asked); no hearts; answers count for dots like in a fight. Three days later the word asks if he still knows it: right = a star and its old misses are
   cleared (so it leaves the tricky list), wrong = it gets away again. `progress.jar` = word id -> { on, due | star | out }. 捣 is not in the MOE lists: name only.
+- `src/parts.js` (data) + `src/game/workshop.js` (rules) + `Workshop.jsx` + `src/art/workshop.js`: the workshop (拼字), opened from My words. Four characters built from five stones, then one made by changing a part.
+  `SPLITS`: 448 characters in two parts, with the strokes the first part has, read by hand: `npm test` checks a part has the same strokes everywhere. `FAMILIES`: 18 shared parts, only characters where the meaning shows.
+  Stones that look alike are never offered together (`ALIKE`). 30 Jin for the first round a day (`progress.pinDay`), on top of the daily limit; no hearts; right with no wrong stone counts for a dot, else as a miss in a fight.
+  `progress.built` = word id -> day first built. `public/strokes/parts.json` holds the strokes outside the writing list (same licence): a new split needs its strokes there. "Next" waits half a second, or the touch that placed the last stone presses it.
 - `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
   `MiniGames.jsx` (the four games in class, one at random; Fill the gap shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
