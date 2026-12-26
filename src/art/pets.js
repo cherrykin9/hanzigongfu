@@ -1,4 +1,4 @@
-// The pet that hatches from Crane's egg: 240x300, sitting, bottom at y=286. mood: "idle" or "happy".
+// The pet that hatches from Crane's egg: 240x300, sitting, bottom at y=286. mood: "idle", "happy" or "asleep".
 // Never mirror one: the 友 on its tag would read backwards.
 import { INK, GOLD, CREAM, RED, path, line, flat, ell, oval, shape, flip, both } from "./kit.js";
 
@@ -9,7 +9,7 @@ const head = (c, inside = "") => shape(HEAD, c, flat("M150 58 C188 96 188 160 12
 const body = (c, belly, inside = "") => shape(BODY, c, flat("M148 180 C162 214 164 250 150 290 H190 V180 Z", SH, 0.12) + (belly ? ell(120, 246, 32, 44, belly) : "") + inside);
 const paws = (c, toe = INK) => both(shape("M80 268 C80 256 112 256 112 270 C114 284 106 287 95 287 C84 287 78 282 80 268 Z", c, "", 3) + line("M91 279 V285 M101 279 V285", toe, 2.4, 0.75));
 const eye = (iris) => ell(86, 138, 13, 16.5, INK) + ell(86, 143, 9.5, 10, iris) + ell(81, 131, 5, 6, "#fff") + ell(90, 147, 2.6, 3, "#fff", 0.9);
-const eyes = (iris, mood) => (mood === "happy" ? both(line("M72 143 Q86 125 100 143", INK, 5)) : eye(iris) + `<g transform="translate(68 0)">${eye(iris)}</g>`);
+const eyes = (iris, mood) => (mood === "happy" ? both(line("M72 143 Q86 125 100 143", INK, 5)) : mood === "asleep" ? both(line("M72 138 Q86 152 100 138", INK, 5)) : eye(iris) + `<g transform="translate(68 0)">${eye(iris)}</g>`);
 const cheeks = (c = "#EE6F5E") => both(ell(62, 163, 12, 7.5, c, 0.42));
 // nose at 120,152
 const mouth = (mood) => mood === "happy"
