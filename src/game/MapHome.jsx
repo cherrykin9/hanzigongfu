@@ -33,7 +33,7 @@ const STARS = [[270, 270, 9], [588, 232, 7], [735, 66, 9], [880, 150, 7], [330, 
 const HOUSE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 56"><path d="M10 26V52H50V26Z" fill="#FFF0CF" stroke="#43262B" stroke-width="3.4"/><path d="M24 52V38Q30 32 36 38V52Z" fill="#9A4B34" stroke="#43262B" stroke-width="2.6"/><path d="M3 30Q16 24 20 6H40Q44 24 57 30Q30 34 3 30Z" fill="#D8432F" stroke="#43262B" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
 
 // boss: { ready, who, note, lanterns, nameless }
-export default function MapHome({ progress, belt, look, streak, boss, quest, chest, hearts, maxHearts, onHouse, onGift, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, quest, chest, hearts, maxHearts, onHouse, onGift, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onSwitch, onMedals, onBelts, onPet, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
@@ -110,6 +110,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
         <button className="btn gold" onClick={onShop}><Zh t="商 shāng|店 diàn" /><b>Shop</b></button>
       </div>
       <button className="btn big school" style={{ right: 24, bottom: 24 }} onClick={onClass}><Zh t="学 xué|校 xiào" /><b>School</b></button>
+      {onSwitch && <button className="round swap" aria-label="Change player" style={{ left: 20, top: 680, position: "absolute" }} onClick={onSwitch}><Art svg={face} className="face" />
+        <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#FFD23F" stroke="#43262B" strokeWidth="3" /><path d="M9 14H24L20 10M25 21H10L14 25" fill="none" stroke="#43262B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
       <button className="parents" style={{ left: 20, bottom: 12 }} onClick={onParent}>For parents</button>
       <RedPacket at={giftOn(progress, today)} onOpen={onGift} />
     </Stage>

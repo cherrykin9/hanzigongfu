@@ -8,7 +8,10 @@ const keysOf = (...objects) => [...new Set(objects.flatMap((o) => Object.keys(o 
 // earned on both devices adds up. Without it (first time together) the larger number is kept.
 export function combine(base, mine, theirs) {
   // a reset beats everything from before it, on any device
-  if ((mine.resetAt || 0) !== (theirs.resetAt || 0)) return (mine.resetAt || 0) > (theirs.resetAt || 0) ? mine : theirs;
+  if ((mine.resetAt || 0) !== (theirs.resetAt || 0)) {
+    const [last, older] = (mine.resetAt || 0) > (theirs.resetAt || 0) ? [mine, theirs] : [theirs, mine];
+    return older.players ? { ...last, players: { ...older.players, ...last.players } } : last; // the other players are not part of it
+  }
 
   const old = base && (base.resetAt || 0) === (mine.resetAt || 0) ? base : null;
   const from = old || defaultProgress(); // a side that still has the starting value has not changed it
@@ -23,6 +26,7 @@ export function combine(base, mine, theirs) {
   out.answers = each("answers");
   out.equipped = each("equipped");
   out.room = each("room");
+  if (mine.players || theirs.players) out.players = each("players");
   out.written = each("written", (a, b) => (a > b ? a : b));
   out.story = each("story", (a, b) => (a > b ? a : b));
   out.bossHistory = { ...theirs.bossHistory, ...mine.bossHistory };
@@ -63,7 +67,7 @@ export function createSaver({ device, online, onProgress, onStatus }) {
   // progress from before saves had ids still has to go online
   if (record.progress && !record.progress.saveId) record.progress = { ...record.progress, saveId: newId() };
   let etag, running = null, stopped = false, timer;
-  const keep = (changes) => { record = { ...record, ...changes }; device.write(record); };
+  const keep = (changes) => { record = { ...record, ...changes }; if (!stopped) device.write(record); }; // stopped: the same copy may be open again elsewhere
   const waiting = () => record.progress && record.progress.saveId !== record.base?.saveId;
 
   function takeIn({ data, etag: version }) {
