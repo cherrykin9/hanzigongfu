@@ -29,6 +29,8 @@ import BeltUp from "./game/BeltUp.jsx";
 import Belts from "./game/Belts.jsx";
 import Parents from "./game/Parents.jsx";
 import Loading from "./game/Loading.jsx";
+import Spelling from "./game/Spelling.jsx";
+import { spelled, spellingOn } from "./game/spelling.js";
 import Write, { loadWriting } from "./game/Write.jsx";
 import { FIRST, cleanName, codeOf, goneFrom, lookOf, newId, playersOf, setPlayer } from "./players.js";
 import { MyLook, Who } from "./game/Players.jsx";
@@ -56,9 +58,10 @@ function logHistory(existing, date, entry) {
       correct: history[idx].correct + (entry.correct || 0),
       learned: history[idx].learned + (entry.learned || 0),
       chi: history[idx].chi + (entry.chi || 0),
+      ...((history[idx].spelt || entry.spelt) && { spelt: (history[idx].spelt || 0) + (entry.spelt || 0) }), // words in spelling practice
     };
   } else {
-    history.push({ date, reviewed: entry.reviewed || 0, correct: entry.correct || 0, learned: entry.learned || 0, chi: entry.chi || 0 });
+    history.push({ date, reviewed: entry.reviewed || 0, correct: entry.correct || 0, learned: entry.learned || 0, chi: entry.chi || 0, ...(entry.spelt && { spelt: entry.spelt }) });
   }
   while (history.length > 400) history.shift(); // over a year, for the parent calendar
   return history;
@@ -442,6 +445,12 @@ export default function App() {
     saveProgress({ ...markWritten(rewarded, today, [word.id]), history: logHistory(progress.history, today, { chi: paid }) });
   }
 
+  function saveSpelled(zh, fromMemory) {
+    const today = todayStr(), { paid, progress: next } = spelled(latest(), today, zh, fromMemory);
+    saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid, spelt: 1 }) }, false);
+    return paid;
+  }
+
   function handleGameComplete(bonus) {
     saveInClass(latest(), bonus);
     goOn(session, step);
@@ -570,6 +579,7 @@ export default function App() {
         onBelts={() => setScreen("belts")}
         onPet={() => setScreen("pet")}
         onWords={() => setScreen("words")}
+        onSpelling={spellingOn(progress, today) && (() => setScreen("spelling"))}
         onShop={() => setScreen("shop")}
         onSwitch={familyCode && playersOf(firstPlayer()).length > 1 && (() => { saverRef.current?.sync(); askWho(); })}
         onParent={() => setScreen("parentGate")}
@@ -582,6 +592,7 @@ export default function App() {
   if (screen === "chest") return <Chest at={hunt.at} progress={progress} speak={speak} onAnswer={handleFightAnswer} onDone={saveChest} onPrize={() => setScreen("prize")} onExit={backToHome} />;
   if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onPrize={() => setScreen("prize")} onRide={(cloud) => saveProgress({ ...latest(), cloud })} onBack={backOut} />;
   if (screen === "prize") return <Prize look={look} speak={speak} onDone={() => { saveProgress({ ...latest(), cloud: true }); backToHome(); }} />;
+  if (screen === "spelling" && progress.spelling) return <Spelling progress={progress} look={look} speak={speak} onWord={saveSpelled} onExit={backToHome} />;
   if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onBack={backToHome} />;
 
   if (screen === "shop") {

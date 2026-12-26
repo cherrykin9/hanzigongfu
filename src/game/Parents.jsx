@@ -8,6 +8,7 @@ import { hero } from "../art/chars.js";
 import { FIRST, MOST, cleanName, lookOf, wordsFor } from "../players.js";
 import { WRITE } from "../write.js";
 import { LANTERNS, demonOn, nameOf, visitOn } from "./boss.js";
+import SpellingSetup from "./SpellingSetup.jsx";
 import { Art } from "./ui.jsx";
 import { soundSettings, setSound } from "./sound.js";
 
@@ -108,7 +109,7 @@ export default function Parents({ progress, familyCode, saveStatus, streak, play
   const [code, setCode] = useState(null); // text while editing
   const [music, setMusic] = useState(soundSettings().music);
   const [resetting, setResetting] = useState(false);
-  const { he, He, His } = wordsFor(progress), several = players?.length > 1, name = players?.find((p) => p.id === player)?.name;
+  const { he, He, his, His } = wordsFor(progress), several = players?.length > 1, name = players?.find((p) => p.id === player)?.name;
   const today = todayStr(), history = progress.history || [], words = progress.words || {};
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const days = useMemo(() => new Set(history.filter((h) => h.reviewed + h.learned > 0).map((h) => h.date)), [history]);
@@ -149,6 +150,8 @@ export default function Parents({ progress, familyCode, saveStatus, streak, play
         : progress.resetAt && !progress.putBack && <PutBack he={he} onPutBack={onPutBack} />}
 
       {players && <Kids {...{ players, gone, player, familyCode, onShow, onAddPlayer, onPlayer }} />}
+
+      <SpellingSetup key={player} {...{ progress, he, He, his }} onSave={(spelling) => onUpdate({ spelling })} />
 
       <section className="tiles">
         <Tile label="Days practised, last 7 days" value={week.filter((d) => days.has(d)).length}>

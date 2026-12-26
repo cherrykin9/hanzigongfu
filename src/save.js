@@ -1,5 +1,6 @@
 // Keeps the copy on this device and the one online in step. The device copy is always written first.
 import { GIFTS, loadSave, defaultProgress } from "./game/rules.js";
+import { daysOf } from "./game/spelling.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const keysOf = (...objects) => [...new Set(objects.flatMap((o) => Object.keys(o || {})))];
@@ -26,6 +27,9 @@ export function combine(base, mine, theirs) {
   out.answers = each("answers");
   out.equipped = each("equipped");
   out.room = each("room");
+  if (mine.spelt || theirs.spelt) out.spelt = each("spelt", daysOf);
+  if (mine.spellDay && theirs.spellDay && mine.spellDay.day === theirs.spellDay.day) out.spellDay = { day: mine.spellDay.day, done: [...new Set([...mine.spellDay.done, ...theirs.spellDay.done])] };
+  else if (mine.spellDay && theirs.spellDay) out.spellDay = mine.spellDay.day > theirs.spellDay.day ? mine.spellDay : theirs.spellDay;
   if (mine.players || theirs.players) out.players = each("players");
   out.written = each("written", (a, b) => (a > b ? a : b));
   out.story = each("story", (a, b) => (a > b ? a : b));
@@ -45,7 +49,7 @@ export function combine(base, mine, theirs) {
   const day = (p, date) => (p?.history || []).find((h) => h.date === date);
   out.history = [...new Set([...(mine.history || []), ...(theirs.history || [])].map((h) => h.date))].sort().map((date) => {
     const was = day(old, date), a = day(mine, date), b = day(theirs, date);
-    return { date, ...Object.fromEntries(["reviewed", "correct", "learned", "chi"].map((k) => [k, total(was?.[k], a?.[k], b?.[k])])) };
+    return { date, ...Object.fromEntries(["reviewed", "correct", "learned", "chi", ...(a?.spelt || b?.spelt ? ["spelt"] : [])].map((k) => [k, total(was?.[k], a?.[k], b?.[k])])) };
   }).slice(-400);
   const [a, b] = [mine.chiDay, theirs.chiDay];
   if (a && b) out.chiDay = a.date !== b.date ? (a.date > b.date ? a : b) : { date: a.date, earned: total(old?.chiDay?.date === a.date ? old.chiDay.earned : 0, a.earned, b.earned) };

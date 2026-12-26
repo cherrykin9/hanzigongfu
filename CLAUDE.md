@@ -107,6 +107,10 @@ context without the person needing to re-explain the project.
   are P1 reading ones, so use `writeLevel`, not `isP2`. `Write.jsx` = watch, trace, write from memory
   (`hanzi-writer` checks the strokes). `progress.written` = day each was last written; it does not affect belts.
   `public/strokes/` holds the stroke data under the Arphic licence: keep `ARPHICPL.TXT` and the `notice` key there.
+- `src/game/spelling.js` (rules) + `Spelling.jsx` (his list, hear and write, his own handwriting at the end) + `SpellingSetup.jsx` (dashboard): spelling practice (听写) for the words a parent types.
+  `progress.spelling` = { from, day, words }; the pencil button is on the map until the test day is over. Ready = written from memory on two days (`progress.spelt`). Help brings a word back once at the end.
+  10 Jin a character once a day, within the daily limit; no hearts, no dots. While he writes, the screen must never show the answer. The pinyin comes from `pinyin-pro` (dashboard only) and the parent checks it.
+  `public/strokes/more/`: 3,406 common characters outside the writing list, 64 files by code point, same licence.
 - `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
   `MiniGames.jsx` (the four games in class, one at random; Fill the gap shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
