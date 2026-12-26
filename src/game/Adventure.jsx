@@ -29,13 +29,14 @@ function Fight({ word, onHit, onDone, ...duel }) {
 const OFF = ["出 chū|发 fā|！", "Off we go…"];
 
 // Each adventure has its own aim. Losing means a rest, then another go at the same one (again); quests and first adventures are always monsters.
+// chest: draws the treasure chest hiding here, if there is one; it gets the way back into the adventure
 export default function Adventure(props) {
   const plain = props.onWin || HINTS.some(([what]) => !props.progress.hints?.includes(what));
   const [go, setGo] = useState(() => ({ n: 0, aim: plain ? "chase" : props.again?.aim || nextAim() }));
   return <Play key={go.n} {...props} aim={go.aim} onAgain={() => setGo({ n: go.n + 1, aim: nextAim() })} />;
 }
 
-function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onChest, onWin, onAgain, onHurt, onTired, onRest, onExit }) {
+function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onWin, onAgain, onHurt, onTired, onRest, onExit }) {
   const HP = maxHearts(look);
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
@@ -61,6 +62,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
   const [near, setNear] = useState(null); // the foe in reach; the treasure chest comes after the last
   const [way, setWay] = useState(0); // where to go when no foe is on the screen
   const [end, setEnd] = useState(null); // "win" | "lose"
+  const [atLocks, setAtLocks] = useState(false); // the treasure chest is open over the adventure, which waits underneath
 
   const earn = (most) => { const n = Math.min(most, left.current); left.current -= n; earned.current += n; setChi((c) => c + n); };
   // save the Jin since the last time
@@ -82,7 +84,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
     const monster = world.current.attack();
     if (monster === null) return;
     world.current.setPaused(true);
-    if (monster === foes.length) { bank(); return onChest(); }
+    if (monster === foes.length) { bank(); return setAtLocks(true); }
     onDid("attack");
     setFight({ monster, word: nextWord() });
   }
@@ -107,6 +109,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
   const nextRef = useRef(next);
   nextRef.current = next; // the answer pause outlives a render
 
+  const leaveChest = (opened) => { setAtLocks(false); if (opened) world.current.defeat(foes.length); world.current.setPaused(false); };
   const exit = () => { bank(); onExit(); };
   const hint = HINTS.find(([what]) => !hints.includes(what));
   const beaten = monsterHp.filter((v) => v === 0).length, atChest = near === foes.length, atCage = near !== null && !!foes[near]?.locked;
@@ -117,7 +120,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
       {failed ? <p className="loading">The adventure could not load. Go back and try again.</p> : !ready && <Loading look={look} say={OFF} />}
       {(failed || !ready) && <Back onClick={exit} style={{ left: 20, top: 20 }} />}
 
-      {ready && !fight && !end && (
+      {ready && !fight && !end && !atLocks && (
         <>
           <div className="hud">
             <Back onClick={exit} />
@@ -137,6 +140,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
         </>
       )}
 
+      {atLocks && chest(leaveChest)}
       {fight && <Fight word={fight.word} heroHp={hp} heroMax={HP} foeHp={monsterHp[fight.monster]} foeMax={full[fight.monster]} foe={foes[fight.monster].locked?.(monsterHp[fight.monster]) || foes[fight.monster].art} still={!!foes[fight.monster].locked} big={!!foes[fight.monster].size} look={look} speak={speak} onHit={hit} onDone={() => nextRef.current()} />}
 
       {end && (

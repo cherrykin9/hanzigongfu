@@ -3,6 +3,7 @@ import { WORDS, isP2 } from "../words.js";
 import { WRITE } from "../write.js";
 import { addDays } from "../dates.js";
 import { shuffle } from "./quiz.js";
+import { won as wonAtNewYear } from "./newyear.js";
 
 // `at` = mastered characters needed
 export const BELTS = [
@@ -83,11 +84,17 @@ export const PRESENTS = [
   { slot: "cape", id: "bee", zh: "蜜 mì|蜂 fēng|翅 chì|膀 bǎng", en: "Bee wings", friend: "street" },
   { slot: "headband", id: "lion", zh: "狮 shī|子 zi|帽 mào", en: "Lion hat", friend: "gold" },
 ];
+// from Chinese New Year, never sold; `won` is a part of it in newyear.js
+export const FESTIVE = [
+  { slot: "outfit", id: "newyear", zh: "新 xīn|年 nián|衣 yī", en: "New Year clothes", won: "jobs" },
+  { slot: "headband", id: "goat", zh: "羊 yáng|帽 mào", en: "Goat hat", won: "nian" },
+];
 export const helpedCount = (progress, friend) => Object.values(progress.helped || {}).filter((id) => id === friend).length;
 export const medalCount = (progress) => Object.keys(progress.bossHistory || {}).length;
-const find = (slot, id) => [...SHOP.find((s) => s.slot === slot).items, ...[...TREASURES, ...PRESENTS].filter((t) => t.slot === slot)].find((i) => i.id === id);
+const find = (slot, id) => [...SHOP.find((s) => s.slot === slot).items, ...[...TREASURES, ...PRESENTS, ...FESTIVE].filter((t) => t.slot === slot)].find((i) => i.id === id);
 export function owns(progress, slot, id) {
-  const { cost, medals, friend } = find(slot, id);
+  const { cost, medals, friend, won } = find(slot, id);
+  if (won) return wonAtNewYear(progress)[won];
   if (friend) return helpedCount(progress, friend) >= GIFT_AT;
   return medals ? medalCount(progress) >= medals : cost === 0 || (progress.unlocked[slot] || []).includes(id);
 }

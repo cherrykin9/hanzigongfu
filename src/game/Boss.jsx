@@ -3,8 +3,9 @@ import { hero, teacher, necromancer, jiangshi, niuTou, hairGhost } from "../art/
 import { dojoScene, cloudArt, raysArt } from "../art/scenes.js";
 import { cityScene, lantern, medal, mistArt, ITEM } from "../art/boss.js";
 import { WORDS, sayOf } from "../words.js";
+import { bigNian, crackers, firework } from "../art/newyear.js";
 import { DEMON_ART, demonAt, book } from "../art/demons.js";
-import { TREASURES, medalCount } from "./rules.js";
+import { FESTIVE, TREASURES, medalCount } from "./rules.js";
 import { hurtOn, maxHearts } from "./rest.js";
 import { todayStr } from "../dates.js";
 import { HIT_CHI, WIN_CHI, EXTRA, demonOn, nameOf, nextFromBook, newFight, roundOf, afterAnswer, heartsFor, lanternHearts } from "./boss.js";
@@ -14,6 +15,7 @@ import { RestButton } from "./House.jsx";
 import { Cheer, QuestionScroll, useQuestion } from "./Question.jsx";
 
 const ROUNDS = [["雾 wù", "Mist"], ["影 yǐng|子 zi", "Shadows"], ["妖 yāo|王 wáng", "Demon King"]];
+const ART = { ...DEMON_ART, nian: ({ beaten = 0 } = {}) => bigNian({ scared: beaten > 0 }) }; // Nian is not from the book
 const wordOf = (item) => WORDS.find((w) => w.id === item.id);
 const Hearts = ({ n, max = n }) => Array.from({ length: max }, (_, i) => <Heart key={i} on={i < n} />);
 
@@ -22,10 +24,11 @@ const SAYS = { gold: ["他 tā|说 shuō|什 shén|么 me|？", "What did he sho
 function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, speak, onAnswer, onWin, onLose, onBack }) {
   const left = useRef(start), hp = useRef(startHp), muted = useRef(false);
   const [item, setItem] = useState(start[0]); // the one being asked; the round changes with it, not with the hit
+  const nian = demon.id === "nian";
   const modeOf = (i) => (muted.current && i.mode === "sound" ? "pinyin" : i.mode);
   const state = useQuestion(wordOf(item), (right) => {
     left.current = afterAnswer(left.current, right);
-    if (right) play("hit", 0.2);
+    if (right) play(nian ? "crackers" : "hit", 0.2);
     else hp.current -= 1;
     onAnswer(item.id, right, left.current);
   }, () => {
@@ -42,12 +45,12 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
   const struck = right ? " hurt" : right === false ? " lunge" : "";
   const kid = useMemo(() => hero({ ...look, pose: right ? "attack" : "idle" }), [right]);
   const foes = useMemo(() => ({ boss: king(), mist: mistArt(), shades: [[niuTou(), 960, 250, 190], [hairGhost(), 842, 330, 200], [jiangshi(), 930, 388, 230]] }), []);
-  const beaten = demon.mode ? done / total : 0, paint = DEMON_ART[demon.id], drawn = useMemo(() => paint?.({ beaten }), [beaten]);
+  const beaten = demon.mode ? done / total : 0, paint = ART[demon.id], drawn = useMemo(() => paint?.({ beaten }), [beaten]);
   const foe = (svg, left, top, width, look) => <Art key={left} svg={svg} className={`fighter foe ${look}${struck}`} style={{ left, top, width }} />;
 
   return (
     <Stage art={art}>
-      {drawn ? foe(drawn, 800, 272, 372, "") : round === 0 ? foe(foes.boss, 868, 230, 300, "ghost") : round === 1 ? foes.shades.map((s) => foe(...s, "shade")) : foe(foes.boss, 840, 268, 330, "glow")}
+      {nian ? <>{foe(drawn, 846, 330, 270, "")}<Art svg={crackers(total, done)} style={{ left: 1072, top: 92, width: 108 }} /></> : drawn ? foe(drawn, 800, 272, 372, "") : round === 0 ? foe(foes.boss, 868, 230, 300, "ghost") : round === 1 ? foes.shades.map((s) => foe(...s, "shade")) : foe(foes.boss, 840, 268, 330, "glow")}
       {!drawn && round === 0 && <Art svg={foes.mist} style={{ left: 822, top: 258, width: 350 }} />}
       <Art svg={kid} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
       <Cheer look={look} right={right} />
@@ -56,7 +59,7 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
         {[...ROUNDS.slice(0, 2), [name.zh, demon === name ? ROUNDS[2][1] : name.en]].map(([zh, en], i) => <li key={en} aria-current={i === round ? "step" : undefined}><span className={i < round ? "done" : i === round ? "now" : ""} style={{ display: "block" }}><Zh t={zh} /><b>{en}{i < round ? " ✓" : ""}</b></span></li>)}
       </ol>}
       <div className="pill hearts" role="img" aria-label={`${hp.current} of ${maxHp} hearts left`} style={{ left: 24, top: 206 }}><Hearts n={hp.current} max={maxHp} /></div>
-      <div className="pill foe-life" role="img" aria-label={`${name.en}: ${total - done} of ${total} left`} style={{ right: 20, top: 22 }}><Heart on /><span className="bar"><i style={{ width: `${((total - done) / total) * 100}%` }} /></span><b>{total - done}</b></div>
+      <div className="pill foe-life" role="img" aria-label={`${name.en}: ${total - done} of ${total} left`} style={{ right: 20, top: 22 }}>{nian ? <b>{total - done} firecracker{total - done === 1 ? "" : "s"} left</b> : <><Heart on /><span className="bar"><i style={{ width: `${((total - done) / total) * 100}%` }} /></span><b>{total - done}</b></>}</div>
       <QuestionScroll state={{ ...state, change: (mode) => { muted.current = true; change(mode); } }} speak={speak} say={SAYS[demon.id]} style={{ left: 350, top: 112, width: 480 }} />
     </Stage>
   );
@@ -66,8 +69,9 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
   const [phase, setPhase] = useState(again ? "fight" : "arrive"); // then fight, and rest or win (after "book", if it goes back there); straight back in after a rest
   const [fight, setFight] = useState(() => (progress.boss?.visit === visit.start ? { ...progress.boss, tries: progress.boss.tries + 1 } : newFight(progress, visit.start)));
   const demon = demonOn(visit.start), name = nameOf(demon, progress), maxHp = heartsFor(look, visit.lanterns), lost = hurtOn(progress, todayStr()).lost;
+  const nian = demon.id === "nian";
   const friend = !demon.mode && !!progress.story?.gold, king = () => necromancer(friend ? { glad: true, pupil: true } : {}); // he has joined the school
-  const art = useMemo(() => ({ city: cityScene(), room: dojoScene({ lanterns: false }), boss: (DEMON_ART[demon.id] || king)(), kid: hero(look) }), []);
+  const art = useMemo(() => ({ city: cityScene(), room: dojoScene({ lanterns: false }), boss: (ART[demon.id] || king)(), kid: hero(look) }), []);
 
   // Damage, Jin and answers are saved when a try ends, and if he leaves or the iPad goes to sleep in the middle.
   const unsaved = useRef({ answers: [], hits: 0 }), latest = useRef(null);
@@ -92,7 +96,7 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
   const leave = () => { bank(); onExit(); };
   const home = <button className="btn jade" onClick={leave}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>;
 
-  if (phase === "fight") return <Fight art={art.city} king={king} look={look} demon={demon} name={name} maxHp={maxHp} startHp={maxHp - lost} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => { finish(demon.mode ? "book" : "win"); fanfare(); }} onLose={() => { finish("rest"); onTired({ max: maxHp }); }} onBack={leave} />;
+  if (phase === "fight") return <Fight art={art.city} king={king} look={look} demon={demon} name={name} maxHp={maxHp} startHp={maxHp - lost} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => { finish(demon.mode && !nian ? "book" : "win"); fanfare(); }} onLose={() => { finish("rest"); onTired({ max: maxHp }); }} onBack={leave} />;
 
   if (phase === "rest") return (
     <Stage art={art.room}>
@@ -123,7 +127,22 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
   }
 
   if (phase === "win") {
-    const medals = medalCount(progress), gift = TREASURES.find((t) => t.medals === medals);
+    const medals = medalCount(progress), gift = TREASURES.find((t) => t.medals === medals), hat = FESTIVE.find((f) => f.won === "nian");
+    if (nian) return (
+      <Stage art={art.city}>
+        {[["#FFD23F", 60, 30, 230], ["#F0705A", 300, 120, 150], ["#8CC4E8", 930, 20, 210]].map(([c, left, top, width]) => <Art key={c} svg={firework(c)} style={{ left, top, width }} />)}
+        <Art svg={bigNian({ scared: true })} style={{ left: 60, top: 520, width: 150, transform: "rotate(-9deg)", opacity: 0.85 }} />
+        <Art svg={hero({ ...look, headband: hat.id, pose: "jump" })} style={{ left: 210, top: 250, width: 320 }} />
+        <Art svg={medal()} style={{ left: 40, top: 250, width: 120 }} />
+        <Scroll className="result" style={{ left: 570, top: gift ? 40 : 120, width: 500 }}>
+          <Zh t="年 nián|跑 pǎo|了 le|！" /><b>Nian ran away! Medal number {medals}.</b>
+          <div className="earned"><Coin /> +{fight.total * HIT_CHI + WIN_CHI} Jin</div>
+          <div className="gift nian-gift"><Art svg={hero({ ...look, headband: hat.id })} /><div><Zh t={hat.zh} /><b>{hat.en}</b><p>For the Year of the Goat. Jin can't buy it!</p></div></div>
+          {gift && <div className="gift nian-gift"><Art svg={ITEM[gift.id]} /><div><Zh t={gift.zh} /><b>{gift.en}</b><p>For {medals} medals. It is in your wardrobe.</p></div></div>}
+          <div className="row"><button className="btn" onClick={() => { onWear(hat.slot, hat.id); onExit(); }}><Zh t="戴 dài|上 shàng" /><b>Wear the hat</b></button>{home}</div>
+        </Scroll>
+      </Stage>
+    );
     return (
       <Stage art={art.room}>
         <Art svg={raysArt()} style={{ left: -650, top: -610, width: 1900 }} />
@@ -145,17 +164,19 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
   return (
     <Stage art={art.city}>
       <Back onClick={onExit} style={{ left: 20, top: 60 }} />
-      <Art svg={art.boss} className="glow" style={{ left: 690, top: 150, width: 470 }} />
-      <Art svg={art.kid} className="mirrored" style={{ left: 30, top: 300, width: 330 }} />
+      <Art svg={art.boss} className={nian ? "" : "glow"} style={nian ? { left: 756, top: 220, width: 410 } : { left: 690, top: 150, width: 470 }} />
+      <Art svg={art.kid} className="mirrored" style={nian ? { left: 0, top: 330, width: 300 } : { left: 30, top: 300, width: 330 }} />
       {friend && <div className="talk" style={{ left: 836, top: 52 }}><Zh t="我 wǒ|们 men|一 yì|起 qǐ|练 liàn|功 gōng|吧 ba|！" /><b>Let's practise kung fu together!</b></div>}
-      <Scroll className="arrive" style={{ left: 370, top: 128, width: 430 }}>
+      <Scroll className="arrive" style={nian ? { left: 304, top: 128, width: 400 } : { left: 370, top: 128, width: 430 }}>
         <Zh t={`${name.zh}|来 lái|了 le|！`} /><b>{name.en} is here!</b>
         <p>{fight.left.length < fight.total ? `Only ${fight.left.length} left to beat!` : "Leaves on Sunday night"}</p>
-        <div className="sums">
+        {nian ? <><p>Every New Year it comes out of the dark. But it is afraid of three things:</p>
+          <div className="fears">{[["红 hóng", "red"], ["火 huǒ", "fire"], ["大 dà|声 shēng", "loud noise"]].map(([zh, en]) => <div key={en}><Zh t={zh} /><b>{en}</b></div>)}</div>
+          <p>Each right answer sets off a firecracker!</p></> : <div className="sums">
           <span>Your hearts now</span><i role="img" aria-label={`${maxHearts(look) - lost} of ${maxHearts(look)} hearts`}><Hearts n={maxHearts(look) - lost} max={maxHearts(look)} /></i>
           <span>For this fight</span><i role="img" aria-label={`${EXTRA} hearts`}><Hearts n={EXTRA} /></i>
           <span className="lit"><Art svg={lantern(visit.lanterns > 0)} />{visit.lanterns} lantern{visit.lanterns === 1 ? "" : "s"} lit</span><i role="img" aria-label={`${extra} hearts`}>{extra ? <Hearts n={extra} /> : "5 give a heart"}</i>
-        </div>
+        </div>}
         {lost > 0 && <p>Rest at home first to fill the empty ones.</p>}
         <div className="row">
           {lost > 0 && <button className="btn jade" onClick={() => { onTired({ max: maxHp, again: false }); onRest(); }}><Zh t="回 huí|家 jiā|休 xiū|息 xi" /><b>Rest first</b></button>}

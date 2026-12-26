@@ -20,6 +20,8 @@ import { nextScene, seeScene } from "./game/story.js";
 import { questPay, questOn } from "./game/quests.js";
 import { Clue, Chest, Prize, Seals } from "./game/Chest.jsx";
 import { chestOn, prizeWaits, CHEST_CHI } from "./game/hunt.js";
+import NewYear from "./game/NewYear.jsx";
+import { VISIT_JIN, isNewYear, markDone, taskOn } from "./game/newyear.js";
 import Medals from "./game/Medals.jsx";
 import { createSaver } from "./save.js";
 import { demonOn, nameOf, visitOn, saveFight } from "./game/boss.js";
@@ -46,7 +48,7 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2], ["order", (s) => s.sentences.length === 4]];
 
 // School, My words and the parent pages stay quiet
-const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
+const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", newyear: "map", adventure: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -499,6 +501,14 @@ export default function App() {
     return CHEST_CHI;
   }
 
+  // a New Year visit: Jin on top of the daily limit, once a day
+  function saveVisit(day) {
+    const now = latest(), key = "visit:" + day;
+    if (now.newyear?.[key]) return 0;
+    saveProgress({ ...markDone(now, key, day), totalStars: (now.totalStars || 0) + VISIT_JIN, history: logHistory(now.history, day, { chi: VISIT_JIN }) });
+    return VISIT_JIN;
+  }
+
   function saveBoss(fight, answers, hits) {
     const today = todayStr();
     const { progress: next, chi } = saveFight(latest(), today, fight, answers, hits);
@@ -573,6 +583,8 @@ export default function App() {
         quest={asking}
         onQuest={startQuest}
         chest={chest}
+        newYear={isNewYear(today) && { task: taskOn(today, progress) }}
+        onNewYear={() => setScreen("newyear")}
         onTreasure={openTreasure}
         onFriends={() => setScreen("friends")}
         onMedals={() => setScreen("medals")}
@@ -589,7 +601,7 @@ export default function App() {
 
   if (screen === "belts") return <Belts belt={belt} speak={speak} onBack={backToHome} />;
   if (screen === "clue" && chest) return <Clue at={chest.at} speak={speak} onSeals={() => setScreen("seals")} onDone={backToHome} />;
-  if (screen === "chest") return <Chest at={hunt.at} progress={progress} speak={speak} onAnswer={handleFightAnswer} onDone={saveChest} onPrize={() => setScreen("prize")} onExit={backToHome} />;
+  if (screen === "newyear") return <NewYear progress={progress} look={look} speak={speak} onDo={(key) => saveProgress(markDone(latest(), key, todayStr()))} onPay={saveVisit} onWear={(slot, id) => saveProgress(wear(latest(), slot, id))} onExit={backToHome} />;
   if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onPrize={() => setScreen("prize")} onRide={(cloud) => saveProgress({ ...latest(), cloud })} onBack={backOut} />;
   if (screen === "prize") return <Prize look={look} speak={speak} onDone={() => { saveProgress({ ...latest(), cloud: true }); backToHome(); }} />;
   if (screen === "spelling" && progress.spelling) return <Spelling progress={progress} look={look} speak={speak} onWord={saveSpelled} onExit={backToHome} />;
@@ -600,9 +612,10 @@ export default function App() {
   }
 
   if (screen === "adventure") {
+    const locks = hunt && ((back) => <Chest at={hunt.at} progress={progress} speak={speak} onAnswer={handleFightAnswer} onDone={saveChest} onPrize={() => setScreen("prize")} onExit={() => { const opened = !!latest().chests?.[hunt.week]; back(opened); if (opened) setHunt(null); }} />);
     return (
       <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
-        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} chest={!!hunt} onChest={() => setScreen("chest")} {...losing} onExit={backToHome} />
+        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} chest={locks} {...losing} onExit={backToHome} />
       </Suspense>
     );
   }

@@ -58,16 +58,16 @@ test("treasures come from medals, never Jin", () => {
 });
 
 test("the demons take turns, each with its own kind of question", () => {
-  assert.deepEqual(["2027-01-08", "2027-01-24", "2027-03-19", "2027-04-02"].map((d) => demonOn(d).id), ["king", "bull", "bone", "king"]);
-  assert.deepEqual([nextFromBook("2027-01-22").day, nextFromBook("2027-03-19").day], ["2027-02-05", "2027-04-16"]);
-  const start = { bull: "2027-01-22", boy: "2027-02-05", spider: "2027-02-19", gold: "2027-03-05", bone: "2027-03-19" };
+  assert.deepEqual(["2027-01-08", "2027-01-24", "2027-02-05", "2027-02-19", "2027-04-02", "2027-04-16"].map((d) => demonOn(d).id), ["king", "bull", "nian", "boy", "bone", "king"]);
+  assert.deepEqual([nextFromBook("2027-01-22").day, nextFromBook("2027-04-02").day], ["2027-02-19", "2027-04-30"]);
+  const start = { bull: "2027-01-22", boy: "2027-02-19", spider: "2027-03-05", gold: "2027-03-19", bone: "2027-04-02" };
   for (const d of DEMONS.filter((x) => x.mode)) assert.deepEqual([...new Set(newFight(saved(60), start[d.id]).left.map((i) => i.mode))], [d.mode]);
 });
 
 test("look-alikes are MOE characters, and a disguise always has one right answer", () => {
   const all = new Set(WORDS.map((w) => w.hanzi));
   for (const group of ALIKE) assert.ok([...group].length > 1 && [...group].every((c) => all.has(c)), group);
-  const fight = newFight(saved(146), "2027-03-19").left.map((i) => WORDS.find((w) => w.id === i.id));
+  const fight = newFight(saved(146), "2027-04-02").left.map((i) => WORDS.find((w) => w.id === i.id));
   assert.ok(fight.every((w) => alikeOf(w.hanzi).length), fight.map((w) => w.hanzi).join(""));
   for (const w of WORDS) {
     const { choices, answer } = makeQuestion(w, WORDS, "look"), sounds = choices.map((c) => WORDS.find((x) => x.hanzi === c).pinyin);
