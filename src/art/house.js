@@ -7,16 +7,16 @@ import { ZODIAC, seal } from "./chest.js";
 import { atTime, moonlight, twinkle, sun } from "./time.js";
 
 const WOOD = "#B9794A", DARK = "#8A5A3A", LIGHT = "#D9A56C";
-const put = (svg, x, y, w, h) => svg.replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
-const board = (x, y, w, h, c = WOOD, inside = "") => shape(`M${x} ${y} H${x + w} V${y + h} H${x} Z`, c, inside + flat(`M${x} ${y + h - 6} H${x + w} V${y + h} H${x} Z`, "#2B1238", 0.18), 3.6);
+export const put = (svg, x, y, w, h) => svg.replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+export const board = (x, y, w, h, c = WOOD, inside = "") => shape(`M${x} ${y} H${x + w} V${y + h} H${x} Z`, c, inside + flat(`M${x} ${y + h - 6} H${x + w} V${y + h} H${x} Z`, "#2B1238", 0.18), 3.6);
 
-const window_ = (time) => {
-  const [x, y, r] = [472, 212, 108], day = ell(x, y, r, r, "#9BD0BF") + flat(`M${x - r} ${y + 20} H${x + r} V${y + r} H${x - r} Z`, "#F8E6B0", 0.8) + peak(x - 60, y + 130, 120, 150, BLUE) + peak(x + 58, y + 130, 130, 125, TEAL);
+export const window_ = (time, [x, y, r] = [472, 212, 108]) => {
+  const day = ell(x, y, r, r, "#9BD0BF") + flat(`M${x - r} ${y + 20} H${x + r} V${y + r} H${x - r} Z`, "#F8E6B0", 0.8) + peak(x - 60, y + 130, 120, 150, BLUE) + peak(x + 58, y + 130, 130, 125, TEAL);
   const light = time === "night" ? moonlight(x + 34, y - 46, 25) + twinkle([[x - 58, y - 48, 9], [x - 18, y - 78, 6], [x - 76, y - 4, 6], [x + 78, y - 8, 7]]) : time === "sunset" ? sun(x + 30, y - 30, 24) : "";
   return `<clipPath id="moon-gate"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#moon-gate)">${atTime(day, time)}${light}</g>${line(`M${x} ${y - r} V${y + r} M${x - r} ${y} H${x + r}`, DARK, 7)}<circle cx="${x}" cy="${y}" r="${r + 7}" fill="none" stroke="${INK}" stroke-width="22"/><circle cx="${x}" cy="${y}" r="${r + 7}" fill="none" stroke="${WOOD}" stroke-width="15"/>`;
 };
 // friends he has helped hang over the bed; the rest are empty frames
-const photos = (friends) => friends.map((art, i) => { const x = 44 + (i % 4) * 72, y = 112 + Math.floor(i / 4) * 72; return board(x, y, 62, 62, art ? GOLD : "#E2C590") + (art ? `<rect x="${x + 7}" y="${y + 7}" width="48" height="48" fill="#BFE3D8" stroke="${INK}" stroke-width="2"/>` + put(art.replace('viewBox="0 0 240 300"', 'viewBox="22 0 196 196"').replace('overflow="visible"', ""), x + 7, y + 7, 48, 48) : `<rect x="${x + 7}" y="${y + 7}" width="48" height="48" fill="#CDB383" stroke="${INK}" stroke-width="2" opacity=".8"/>`); }).join("");
+const photos = (friends) => friends.map((art, i) => { const x = 50 + (i % 4) * 72, y = 106 + Math.floor(i / 4) * 54; return board(x, y, 50, 50, art ? GOLD : "#E2C590") + `<rect x="${x + 6}" y="${y + 6}" width="38" height="38" fill="${art ? "#BFE3D8" : "#CDB383"}" stroke="${INK}" stroke-width="2"/>` + (art ? put(art.replace('viewBox="0 0 240 300"', 'viewBox="22 0 196 196"').replace('overflow="visible"', ""), x + 6, y + 6, 38, 38) : ""); }).join("");
 const bed = (sleeper) => shape("M52 610 V372 Q52 338 86 344 Q188 306 290 344 Q324 338 324 372 V610 Z", WOOD, line("M78 372 Q188 336 298 372", LIGHT, 5) + line("M120 360 V600 M188 350 V600 M256 360 V600", DARK, 3, 0.5), 4) +
   shape("M84 448 C82 418 104 412 188 412 C272 412 294 418 292 448 C292 482 270 488 188 488 C106 488 84 482 84 448 Z", CREAM, flat("M84 470 H292 V490 H84 Z", "#D9CDB8", 0.8), 3.6) + (sleeper ? put(sleeper.replace('viewBox="0 0 240 300"', 'viewBox="22 0 196 196"').replace('overflow="visible"', ""), 110, 338, 156, 156) : "") +
   shape(`M58 ${sleeper ? 494 : 500} Q188 ${sleeper ? 456 : 486} 318 ${sleeper ? 494 : 500} L334 652 Q188 676 42 652 Z`, RED, [[100, 560], [188, 548], [276, 560], [136, 616], [240, 616]].map(([x, y]) => ell(x, y, 15, 15, "#F2A09A", 0.9) + ell(x, y, 6, 6, GOLD)).join("") + flat("M40 640 Q188 664 336 640 V680 H40 Z", GOLD), 4) +
