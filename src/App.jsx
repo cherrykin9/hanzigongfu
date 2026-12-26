@@ -20,6 +20,8 @@ import { nextScene, seeScene } from "./game/story.js";
 import { questPay, questOn } from "./game/quests.js";
 import { Clue, Chest, Prize, Seals } from "./game/Chest.jsx";
 import { chestOn, prizeWaits, CHEST_CHI } from "./game/hunt.js";
+import Workshop from "./game/Workshop.jsx";
+import { markBuilt, payRound } from "./game/workshop.js";
 import PetRoom from "./game/PetRoom.jsx";
 import { finishTidy } from "./game/petroom.js";
 import Books from "./game/Books.jsx";
@@ -54,7 +56,7 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2], ["order", (s) => s.sentences.length === 4]];
 
 // School, My words and the parent pages stay quiet
-const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", petroom: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", newyear: "map", naughty: "adventure", adventure: "adventure", quest: "adventure", boss: "boss" };
+const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", petroom: "map", workshop: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", newyear: "map", naughty: "adventure", adventure: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -207,6 +209,7 @@ export default function App() {
   const [visit, setVisit] = useState(null); // the boss visit being fought
   const [going, setGoing] = useState(null); // the fight he goes to after sleeping: { screen, again, aim, max }
   const [again, setAgain] = useState(null); // the lost fight he goes straight back to after resting
+  const [making, setMaking] = useState(null); // the workshop: "build" or "families"
   const [chasing, setChasing] = useState(null); // naughty words: "hunt" or "jar"
   const [inside, setInside] = useState(false); // opened from his house, so Back goes there
   const [familyCode, setFamilyCode] = useState(null);
@@ -529,6 +532,13 @@ export default function App() {
     return paid;
   }
 
+  // a round in the workshop, the first each day: bonus Jin, on top of the daily limit
+  function saveRound() {
+    const today = todayStr(), { paid, progress: next } = payRound(latest(), today);
+    if (paid) saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
+    return paid;
+  }
+
   // a New Year visit: Jin on top of the daily limit, once a day
   function saveVisit(day) {
     const now = latest(), key = "visit:" + day;
@@ -633,7 +643,8 @@ export default function App() {
   if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onPrize={() => setScreen("prize")} onRide={(cloud) => saveProgress({ ...latest(), cloud })} onBack={backOut} />;
   if (screen === "prize") return <Prize look={look} speak={speak} onDone={() => { saveProgress({ ...latest(), cloud: true }); backToHome(); }} />;
   if (screen === "spelling" && progress.spelling) return <Spelling progress={progress} look={look} speak={speak} onWord={saveSpelled} onExit={backToHome} />;
-  if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onNaughty={(start) => { setChasing(start); setScreen("naughty"); }} onBack={backToHome} />;
+  if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onNaughty={(start) => { setChasing(start); setScreen("naughty"); }} onWorkshop={(start) => { setMaking(start); setScreen("workshop"); }} onBack={backToHome} />;
+  if (screen === "workshop") return <Workshop start={making} progress={progress} look={look} speak={speak} onAnswer={handleFightAnswer} onBuilt={(id) => saveProgress(markBuilt(latest(), id, todayStr()), false)} onRound={saveRound} onExit={() => { saverRef.current?.sync(); setScreen("words"); }} />;
   if (screen === "naughty") return <Naughty start={chasing} progress={progress} look={look} speak={speak} onAnswer={handleFightAnswer} onCaught={saveCaught} onAsked={(id, right) => saveProgress(askAgain(latest(), id, right, todayStr()))} onExit={backToHome} />;
 
   if (screen === "shop") {

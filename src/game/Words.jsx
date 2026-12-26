@@ -4,11 +4,12 @@ import { Zh, Back, Stage, Dots } from "./ui.jsx";
 import { DOTS, dotsOf } from "./rules.js";
 import { WordScroll } from "./ClassRoom.jsx";
 import { NaughtyBand } from "./Naughty.jsx";
+import { WorkshopBand } from "./Workshop.jsx";
 import { naughty } from "./naughty.js";
 import Write from "./Write.jsx";
 import { writeLevel } from "../write.js";
 
-export default function Words({ progress, speak, onWritten, onNaughty, onBack }) {
+export default function Words({ progress, speak, onWritten, onNaughty, onWorkshop, onBack }) {
   const [writing, setWriting] = useState(false);
   const away = useMemo(() => naughty(progress), [progress]);
   const [open, setOpen] = useState(null);
@@ -18,7 +19,7 @@ export default function Words({ progress, speak, onWritten, onNaughty, onBack })
   return (
     <div className="hz words">
       <header><Back onClick={onBack} /><div><Zh t="我 wǒ|的 de|生 shēng|字 zì" /><b>{learned.length} learned · {learned.filter(mastered).length} mastered</b></div><p>Every right answer at school or against a monster fills a dot. {DOTS} dots turn it gold!</p></header>
-      <NaughtyBand progress={progress} onHunt={() => onNaughty("hunt")} onJar={() => onNaughty("jar")} />
+      <div className="wk-two"><NaughtyBand progress={progress} onHunt={() => onNaughty("hunt")} onJar={() => onNaughty("jar")} /><WorkshopBand progress={progress} onBuild={() => onWorkshop("build")} onFamilies={() => onWorkshop("families")} /></div>
       {learned.length ? (
         <div className="tiles">{learned.map((w) => <button key={w.id} className={away.includes(w) ? "away" : mastered(w) ? "gold" : ""} onClick={() => setOpen(w)} aria-label={`${w.hanzi}, ${w.meaning}, ${dots(w)} of ${DOTS} dots`}><span className="zh" lang="zh-CN">{w.hanzi}</span><small>{w.pinyin}</small><Dots done={dots(w)} total={DOTS} />{away.includes(w) ? <i>Got away!</i> : mastered(w) && <i>Mastered</i>}</button>)}</div>
       ) : <p>No words yet. Go to school to learn your first ones!</p>}
