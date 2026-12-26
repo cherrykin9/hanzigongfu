@@ -104,6 +104,15 @@ export function payChi(progress, today, amount) {
   return { paid, progress: { ...progress, totalStars: (progress.totalStars || 0) + paid, chiDay: { date: today, earned: DAILY_CHI - left + paid } } };
 }
 
+// --- the red packet of the day, on top of the daily limit. progress.gift = { day, n: how many he has opened }.
+// A missed day loses nothing: the next one waits.
+export const GIFTS = [50, 60, 70, 80, 90, 100, 200];
+export const giftOn = (progress, today) => (progress.gift?.day === today ? null : (progress.gift?.n || 0) % GIFTS.length);
+export function openGift(progress, today) {
+  const at = giftOn(progress, today);
+  return at === null ? progress : { ...progress, totalStars: (progress.totalStars || 0) + GIFTS[at], gift: { day: today, n: (progress.gift?.n || 0) + 1 } };
+}
+
 // --- reviews
 export const PAUSE_ABOVE = 16; // no new characters while more reviews than this are waiting
 export const isEnabled = (word, units) => !units?.length || units.includes(word.unit);

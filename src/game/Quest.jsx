@@ -6,10 +6,11 @@ import { lit } from "../art/stages.js";
 import { WORDS, sayOf } from "../words.js";
 import { todayStr } from "../dates.js";
 import { wordsIn } from "./areas.js";
-import { wordPool, newDeck } from "./quiz.js";
-import { QUEST_CHI, FINDS, KINDS, areaOf } from "./quests.js";
+import { wordPool, newDeck, sentenceRound, shuffle } from "./quiz.js";
+import { questPay, FINDS, KINDS, areaOf } from "./quests.js";
 import { GIFT_AT, PRESENTS, helpedCount } from "./rules.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Dots, Listen, MovedUp, Sticker, plainZh } from "./ui.jsx";
+import { Sentences } from "./Sentences.jsx";
 import { useQuestion, QuestionScroll } from "./Question.jsx";
 import { presentArt } from "./Friends.jsx";
 import { play, fanfare } from "./sound.js";
@@ -35,6 +36,7 @@ export default function Quest({ quest: { villager, kind }, progress, look, speak
   const [up, setUp] = useState(0);
   const deck = useRef([]), area = areaOf(villager.id), ask = KINDS[kind];
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
+  const lines = useMemo(() => sentenceRound([...newDeck(pool, progress, todayStr()).reverse(), ...shuffle(wordsIn(WORDS, area))], FINDS), []);
   const art = useMemo(() => ({ scene: lit(villageScene(area.type), area.type), friend: FRIENDS[villager.id](), rays: raysArt() }), []);
   useEffect(() => { if (!again) speak(plainZh(ask.zh)); }, []);
 
@@ -63,11 +65,13 @@ export default function Quest({ quest: { villager, kind }, progress, look, speak
   if (phase === "ask") return room(
     <Scroll className="plea" style={{ left: 350, top: 104, width: 510 }}>
       <Zh className="from" t={villager.zh} /><Zh t={ask.zh} /><b>{ask.en}</b>
-      <div className="gift"><Sticker svg={art.friend} size={84} /><div><b>You get</b><p><Coin /> {Math.min(QUEST_CHI, chiLeft)} Jin{times ? "" : ` and a ${villager.en} sticker`}</p>{times > 0 && more > 0 && <small>{more} more for a present</small>}</div></div>
+      <div className="gift"><Sticker svg={art.friend} size={84} /><div><b>You get</b><p><Coin /> {Math.min(questPay(kind), chiLeft)} Jin{times ? "" : ` and a ${villager.en} sticker`}</p>{times > 0 && more > 0 && <small>{more} more for a present</small>}</div></div>
       <div className="row"><button className="btn big" onClick={() => setPhase("play")}><Zh t="好 hǎo|！" /><b>I will help!</b></button><Listen onClick={() => speak(plainZh(ask.zh))} /></div>
     </Scroll>);
 
   if (phase === "play" && kind === "bring") return <BringIt {...{ room, nextWord, speak }} onAnswer={answer} onWin={win} />;
+  if (phase === "play" && kind === "order") return <Sentences words={lines} speak={speak} onRight={(word) => answer(word, true)} onComplete={win}
+    frame={({ done, children }) => room(<>{done && <div className="talk" style={{ left: 60, top: 250 }}><Zh t="谢 xiè|谢 xie|你 nǐ|！" /><b>Thank you!</b></div>}<Scroll style={{ left: 346, top: 84, width: 550 }}>{children}</Scroll></>, done ? { ...look, pose: "jump" } : look)} />;
   if (phase === "play") return (
     <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
       {kind === "find" ? <FindIt {...{ progress, area, look, speak, nextWord, onHints, onHurt, onTired, onRest, onExit }} friend={art.friend} hints={progress.hints || []} onAnswer={answer} onWin={win} />

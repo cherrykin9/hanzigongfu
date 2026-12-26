@@ -31,10 +31,12 @@ export function nextFromBook(visit) {
 export const NAMEABLE = [..."大小黑白红黄蓝绿牙头毛石火风云龙虎花牛马鸟鱼虫山水雨星月天金木土老高长胖快冷冰香甜苦怪黑笑哭飞跳饱元方圆米豆瓜果草叶竹田电雷光明乐王哥弟叔爷狗猫鸡鸭兔狮鼠象熊蛙蜂蚂蚁糖糕饼面汤茶蛋鞋帽包球刀车船灯纸"]
   .map((c) => WORDS.find((w) => w.hanzi === c)).filter((w, i, all) => w && all.indexOf(w) === i);
 export const nameTiles = (progress) => { const known = NAMEABLE.filter((w) => progress.words[w.id]); return known.length >= 6 ? known : [...new Set([...known, ...NAMEABLE.slice(0, 6)])]; };
-export function nameOf(demon, progress) {
-  const own = demon.id === "king" && (progress.king || []).map((id) => WORDS.find((w) => w.id === id)).filter(Boolean);
-  return own?.length ? { zh: own.map((w) => `${w.hanzi} ${w.pinyin}`).join("|"), en: own.map((w) => w.pinyin[0].toUpperCase() + w.pinyin.slice(1)).join(" ") } : demon;
+// a name from word ids, also for the pet (progress.petName); nothing if he has not chosen one
+export function nameFrom(ids) {
+  const own = (ids || []).map((id) => WORDS.find((w) => w.id === id)).filter(Boolean);
+  return own.length ? { zh: own.map((w) => `${w.hanzi} ${w.pinyin}`).join("|"), en: own.map((w) => w.pinyin[0].toUpperCase() + w.pinyin.slice(1)).join(" ") } : null;
 }
+export const nameOf = (demon, progress) => (demon.id === "king" && nameFrom(progress.king)) || demon;
 
 // The visit going on now, or the next one if he is away or already beaten.
 export function visitOn(today, progress) {

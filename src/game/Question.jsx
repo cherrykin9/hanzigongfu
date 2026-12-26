@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Zh, Speaker, Grid, Listen, Scroll, Stage, Art, Life } from "./ui.jsx";
 import { hero } from "../art/chars.js";
 import { petOf, PET_SCALE } from "../art/pets.js";
 import { makeQuestion, plain } from "./quiz.js";
 import { webArt } from "../art/demons.js";
 import { WORDS, sayOf } from "../words.js";
+import { cheerFor } from "./petplay.js";
 import { play, hush } from "./sound.js";
 
 const RIGHT_MS = 1000, WRONG_MS = 2400; // longer after a miss so the right answer can be read
@@ -93,14 +94,29 @@ export function QuestionScroll({ state: { q, picked, choose, change }, speak, st
   );
 }
 
+// His pet stands by him in a fight and cheers
+export function Cheer({ look, right }) {
+  const n = useRef(0), [quiet, setQuiet] = useState(false);
+  useEffect(() => { if (right !== null) n.current++; else { const t = setTimeout(() => setQuiet(true), 2500); return () => clearTimeout(t); } }, [right]);
+  const svg = useMemo(() => look.pet && petOf(look.pet).draw(right ? "happy" : "idle"), [look.pet?.id, right]);
+  if (!look.pet) return null;
+  const w = 100 * PET_SCALE[look.pet.size], [zh, en] = cheerFor(right, n.current);
+  return (
+    <>
+      <Art svg={svg} className={right ? "hop" : ""} style={{ left: 336 - w, top: 790 - w * 1.19, width: w }} />
+      {(right !== null || !quiet) && <div key={String(right)} className="talk cheer" style={{ left: 262, top: 706 - w * 1.19 }}><Zh t={zh} /><b>{en}</b></div>}
+    </>
+  );
+}
+
 // Hero and monster on either side of the question
 export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeMax, still, big }) {
-  const { right } = state, petW = look.pet && 100 * PET_SCALE[look.pet.size];
+  const { right } = state;
   return (
     <Stage tint>
       <Art svg={hero({ ...look, pose: right ? "attack" : "idle" })} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
       <Art svg={foe} className={"fighter foe" + (right === false && !still ? " lunge" : right ? " hurt" : "")} style={big ? { left: 820, top: 268, width: 350 } : { left: 870 }} />
-      {look.pet && <Art svg={petOf(look.pet).draw(right ? "happy" : "idle")} className={right ? "hop" : ""} style={{ left: 336 - petW, top: 790 - petW * 1.19, width: petW }} />}
+      <Cheer look={look} right={right} />
       <Life hp={heroHp} max={heroMax} style={{ left: 62 - (heroMax - 3) * 23, top: 262 }} />
       <Life hp={foeHp} max={foeMax} style={{ left: big ? 900 : 934, top: big ? 212 : 262 }} />
       <QuestionScroll state={state} speak={speak} style={{ left: 350, top: 34, width: 480 }} />

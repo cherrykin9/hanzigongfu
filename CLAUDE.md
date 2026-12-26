@@ -35,7 +35,7 @@ context without the person needing to re-explain the project.
   Every right answer in class, fights and quests fills a dot, on any day (the parent asked for this; no waiting days). A missed due review takes a dot away;
   a miss in a fight, quest or the pop quiz (`quizWords`: 5 learned characters, P1 or P2, before the new ones) does not. The boss and the class games change no dots.
   Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
-- `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A, 1B and 2A places) and what they ask: find, bring or chase. One a day,
+- `src/game/quests.js` — villagers (`VILLAGERS`, Book 1A, 1B and 2A places) and what they ask: find, bring, chase or order (three sentences; pays more, `questPay`). One a day,
   from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
 - `src/game/hunt.js` (which place, clues) + `Chest.jsx` (clue, locks, seals) + `src/art/chest.js`: the weekly treasure chest. From Monday one hides in an open place;
@@ -49,6 +49,10 @@ context without the person needing to re-explain the project.
 - `src/art/pets.js` + `Pet.jsx`: the pet he chooses when the egg hatches (story scene "school", when Book 1B opens). `progress.pet` = { id, from, size };
   it follows him (`follow` in `world.js`), cheers, and grows with characters mastered since it hatched (`PET_GROWS`). It never helps with answers and never
   gets sad about missed days, on purpose. Never mirror a pet: the 友 on its tag would read backwards.
+- `Pet.jsx` + `petplay.js`: he feeds the pet by reading what it wants (`progress.fed`, three meals a day), calls out tricks it knows once he has met the character, and names it
+  (`progress.petName`). Play only: no Jin, no dots. `Cheer` in `Question.jsx` is the pet cheering in fights. Art: `src/art/food.js`.
+- `RedPacket.jsx` over the map: the red packet of the day (`GIFTS`, `giftOn` in `rules.js`, `progress.gift` = { day, n }), on top of the daily limit. Missed days lose nothing.
+- The map's buttons down the left are pictures only (the parent asked); their words are inside and in the `aria-label`.
 - `House.jsx` + `src/art/house.js`: his house (all he has earned, wardrobe, pet, bed) and `Rest`: he sleeps, dreams of up to four
   characters he missed and wakes with full hearts, back in the fight he lost. With no hearts left he sleeps before any fight (`goFight` in `App.jsx`);
   it gives no Jin or dots, and never blocks School or the chest.
@@ -73,7 +77,7 @@ context without the person needing to re-explain the project.
 - `src/game/boss.js` — the two-week fight ("boss" in code only; to him 妖怪 is a demon and 妖王 the Demon King): visits (every 14 days from `FIRST`, Friday to
   Sunday), a lantern per class day (5 give a heart), 16 characters, damage kept between tries in `progress.boss`. `DEMONS` take turns: the Demon King (three rounds),
   then five from 西游记, each with one kind of question (`mode`; `web` and `look` are theirs alone) and art in `src/art/demons.js` that shows how far it is worn down.
-  Beaten, they go back into the book. He names only the Demon King (`NameKing.jsx`, `progress.king` = word ids, `nameOf`). `alike.js`: look-alikes for the White Bone Demon.
+  Beaten, they go back into the book. He names only the Demon King (`NameIt.jsx`, which also names the pet, `progress.king` = word ids, `nameOf`). `alike.js`: look-alikes for the White Bone Demon.
   `bossHistory` holds one medal per win date; treasures (`TREASURES` in `rules.js`) are owned by medal count, never bought.
   Listening questions need the "No sound?" way out for a muted iPad.
 - `src/game/rest.js` — one set of hearts for the whole game: `progress.hurt` = { day, lost, words }. Fights start with what is left and save each heart lost; the Dark City
@@ -93,10 +97,10 @@ context without the person needing to re-explain the project.
   (`hanzi-writer` checks the strokes). `progress.written` = day each was last written; it does not affect belts.
   `public/strokes/` holds the stroke data under the Arphic licence: keep `ARPHICPL.TXT` and the `notice` key there.
 - `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
-  `MiniGames.jsx` (the four games in class; Fill the gap shows the English because other characters can fit the Chinese).
+  `MiniGames.jsx` (the four games in class, one at random; Fill the gap shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
   Which monsters live where: `FOES` and `P2_FOES` in `world.js`.
-- `Sentences.jsx` + `src/sentences.js`: 排句子, the fifth class game (put the words in order). The sentences are the examples in `words.js`, cut by hand,
+- `Sentences.jsx` + `src/sentences.js`: 排句子 (put the words in order), in every class after the random game (he likes it best) and for villagers. The sentences are the examples in `words.js`, cut by hand,
   with every right order listed: after changing an example, change it there too (`npm test` checks). Rules: `sentenceRound`, `checkOrder` in `quiz.js`.
 - `src/dates.js` — local-time day helpers. Don't use `toISOString()` for days: it
   is UTC, and in Singapore it broke streaks and made reviews a day early.
@@ -159,4 +163,4 @@ separate account) — Blob is the current first-party, zero-account option.
 ## Likely next steps (not committed to, just the natural backlog)
 
 - Confirm real end-to-end sync between the tablet and a parent's phone
-- More game-mode variety beyond the five class games
+- More game-mode variety beyond the class games

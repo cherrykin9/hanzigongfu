@@ -4,7 +4,8 @@ import { WORDS } from "../words.js";
 import { CHAPTERS, areaState } from "./areas.js";
 import { GIFT_AT, helpedCount } from "./rules.js";
 
-export const QUEST_CHI = 30, FINDS = 3;
+export const FINDS = 3;
+export const questPay = (kind) => (kind === "order" ? 45 : 30); // more to read
 // ids are in saved progress and match the area each lives in
 export const VILLAGERS = [
   { id: "home", zh: "奶 nǎi|奶 nai", en: "Grandma" },
@@ -24,6 +25,7 @@ export const KINDS = {
   find: { zh: "我 wǒ|的 de|字 zì|不 bú|见 jiàn|了 le|！", en: "The wind blew my words away! Can you find 3 of them?" },
   bring: { zh: "请 qǐng|给 gěi|我 wǒ|三 sān|个 gè|字 zì|！", en: "Listen, and bring me the 3 characters I ask for!" },
   chase: { zh: "妖 yāo|怪 guài|来 lái|了 le|！", en: "Demons are here! Can you chase all 3 away?" },
+  order: { zh: "风 fēng|来 lái|了 le|，|我 wǒ|的 de|话 huà|乱 luàn|了 le|！", en: "The wind mixed up my words! Can you put 3 sentences in order?" },
 };
 export const areaOf = (id) => CHAPTERS.flatMap((c) => c.areas).find((a) => a.id === id);
 export const bookOf = (id) => CHAPTERS.findIndex((c) => c.areas.some((a) => a.id === id));
@@ -37,5 +39,5 @@ export function questOn(today, progress) {
   const n = daysBetween("2026-01-01", today);
   const turn = n % asking.length, round = Math.floor(n / asking.length);
   // one step on each round, so a villager does not always ask for the same thing
-  return { villager: asking[turn], kind: Object.keys(KINDS)[(turn + round) % 3] };
+  return { villager: asking[turn], kind: Object.keys(KINDS)[(turn + round) % Object.keys(KINDS).length] };
 }
