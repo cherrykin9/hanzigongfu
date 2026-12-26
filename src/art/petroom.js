@@ -30,22 +30,24 @@ const tree = (pet) => leaves(20, -300, 92, "#5FAE64") + path("M-24 0 C-14 -90 -3
 const rocks = (pet) => pet + shape("M-140 0 C-150 -56 -110 -72 -86 -74 C-84 -140 -40 -168 14 -164 C66 -160 78 -124 78 -84 C120 -84 146 -48 138 0 Z", "#A9B3BE", flat("M20 -170 C90 -150 90 -90 70 -60 C110 -60 140 -20 130 10 H190 V-170 Z", SH, 0.13) + line("M-86 -74 Q-50 -66 -40 -40 M78 -84 Q44 -78 34 -50 M-20 -120 q20 8 34 -2", "#6E7A88", 4) + ell(-40, -136, 22, 8, "#fff", 0.35), 4.5) + leaves(-116, -2, 26) + leaves(112, 0, 22);
 
 export const PET_THINGS = [
-  { spot: "bed", id: "small", zh: "小 xiǎo|床 chuáng", en: "Little bed", cost: 800, draw: smallBed }, { spot: "bed", id: "moon", zh: "月 yuè|亮 liang|床 chuáng", en: "Moon bed", cost: 1500, draw: moonBed },
-  { spot: "climb", id: "tree", zh: "大 dà|树 shù", en: "Climbing tree", cost: 1200, draw: tree }, { spot: "climb", id: "rocks", zh: "小 xiǎo|石 shí|山 shān", en: "Little rock hill", cost: 1000, draw: rocks },
-  { spot: "window", id: "round", zh: "圆 yuán|窗 chuāng", en: "Round window", cost: 800, draw: roundWindow }, { spot: "window", id: "big", zh: "大 dà|窗 chuāng", en: "Big window", cost: 1000, draw: bigWindow },
-  { spot: "picture", id: "fish", zh: "小 xiǎo|鱼 yú|画 huà", en: "Fish picture", cost: 500, draw: fishPic }, { spot: "picture", id: "sun", zh: "太 tài|阳 yáng|画 huà", en: "Sun picture", cost: 500, draw: sunPic },
-  { spot: "toy", id: "ball", zh: "红 hóng|球 qiú", en: "Red ball", cost: 400, draw: () => ball(40) }, { spot: "toy", id: "car", zh: "小 xiǎo|车 chē", en: "Toy car", cost: 600, draw: car },
-  { spot: "plant", id: "flowers", zh: "小 xiǎo|花 huā", en: "Flowers", cost: 500, draw: flowers }, { spot: "plant", id: "grass", zh: "小 xiǎo|草 cǎo", en: "Pot of grass", cost: 400, draw: grass },
+  { spot: "pet-bed", id: "small", sits: [0, 170, -232], zh: "小 xiǎo|床 chuáng", en: "Little bed", cost: 800, draw: smallBed }, { spot: "pet-bed", id: "moon", sits: [0, 176, -238], zh: "月 yuè|亮 liang|床 chuáng", en: "Moon bed", cost: 1500, draw: moonBed },
+  { spot: "pet-climb", id: "tree", sits: [-76, 116, -303], zh: "大 dà|树 shù", en: "Climbing tree", cost: 1200, draw: tree }, { spot: "pet-climb", id: "rocks", sits: [10, 136, -322], zh: "小 xiǎo|石 shí|山 shān", en: "Little rock hill", cost: 1000, draw: rocks },
+  { spot: "pet-window", id: "round", zh: "圆 yuán|窗 chuāng", en: "Round window", cost: 800, draw: roundWindow }, { spot: "pet-window", id: "big", zh: "大 dà|窗 chuāng", en: "Big window", cost: 1000, draw: bigWindow },
+  { spot: "pet-picture", id: "fish", zh: "小 xiǎo|鱼 yú|画 huà", en: "Fish picture", cost: 500, draw: fishPic }, { spot: "pet-picture", id: "sun", zh: "太 tài|阳 yáng|画 huà", en: "Sun picture", cost: 500, draw: sunPic },
+  { spot: "pet-toy", id: "ball", zh: "红 hóng|球 qiú", en: "Red ball", cost: 400, draw: () => ball(40) }, { spot: "pet-toy", id: "car", zh: "小 xiǎo|车 chē", en: "Toy car", cost: 600, draw: car },
+  { spot: "pet-plant", id: "flowers", zh: "小 xiǎo|花 huā", en: "Flowers", cost: 500, draw: flowers }, { spot: "pet-plant", id: "grass", zh: "小 xiǎo|草 cǎo", en: "Pot of grass", cost: 400, draw: grass },
 ];
 const SPOT = { window: [214, 268], picture: [560, 232], climb: [980, 640], bed: [236, 672], plant: [470, 610], toy: [830, 752] };
 const HOLE = { window: [-110, -110, 220, 220], picture: [-112, -80, 224, 160], climb: [-120, -290, 240, 290], bed: null, plant: [-62, -170, 124, 170], toy: [-66, -84, 132, 84] };
 const VIEW = { window: "-150 -135 300 250", picture: "-130 -95 260 190", climb: "-190 -400 380 420", bed: "-200 -250 400 275", plant: "-120 -205 240 220", toy: "-90 -95 180 105" };
-export const thingArt = (f) => svg(VIEW[f.spot], f.draw(f.spot === "window" ? "day" : ""));
+export const thingArt = (f) => svg(VIEW[f.spot.slice(4)], f.draw(f.spot === "pet-window" ? "day" : ""));
 const wall = () => `<rect x="-900" y="-900" width="3000" height="1460" fill="#CFE6DC"/>` + Array.from({ length: 15 }, (_, i) => [130, 290, 430].map((y, k) => paw(-840 + i * 200 + (k % 2) * 100, y, 0.9, "#B4D6C8")).join("")).join("") + `<rect x="-900" y="500" width="3000" height="60" fill="#F7EBCB"/>` + line("M-900 500 H2100 M-900 560 H2100", INK, 4) + flat("M-900 562 H2100 V1720 H-900 Z", "#E0B27A") + [600, 650, 710, 780].map((y) => line(`M-900 ${y} H2100`, "#B98650", 3, 0.6)).join("");
 const put = ([x, y], s) => `<g transform="translate(${x} ${y})">${s}</g>`;
-// inside: { spot: the pet, drawn where it lies or sits }
+// where each place is on the stage, to tap: [left, top, width, height]
+export const HITS = Object.fromEntries(Object.entries(SPOT).map(([k, [x, y]]) => { const [dx, dy, w, h] = HOLE[k] || [-150, -200, 300, 214]; return ["pet-" + k, [x + dx, y + dy, w, h]]; }));
+// inside: { bed or climb: the pet, drawn where it lies or sits }
 export function petRoom(out, { time = "day", hint = true, inside = {} } = {}) {
-  const piece = (spot) => { const f = PET_THINGS.find((t) => t.spot === spot && t.id === out[spot]), h = HOLE[spot]; return put(SPOT[spot], f ? f.draw(spot === "window" ? time : inside[spot] || "") : !h ? mat(inside.bed || "") : hint ? `<rect x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[3]}" rx="18" fill="#FFF6DC" fill-opacity=".4" stroke="#7FA898" stroke-width="4" stroke-dasharray="13 11"/><text x="0" y="${h[1] + h[3] / 2 + 14}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="42" fill="#7FA898">?</text>` : ""); };
+  const piece = (spot) => { const f = PET_THINGS.find((t) => t.spot === "pet-" + spot && t.id === out["pet-" + spot]), h = HOLE[spot], [x, w, y] = f?.sits || [0, 150, -184], pet = inside[spot] ? use(inside[spot], x - w / 2, y, w) : ""; return put(SPOT[spot], f ? f.draw(spot === "window" ? time : pet) : !h ? mat(pet) : hint ? `<rect x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[3]}" rx="18" fill="#FFF6DC" fill-opacity=".4" stroke="#7FA898" stroke-width="4" stroke-dasharray="13 11"/><text x="0" y="${h[1] + h[3] / 2 + 14}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="42" fill="#7FA898">?</text>` : ""); };
   return svg("0 0 1180 820", wall() + ["window", "picture", "climb", "plant", "bed", "toy"].map(piece).join(""));
 }
 
@@ -53,24 +55,25 @@ export function petRoom(out, { time = "day", hint = true, inside = {} } = {}) {
 const tidyBed = leg(-150, 70, 18) + leg(150, 70, 18) + box(-172, -190, 34, 150, WOOD, "", 12) + box(-160, -112, 320, 50, "#E98A7C", flat("M-170 -112 H170 V-94 H-170 Z", CREAM) + [-70, 0, 70, 130].map((x) => paw(x, -76, 0.6, "#F6C0B4")).join(""), 16) + box(-166, -72, 332, 26, WOOD, "", 8) + box(-134, -136, 74, 34, CREAM, "", 14);
 const tidyTable = leg(-96, 130, 18) + leg(96, 130, 18) + board(-128, -150, 256, 24, WOOD);
 const tidyBox = (inside) => shape("M-92 -106 L-70 -128 H70 L92 -106 Z", "#7A4F2A", "", 4) + inside + box(-96, -108, 192, 108, "#D9A45C", flat("M-100 -12 H100 V4 H-100 Z", SH, 0.16) + line("M-96 -54 H96", "#A87436", 4), 8) + paw(0, -56, 1.7, CREAM);
-export const PLACES = { "bed:on": [280, 508], "bed:under": [230, 640], "table:on": [610, 490], "table:under": [610, 640], "box:in": [900, 560], "box:beside": [1068, 640] };
-const book = `<g transform="rotate(-6)">${box(-40, -24, 80, 24, "#4C9DC4", flat("M-44 -8 H44 V-2 H-44 Z", CREAM), 5)}</g>`, shoe = shape("M-44 0 V-40 H-8 C0 -22 38 -26 42 0 Z", "#3F9A5C", flat("M-50 -8 H50 V4 H-50 Z", CREAM) + line("M-6 -34 L-14 -26 M4 -26 L-4 -18", CREAM, 3.4), 4);
-export const THING = { ball: ball(30), book, shoe, car: `<g transform="scale(.72)">${car()}</g>` };
-// lies: { place: thing }. rings: show where things can go
-export function tidyRoom(lies = {}, { rings = true, right, wrong } = {}) {
-  const at = (p) => lies[p] ? put(PLACES[p], THING[lies[p]]) : "";
-  return svg("0 0 1180 820", wall() + put([560, 232], fishPic()) + put([214, 268], `<g transform="translate(0 -40) scale(.85)">${roundWindow("day")}</g>`) + put([230, 646], tidyBed) + put([610, 646], tidyTable) + at("bed:on") + at("bed:under") + at("table:on") + at("table:under") + put([900, 646], tidyBox(lies["box:in"] ? `<g transform="translate(0 -108)">${THING[lies["box:in"]]}</g>` : "")) + at("box:beside") +
-    Object.entries(PLACES).map(([p, [x, y]]) => p === right ? `<circle cx="${x}" cy="${y - 30}" r="50" fill="none" stroke="#3F9B72" stroke-width="8"/>` : p === wrong ? `<circle cx="${x}" cy="${y - 30}" r="50" fill="none" stroke="${RED}" stroke-width="8"/>` : rings && !lies[p] ? `<circle cx="${x}" cy="${y - 30}" r="42" fill="#FFD23F" fill-opacity=".28" stroke="${INK}" stroke-width="4" stroke-dasharray="10 9"/>` : "").join(""));
+export const PLACES = { "bed:on": [280, 508], "bed:under": [230, 640], "table:left": [448, 650], "table:on": [610, 490], "table:under": [610, 640], "table:right": [764, 650], "box:in": [900, 538], "box:behind": [900, 538], "box:front": [900, 748], "box:beside": [1068, 640] };
+const book = `<g transform="rotate(-6)">${box(-40, -24, 80, 24, "#4C9DC4", flat("M-44 -8 H44 V-2 H-44 Z", CREAM), 5)}</g>`, fish = path("M-26 -28 L-52 -50 Q-44 -28 -52 -6 Z", "#E07F2C", INK, 4) + shape("M44 -28 C24 -62 -20 -60 -36 -28 C-20 2 24 4 44 -28 Z", "#F2A63B", flat("M-2 -64 q12 34 0 66 h12 q12 -34 0 -66 Z", CREAM), 4) + oval(24, -36, 6, 7, "#fff", 2.4) + ell(26, -35, 3, 4, INK);
+export const THING = { ball: ball(30), book, fish, car: `<g transform="scale(.72)">${car()}</g>` };
+const drawn = [["bed:on", "bed:under", "table:left", "table:on", "table:under", "table:right", "box:behind"], ["box:beside", "box:front"]]; // behind the box, and in front of it
+export function tidyRoom(lies = {}) {
+  const at = (p) => (lies[p] ? put(PLACES[p], THING[lies[p]]) : "");
+  return svg("0 0 1180 820", wall() + put([560, 232], fishPic()) + put([214, 228], `<g transform="scale(.85)">${roundWindow("day")}</g>`) + put([230, 646], tidyBed) + put([610, 646], tidyTable) + drawn[0].map(at).join("") + put([900, 646], tidyBox(lies["box:in"] ? `<g transform="translate(0 -108)">${THING[lies["box:in"]]}</g>` : "")) + drawn[1].map(at).join(""));
 }
+export const thingIcon = (id) => svg("-60 -90 120 110", THING[id]);
 
-// --- the bath. mud: what is still dirty; foam: what is being washed
-const PART = { head: [122, 66], ear: [62, 70], face: [164, 152], body: [120, 238], tail: [208, 218] };
+// --- the bath. mud: what is still dirty; foam: what is being washed. A bird shows no ears, and its tail is behind it
+const PART = { head: [126, 62], face: [160, 164], body: [92, 236] }, EAR = { dragon: [27, 87], tiger: [57, 72], rabbit: [79, 34], dog: [62, 58], cat: [62, 62] }, TAIL = { dragon: [210, 212], tiger: [208, 218], dog: [210, 214], cat: [208, 218] };
+export const partsOf = (id) => ({ ...PART, ...(EAR[id] && { ear: EAR[id] }), ...(TAIL[id] && { tail: TAIL[id] }) });
+export const onStage = ([x, y]) => [160 + 1.42 * x, 242 + 1.42 * y];
 const splat = (x, y) => shape(`M${x - 18} ${y} C${x - 24} ${y - 14} ${x - 8} ${y - 20} ${x} ${y - 14} C${x + 12} ${y - 22} ${x + 24} ${y - 8} ${x + 17} ${y + 2} C${x + 22} ${y + 14} ${x + 4} ${y + 18} ${x - 2} ${y + 11} C${x - 14} ${y + 16} ${x - 24} ${y + 8} ${x - 18} ${y} Z`, "#8A6242", "", 2.6);
 const bubble = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#F4FBFF" stroke="#7FB6CF" stroke-width="2.6"/>` + ell(x - r * 0.35, y - r * 0.35, r * 0.26, r * 0.2, "#fff");
-export function bath(pet, { mud = [], foam } = {}) {
-  const [fx, fy] = PART[foam] || [], marks = mud.map((m) => splat(...PART[m])).join("") + (foam ? [[-22, 4, 15], [18, 8, 16], [0, -14, 17], [-4, 14, 13], [26, -14, 10], [-30, -14, 9]].map(([x, y, r]) => bubble(fx + x, fy + y, r)).join("") : "");
+export function bath(pet, { mud = [], foam, kind } = {}) {
+  const PARTS = partsOf(kind), [fx, fy] = PARTS[foam] || [], marks = mud.map((m) => splat(...PARTS[m])).join("") + (foam ? [[-22, 4, 15], [18, 8, 16], [0, -14, 17], [-4, 14, 13], [26, -14, 10], [-30, -14, 9]].map(([x, y, r]) => bubble(fx + x, fy + y, r)).join("") : "");
   const tub = shape("M-250 -120 H250 C246 -30 220 0 180 0 H-180 C-220 0 -246 -30 -250 -120 Z", WOOD, [-170, -88, 0, 88, 170].map((x) => line(`M${x} -120 L${x * 0.82} 0`, DARK, 3, 0.6)).join("") + flat("M-260 -84 H260 V-64 H-260 Z M-260 -28 H260 V-12 H-260 Z", GOLD), 5);
-  return svg("0 0 1180 820", wall() + put([800, 230], "") + put([330, 720], ell(0, -120, 246, 46, INK) + ell(0, -120, 240, 41, "#8FD0DC") + `<g transform="translate(-170 -478) scale(1.42)">${pet.replace("<svg ", '<svg width="240" height="300" ')}${marks}</g>` + [[-190, -128, 26], [-146, -112, 30], [-92, -102, 24], [96, -104, 26], [148, -114, 30], [194, -130, 24], [-40, -96, 20], [36, -96, 22]].map((q) => bubble(...q)).join("") + tub + [[-226, -300, 13], [226, -330, 17], [252, -270, 9], [-250, -240, 9]].map((q) => bubble(...q)).join("")));
+  return svg("0 0 1180 820", wall() + put([330, 720], ell(0, -120, 246, 46, INK) + ell(0, -120, 240, 41, "#8FD0DC") + `<g transform="translate(-170 -478) scale(1.42)">${pet.replace("<svg ", '<svg width="240" height="300" ')}${marks}</g>` + [[-190, -128, 26], [-146, -112, 30], [-92, -102, 24], [96, -104, 26], [148, -114, 30], [194, -130, 24], [-40, -96, 20], [36, -96, 22]].map((q) => bubble(...q)).join("") + tub + [[-226, -300, 13], [226, -330, 17], [252, -270, 9], [-250, -240, 9]].map((q) => bubble(...q)).join("")));
 }
 export const brush = svg("-60 -50 120 100", box(-44, -20, 88, 36, "#F6C945", ell(-22, -4, 5, 4, "#D99A2C") + ell(6, 4, 6, 4, "#D99A2C") + ell(26, -6, 4, 4, "#D99A2C"), 14) + bubble(-40, -22, 11) + bubble(38, -26, 13) + bubble(14, -30, 9));
-export const inBed = (pet, w, dy) => use(pet, -w / 2, dy, w);

@@ -14,16 +14,17 @@ import { Zh, Art, Stage, Back, Coin, useTime, plainZh } from "./ui.jsx";
 const GOAT = goatLantern(), SHELF = shelf();
 const num = (n) => n.toLocaleString("en");
 
-function Buy({ progress, picked, onPick, onSave, onBought }) {
-  const art = useMemo(() => FURNITURE.map(pieceArt), []), short = picked && picked.cost - (progress.totalStars || 0);
+// also the shop for the pet's room
+export function Buy({ list = FURNITURE, draw = pieceArt, progress, picked, onPick, onSave, onBought }) {
+  const art = useMemo(() => list.map(draw), []), short = picked && picked.cost - (progress.totalStars || 0);
   const tap = (f) => { if (!ownsPiece(progress, f)) { play("tap"); return onPick(f); } play("tap"); onPick(null); onSave(setOut(progress, f, !isOut(progress, f))); };
   return (
-    <div className="case furniture" style={{ left: 40, top: 108, width: 1100 }}>
-      {FURNITURE.map((f, i) => {
+    <div className={"case furniture" + (list === FURNITURE ? "" : " few")} style={{ left: 40, top: 108, width: 1100 }}>
+      {list.map((f, i) => {
         const mine = ownsPiece(progress, f), out = isOut(progress, f);
         return (
           <button key={f.spot + f.id} className={out ? "on" : picked === f ? "picked" : ""} aria-pressed={out || picked === f} onClick={() => tap(f)}>
-            <Art svg={art[i]} /><Zh t={f.zh} /><b>{f.en}</b><b className="cost">{out ? "✓ In my room" : mine ? "Yours" : <><Coin />{num(f.cost)}</>}</b>
+            <Art svg={art[i]} /><Zh t={f.zh} /><b>{f.en}</b><b className="cost">{out ? list === FURNITURE ? "✓ In my room" : "✓ In the room" : mine ? "Yours" : <><Coin />{num(f.cost)}</>}</b>
           </button>
         );
       })}
