@@ -12,7 +12,7 @@ import { LANTERNS } from "./boss.js";
 import { medalCount } from "./rules.js";
 import { bookOf } from "./quests.js";
 import { soundSettings, setSound } from "./sound.js";
-import { Zh, Art, Stage, Flame, Coin, Sticker, Speaker, useTime } from "./ui.jsx";
+import { Zh, Art, Stage, Flame, Coin, Life, Sticker, Speaker, useTime } from "./ui.jsx";
 
 const box = ([left, top, width, height]) => ({ left, top, width, height });
 
@@ -29,9 +29,8 @@ const PET_BY = [[84, 6], [-56, 6], [-62, 8], [-62, 6]], PET_ACROSS = [80, 28];
 const STARS = [[270, 270, 9], [588, 232, 7], [735, 66, 9], [880, 150, 7], [330, 235, 6], [540, 262, 6], [1160, 120, 8]];
 const HOUSE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 56"><path d="M10 26V52H50V26Z" fill="#FFF0CF" stroke="#43262B" stroke-width="3.4"/><path d="M24 52V38Q30 32 36 38V52Z" fill="#9A4B34" stroke="#43262B" stroke-width="2.6"/><path d="M3 30Q16 24 20 6H40Q44 24 57 30Q30 34 3 30Z" fill="#D8432F" stroke="#43262B" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
 
-// tired: he lost a fight and has not rested yet
-// boss: { ready, note, lanterns }
-export default function MapHome({ progress, belt, look, streak, boss, quest, chest, tired, onHouse, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
+// boss: { ready, who, note, lanterns, nameless }
+export default function MapHome({ progress, belt, look, streak, boss, quest, chest, hearts, maxHearts, onHouse, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
@@ -65,14 +64,16 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
       <div className="dock" style={{ right: 22, top: 22 }}>
         <button className="pill" aria-label={`${medalCount(progress)} medals`} onClick={onMedals}><Art svg={medalArt} style={{ width: 27 }} /><b>{medalCount(progress)}</b></button>
         <div className="pill" aria-label={`${streak} day streak`}><Flame /><b>{streak}</b></div>
-        <div className="pill" aria-label={`${progress.totalStars || 0} Chi`}><Coin /><b>{(progress.totalStars || 0).toLocaleString("en")}</b></div>
+        <div className="pill" aria-label={`${progress.totalStars || 0} Jin`}><Coin /><b>{(progress.totalStars || 0).toLocaleString("en")}</b></div>
       </div>
 
       <button className="pill pals" style={{ left: 20, top: 152 }} onClick={onFriends}><Sticker svg={friends[0]} size={46} /><div><Zh t="朋 péng|友 you" /><b>My friends</b></div>{quest && <i className="bang">!</i>}</button>
 
       {(chest || sealCount(progress) > 0) && <button className="pill pals" style={{ left: 20, top: 246 }} onClick={onTreasure}><Art svg={boxArt} style={{ width: 52 }} /><div><Zh t="寻 xún|宝 bǎo" /><b>Treasure</b></div>{chest?.isNew && <i className="newest">New clue!</i>}</button>}
 
-      <button className="pill pals" style={{ left: 200, top: 152 }} onClick={onHouse}><Art svg={HOUSE} style={{ width: 48 }} /><div><Zh t="我 wǒ|的 de|家 jiā" /><b>My house</b></div>{tired && <i className="bang" aria-label="Time to rest">!</i>}</button>
+      <button className="pill pals" style={{ left: 200, top: 152 }} onClick={onHouse}><Art svg={HOUSE} style={{ width: 48 }} /><div><Zh t="我 wǒ|的 de|家 jiā" /><b>My house</b></div>{!hearts && <i className="bang" aria-label="Time to rest">!</i>}</button>
+      <Life hp={hearts} max={maxHearts} style={{ left: 372, top: 164 }} />
+      {hearts < 2 && <div className="callout" style={{ left: 372, top: 228 }}>{hearts ? "One heart left. Rest to fill them." : "No hearts left. Rest at home!"}</div>}
 
       <button className="round" style={{ left: 222, top: 256 }} aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
 
@@ -92,8 +93,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
         <button className="asker" style={{ left: together ? BESIDE_HERO : CORNERS[asks][0], top: CORNERS[asks][1] }} aria-label={`${quest.villager.en} needs help`} onClick={onQuest}><i className="bang">!</i><Art svg={friends[1]} /></button>
       )}
       {petArt && <button className="pet" style={{ left: heroX + 64 + petX - petW / 2, top: heroY + 152 + petY - petW * 1.19, width: petW }} aria-label="My pet" onClick={onPet}><Art svg={petArt} /></button>}
-      <button className="place" style={box(BOSS_BOX)} disabled={!boss.ready} onClick={onBoss}>
-        <span className="sign dark"><Zh t="黑 hēi|城 chéng" /><b>Dark City</b><small>{boss.note}</small></span>
+      <button className="place" style={box(BOSS_BOX)} onClick={onBoss}>
+        <span className="sign dark">{boss.nameless && <i className="newest">Give him a name!</i>}<Zh t="黑 hēi|城 chéng" /><b>Dark City</b><small><Zh t={boss.who.zh} /></small><small>{boss.note}</small></span>
       </button>
 
       <div role="img" aria-label={`${boss.lanterns} of ${LANTERNS} lanterns lit`} style={{ left: 0, top: 0, pointerEvents: "none" }}>

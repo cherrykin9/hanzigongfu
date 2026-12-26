@@ -2,6 +2,7 @@
 import { INK, GOLD, RED, CREAM, path, line, flat, ell, oval, shape, ribbon, cloud, use, flip } from "./kit.js";
 import { villageScene, dojoScene, darkCity, house } from "./scenes.js";
 import { cityScene, MIST } from "./boss.js";
+import { DEMON_ART, demonAt, book as openBook } from "./demons.js";
 import { petOf } from "./pets.js";
 import { hero, teacher, necromancer, FRIENDS } from "./chars.js";
 
@@ -49,7 +50,15 @@ const bridge = (broken) => `<rect x="330" y="${G - 14}" width="560" height="300"
 const pool = () => oval(600, 640, 470, 70, "#3F8FA8", 4) + ell(600, 634, 430, 52, "#5FAFC4") + [[250, 640], [930, 650], [780, 612]].map(([x, y]) => oval(x, y, 58, 15, "#4FA66A", 3)).join("") + line("M430 640 q18 10 36 0 M560 664 q18 10 36 0 M690 642 q18 10 36 0", "#BFE6F2", 4);
 const big = (x, feet, w) => `<svg x="${x - w / 2}" y="${feet - w * 0.62}" width="${w}" height="${w * 0.66}" viewBox="-150 -125 300 132" overflow="visible">${shape("M-140 4 C-160 -30 -138 -62 -108 -62 C-104 -96 -60 -112 -34 -92 C-14 -122 38 -120 52 -88 C86 -102 118 -76 114 -52 C146 -46 152 -14 138 4 Z", "#5DA65E", flat("M-150 6 Q-60 -36 20 -14 Q90 -40 150 6 Z", "#3E7A45", 0.45) + line("M-92 -36 q14 -14 28 0 M-30 -62 q14 -14 28 0 M44 -52 q14 -14 28 0 M8 -28 q14 -14 28 0", "#A6D79A", 4), 4)}</svg>`;
 const friend = (id) => FRIENDS[id]();
+const novel = (x, y, w) => openBook(glyph("西", 0, -118, 116) + glyph("游", 0, 0, 116) + glyph("记", 0, 118, 116)).replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${w * 0.634}" `);
+const demons = (places) => Object.values(DEMON_ART).map((draw, i) => demonAt(draw(), ...places[i])).join("");
+
 const PICTURES = {
+  book: [
+    () => place(cityScene(), 80, "#33204F") + stand(necromancer(), 250, 622, 330) + glyph("？", 420, 170, 90, "#F3E3C0", 12) + novel(480, 230, 600),
+    (look) => place(dojoScene({ lanterns: false }), 60) + glow(590, 470, 300, "#7CF0C4") + novel(400, 372, 380) + demons([[30, 50, 230], [270, 84, 170], [498, 36, 185], [725, 84, 175], [915, 60, 220]]) + stand(hero({ ...look, sad: true }), 190, 622, 180, true) + stand(necromancer(), 990, 626, 190),
+    (look) => place(dojoScene({ lanterns: false }), 90, "") + stand(teacher(), 220, G, 320) + novel(390, 250, 440) + demonAt(DEMON_ART.bull(), 624, 286, 150) + stand(hero({ ...look, pose: "jump" }), 1000, G - 10, 300),
+  ],
   home: [
     () => place(villageScene("home")) + stand(FRIENDS.home({ sad: true }), 300, G, 330) + book(760, 370, 1.55),
     () => place(cityScene(), 80, "#33204F") + trail([[-120, 520], [140, 300], [400, 420], [590, 330]], 90) + trail([[1300, 540], [1060, 260], [800, 400], [600, 320]], 90) + stand(necromancer(), 590, 622, 390) +

@@ -1,16 +1,17 @@
 import { WORDS } from "../words.js";
 import { CHAPTERS, areaState } from "./areas.js";
-import { FIRST } from "./boss.js";
+import { FIRST, demonOn } from "./boss.js";
+import { addDays, todayStr } from "../dates.js";
 
 // 字不见了: the boss cannot read, so he took every character. Each place he opens tells a little more.
-// at: the map area that opens the scene, or "win" for his first medal. Lines are [who speaks, Chinese, English]; no name means the storyteller.
+// at: the map area that opens the scene, "win" for his first medal from the Demon King, or "book" once the first visit is over. Lines are [who speaks, Chinese, English]; no name means the storyteller.
 const TELLER = null, GRANDMA = ["奶 nǎi|奶 nai", "Grandma"], TEACHER = ["师 shī|父 fu", "Master"], PANDA = ["熊 xióng|猫 māo", "Panda"], GRANDPA = ["爷 yé|爷 ye", "Grandpa"], CRANE = ["白 bái|鸟 niǎo", "Crane"], ME = ["我 wǒ", "Me"];
 const POST = ["叔 shū|叔 shu", "Uncle Postman"], ELEPHANT = ["大 dà|象 xiàng", "Elephant"], FROG = ["青 qīng|蛙 wā", "Frog"], PEACOCK = ["孔 kǒng|雀 què", "Peacock"];
 
 export const STORY = [
   { at: "home", zh: "字 zì|不 bú|见 jiàn|了 le", en: "The words are gone", lines: [
     [GRANDMA, "我 wǒ|的 de|书 shū|没 méi|有 yǒu|字 zì|了 le|！", "My book has no words left!"],
-    [TELLER, "妖 yāo|王 wáng|拿 ná|走 zǒu|了 le|字 zì|。", "The boss took all the characters."],
+    [TELLER, "妖 yāo|王 wáng|拿 ná|走 zǒu|了 le|字 zì|。", "The Demon King took all the characters."],
     [TEACHER, "你 nǐ|来 lái|帮 bāng|我 wǒ|们 men|，|好 hǎo|吗 ma|？", "Will you come and help us?"],
     [TELLER, "学 xué|一 yí|个 gè|字 zì|，|字 zì|就 jiù|回 huí|来 lái|！", "Learn a character, and it comes back!"],
   ] },
@@ -36,10 +37,15 @@ export const STORY = [
     [ME, "你 nǐ|好 hǎo|，|{pet}|！", "Hello, {pet}!"],
     [ME, "我 wǒ|们 men|是 shì|好 hǎo|朋 péng|友 you|！", "We are good friends!"],
   ] },
-  { at: "win", zh: "妖 yāo|王 wáng|的 de|字 zì", en: "The boss's writing", lines: [
-    [TELLER, "妖 yāo|王 wáng|走 zǒu|了 le|！", "The boss ran away! He dropped something."],
+  { at: "win", zh: "妖 yāo|王 wáng|的 de|字 zì", en: "The Demon King's writing", lines: [
+    [TELLER, "妖 yāo|王 wáng|走 zǒu|了 le|！", "The Demon King ran away! He dropped something."],
     [ME, "他 tā|在 zài|写 xiě|“|我 wǒ|”|字 zì|。", "He was trying to write 我."],
     [ME, "他 tā|不 bú|会 huì|写 xiě|字 zì|吗 ma|？", "Can't he write?"],
+  ] },
+  { at: "book", zh: "书 shū|里 lǐ|的 de|妖 yāo|怪 guài", en: "The demons in the book", lines: [
+    [TELLER, "妖 yāo|王 wáng|看 kàn|不 bu|懂 dǒng|《|西 xī|游 yóu|记 jì|》|。", "The Demon King could not read “Journey to the West”."],
+    [TELLER, "书 shū|里 lǐ|的 de|妖 yāo|怪 guài|跑 pǎo|出 chū|来 lái|了 le|！", "The demons in the book got out!"],
+    [TEACHER, "打 dǎ|跑 pǎo|它 tā|们 men|，|它 tā|们 men|就 jiù|回 huí|到 dào|书 shū|里 lǐ|！", "Beat them, and they go back into the book!"],
   ] },
   // Book 2A: after line 0 he puts the boss's letter right. text: as the boss wrote it, with the sound of what he meant (a clue, on purpose);
   // wrong: which part is the mistake; say: for the voice, where it would read the right letter badly
@@ -60,7 +66,7 @@ export const STORY = [
   ] },
   { at: "rainbow", zh: "我 wǒ|来 lái|教 jiāo|你 nǐ", en: "I will teach you", fix: { text: "请 qǐng|教 jiāo|我 wǒ|写 xiě|子 zì|。", wrong: 4, from: ["字", "学", "家"], right: "字", en: "Please teach me to write.", say: "请，教我写字。" }, lines: [
     [PEACOCK, "这 zhè|是 shì|给 gěi|你 nǐ|的 de|信 xìn|。", "This letter is for you."],
-    [TELLER, "他 tā|想 xiǎng|学 xué|写 xiě|字 zì|。", "The boss wants to learn to write."],
+    [TELLER, "他 tā|想 xiǎng|学 xué|写 xiě|字 zì|。", "The Demon King wants to learn to write."],
     [ME, "我 wǒ|来 lái|教 jiāo|你 nǐ|！", "I will teach you!"],
   ] },
 ];
@@ -70,13 +76,14 @@ export const righted = ({ text, wrong, right, say }) => say || text.split("|").m
 
 const areas = CHAPTERS.flatMap((c) => c.areas);
 export const placeOf = (scene) => areas.find((a) => a.id === scene.at);
-// medals from before the two-week boss do not count: he has not met this boss yet
-export const sceneOpen = (scene, progress) => (scene.at === "win" ? Object.keys(progress.bossHistory || {}).some((day) => day >= FIRST) : areaState(WORDS, progress, placeOf(scene)).open);
+export const BOOK_DAY = addDays(FIRST, 3); // the Monday after his first visit, so before the first of them comes
+// medals from before the two-week fights do not count: he had not met the Demon King yet
+export const sceneOpen = (scene, progress, today = todayStr()) => (scene.at === "book" ? today >= BOOK_DAY : scene.at === "win" ? Object.keys(progress.bossHistory || {}).some((day) => day >= FIRST && demonOn(day).id === "king") : areaState(WORDS, progress, placeOf(scene)).open);
 
 // progress.story: scene -> the day he saw it, or "" while it waits in the storybook.
 // The opening always comes first. Whatever is open by then waits in the book, so scenes never pile up.
-export const nextScene = (progress) => (!progress.story?.home ? STORY[0] : STORY.find((s) => !(s.at in progress.story) && sceneOpen(s, progress)));
+export const nextScene = (progress, today) => (!progress.story?.home ? STORY[0] : STORY.find((s) => !(s.at in progress.story) && sceneOpen(s, progress, today)));
 export function seeScene(progress, at, today) {
-  const waiting = progress.story?.home ? {} : Object.fromEntries(STORY.filter((s) => sceneOpen(s, progress)).map((s) => [s.at, ""]));
+  const waiting = progress.story?.home ? {} : Object.fromEntries(STORY.filter((s) => sceneOpen(s, progress, today)).map((s) => [s.at, ""]));
   return { ...progress, story: { ...waiting, ...progress.story, [at]: today } };
 }

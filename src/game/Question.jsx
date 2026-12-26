@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Zh, Speaker, Grid, Listen, Scroll, Stage, Art, Life } from "./ui.jsx";
 import { hero } from "../art/chars.js";
 import { petOf, PET_SCALE } from "../art/pets.js";
-import { makeQuestion } from "./quiz.js";
+import { makeQuestion, plain } from "./quiz.js";
+import { webArt } from "../art/demons.js";
 import { WORDS, sayOf } from "../words.js";
 import { play, hush } from "./sound.js";
 
@@ -19,6 +20,10 @@ export function useNumberKeys(choices, choose) {
     return () => window.removeEventListener("keydown", onKey);
   });
 }
+
+// The Spider Demon's web over part of the character: on one side or the other, always the same for a character
+const WEB = `<svg viewBox="-60 -60 120 120">${webArt(58)}</svg>`;
+const Web = ({ word }) => <div className={"webs" + (word.hanzi.charCodeAt(0) % 2 ? " other" : "")} aria-hidden="true"><Art svg={WEB} /><Art svg={WEB} /></div>;
 
 // One question from first look to moving on. onPick fires at once (for hits), onNext after the pause and returns the next word.
 // mode picks the kind of question; without it, meaning or reading at random.
@@ -57,14 +62,26 @@ export function QuestionScroll({ state: { q, picked, choose, change }, speak, st
       <button className="mute" disabled={done} onClick={() => change("pinyin")}>No sound? Read it instead</button>
     </Box>
   );
+  if (q.mode === "look") return (
+    <Box className="ask" style={style}>
+      {top}
+      <Zh t="哪 nǎ|个 ge|是 shì|真 zhēn|的 de|？" /><b>Which one is the real one?</b>
+      <div className="what"><em>{q.word.pinyin}</em><b>{plain(q.word.meaning)}</b></div>
+      <div className="tiles3">
+        {q.choices.map((c, i) => <button key={c} aria-keyshortcuts={i + 1} className={"tile3" + mark(c)} onClick={() => choose(c)}><Grid hanzi={c} size={108} /></button>)}
+      </div>
+      <p>They look alike. Look carefully!</p>
+    </Box>
+  );
+  const means = q.mode !== "pinyin";
   return (
     <Box className="ask" style={style}>
       {top}
-      <Zh t={q.mode === "meaning" ? "这 zhè|是 shì|什 shén|么 me|？" : "怎 zěn|么 me|读 dú|？"} />
-      <b>{q.mode === "meaning" ? "What does it mean?" : "How do you read it?"}</b>
-      <Grid hanzi={q.word.hanzi} size={204} />
+      <Zh t={means ? "这 zhè|是 shì|什 shén|么 me|？" : "怎 zěn|么 me|读 dú|？"} />
+      <b>{means ? "What does it mean?" : "How do you read it?"}</b>
+      <Grid hanzi={q.word.hanzi} size={204}>{q.mode === "web" && !done && <Web word={q.word} />}</Grid>
       {/* sound would give a pinyin answer away */}
-      <div className="hear">{q.mode === "meaning" || done ? <Listen onClick={() => speak(sayOf(q.word))} /> : null}</div>
+      <div className="hear">{means || done ? <Listen onClick={() => speak(sayOf(q.word))} /> : null}</div>
       <div className="opts">
         {q.choices.map((c, i) => (
           <button key={c} aria-keyshortcuts={i + 1} className={"opt" + mark(c) + (c.length > 26 ? " long" : "")} onClick={() => choose(c)}>

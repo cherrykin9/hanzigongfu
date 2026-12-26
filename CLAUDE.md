@@ -7,7 +7,7 @@ context without the person needing to re-explain the project.
 ## What this is
 
 - Kung-fu themed: reviewing/learning characters = "battling spirits," a
-  customizable hero avatar, a Chi currency, a two-weekly "boss battle," equipment
+  customizable hero avatar, a Jin currency (金, called Chi until the end of 2026; still `CHI` in code), a two-weekly fight in the Dark City, equipment
   shop. All built to make daily 10-15 min practice feel like a game, not drills.
 - Content is sourced from the **real official MOE 2024 《欢乐伙伴2.0》Primary 1
   and Primary 2 character lists** (both 上册 and 下册), not invented vocabulary. This matters —
@@ -40,18 +40,18 @@ context without the person needing to re-explain the project.
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
 - `src/game/hunt.js` (which place, clues) + `Chest.jsx` (clue, locks, seals) + `src/art/chest.js`: the weekly treasure chest. From Monday one hides in an open place;
   a Chinese clue on the map says where (`CLUES`, one per area: a new area needs one), and it is only there once the clue is read. In `world.js` it counts as one more foe.
-  Each chest gives the next zodiac seal and 200 Chi on top of the daily limit; a missed week loses no seal. 蛇 and 猴 are not in the MOE lists: names only, never questions.
+  Each chest gives the next zodiac seal and 200 Jin on top of the daily limit; a missed week loses no seal. 蛇 and 猴 are not in the MOE lists: names only, never questions.
 - `src/game/story.js` (what is said, when a scene opens) + `Story.jsx` (scene, storybook in My friends) + `src/art/story.js` (one picture a line).
-  A scene plays once on the way to the map when its place opens, or after the first boss win; `progress.story` = scene -> day seen, "" = open but
+  A scene plays once on the way to the map when its place opens, after the first win over the Demon King, or (`book`) once his first visit is over; `progress.story` = scene -> day seen, "" = open but
   waiting in the storybook. Outline: the boss cannot read; the egg hatches when Book 1B opens; 2A he leaves letters with one mistake each; end of 2B he joins the school.
   The 2A scenes have a `fix`: after the first line he puts the letter right (`FixLetter`). The pinyin over the wrong character is the sound the boss meant:
-  a clue the parent chose to keep. No dots or Chi. The storybook has a page for Primary 1 and one for Book 2A.
+  a clue the parent chose to keep. No dots or Jin. The storybook has a page for Primary 1 and one for Book 2A.
 - `src/art/pets.js` + `Pet.jsx`: the pet he chooses when the egg hatches (story scene "school", when Book 1B opens). `progress.pet` = { id, from, size };
   it follows him (`follow` in `world.js`), cheers, and grows with characters mastered since it hatched (`PET_GROWS`). It never helps with answers and never
   gets sad about missed days, on purpose. Never mirror a pet: the 友 on its tag would read backwards.
-- `House.jsx` + `src/art/house.js`: his house (all he has earned, wardrobe, pet, bed) and `Rest`: after a lost fight he sleeps, dreams of up to four
-  characters he missed (`rest.js`) and wakes with full hearts, back in the same fight. `tired` in `App.jsx` sends him to bed before any fight (`goFight`);
-  it is not saved, gives no Chi or dots, and never blocks School or the chest.
+- `House.jsx` + `src/art/house.js`: his house (all he has earned, wardrobe, pet, bed) and `Rest`: he sleeps, dreams of up to four
+  characters he missed and wakes with full hearts, back in the fight he lost. With no hearts left he sleeps before any fight (`goFight` in `App.jsx`);
+  it gives no Jin or dots, and never blocks School or the chest.
 - `src/art/time.js`: day, sunset (6-7pm) and night (7pm-6am) by the device's clock. `atTime` recolours scenery only; the hero, foes, coins and buttons are
   drawn on top and stay bright. Nothing extra can be earned at night, on purpose.
 - `src/game/sound.js` (when) + `tunes.js` (what): all sounds and music, synthesised with Web Audio, no audio files.
@@ -65,16 +65,19 @@ context without the person needing to re-explain the project.
   `foesIn` in `world.js` casts them; `WAYS` there says which monsters hop, float or hide.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there, ledge by ledge. `moves.test.js` walks every stage to every foe and back: run it after changing a path or the jump. Keys: arrows or WASD, Space, Enter; 1-3 answer questions.
-- `src/game/rules.js` — belts, shop prices and belt locks, the 700 Chi daily limit
+- `src/game/rules.js` — belts, shop prices and belt locks, the 700 Jin daily limit
   (boss is on top), pausing new characters above 16 waiting reviews, tricky
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved
   progress, so never rename them. Belts are never taken away. Weapons are looks
   only (stronger hits would mean less practice); armour gives one extra heart.
-- `src/game/boss.js` — the two-week boss: visits (every 14 days from `FIRST`, Friday to
-  Sunday), a lantern per class day (5 give a heart), 16 characters in three rounds,
-  damage kept between tries in `progress.boss`. `bossHistory` holds one medal per win
-  date; treasures (`TREASURES` in `rules.js`) are owned by medal count, never bought.
+- `src/game/boss.js` — the two-week fight ("boss" in code only; to him 妖怪 is a demon and 妖王 the Demon King): visits (every 14 days from `FIRST`, Friday to
+  Sunday), a lantern per class day (5 give a heart), 16 characters, damage kept between tries in `progress.boss`. `DEMONS` take turns: the Demon King (three rounds),
+  then five from 西游记, each with one kind of question (`mode`; `web` and `look` are theirs alone) and art in `src/art/demons.js` that shows how far it is worn down.
+  Beaten, they go back into the book. He names only the Demon King (`NameKing.jsx`, `progress.king` = word ids, `nameOf`). `alike.js`: look-alikes for the White Bone Demon.
+  `bossHistory` holds one medal per win date; treasures (`TREASURES` in `rules.js`) are owned by medal count, never bought.
   Listening questions need the "No sound?" way out for a muted iPad.
+- `src/game/rest.js` — one set of hearts for the whole game: `progress.hurt` = { day, lost, words }. Fights start with what is left and save each heart lost; the Dark City
+  adds `EXTRA` and lanterns. Sleep or a new day fills them. School never costs hearts.
 - `Shop.jsx`, `BeltUp.jsx`, `Belts.jsx`, `Parents.jsx` — shop, belt ceremony, how belts are earned (tap the belt on the map), parent dashboard.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
   (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie

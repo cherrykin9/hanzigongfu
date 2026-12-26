@@ -23,7 +23,7 @@ export const VILLAGERS = [
 export const KINDS = {
   find: { zh: "我 wǒ|的 de|字 zì|不 bú|见 jiàn|了 le|！", en: "The wind blew my words away! Can you find 3 of them?" },
   bring: { zh: "请 qǐng|给 gěi|我 wǒ|三 sān|个 gè|字 zì|！", en: "Listen, and bring me the 3 characters I ask for!" },
-  chase: { zh: "妖 yāo|怪 guài|来 lái|了 le|！", en: "Monsters are here! Can you chase all 3 away?" },
+  chase: { zh: "妖 yāo|怪 guài|来 lái|了 le|！", en: "Demons are here! Can you chase all 3 away?" },
 };
 export const areaOf = (id) => CHAPTERS.flatMap((c) => c.areas).find((a) => a.id === id);
 export const bookOf = (id) => CHAPTERS.findIndex((c) => c.areas.some((a) => a.id === id));

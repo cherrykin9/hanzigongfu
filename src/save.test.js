@@ -48,7 +48,7 @@ test("quick saves go one at a time and the last one wins", async () => {
   d.saver.stop();
 });
 
-test("two devices that both played keep everything, and both Chi", async () => {
+test("two devices that both played keep everything, and both Jin", async () => {
   const s = store(), a = device(s), b = device(s);
   await a.open(); await a.play((p) => ({ ...p, words: { w1: w(2), w2: w(2) }, totalStars: 100 })); await b.open();
   await a.play((p) => ({ ...p, words: { ...p.words, w1: w(1) }, totalStars: 150, unlocked: { weapon: ["fan"] } }));

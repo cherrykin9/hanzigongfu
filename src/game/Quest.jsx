@@ -28,8 +28,8 @@ function BringIt({ room, nextWord, onAnswer, speak, onWin }) {
   return room(<QuestionScroll state={state} speak={speak} style={{ left: 350, top: 34, width: 480 }} say={["请 qǐng|给 gěi|我 wǒ|……", "Listen, then bring what I ask for"]} top={<Dots done={done} total={FINDS} />} />);
 }
 
-// onDone saves the help and gives back the Chi it paid
-export default function Quest({ quest: { villager, kind }, progress, look, speak, chiLeft, again, onAnswer, onEarn, onHints, onDone, onWear, onTired, onRest, onExit }) {
+// onDone saves the help and gives back the Jin it paid
+export default function Quest({ quest: { villager, kind }, progress, look, speak, chiLeft, again, onAnswer, onEarn, onHints, onDone, onWear, onHurt, onTired, onRest, onExit }) {
   const [phase, setPhase] = useState(again ? "play" : "ask"); // ask | play | thanks; straight back in after a rest
   const [paid, setPaid] = useState(0);
   const [up, setUp] = useState(0);
@@ -63,15 +63,15 @@ export default function Quest({ quest: { villager, kind }, progress, look, speak
   if (phase === "ask") return room(
     <Scroll className="plea" style={{ left: 350, top: 104, width: 510 }}>
       <Zh className="from" t={villager.zh} /><Zh t={ask.zh} /><b>{ask.en}</b>
-      <div className="gift"><Sticker svg={art.friend} size={84} /><div><b>You get</b><p><Coin /> {Math.min(QUEST_CHI, chiLeft)} Chi{times ? "" : ` and a ${villager.en} sticker`}</p>{times > 0 && more > 0 && <small>{more} more for a present</small>}</div></div>
+      <div className="gift"><Sticker svg={art.friend} size={84} /><div><b>You get</b><p><Coin /> {Math.min(QUEST_CHI, chiLeft)} Jin{times ? "" : ` and a ${villager.en} sticker`}</p>{times > 0 && more > 0 && <small>{more} more for a present</small>}</div></div>
       <div className="row"><button className="btn big" onClick={() => setPhase("play")}><Zh t="好 hǎo|！" /><b>I will help!</b></button><Listen onClick={() => speak(plainZh(ask.zh))} /></div>
     </Scroll>);
 
   if (phase === "play" && kind === "bring") return <BringIt {...{ room, nextWord, speak }} onAnswer={answer} onWin={win} />;
   if (phase === "play") return (
     <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
-      {kind === "find" ? <FindIt {...{ area, look, speak, nextWord, onHints, onTired, onRest, onExit }} friend={art.friend} hints={progress.hints || []} onAnswer={answer} onWin={win} />
-        : <Adventure {...{ area, progress, look, speak, chiLeft, onEarn, onHints, onTired, onRest, onExit }} friend={art.friend} onAnswer={answer} onWin={win} />}
+      {kind === "find" ? <FindIt {...{ progress, area, look, speak, nextWord, onHints, onHurt, onTired, onRest, onExit }} friend={art.friend} hints={progress.hints || []} onAnswer={answer} onWin={win} />
+        : <Adventure {...{ area, progress, look, speak, chiLeft, onEarn, onHints, onHurt, onTired, onRest, onExit }} friend={art.friend} onAnswer={answer} onWin={win} />}
     </Suspense>
   );
 
@@ -81,8 +81,8 @@ export default function Quest({ quest: { villager, kind }, progress, look, speak
     <Scroll className="result" style={{ left: 350, top: more ? 80 : 60, width: 510 }}>
       <Zh t="谢 xiè|谢 xie|你 nǐ|！" /><b>Thank you for helping me!</b>
       {more ? <><div className="won-sticker"><Sticker svg={art.friend} size={170} /></div>{times === 1 && <b>New sticker: {villager.en}!</b>}</>
-        : <div className="gift"><Art svg={presentArt(present, look)} /><div><Zh t={present.zh} /><b>{present.en}</b><p>A present from {villager.en}. Chi can't buy this one!</p></div></div>}
-      <div className="earned"><Coin /> +{paid} Chi</div>
+        : <div className="gift"><Art svg={presentArt(present, look)} /><div><Zh t={present.zh} /><b>{present.en}</b><p>A present from {villager.en}. Jin can't buy this one!</p></div></div>}
+      <div className="earned"><Coin /> +{paid} Jin</div>
       <MovedUp n={up} />
       {more > 0 && <p>Help {villager.en} {more} more time{more === 1 ? "" : "s"} for a present.</p>}
       <div className="row">{!more && <button className="btn" onClick={() => { onWear(present.slot, present.id); onExit(); }}><Zh t="穿 chuān|上 shàng" /><b>Wear it</b></button>}{home}</div>

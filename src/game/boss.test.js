@@ -1,9 +1,11 @@
 process.env.TZ = "Asia/Singapore";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { visitOn, newFight, afterAnswer, saveFight, heartsFor, roundOf } from "./boss.js";
+import { alikeOf, ALIKE } from "./alike.js";
+import { DEMONS, demonOn, nextFromBook, nameOf, nameTiles, visitOn, newFight, afterAnswer, saveFight, heartsFor, roundOf } from "./boss.js";
 import { defaultProgress, owns, wear, TREASURES } from "./rules.js";
 import { CAPES, HEADBANDS, WEAPONS } from "../art/chars.js";
+import { makeQuestion } from "./quiz.js";
 import { WORDS } from "../words.js";
 
 const saved = (n, extra) => ({ ...defaultProgress(), words: Object.fromEntries(WORDS.slice(0, n).map((w) => [w.id, { level: 2, dueDate: "2027-03-01" }])), ...extra });
@@ -33,10 +35,10 @@ test("a fight has 16 different characters in rounds of 6, 6 and 4, tricky ones i
   assert.equal(new Set(f.left.map((i) => i.id)).size, 16);
   assert.deepEqual([0, 1, 2].map((r) => f.left.filter((i) => roundOf(i) === r).length), [6, 6, 4]);
   assert.ok(f.left.some((i) => i.id === WORDS[39].id));
-  assert.deepEqual(newFight(saved(3), "x").left.map(roundOf), [0, 1, 2]);
+  assert.deepEqual(newFight(saved(3), "2027-01-08").left.map(roundOf), [0, 1, 2]);
 });
 
-test("missed characters come back, damage is kept, and Chi is paid once per character", () => {
+test("missed characters come back, damage is kept, and Jin is paid once per character", () => {
   let p = saved(3), fight = newFight(p, "2027-01-08");
   const first = fight.left[0];
   fight.left = afterAnswer(afterAnswer(fight.left, false), true);
@@ -47,10 +49,36 @@ test("missed characters come back, damage is kept, and Chi is paid once per char
   assert.deepEqual([chi, p.totalStars, p.boss.won, p.bossHistory], [140, 160, true, { "2027-01-09": true }]);
 });
 
-test("treasures come from medals, never Chi", () => {
+test("treasures come from medals, never Jin", () => {
   const medals = (n) => saved(3, { totalStars: 99999, bossHistory: Object.fromEntries(Array.from({ length: n }, (_, i) => [`d${i}`, true])) });
   assert.equal(owns(medals(2), "cape", "dragon"), false);
   assert.equal(wear(medals(3), "cape", "dragon").equipped.cape, "dragon");
   assert.equal(wear(medals(3), "weapon", "jade").equipped.weapon, "none");
   for (const t of TREASURES) assert.ok({ cape: CAPES, headband: HEADBANDS, weapon: WEAPONS }[t.slot][t.id]);
+});
+
+test("the demons take turns, each with its own kind of question", () => {
+  assert.deepEqual(["2027-01-08", "2027-01-24", "2027-03-19", "2027-04-02"].map((d) => demonOn(d).id), ["king", "bull", "bone", "king"]);
+  assert.deepEqual([nextFromBook("2027-01-22").day, nextFromBook("2027-03-19").day], ["2027-02-05", "2027-04-16"]);
+  const start = { bull: "2027-01-22", boy: "2027-02-05", spider: "2027-02-19", gold: "2027-03-05", bone: "2027-03-19" };
+  for (const d of DEMONS.filter((x) => x.mode)) assert.deepEqual([...new Set(newFight(saved(60), start[d.id]).left.map((i) => i.mode))], [d.mode]);
+});
+
+test("look-alikes are MOE characters, and a disguise always has one right answer", () => {
+  const all = new Set(WORDS.map((w) => w.hanzi));
+  for (const group of ALIKE) assert.ok([...group].length > 1 && [...group].every((c) => all.has(c)), group);
+  const fight = newFight(saved(146), "2027-03-19").left.map((i) => WORDS.find((w) => w.id === i.id));
+  assert.ok(fight.every((w) => alikeOf(w.hanzi).length), fight.map((w) => w.hanzi).join(""));
+  for (const w of WORDS) {
+    const { choices, answer } = makeQuestion(w, WORDS, "look"), sounds = choices.map((c) => WORDS.find((x) => x.hanzi === c).pinyin);
+    assert.equal(new Set(choices).size, 3); assert.ok(choices.includes(answer)); assert.equal(sounds.filter((s) => s === w.pinyin).length, 1);
+  }
+});
+
+test("only the Demon King takes the name he chose", () => {
+  const p = saved(200), [a, b] = nameTiles(p);
+  assert.equal(nameOf(DEMONS[0], p).en, "The Demon King");
+  assert.equal(nameOf(DEMONS[0], { ...p, king: [a.id, b.id, a.id] }).zh, [a, b, a].map((w) => `${w.hanzi} ${w.pinyin}`).join("|"));
+  assert.equal(nameOf(DEMONS[1], { ...p, king: [a.id] }).en, "Bull Demon King");
+  assert.ok(nameTiles(saved(0)).length >= 6);
 });

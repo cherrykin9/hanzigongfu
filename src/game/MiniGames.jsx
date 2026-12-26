@@ -1,4 +1,4 @@
-// The games at the end of class: Listening, Lightning, Match and Fill the gap. onComplete gets the Chi earned.
+// The games at the end of class: Listening, Lightning, Match and Fill the gap. onComplete gets the Jin earned.
 import { useEffect, useRef, useState } from "react";
 import { WORDS, sayOf } from "../words.js";
 import { gapQuestion, makeQuestion, plain, shuffle } from "./quiz.js";

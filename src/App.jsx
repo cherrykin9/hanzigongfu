@@ -11,6 +11,8 @@ import Friends from "./game/Friends.jsx";
 import Story, { Storybook } from "./game/Story.jsx";
 import Pet from "./game/Pet.jsx";
 import { putBack } from "./game/putback.js";
+import NameKing from "./game/NameKing.jsx";
+import { hurtOn, loseHeart, heartsLeft, maxHearts } from "./game/rest.js";
 import { House, Rest } from "./game/House.jsx";
 import { nextScene, seeScene } from "./game/story.js";
 import { QUEST_CHI, questOn } from "./game/quests.js";
@@ -18,7 +20,7 @@ import { Clue, Chest, Seals } from "./game/Chest.jsx";
 import { chestOn, CHEST_CHI } from "./game/hunt.js";
 import Medals from "./game/Medals.jsx";
 import { createSaver } from "./save.js";
-import { visitOn, saveFight } from "./game/boss.js";
+import { demonOn, nameOf, visitOn, saveFight } from "./game/boss.js";
 import Words from "./game/Words.jsx";
 import Shop from "./game/Shop.jsx";
 import BeltUp from "./game/BeltUp.jsx";
@@ -38,7 +40,7 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2]];
 
 // School, My words and the parent pages stay quiet
-const MUSIC = { home: "map", house: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
+const MUSIC = { home: "map", house: "map", name: "boss", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -188,8 +190,7 @@ export default function App() {
   const [quest, setQuest] = useState(null); // the quest being done
   const [hunt, setHunt] = useState(null); // the treasure chest hiding in the area he is in
   const [visit, setVisit] = useState(null); // the boss visit being fought
-  // shortcut: out of hearts is forgotten when the app is closed; put it in progress if he learns to use that
-  const [tired, setTired] = useState(null); // after a lost fight: { screen, again, words, hearts, aim }
+  const [going, setGoing] = useState(null); // the fight he goes to after sleeping: { screen, again, aim, max }
   const [again, setAgain] = useState(null); // the lost fight he goes straight back to after resting
   const [inside, setInside] = useState(false); // opened from his house, so Back goes there
   const [familyCode, setFamilyCode] = useState(null);
@@ -380,7 +381,7 @@ export default function App() {
     else goOn(session, "write");
   }
 
-  // writing outside class: Chi once a day for each character
+  // writing outside class: Jin once a day for each character
   function writtenAtHome(word) {
     const today = todayStr();
     const { paid, progress: rewarded } = payChi(progress, today, progress.written?.[word.id] === today ? 0 : WRITE_CHI);
@@ -418,7 +419,7 @@ export default function App() {
     saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) }, false);
   }
 
-  // Pays for today's quest once, even if another device finished it meanwhile. Gives back the Chi paid.
+  // Pays for today's quest once, even if another device finished it meanwhile. Gives back the Jin paid.
   function saveQuest() {
     const today = todayStr(), now = latest();
     if (now.helped?.[today]) return 0;
@@ -427,7 +428,7 @@ export default function App() {
     return paid;
   }
 
-  // The chest's Chi is on top of the daily limit. Pays once, even if another device opened it meanwhile.
+  // The chest's Jin is on top of the daily limit. Pays once, even if another device opened it meanwhile.
   function saveChest() {
     const now = latest(), { week } = hunt;
     if (now.chests?.[week]) return 0;
@@ -437,7 +438,7 @@ export default function App() {
 
   function saveBoss(fight, answers, hits) {
     const today = todayStr();
-    const { progress: next, chi } = saveFight(progress, today, fight, answers, hits);
+    const { progress: next, chi } = saveFight(latest(), today, fight, answers, hits);
     saveProgress({ ...next, history: logHistory(progress.history, today, { chi }) });
   }
 
@@ -445,13 +446,14 @@ export default function App() {
 
   function backToHome() { saverRef.current?.sync(); setScreen("home"); setSession(null); setInside(false); }
   const backOut = () => (inside ? setScreen("house") : backToHome());
-  // out of hearts, he sleeps before any fight; then he goes where he was heading
+  // with no hearts left, he sleeps before any fight; then he goes where he was heading
   function goFight(to) {
     setAgain(null);
-    if (tired) setTired({ ...tired, screen: to, again: false });
+    const tired = !heartsLeft(progress, maxHearts(look), todayStr());
+    if (tired) setGoing({ screen: to, again: false });
     setScreen(tired ? "rest" : to);
   }
-  const losing = { again, onTired: (lost) => setTired({ ...lost, screen, again: true }), onRest: () => setScreen("rest") };
+  const losing = { again, onHurt: (id) => saveProgress(loseHeart(latest(), id, todayStr()), false), onTired: (lost) => setGoing({ screen, again: true, ...lost }), onRest: () => setScreen("rest") };
 
   if (needsFamilyCode) return <FamilyCode onSubmit={handleFamilyCodeSubmit} />;
 
@@ -477,15 +479,17 @@ export default function App() {
     if (chest?.isNew) saveProgress({ ...latest(), hunt: { week: chest.week, at: chest.at } }); // it stays there, even if a new place opens
     setScreen(chest ? "clue" : "seals");
   }
+  // who is in the Dark City, or comes next
+  const next = visitOn(todayStr(), progress), facing = { next, demon: demonOn(next.start), ready: next.here && Object.keys(progress.words || {}).length >= 3 };
   if (screen === "home") {
     const today = todayStr();
-    const next = visitOn(today, progress);
-    const enough = Object.keys(progress.words || {}).length >= 3;
-    const days = (n) => `${n} day${n === 1 ? "" : "s"}`;
+    const { next, demon, ready } = facing, days = (n) => `${n} day${n === 1 ? "" : "s"}`;
     const boss = {
-      ready: next.here && enough,
+      ready,
       lanterns: next.lanterns,
-      note: !next.here ? `Boss in ${days(next.daysTo)}` : !enough ? "Learn 3 words first" : next.daysLeft === 1 ? "The boss is here! Last day" : `The boss is here! ${days(next.daysLeft)} left`,
+      nameless: !progress.king && !(ready && demon.mode), // a tap goes to naming him
+      who: nameOf(demon, progress),
+      note: !next.here ? `Comes in ${days(next.daysTo)}` : !ready ? "Learn 3 words first" : next.daysLeft === 1 ? "Here now! Last day" : `Here now! ${days(next.daysLeft)} left`,
     };
     return (
       <MapHome
@@ -496,8 +500,9 @@ export default function App() {
         boss={boss}
         onClass={startLesson}
         onArea={(a) => { setArea(a); setHunt(chest && !chest.isNew && chest.at === a.id ? chest : null); goFight("adventure"); }}
-        onBoss={() => { setVisit(next); goFight("boss"); }}
-        tired={!!tired}
+        onBoss={() => { if (!facing.ready || (!facing.demon.mode && !progress.king)) return setScreen("name"); setVisit(facing.next); goFight("boss"); }}
+        hearts={heartsLeft(progress, maxHearts(look), today)}
+        maxHearts={maxHearts(look)}
         onHouse={() => { setInside(true); setScreen("house"); }}
         quest={asking}
         onQuest={startQuest}
@@ -554,9 +559,10 @@ export default function App() {
   }
 
   const onWear = (slot, id) => saveProgress(wear(progress, slot, id));
-  if (screen === "house") return <House progress={progress} look={look} tired={!!tired} onRest={() => setScreen("rest")} onWear={onWear} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onPet={() => setScreen("pet")} onBack={backToHome} />;
-  if (screen === "rest") return <Rest progress={progress} look={look} tired={tired} speak={speak} onRested={() => setTired(null)} onGo={(lost) => { setAgain(lost.again ? lost : null); setScreen(lost.screen); }} onHouse={() => { setInside(true); setScreen("house"); }} />;
-  if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} {...losing} onExit={backToHome} />;
+  if (screen === "house") return <House progress={progress} look={look} tired={hurtOn(progress, todayStr()).lost > 0} onRest={() => { setGoing(null); setScreen("rest"); }} onWear={onWear} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onPet={() => setScreen("pet")} onBack={backToHome} />;
+  if (screen === "rest") return <Rest progress={progress} look={look} going={going} speak={speak} onRested={() => saveProgress({ ...latest(), hurt: null })} onGo={(lost) => { setAgain(lost.again ? lost : null); setScreen(lost.screen); }} onHouse={() => { setInside(true); setScreen("house"); }} />;
+  if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} {...losing} onRename={() => setScreen("name")} onExit={backToHome} />;
+  if (screen === "name") return <NameKing progress={progress} speak={speak} onName={(king) => { saveProgress({ ...latest(), king }); if (facing.ready && !facing.demon.mode) { setVisit(facing.next); goFight("boss"); } else backToHome(); }} onBack={backToHome} />;
   if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={startQuest} onStories={() => setScreen("stories")} onWear={onWear} onBack={backOut} />;
   if (screen === "stories") return <Storybook progress={progress} look={look} speak={speak} onPick={hatch} onSeen={seen} onBack={() => setScreen("friends")} />;
   if (screen === "quest") {

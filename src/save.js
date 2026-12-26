@@ -4,7 +4,7 @@ import { loadSave, defaultProgress } from "./game/rules.js";
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const keysOf = (...objects) => [...new Set(objects.flatMap((o) => Object.keys(o || {})))];
 
-// Combines two copies of his progress. `base` is the last copy both had, so only real changes count and Chi
+// Combines two copies of his progress. `base` is the last copy both had, so only real changes count and Jin
 // earned on both devices adds up. Without it (first time together) the larger number is kept.
 export function combine(base, mine, theirs) {
   // a reset beats everything from before it, on any device
@@ -63,8 +63,8 @@ export function createSaver({ device, online, onProgress, onStatus }) {
     etag = version;
     if (!data) return keep({ base: null });
     const theirs = loadSave(data), mine = record.progress;
-    // our own save, whose answer got lost on the way: nothing to combine, or its Chi would count twice.
-    // shortcut: if another device saved on top of it in between, that Chi does; upgrade if it ever shows
+    // our own save, whose answer got lost on the way: nothing to combine, or its Jin would count twice.
+    // shortcut: if another device saved on top of it in between, that Jin does; upgrade if it ever shows
     const base = theirs.saveId && theirs.saveId === record.sent ? theirs : record.base;
     if (!mine || mine.saveId === theirs.saveId || (base && mine.saveId === base.saveId)) keep({ progress: theirs, base: theirs });
     else {

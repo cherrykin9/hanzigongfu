@@ -49,12 +49,12 @@ export const Summary = ({ look, chi, full, streak, learned, reviewed, written, u
     <Scroll className="result" style={{ left: 395, top: 150, width: 490 }}>
       <Zh t="太 tài|棒 bàng|了 le|！" /><b>{learned} new · {reviewed} reviewed{written > 0 && ` · ${written} written`}</b>
       <MovedUp n={up} />
-      <div className="earned"><Coin /> +{chi} Chi</div>
-      {full && <b>That is all the Chi for today!</b>}
+      <div className="earned"><Coin /> +{chi} Jin</div>
+      {full && <b>That is all the Jin for today!</b>}
       <div className="earned"><Flame /> {streak} day{streak === 1 ? "" : "s"}</div>
       {newBelt ? <div className="mine"><Art svg={beltArt(belt.color)} /><div><Zh t="新 xīn|腰 yāo|带 dài|！" /><b>You earned a new belt!</b></div></div>
         : belt.next && <div className="mine"><Art svg={beltArt(belt.next.color)} /><div><Zh t={`${belt.next.zh}|带 dài`} /><b>{mastered > 0 && `${mastered} mastered today! `}{belt.more} more for your {belt.next.name.toLowerCase()} belt</b></div></div>}
-      <button className="btn" onClick={onHome}><Zh t="去 qù|打 dǎ|妖 yāo|怪 guài" /><b>Go fight monsters</b></button>
+      <button className="btn" onClick={onHome}><Zh t="去 qù|打 dǎ|妖 yāo|怪 guài" /><b>Go fight demons</b></button>
     </Scroll>
   </Room>
 );

@@ -5,7 +5,7 @@ import { todayStr, addDays } from "../dates.js";
 import { beltArt } from "../art/scenes.js";
 import { SHOP, MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
 import { WRITE } from "../write.js";
-import { LANTERNS, visitOn } from "./boss.js";
+import { LANTERNS, demonOn, nameOf, visitOn } from "./boss.js";
 import { Art } from "./ui.jsx";
 import { soundSettings, setSound } from "./sound.js";
 
@@ -49,7 +49,7 @@ function PutBack({ onPutBack }) {
       <p>Fill in what he had before the reset. It is added to what he has done since, and can be used once.</p>
       <form onSubmit={(e) => { e.preventDefault(); if (ok) onPutBack({ learned: n, chi: c, items }); }}>
         <label>Characters he had learned<input inputMode="numeric" value={learned} placeholder="e.g. 80" onChange={(e) => setLearned(e.target.value.trim())} /></label>
-        <label>Chi to add<input inputMode="numeric" value={chi} placeholder="e.g. 1000" onChange={(e) => setChi(e.target.value.trim())} /></label>
+        <label>Jin to add<input inputMode="numeric" value={chi} placeholder="e.g. 1000" onChange={(e) => setChi(e.target.value.trim())} /></label>
         <fieldset><legend>Things he had from the shop</legend>
           {SHOP.flatMap((s) => s.items.filter((i) => i.cost).map((i) => [`${s.slot}:${i.id}`, i.en])).map(([key, name]) => (
             <label key={key} className="had"><input type="checkbox" checked={items.includes(key)} onChange={() => setItems(items.includes(key) ? items.filter((k) => k !== key) : [...items, key])} />{name}</label>
@@ -147,10 +147,10 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
       <section className="belt"><Art svg={beltArt(belt.color)} /><div><h2>{belt.name} belt</h2><p>{mastered} mastered. {belt.next ? `${belt.next.name} belt at ${belt.next.at}.` : "That is the top belt!"}</p></div></section>
 
       <section>
-        <h2>Boss fight</h2>
-        <p>He comes every second Friday and stays until Sunday night.</p>
+        <h2>Dark City fight</h2>
+        <p>A demon comes every second Friday and stays until Sunday night. Six take turns.</p>
         <dl>
-          <div><dt>{boss.here ? "Here now" : "Next visit"}</dt><dd>{boss.here ? `Until ${shortDay(boss.end)}` : `${shortDay(boss.start)} to ${shortDay(boss.end)}`}</dd></div>
+          <div><dt>{boss.here ? "Here now" : "Next visit"}</dt><dd>{nameOf(demonOn(boss.start), progress).en}, {boss.here ? `until ${shortDay(boss.end)}` : `${shortDay(boss.start)} to ${shortDay(boss.end)}`}</dd></div>
           <div><dt>Lanterns lit (days in class)</dt><dd>{boss.lanterns} of {LANTERNS}</dd></div>
           <div><dt>Medals won</dt><dd>{medalCount(progress)}</dd></div>
           {fight && <div><dt>Latest fight, from {shortDay(fight.visit)}</dt><dd>{fight.won ? (fight.tries === 1 ? "Won on the first try" : `Won after ${fight.tries} tries`) : `${fight.left.length} of ${fight.total} left to beat`}</dd></div>}
@@ -177,7 +177,7 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
           </div>
         )}
         <div className="set">
-          <div><strong>{resetting ? "Erase everything?" : "Reset all progress"}</strong><p>Erases every character, belt, item and Chi, on every device. It can be undone here, on this device only.</p></div>
+          <div><strong>{resetting ? "Erase everything?" : "Reset all progress"}</strong><p>Erases every character, belt, item and Jin, on every device. It can be undone here, on this device only.</p></div>
           {resetting ? <div className="pair"><button onClick={() => setResetting(false)}>Cancel</button><button className="red" onClick={() => { onReset(); setResetting(false); }}>Yes, erase it</button></div> : <button className="red" onClick={() => setResetting(true)}>Reset</button>}
         </div>
       </section>

@@ -1,5 +1,6 @@
 import { isP2, sayOf } from "../words.js";
 import { SENTENCES } from "../sentences.js";
+import { alikeOf } from "./alike.js";
 import { MASTERED } from "./rules.js";
 
 export function shuffle(arr) {
@@ -28,9 +29,14 @@ export function makeQuestion(word, allWords, mode = Math.random() < 0.5 ? "meani
     const others = soundOthers(word, allWords).map((w) => w.hanzi);
     return { word, mode, answer: word.hanzi, choices: shuffle([word.hanzi, ...[...new Set(others)].slice(0, 2)]) };
   }
-  const text = (w) => (mode === "meaning" ? plain(w.meaning) : w.pinyin);
+  if (mode === "look") { // read what it is, pick the character among ones that look like it
+    const others = peers(word, allWords).filter((w) => w.pinyin !== word.pinyin).map((w) => w.hanzi), alike = alikeOf(word.hanzi);
+    return { word, mode, answer: word.hanzi, choices: shuffle([word.hanzi, ...[...new Set([...shuffle(others.filter((c) => alike.includes(c))), ...shuffle(others)])].slice(0, 2)]) };
+  }
+  const means = mode === "meaning" || mode === "web"; // web: the same, with the character half covered
+  const text = (w) => (means ? plain(w.meaning) : w.pinyin);
   const answer = text(word);
-  const others = [...new Set(peers(word, allWords).map(text))].filter((t) => (mode === "meaning" ? !clashes(t, answer) : t !== answer));
+  const others = [...new Set(peers(word, allWords).map(text))].filter((t) => (means ? !clashes(t, answer) : t !== answer));
   return { word, mode, answer, choices: shuffle([answer, ...shuffle(others).slice(0, 2)]) };
 }
 
