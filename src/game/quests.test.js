@@ -16,7 +16,7 @@ test("one villager from an open place asks each day, until helped", () => {
   assert.equal(questOn(TODAY, knows(ids.slice(0, 2))), null);
   assert.equal(questOn(TODAY, knows(ids.slice(0, 5))).villager.id, "home");
   assert.equal(questOn(TODAY, knows(ids, { helped: { [TODAY]: "home" } })), null);
-  for (const [n, open] of [[29, 1], [84, 2], [142, 3], [182, 4], [224, 5], [264, 6], [324, 7], [364, 8], [365, 9], [746, 12]]) {
+  for (const [n, open] of [[29, 1], [84, 2], [142, 3], [182, 4], [224, 5], [264, 6], [324, 7], [364, 8], [365, 9], [746, 16]]) {
     const seen = new Set();
     for (let d = 0; d < 72; d++) { const q = questOn(addDays(TODAY, d), knows(ids.slice(0, n))); seen.add(q.villager.id + q.kind); }
     assert.equal(seen.size, open * Object.keys(KINDS).length, `${n} characters`); // everyone asks for everything

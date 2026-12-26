@@ -24,10 +24,10 @@ const SPOTS = [[905, 636], [955, 628], [1005, 634], [1055, 626], [1105, 632], [1
 
 // where a villager stands on each island, clear of the hero
 const CORNERS = [[62, 372], [510, 292], [620, 362], [826, 152]];
-const BESIDE_HERO = 532; // the third one waits on the path when the hero is there too, and the pet sits small on the other side, under a sign
+const BESIDE_HERO = 532; // the third one waits on the path when the hero is there too
 
-// where the pet sits, from the hero's feet: clear of the signs on every page
-const PET_BY = [[84, 6], [-56, 6], [-62, 8], [-62, 6]], PET_ACROSS = [80, 28];
+// where the pet sits, from the hero's feet: on the island, clear of the signs on every page. On the third island there is only room under a sign, so it is drawn small there
+const PET_BY = [[-66, 14], [-56, 6], [80, 28], [-62, 6]], UNDER_SIGN = 2;
 
 const STARS = [[270, 270, 9], [588, 232, 7], [735, 66, 9], [880, 150, 7], [330, 235, 6], [540, 262, 6], [1160, 120, 8]];
 const HOUSE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 56"><path d="M10 26V52H50V26Z" fill="#FFF0CF" stroke="#43262B" stroke-width="3.4"/><path d="M24 52V38Q30 32 36 38V52Z" fill="#9A4B34" stroke="#43262B" stroke-width="2.6"/><path d="M3 30Q16 24 20 6H40Q44 24 57 30Q30 34 3 30Z" fill="#D8432F" stroke="#43262B" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
@@ -53,7 +53,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
   const asksOn = quest ? bookOf(quest.villager.id) : -1, asks = asksOn === page ? areas.findIndex((a) => a.id === quest.villager.id) : -1, together = asks === 2 && heroAt === 2;
   const [muted, setMuted] = useState(soundSettings().muted);
   const mute = () => { setSound({ muted: !muted }); setMuted(!muted); };
-  const petArt = useMemo(() => look.pet && petOf(look.pet).draw("idle"), [look.pet?.id]), petW = look.pet && 66 * (together ? 1 : PET_SCALE[look.pet.size]), [heroX, heroY] = ISLANDS[heroAt].hero, [petX, petY] = together ? PET_ACROSS : PET_BY[heroAt];
+  const petArt = useMemo(() => look.pet && petOf(look.pet).draw("idle"), [look.pet?.id]), petW = look.pet && 66 * (heroAt === UNDER_SIGN ? 1 : PET_SCALE[look.pet.size]), [heroX, heroY] = ISLANDS[heroAt].hero, [petX, petY] = PET_BY[heroAt], hungry = petArt && !mealsOn(progress, today);
   const medalArt = useMemo(medal, []), boxArt = useMemo(chestArt, []);
 
   return (
@@ -95,8 +95,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
       {asks >= 0 && (
         <button className="asker" style={{ left: together ? BESIDE_HERO : CORNERS[asks][0], top: CORNERS[asks][1] }} aria-label={`${quest.villager.en} needs help`} onClick={onQuest}><i className="bang">!</i><Art svg={friends[1]} /></button>
       )}
-      {petArt && <button className="pet" style={{ left: heroX + 64 + petX - petW / 2, top: heroY + 152 + petY - petW * 1.19, width: petW }} aria-label="My pet" onClick={onPet}><Art svg={petArt} /></button>}
-      {petArt && !together && !mealsOn(progress, today) && <div className="talk wish" style={{ left: heroX + 64 + petX, top: heroY - 62 }}><Zh t={`我 wǒ|想 xiǎng|${mealOf(look.pet, today, 0).want.zh}|！`} /></div>}
+      {petArt && <button className="pet" style={{ left: heroX + 64 + petX - petW / 2, top: heroY + 152 + petY - petW * 1.19, width: petW }} aria-label="My pet" onClick={onPet}>{hungry && heroAt === UNDER_SIGN && <i className="bang" aria-label="Hungry">!</i>}<Art svg={petArt} /></button>}
+      {hungry && heroAt !== UNDER_SIGN && <div className="talk wish" style={{ left: heroX + 64 + petX, top: heroY - 62 }}><Zh t={`我 wǒ|想 xiǎng|${mealOf(look.pet, today, 0).want.zh}|！`} /></div>}
       <button className="place" style={box(BOSS_BOX)} onClick={onBoss}>
         <span className="sign dark">{boss.nameless && <i className="newest">Give him a name!</i>}<Zh t="黑 hēi|城 chéng" /><b>Dark City</b><small><Zh t={boss.who.zh} /></small><small>{boss.note}</small></span>
       </button>

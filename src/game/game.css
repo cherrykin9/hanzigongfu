@@ -524,3 +524,14 @@
 @keyframes dash { 25% { transform: translateX(-130px) rotate(-8deg); } 75% { transform: translateX(130px) rotate(8deg); } } @keyframes soar { 30%, 70% { transform: translateY(-170px); } 40%, 60% { transform: translateY(-190px) rotate(4deg); } 50% { transform: translateY(-160px) rotate(-4deg); } } @keyframes climb { 20% { transform: translate(-190px, 0); } 65% { transform: translate(-190px, -240px); } 85% { transform: translate(-190px, 0); } }
 @media (prefers-reduced-motion: reduce) { .loves > *, .laughs, .sings, .calls, .jumps, .runs, .flies, .climbs { animation: none; } }
 .scroll > .order { background: none; border: 0; box-shadow: none; padding: 0; }
+
+/* teaching the Demon King to write */
+.teach { left: 170px; top: 40px; width: 840px; box-sizing: border-box; padding: 20px 26px 24px; text-align: center; } .teach > div > .zh { font-size: 38px; } .teach > div > b { display: block; font-size: 19px; }
+.teach .two { display: flex; justify-content: center; align-items: flex-end; gap: 34px; margin: 14px 0 4px; } .teach .two i { display: block; font: 700 28px Andika, sans-serif; margin-top: 6px; } .teach .two b { font-size: 17px; max-width: 330px; }
+.teach .sheet { position: relative; width: 330px; height: 330px; box-sizing: content-box; margin: 0 auto; } .teach .sheet > svg:first-child path { stroke-width: 6; stroke-dasharray: 26 20; }
+.teach .pupil { display: flex; align-items: flex-end; } .teach .pupil > .art { width: 225px; } .teach .his { width: 164px; height: 164px; flex: none; background: #fffdf4; border: 4px solid #53337a; margin: 0 -6px 140px 0; } .teach .his path { fill: #53337a; } .teach .his .cross { fill: none; stroke: #e3b7a6; stroke-width: 7; stroke-dasharray: 26 20; } .teach .flat { border: 0; } .teach .flat .tian { margin: 0; border-color: #53337a; } .teach .flat .tian span { color: #53337a; } .teach .flat .tian path { fill: none; }
+.teach .row { display: flex; justify-content: center; align-items: center; gap: 16px; min-height: 104px; }
+
+/* which way to the next monster or the cage; taps go through it */
+.hint.way { right: 26px; top: 40vh; display: flex; align-items: center; gap: 8px; pointer-events: none; } .hint.way.back { right: auto; left: 26px; flex-direction: row-reverse; } .hint.way svg { margin: 0; width: 76px; fill: #ffd23f; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; animation: way .7s ease-in-out infinite alternate; } .hint.way.back svg { rotate: 180deg; }
+@keyframes way { to { translate: 12px 0; } } @media (prefers-reduced-motion: reduce) { .hint.way svg { animation: none; } }

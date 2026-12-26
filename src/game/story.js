@@ -7,6 +7,7 @@ import { addDays, todayStr } from "../dates.js";
 // at: the map area that opens the scene, "win" for his first medal from the Demon King, or "book" once the first visit is over. Lines are [who speaks, Chinese, English]; no name means the storyteller.
 const TELLER = null, GRANDMA = ["奶 nǎi|奶 nai", "Grandma"], TEACHER = ["师 shī|父 fu", "Master"], PANDA = ["熊 xióng|猫 māo", "Panda"], GRANDPA = ["爷 yé|爷 ye", "Grandpa"], CRANE = ["白 bái|鸟 niǎo", "Crane"], ME = ["我 wǒ", "Me"];
 const POST = ["叔 shū|叔 shu", "Uncle Postman"], ELEPHANT = ["大 dà|象 xiàng", "Elephant"], FROG = ["青 qīng|蛙 wā", "Frog"], PEACOCK = ["孔 kǒng|雀 què", "Peacock"];
+const AUNTIE = ["阿 ā|姨 yí", "Auntie"], MOUSE = ["老 lǎo|鼠 shǔ", "Mouse"], BEE = ["蜜 mì|蜂 fēng", "Bee"], LION = ["狮 shī|子 zi", "Lion"], KING = ["{king}", "{king}"]; // the name he gave him
 
 export const STORY = [
   { at: "home", zh: "字 zì|不 bú|见 jiàn|了 le", en: "The words are gone", lines: [
@@ -69,7 +70,35 @@ export const STORY = [
     [TELLER, "他 tā|想 xiǎng|学 xué|写 xiě|字 zì|。", "The Demon King wants to learn to write."],
     [ME, "我 wǒ|来 lái|教 jiāo|你 nǐ|！", "I will teach you!"],
   ] },
+  // Book 2B: after line 0 he shows the Demon King how to write these; "name" is the name he gave him
+  { at: "market", zh: "第 dì|一 yí|个 gè|字 zì", en: "His first character", teach: "我", lines: [
+    [AUNTIE, "他 tā|天 tiān|天 tiān|来 lái|这 zhè|里 lǐ|写 xiě|字 zì|。", "He comes here to write every day."],
+    [ME, "你 nǐ|看 kàn|，|“|我 wǒ|”|这 zhè|样 yàng|写 xiě|！", "Look, this is how to write 我!"],
+    [KING, "我 wǒ|会 huì|写 xiě|“|我 wǒ|”|了 le|！", "I can write 我 now!"],
+  ] },
+  { at: "island", zh: "他 tā|的 de|名 míng|字 zi", en: "His name", teach: "name", lines: [
+    [KING, "我 wǒ|想 xiǎng|写 xiě|我 wǒ|的 de|名 míng|字 zi|。", "I want to write my name."],
+    [MOUSE, "这 zhè|个 ge|名 míng|字 zi|真 zhēn|好 hǎo|听 tīng|！", "What a lovely name!"],
+    [KING, "谢 xiè|谢 xie|你 nǐ|，|我 wǒ|的 de|朋 péng|友 you|！", "Thank you, my friend!"],
+  ] },
+  { at: "street", zh: "对 duì|不 bu|起 qǐ", en: "Sorry", teach: "对", lines: [
+    [BEE, "花 huā|街 jiē|上 shang|有 yǒu|一 yì|封 fēng|信 xìn|！", "There is a letter on Flower Street!"],
+    [KING, "对 duì|不 bu|起 qǐ|，|我 wǒ|以 yǐ|前 qián|很 hěn|坏 huài|。", "I am sorry. I was bad before."],
+    [ME, "没 méi|关 guān|系 xi|，|我 wǒ|们 men|是 shì|朋 péng|友 you|！", "It's okay. We are friends!"],
+  ] },
+  // from here on he comes to the Dark City as a friend
+  { at: "gold", zh: "上 shàng|学 xué|了 le", en: "Off to school", teach: "学", lines: [
+    [LION, "今 jīn|天 tiān|有 yǒu|新 xīn|同 tóng|学 xué|！", "We have a new classmate today!"],
+    [TEACHER, "欢 huān|迎 yíng|你 nǐ|来 lái|学 xué|校 xiào|！", "Welcome to our school!"],
+    [KING, "我 wǒ|是 shì|学 xué|生 sheng|了 le|！", "I am a pupil now!"],
+    [TELLER, "我 wǒ|们 men|都 dōu|是 shì|好 hǎo|朋 péng|友 you|。", "We are all good friends."],
+  ] },
 ];
+
+// the characters he teaches in a scene; a Demon King with no name yet writes 大王. king: progress.king
+export const kingWords = (king) => { const own = (king || []).map((id) => WORDS.find((w) => w.id === id)).filter(Boolean); return own.length ? own : lookUp("大王"); };
+const lookUp = (text) => [...text].map((c) => WORDS.find((w) => w.hanzi === c));
+export const teaches = (scene, king) => (scene.teach === "name" ? kingWords(king) : lookUp(scene.teach));
 
 // a letter with the mistake put right, for the voice
 export const righted = ({ text, wrong, right, say }) => say || text.split("|").map((p, i) => (i === wrong ? right : p.split(" ")[0])).join("");

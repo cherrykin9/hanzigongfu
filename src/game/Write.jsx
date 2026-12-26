@@ -17,6 +17,13 @@ const strokesOf = (level) => (books[level] ||= fetch(`/strokes/${level.toLowerCa
   .catch((e) => { delete books[level]; throw e; }));
 export const loadWriting = (word) => Promise.all([import("hanzi-writer"), strokesOf(writeLevel(word))]).then(([lib, book]) => ({ HanziWriter: lib.default, strokes: book[word.hanzi] }));
 
+// where a finger writes, `size` wide. Safari can leave the stage's scaling out of getScreenCTM, which would put his strokes in the wrong place
+export function strokePaper(size) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.getScreenCTM = () => { const r = svg.getBoundingClientRect(); return Object.assign(svg.createSVGMatrix(), { a: r.width / size, d: r.height / size, e: r.left, f: r.top }); };
+  return svg;
+}
+
 export default function Write({ word, speak, onDone, onBack, doneLabel = ["下 xià|一 yí|个 gè", "Next"] }) {
   const paper = useRef(null);
   const [kit, setKit] = useState(null);
@@ -36,9 +43,7 @@ export default function Write({ word, speak, onDone, onBack, doneLabel = ["下 x
   useEffect(() => {
     if (!kit) return;
     let gone = false, timer;
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    // Safari can leave the stage's scaling out of getScreenCTM, which would put his strokes in the wrong place
-    svg.getScreenCTM = () => { const r = svg.getBoundingClientRect(); return Object.assign(svg.createSVGMatrix(), { a: r.width / SIZE, d: r.height / SIZE, e: r.left, f: r.top }); };
+    const svg = strokePaper(SIZE);
     paper.current.append(svg);
     const writer = kit.HanziWriter.create(svg, word.hanzi, {
       width: SIZE, height: SIZE, padding: 0, charDataLoader: () => kit.strokes,

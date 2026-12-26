@@ -46,8 +46,9 @@ const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 5
 
 // path: the stage (paths.js). foes: from foesIn; relay: only one is there at a time, and it runs to the next spot when beaten.
 // chest: hide the weekly treasure chest, which counts as one more foe after the others. onNear: which foe is in reach, or null.
+// onWay: which side the nearest foe is on (-1 or 1) while none is on the screen, else 0. The chest is left for him to find.
 // start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
-export async function createWorld(parent, { look, type, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onCoin, onAttack, onDid }) {
+export async function createWorld(parent, { look, type, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onWay, onCoin, onAttack, onDid }) {
   const time = timeAt(), dusk = (svg) => atTime(svg, time);
   const pieces = path.ledges.map(([, top, w], i) => ledgeLook(type, w, GROUND - top, i));
   const wanted = {
@@ -66,7 +67,7 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
   const names = Object.keys(wanted), images = await Promise.all(Object.values(wanted));
   const keys = new Set();
   // landing: { ledge, dx } where the jump he is in should come down
-  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = null;
+  let player, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = null, way = 0;
   // clock: how long the clouds have been moving; safe: where he last stood on something that keeps still
   let clock = 0, ledges = ledgesAt(path), movers = [], safe = { x: start, feet: GROUND };
   const rest = ledges, grounds = groundOf(path).length;
@@ -175,6 +176,9 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
     monsters.forEach((m) => m.way && !m.out && stir(m, time, delta));
     const close = monsters.findIndex(inReach), now = close < 0 ? null : close;
     if (near !== now) onNear?.((near = now));
+    const view = this.cameras.main.worldView, left = monsters.slice(0, foes.length).filter((m) => !m.out).sort((a, b) => Math.abs(a.x - player.x) - Math.abs(b.x - player.x));
+    const side = !left.length || left.some((m) => m.x > view.x && m.x < view.right) ? 0 : Math.sign(left[0].x - player.x);
+    if (way !== side) onWay?.((way = side));
     if (player.body.bottom > GROUND + 60) fell();
     if (!standing()) airborne ||= time;
     else { if (airborne && time - airborne > 150) play("land"); airborne = 0; }
@@ -240,10 +244,11 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
     } else m.y = m.top - 7 + 7 * Math.sin(time / 300 + m.nth);
   }
 
-  // The pet trots behind him; closer on a ledge, so it is not left standing on air.
+  // The pet trots behind him, never past the edge of what he stands on.
   function follow(time, delta) {
     if (standing()) petFeet = player.body.bottom;
-    const gap = petFeet < GROUND - 4 ? 55 : 100, side = player.flipX ? -1 : 1, x = player.x + side * gap, far = x - pet.x;
+    const gap = petFeet < GROUND - 4 ? 55 : 100, side = player.flipX ? -1 : 1, on = standing() ? ledges[standingOn(me(), ledges)] : null;
+    const x = on ? Math.min(Math.max(player.x + side * gap, on[0] - on[2] / 2 + 30), on[0] + on[2] / 2 - 30) : player.x + side * gap, far = x - pet.x;
     const k = 1 - Math.exp(-delta / 130), moving = Math.abs(far) > 12;
     pet.x += far * k;
     pet.feet = (pet.feet ?? GROUND) + (petFeet - (pet.feet ?? GROUND)) * k;
@@ -256,6 +261,7 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent, transparent: true,
     audio: { noAudio: true }, // sound.js plays everything
+    input: { activePointers: 4 }, // a thumb resting on the iPad must not block his taps
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
     physics: { default: "arcade", arcade: { gravity: { y: GRAVITY } } },
     scene: { create, update },
