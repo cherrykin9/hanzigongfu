@@ -33,7 +33,7 @@ context without the person needing to re-explain the project.
   `game.css` (shared look), `quiz.js` (question rules), `areas.js` (map areas by
   lesson). Screens are laid out on an 1180x820 stage that scales to fit.
   Every right answer in class, fights and quests fills a dot, on any day (the parent asked for this; no waiting days). A missed due review takes a dot away;
-  a miss in a fight, quest or the pop quiz (`quizWords`: 5 learned characters, P1 or P2, before the new ones) does not. The boss and the class games change no dots.
+  a miss in a fight, quest or the pop quiz (`quizWords`: 5 learned characters, P1 or P2, before the new ones; up to 3 are tricky ones) does not. The boss and the class games change no dots.
   Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
 - `src/game/quests.js` — villagers (`VILLAGERS`, one per map place) and what they ask: find, bring, chase or order (three sentences; pays more, `questPay`). One a day,
   from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
@@ -116,6 +116,9 @@ context without the person needing to re-explain the project.
   `progress.spelling` = { from, day, words }; the pencil button is on the map until the test day is over. Ready = written from memory on two days (`progress.spelt`). Help brings a word back once at the end.
   10 Jin a character once a day, within the daily limit; no hearts, no dots. While he writes, the screen must never show the answer. The pinyin comes from `pinyin-pro` (dashboard only) and the parent checks it.
   `public/strokes/more/`: 3,406 common characters outside the writing list, 64 files by code point, same licence.
+- `src/game/naughty.js` (rules) + `Naughty.jsx` + `src/art/imps.js`: naughty words (捣蛋字), the tricky words as ink creatures, opened from My words. He catches up to five: meaning, sound, trace, into the jar.
+  10 Jin each, on top of the daily limit (the parent asked); no hearts; answers count for dots like in a fight. Three days later the word asks if he still knows it: right = a star and its old misses are
+  cleared (so it leaves the tricky list), wrong = it gets away again. `progress.jar` = word id -> { on, due | star | out }. 捣 is not in the MOE lists: name only.
 - `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
   `MiniGames.jsx` (the four games in class, one at random; Fill the gap shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).

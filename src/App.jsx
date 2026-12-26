@@ -20,6 +20,8 @@ import { nextScene, seeScene } from "./game/story.js";
 import { questPay, questOn } from "./game/quests.js";
 import { Clue, Chest, Prize, Seals } from "./game/Chest.jsx";
 import { chestOn, prizeWaits, CHEST_CHI } from "./game/hunt.js";
+import Naughty from "./game/Naughty.jsx";
+import { askAgain, catchWord } from "./game/naughty.js";
 import NewYear from "./game/NewYear.jsx";
 import { VISIT_JIN, isNewYear, markDone, taskOn } from "./game/newyear.js";
 import Medals from "./game/Medals.jsx";
@@ -48,7 +50,7 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2], ["order", (s) => s.sentences.length === 4]];
 
 // School, My words and the parent pages stay quiet
-const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", newyear: "map", adventure: "adventure", quest: "adventure", boss: "boss" };
+const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", newyear: "map", naughty: "adventure", adventure: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -201,6 +203,7 @@ export default function App() {
   const [visit, setVisit] = useState(null); // the boss visit being fought
   const [going, setGoing] = useState(null); // the fight he goes to after sleeping: { screen, again, aim, max }
   const [again, setAgain] = useState(null); // the lost fight he goes straight back to after resting
+  const [chasing, setChasing] = useState(null); // naughty words: "hunt" or "jar"
   const [inside, setInside] = useState(false); // opened from his house, so Back goes there
   const [familyCode, setFamilyCode] = useState(null);
   const [needsFamilyCode, setNeedsFamilyCode] = useState(false);
@@ -501,6 +504,13 @@ export default function App() {
     return CHEST_CHI;
   }
 
+  // a naughty word in the jar: bonus Jin, on top of the daily limit
+  function saveCaught(id) {
+    const today = todayStr(), { paid, progress: next } = catchWord(latest(), id, today);
+    if (paid) saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) }, false);
+    return paid;
+  }
+
   // a New Year visit: Jin on top of the daily limit, once a day
   function saveVisit(day) {
     const now = latest(), key = "visit:" + day;
@@ -605,7 +615,8 @@ export default function App() {
   if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onPrize={() => setScreen("prize")} onRide={(cloud) => saveProgress({ ...latest(), cloud })} onBack={backOut} />;
   if (screen === "prize") return <Prize look={look} speak={speak} onDone={() => { saveProgress({ ...latest(), cloud: true }); backToHome(); }} />;
   if (screen === "spelling" && progress.spelling) return <Spelling progress={progress} look={look} speak={speak} onWord={saveSpelled} onExit={backToHome} />;
-  if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onBack={backToHome} />;
+  if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onNaughty={(start) => { setChasing(start); setScreen("naughty"); }} onBack={backToHome} />;
+  if (screen === "naughty") return <Naughty start={chasing} progress={progress} look={look} speak={speak} onAnswer={handleFightAnswer} onCaught={saveCaught} onAsked={(id, right) => saveProgress(askAgain(latest(), id, right, todayStr()))} onExit={backToHome} />;
 
   if (screen === "shop") {
     return <Shop progress={progress} look={look} onBuy={(slot, id) => { play("coin"); saveProgress(buy(progress, slot, id)); }} onWear={(slot, id) => saveProgress(wear(progress, slot, id))} onBack={backToHome} />;

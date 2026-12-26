@@ -165,8 +165,8 @@ export default function Parents({ progress, familyCode, saveStatus, streak, play
       <div className="two">
         <section>
           <h2>Tricky characters{several && ` for ${name}`}</h2>
-          <p>{tricky.length ? "Missed most often lately, in class and fights. Good ones to practise together." : "None yet. Characters missed twice or more, in class or in fights, will show here."}</p>
-          <ul>{tricky.map(({ word, asked, missed }) => <li key={word.id}><span className="zh" lang="zh-CN">{word.hanzi}</span><span><strong>{word.pinyin}</strong>{word.meaning}</span><span className="miss">Missed {missed} of {asked}</span></li>)}</ul>
+          <p>{tricky.length ? "Missed most often lately, in class and fights. In the game they are the naughty words to catch in My words, and the pop quiz asks them more often. A word leaves this list when it earns its star." : "None yet. Characters missed twice or more, in class or in fights, will show here."}</p>
+          <ul>{tricky.map(({ word, asked, missed }) => <li key={word.id}><span className="zh" lang="zh-CN">{word.hanzi}</span><span><strong>{word.pinyin}</strong>{word.meaning}</span><span className="miss">{progress.jar?.[word.id]?.due ? "Caught, in the jar" : `Missed ${missed} of ${asked}`}</span></li>)}</ul>
         </section>
         <Calendar he={he} days={days} today={today} streak={streak} />
       </div>
