@@ -27,7 +27,7 @@ export default function Shop({ progress, look, onBuy, onWear, onBack }) {
     <Stage art={art}>
       <Back onClick={onBack} style={{ left: 20, top: 60 }} />
       <div className="sign now" style={{ left: 104, top: 54 }}><Zh t="商 shāng|店 diàn" /><b>Shop</b></div>
-      <div className="pill" style={{ left: 262, top: 62 }} aria-label={`${chi} Chi`}><Coin /><b>{num(chi)}</b></div>
+      <div className="pill" style={{ left: 262, top: 62 }} aria-label={`${chi} Jin`}><Coin /><b>{num(chi)}</b></div>
       <Art svg={cloud} style={{ left: 20, top: 515, width: 400 }} />
       <Art svg={preview} className="mirrored" style={{ left: 66, top: 196, width: 320 }} />
       <div className="till" style={{ left: 30, top: 654, width: 380 }} aria-live="polite">
@@ -35,9 +35,9 @@ export default function Shop({ progress, look, onBuy, onWear, onBack }) {
           <>
             <button className="btn big" disabled={locked || short > 0} onClick={() => { onBuy(slot, trying.id); setTrying(null); }}>
               <Zh t="买 mǎi" />
-              <b>{locked ? `Needs the ${BELTS[trying.belt].name.toLowerCase()} belt` : short > 0 ? `Need ${num(short)} more Chi` : `Buy · ${num(trying.cost)} Chi`}</b>
+              <b>{locked ? `Needs the ${BELTS[trying.belt].name.toLowerCase()} belt` : short > 0 ? `Need ${num(short)} more Jin` : `Buy · ${num(trying.cost)} Jin`}</b>
             </button>
-            <b className="note">{locked ? "Master more characters to earn it." : short > 0 ? "Go to school or chase monsters to earn more." : `Trying it on. You will have ${num(-short)} left.`}</b>
+            <b className="note">{locked ? "Master more characters to earn it." : short > 0 ? "Go to school or chase demons to earn more." : `Trying it on. You will have ${num(-short)} left.`}</b>
           </>
         ) : <b className="note idle">Tap something to try it on!</b>}
       </div>

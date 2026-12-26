@@ -7,6 +7,8 @@ import { shuffle, soundOthers, plain } from "./quiz.js";
 import { FINDS } from "./quests.js";
 import { WORDS, sayOf } from "../words.js";
 import { Zh, Stage, Scroll, Life, Dots, Back, Speaker } from "./ui.jsx";
+import { heartsLeft, maxHearts } from "./rest.js";
+import { todayStr } from "../dates.js";
 import { play } from "./sound.js";
 import { RestButton } from "./House.jsx";
 import Loading from "./Loading.jsx";
@@ -14,12 +16,12 @@ import Loading from "./Loading.jsx";
 const SPOTS = [[740, GROUND], [1180, 545], [1520, 415], [1430, GROUND]]; // close enough to see all four from the start, so always on the first path
 const RIGHT_MS = 1000, WRONG_MS = 2400;
 
-export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, onHints, hints, onWin, onTired, onRest, onExit }) {
-  const HP = look.armour === "none" ? 3 : 4;
-  const holder = useRef(null), world = useRef(null), round = useRef(null), timer = useRef(null), did = useRef(hints), missed = useRef([]);
+export default function FindIt({ progress, area, look, speak, friend, nextWord, onAnswer, onHints, hints, onWin, onHurt, onTired, onRest, onExit }) {
+  const HP = maxHearts(look);
+  const holder = useRef(null), world = useRef(null), round = useRef(null), timer = useRef(null), did = useRef(hints);
   const [word, setWord] = useState(null);
   const [state, setState] = useState("loading"); // loading | failed | play | lost
-  const [hp, setHp] = useState(HP);
+  const [hp, setHp] = useState(() => heartsLeft(progress, HP, todayStr()));
   const [found, setFound] = useState(0);
   const pickRef = useRef(null);
   pickRef.current = pick; // the world keeps the first render's callbacks
@@ -54,14 +56,14 @@ export default function FindIt({ area, look, speak, friend, nextWord, onAnswer, 
     world.current.setPaused(true);
     world.current.mark(i, right);
     play(right ? "right" : "wrong");
-    if (!right) { world.current.mark(cards.indexOf(asked.hanzi), true); missed.current.push(asked.id); }
+    if (!right) { world.current.mark(cards.indexOf(asked.hanzi), true); onHurt(asked.id); }
     onAnswer(asked, right);
     const left = right ? hp : hp - 1, got = right ? found + 1 : found;
     setHp(left); setFound(got);
     timer.current = setTimeout(() => (got === FINDS ? onWin() : left === 0 ? lose() : deal()), right ? RIGHT_MS : WRONG_MS);
   }
 
-  function lose() { setState("lost"); onTired({ words: missed.current, hearts: HP }); }
+  function lose() { setState("lost"); onTired(); }
 
   return (
     <div className="hz explore">

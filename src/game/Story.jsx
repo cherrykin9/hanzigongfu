@@ -4,7 +4,7 @@ import { storyPicture } from "../art/story.js";
 import { dojoScene } from "../art/scenes.js";
 import { PETS, petOf } from "../art/pets.js";
 import { play } from "./sound.js";
-import { STORY, placeOf, righted, sceneOpen } from "./story.js";
+import { BOOK_DAY, STORY, placeOf, righted, sceneOpen } from "./story.js";
 import { CHAPTERS } from "./areas.js";
 import { useNumberKeys } from "./Question.jsx";
 import { Zh, Art, Stage, Back, Dots, Grid, Listen, Lock, Speaker, plainZh } from "./ui.jsx";
@@ -112,11 +112,11 @@ export function Storybook({ progress, look, speak, onPick, onSeen, onBack }) {
       <div className="pages" style={{ left: 330, top: 62 }}>
         {BOOKS.map((b, i) => <button key={b.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={b.zh} /><b>{b.en}</b>{i !== page && b.scenes.some(isNew) && <i className="bang" aria-label="A new story">!</i>}</button>)}
       </div>
-      <div className="case books" style={{ left: 60, top: 168, width: 1060 }}>
+      <div className={"case books" + (BOOKS[page].scenes.length > 6 ? " many" : "")} style={{ left: 60, top: 168, width: 1060 }}>
         {BOOKS[page].scenes.map((s, i) => (isOpen(s) ? (
           <button key={s.at} onClick={() => setScene(s)}><Art svg={covers[i]} />{!progress.story?.[s.at] && <i>New!</i>}<Zh t={s.zh} /><b>{s.en}</b></button>
         ) : (
-          <div key={s.at}><span><Lock /></span><Zh t="？" /><b>{s.at === "win" ? "Beat the boss" : `Open ${placeOf(s).en}`}</b></div>
+          <div key={s.at}><span><Lock /></span><Zh t="？" /><b>{s.at === "win" ? "Beat the Demon King" : s.at === "book" ? `Comes on ${new Date(BOOK_DAY + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "long" })}` : `Open ${placeOf(s).en}`}</b></div>
         )))}
       </div>
     </Stage>

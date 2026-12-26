@@ -35,7 +35,7 @@ export function Clue({ at, speak, onSeals, onDone }) {
 
 const Strip = ({ found }) => <div className="strip" aria-hidden="true">{ZODIAC.map(([id], i) => <Art key={id} svg={seal(id, i < found)} />)}</div>;
 
-// onDone saves the find and gives back the Chi it paid
+// onDone saves the find and gives back the Jin it paid
 export function Chest({ at, progress, speak, onAnswer, onDone, onExit }) {
   const [open, setOpen] = useState(0), [paid, setPaid] = useState(null), [up, setUp] = useState(0);
   const got = useRef(0), deck = useRef([]), area = areaOf(at);
@@ -71,7 +71,7 @@ export function Chest({ at, progress, speak, onAnswer, onDone, onExit }) {
       {won && <Art svg={seal(won[0])} style={{ left: 218, top: 100, width: 226 }} />}
       <Scroll className="result" style={{ left: 640, top: 70, width: 490 }}>
         {won ? <><Zh t={`${won[1]}|印 yìn|章 zhāng|！`} /><b>You found the {won[2]} seal!</b></> : <><Zh t="太 tài|棒 bàng|了 le|！" /><b>You opened the chest!</b></>}
-        <div className="earned"><Coin /> +{paid} Chi</div>
+        <div className="earned"><Coin /> +{paid} Jin</div>
         <MovedUp n={up} />
         <Strip found={found} />
         <b>{found} of {ZODIAC.length} seals found</b><p>A new chest hides somewhere on Monday.</p>

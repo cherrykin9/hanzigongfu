@@ -1,4 +1,4 @@
-// The demons that fell out of 西游记 (Journey to the West). One visits with each boss fight.
+// The demons that fell out of 西游记 (Journey to the West). They take turns in the Dark City. beaten: 0 to 1, how far he has worn them down.
 import { INK, GOLD, CREAM, RED, path, line, flat, ell, oval, shape, flip, ribbon } from "./kit.js";
 
 const SH = "#2B1238", W = 360;
@@ -16,8 +16,8 @@ const shoes = (c) => both(shape("M118 330 C112 346 100 352 96 362 H164 V330 Z", 
 // an arm hanging out to the side, cuff and hand
 const arm = (c, cuff, skin) => shape("M136 198 C110 206 84 236 70 270 C82 284 104 290 118 286 C128 262 142 244 150 230 Z", c, flat("M66 262 L118 280 V296 H60 Z", cuff)) + oval(84, 284, 16, 15, skin);
 
-// broken: 0 to 1, how much of his armour he has lost
-export function bullKing({ broken = 0 } = {}) {
+// loses his armour
+export function bullKing({ beaten: broken = 0 } = {}) {
   const fur = "#7A4B3A", dark = "#4E2C2A", pale = "#D9A58A", iron = "#D9A441", rim = "#8A5E1C", plume = [[-1, 1, "#B8322E"], [-0.4, 0.5, "#E4672E"]];
   const plate = shape("M108 208 C130 196 230 196 252 208 L262 292 Q180 318 98 292 Z", iron, Array.from({ length: 5 }, (_, r) => Array.from({ length: 10 }, (_, i) => path(`M${92 + i * 20 + (r % 2) * 10} ${222 + r * 17} q10 18 20 0`, "none", rim, 2.6)).join("")).join("") + flat("M224 190 C240 230 246 270 240 310 H270 V190 Z", SH, 0.2)) + oval(180, 240, 24, 24, "#FFE9A8") + path("M168 236 Q180 226 192 236 M170 248 Q180 254 190 248", "none", rim, 3);
   const pad = shape("M70 236 C64 204 90 190 124 194 C132 210 126 232 116 242 Q92 248 70 236 Z", iron, line("M78 226 Q98 232 120 226 M82 212 Q100 216 122 210", rim, 3)) + path("M84 200 L72 178 L98 192 Z", CREAM);
@@ -41,11 +41,13 @@ export function bullKing({ broken = 0 } = {}) {
 }
 
 const flame = (x, y, s = 1, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${path("M0 0 C-30 -4 -34 -34 -18 -54 C-16 -44 -10 -40 -6 -42 C-12 -62 -2 -82 14 -94 C12 -74 30 -62 32 -36 C34 -14 20 0 0 0 Z", "#F0702E", INK, 3)}${flat("M2 -4 C-14 -6 -16 -24 -8 -36 C-4 -30 2 -32 4 -38 C4 -50 8 -58 12 -62 C12 -46 22 -40 20 -24 C18 -10 12 -4 2 -4 Z", "#FFD34A")}</g>`;
-export function redBoy() {
+// his fires go out
+export function redBoy({ beaten = 0 } = {}) {
+  const lit = (n) => beaten * 5 < n;
   const skin = "#FAD3AC", red = "#D8432F", deep = "#8E2430", hair = "#2B2036";
   const wheel = (x) => flame(x - 34, 352, 0.42, -40) + flame(x + 34, 352, 0.42, 40) + oval(x, 350, 25, 25, "#F0702E") + oval(x, 350, 15, 15, "#FFD34A") + line(`M${x - 14} 350 H${x + 14} M${x} 336 V364`, INK, 3);
   return wrap(
-    both(flame(76, 330, 1.35, -14) + flame(40, 350, 0.9, -26)) + flame(180, 86, 1.5) +
+    (lit(2) ? flame(40, 350, 0.9, -26) : "") + (lit(1) ? flip(flame(40, 350, 0.9, -26), W) : "") + (lit(4) ? flame(76, 330, 1.35, -14) : "") + (lit(3) ? flip(flame(76, 330, 1.35, -14), W) : "") + (lit(5) ? flame(180, 86, 1.5) : "") +
     // spear with a flame for a tip
     `<g transform="rotate(12 300 220)">${path("M295 70 H305 V360 H295 Z", "#9A4B34")}${path("M300 14 C284 36 288 52 294 72 H306 C312 52 316 36 300 14 Z", "#DCE6EC")}${path("M282 74 Q300 84 318 74 L322 104 L311 94 L300 110 L289 94 L278 104 Z", red)}</g>` +
     both(shape("M126 286 C118 310 120 326 130 336 H168 L174 290 Z", "#FFD34A", flat("M116 324 H176 V340 H116 Z", red))) + wheel(146) + wheel(214) +
@@ -63,11 +65,12 @@ export function redBoy() {
 export const webArt = (r = 100, o = 1) => { const n = 12, at = (i, k) => { const a = (Math.PI * 2 * i) / n; return `${(r * k * Math.cos(a)).toFixed(1)} ${(r * k * Math.sin(a)).toFixed(1)}`; };
   const threads = Array.from({ length: n }, (_, i) => `M0 0 L${at(i, 1)}`).join(" ") + [0.3, 0.52, 0.74, 0.95].map((k) => ` M${at(0, k)}` + Array.from({ length: n }, (_, i) => ` Q${at(i + 0.5, k * 0.84)} ${at(i + 1, k)}`).join("")).join("");
   return `<g opacity="${o}">${line(threads, "#8D7BB8", 5)}${line(threads, "#fff", 2.6)}</g>`; };
-export function spiderDemon() {
+// her web fades
+export function spiderDemon({ beaten = 0 } = {}) {
   const robeC = "#6B4BA0", deep = "#3B2459", skin = "#E6D3F2", hair = "#2E1D44", pink = "#E86A9A";
   const leg = (d) => line(d, INK, 15) + line(d, deep, 9) + line(d, "#9A78BD", 2.6, 0.8);
   return wrap(
-    `<g transform="translate(180 150)">${webArt(196)}</g>` +
+    `<g transform="translate(180 150)">${webArt(196, 1 - beaten)}</g>` +
     both(leg("M130 236 C96 200 60 190 34 150 C24 170 14 190 10 214") + leg("M126 262 C84 240 40 246 18 262 C12 284 12 306 18 328") + leg("M130 290 C96 288 66 300 52 320 C48 334 46 346 48 358")) +
     // round spider behind her skirt
     shape("M92 288 C92 240 132 220 180 220 C228 220 268 240 268 288 C268 334 228 358 180 358 C132 358 92 334 92 288 Z", deep, both(ell(128, 306, 13, 17, pink, 0.9)) + path("M166 326 L194 326 L180 340 L194 354 H166 L180 340 Z", pink, "none", 0) + flat("M226 220 C250 260 246 320 210 360 H280 V220 Z", SH, 0.3)) +
@@ -84,7 +87,8 @@ export function spiderDemon() {
 }
 
 export const gourd = (s = 1) => `<g transform="scale(${s})">${path("M-6 -70 H6 L8 -88 Q0 -98 -8 -88 Z", "#8A5E1C")}${shape("M0 -72 C28 -72 36 -40 20 -20 C52 -8 58 52 30 70 Q0 82 -30 70 C-58 52 -52 -8 -20 -20 C-36 -40 -28 -72 0 -72 Z", RED, flat("M14 -80 C44 -20 40 50 8 82 H70 V-80 Z", SH, 0.2) + ell(-20, 20, 9, 22, "#fff", 0.35) + ell(-11, -46, 6, 10, "#fff", 0.4))}${path("M-22 -26 Q0 -14 22 -26 L22 -14 Q0 -2 -22 -14 Z", GOLD, INK, 3)}</g>`;
-export function goldHorn() {
+// his gourd runs out of wind
+export function goldHorn({ beaten = 0 } = {}) {
   const skin = "#F0C04A", deep = "#B9791F", green = "#2F7F5F", pale = "#FFE9A8";
   const swirl = (r) => `<path d="M${-r} 0 A${r} ${r * 0.34} 0 0 1 ${r} 0 A${r * 0.8} ${r * 0.28} 0 0 1 ${-r * 0.6} 4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>`;
   return wrap(
@@ -97,12 +101,13 @@ export function goldHorn() {
     eyes(140, 130, "#3E7A5A", 14) + brows(138, 106, "#7A3B1E", 26, 8) + cheeks(116, 158, "#D8432F") + path("M166 146 Q180 136 194 146 Q198 160 180 162 Q162 160 166 146 Z", deep, INK, 2.8) +
     path("M136 170 Q180 180 224 170 Q220 198 180 198 Q140 198 136 170 Z", "#8E2B2B") + both(path("M146 172 L150 158 L160 174 Z", "#fff", INK, 2.6)) + both(line("M154 166 C134 160 120 168 108 182 C100 192 92 192 86 188", INK, 10) + line("M154 166 C134 160 120 168 108 182 C100 192 92 192 86 188", "#7A3B1E", 5)) +
     // the gourd, open and calling
-    `<g transform="translate(300 266)">${gourd(0.98)}<g transform="translate(0 -108)">${swirl(20)}</g><g transform="translate(-2 -132)">${swirl(32)}</g><g transform="translate(4 -160)">${swirl(44)}</g></g>` + flip(shape("M136 198 C110 206 84 226 70 250 C76 268 94 276 110 272 C124 256 142 244 150 230 Z", green, flat("M60 240 L112 264 V284 H60 Z", GOLD)) + oval(78, 262, 16, 15, skin), W)
+    `<g transform="translate(300 266)">${gourd(0.98)}${[[0, -108, 20], [-2, -132, 32], [4, -160, 44]].slice(0, Math.ceil(3 - beaten * 3)).map(([x, y, r]) => `<g transform="translate(${x} ${y})">${swirl(r)}</g>`).join("")}</g>` + flip(shape("M136 198 C110 206 84 226 70 250 C76 268 94 276 110 272 C124 256 142 244 150 230 Z", green, flat("M60 240 L112 264 V284 H60 Z", GOLD)) + oval(78, 262, 16, 15, skin), W)
   );
 }
 
-// mask: what she hides behind, 0 for the kind girl and 1 for the old lady; null once it is off
-export function whiteBone({ mask = 0 } = {}) {
+// hides behind a kind girl, then an old lady, then nobody
+export function whiteBone({ beaten = 0 } = {}) {
+  const mask = [0, 1, null][Math.min(2, Math.floor(beaten * 3))];
   const bone = "#F7F1E2", shade = "#CFC3B0", robeC = "#E9EEF6", blue = "#6E86B8", hair = "#33293F";
   const wisp = (pts, w) => ribbon(pts, w, [[-1, 1, "#C9D6EE"], [-0.5, 0.4, "#EDF3FB"]], { stroke: INK, w: 2.8, taper: 0.45, wave: 0.2 });
   const finger = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">${path("M-4 0 L-3 -20 H3 L4 0 Z", bone, INK, 2.4)}${oval(0, -22, 5, 5, bone, 2.4)}</g>`;
@@ -124,5 +129,10 @@ export function whiteBone({ mask = 0 } = {}) {
   );
 }
 
+// one of them inside another drawing, x y the top left
+export const demonAt = (svg, x, y, w) => svg.replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.055}" `);
+
 // 西游记 lying open; left and right are svg centred on each page, 0 0
 export const book = (left = "", right = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 520" overflow="visible">${ell(410, 505, 380, 16, "#1B2B3A", 0.3)}${path("M14 40 H806 V500 H14 Z", "#8E2430", INK, 5)}${path("M30 28 H790 V484 H30 Z", "#E9D6A8", INK, 4)}${path("M34 24 C150 2 300 2 410 34 V484 C300 452 150 452 34 474 Z", "#FFF6DC", INK, 4)}${path("M786 24 C670 2 520 2 410 34 V484 C520 452 670 452 786 474 Z", "#FFF6DC", INK, 4)}${flat("M410 34 C380 24 360 20 340 18 V460 C364 464 388 474 410 484 Z M410 34 C440 24 460 20 480 18 V460 C456 464 432 474 410 484 Z", "#C98A24", 0.16)}${line("M56 46 C150 28 290 28 388 54 V452 C290 428 150 428 56 446 Z M764 46 C670 28 530 28 432 54 V452 C530 428 670 428 764 446 Z", "#D9B25E", 3)}<g transform="translate(222 236)">${left}</g><g transform="translate(598 236)">${right}</g></svg>`;
+
+export const DEMON_ART = { bull: bullKing, boy: redBoy, spider: spiderDemon, gold: goldHorn, bone: whiteBone };

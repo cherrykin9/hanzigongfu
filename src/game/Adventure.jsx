@@ -7,6 +7,7 @@ import { AIMS, nextAim } from "./aims.js";
 import { WORDS } from "../words.js";
 import { todayStr } from "../dates.js";
 import { MovedUp, Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger, Sticker } from "./ui.jsx";
+import { heartsLeft, maxHearts } from "./rest.js";
 import { play } from "./sound.js";
 import { hero } from "../art/chars.js";
 import { RestButton } from "./House.jsx";
@@ -17,7 +18,7 @@ import { Duel, useQuestion } from "./Question.jsx";
 const HINTS = [
   ["walk", "点 diǎn|这 zhè|里 lǐ|！", "Tap the ground to walk", { left: "65vh", bottom: "3vh" }],
   ["jump", "点 diǎn|高 gāo|一 yì|点 diǎn|！", "Tap up high to jump", { left: "50vw", top: "24vh", transform: "translateX(-50%)" }],
-  ["attack", "去 qù|打 dǎ|妖 yāo|怪 guài|！", "Walk up to a monster, then tap Attack", { right: 20, bottom: "calc(196px + env(safe-area-inset-bottom))" }],
+  ["attack", "去 qù|打 dǎ|妖 yāo|怪 guài|！", "Walk up to a demon, then tap Attack", { right: 20, bottom: "calc(196px + env(safe-area-inset-bottom))" }],
 ];
 const HEART_CHI = 10 / 3; // 10 for a monster with three hearts
 
@@ -34,9 +35,9 @@ export default function Adventure(props) {
   return <Play key={go.n} {...props} aim={go.aim} onAgain={() => setGo({ n: go.n + 1, aim: nextAim() })} />;
 }
 
-function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onChest, onWin, onAgain, onTired, onRest, onExit }) {
-  const HP = look.armour === "none" ? 3 : 4; // armour gives one extra heart
-  const missed = useRef([]), holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
+function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onChest, onWin, onAgain, onHurt, onTired, onRest, onExit }) {
+  const HP = maxHearts(look);
+  const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
   const path = useMemo(() => pathOf(area), []), foes = useMemo(() => foesIn(area, aim, path), []);
   const { hp: full, zh, en, won } = AIMS[aim];
@@ -54,14 +55,14 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
   }
   const [chi, setChi] = useState(0);
   const [up, setUp] = useState(0); // characters that filled a dot
-  const [hp, setHp] = useState(HP);
+  const [hp, setHp] = useState(() => heartsLeft(progress, HP, todayStr()));
   const [monsterHp, setMonsterHp] = useState(full);
   const [fight, setFight] = useState(null); // { monster, word }
   const [near, setNear] = useState(null); // the foe in reach; the treasure chest comes after the last
   const [end, setEnd] = useState(null); // "win" | "lose"
 
   const earn = (most) => { const n = Math.min(most, left.current); left.current -= n; earned.current += n; setChi((c) => c + n); };
-  // save the Chi since the last time
+  // save the Jin since the last time
   const bank = () => { if (earned.current) onEarn(earned.current); earned.current = 0; };
 
   useEffect(() => {
@@ -86,13 +87,13 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
   }
   function hit(right) {
     if (onAnswer(fight.word, right)) setUp((n) => n + 1);
-    if (right) play("hit", 0.2); else missed.current.push(fight.word.id);
+    if (right) play("hit", 0.2);
     if (right) setMonsterHp((all) => all.map((v, i) => (i === fight.monster ? v - 1 : v)));
-    else if (!foes[fight.monster].locked) setHp((v) => v - 1);
+    else if (!foes[fight.monster].locked) { setHp((v) => v - 1); onHurt(fight.word.id); }
   }
   // returns the next character to ask, or nothing when this fight is over
   function next() {
-    if (hp === 0) { setFight(null); setEnd("lose"); bank(); return onTired({ words: missed.current, hearts: HP, aim }); }
+    if (hp === 0) { setFight(null); setEnd("lose"); bank(); return onTired({ aim }); }
     if (monsterHp[fight.monster] > 0) { const word = nextWord(); setFight({ ...fight, word }); return word; }
     setFight(null);
     world.current.defeat(fight.monster);
@@ -142,8 +143,8 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
             <Zh t={end === "win" ? "太 tài|棒 bàng|了 le|！" : "没 méi|力 lì|气 qi|了 le"} />
             <b>{end === "win" ? won : "Good try! You are out of hearts."}</b>
             <MovedUp n={up} none="No new dots this time." />
-            <div className="earned"><Coin /> +{chi} Chi</div>
-            {left.current === 0 && <b>That is all the Chi for today!</b>}
+            <div className="earned"><Coin /> +{chi} Jin</div>
+            {left.current === 0 && <b>That is all the Jin for today!</b>}
             <div className="row">
               {end === "win" ? <button className="btn" onClick={onAgain}><Zh t="再 zài|玩 wán" /><b>Play again</b></button> : <RestButton onClick={onRest} />}
               <button className="btn jade" onClick={exit}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>

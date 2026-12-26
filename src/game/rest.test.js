@@ -1,14 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dreamsOf, heartsAfter } from "./rest.js";
+import { loseHeart, heartsLeft, heartsAfter } from "./rest.js";
 import { atTime, timeAt } from "../art/time.js";
 
-test("each dream is a different missed character, and the last one fills the last heart", () => {
-  assert.deepEqual(dreamsOf(["a", "b", "a"]), ["a", "b"]);
-  assert.equal(dreamsOf(["a", "b", "c", "d", "e"]).length, 4);
-  for (const hearts of [3, 4, 5, 8]) for (const n of [1, 2, 3, 4]) {
-    assert.equal(heartsAfter(hearts, 0, n), 0);
-    assert.equal(heartsAfter(hearts, n, n), hearts);
+test("hearts stay lost all day, whatever he plays, and come back with sleep or a new day", () => {
+  let p = {};
+  for (const id of ["a", "b", "a", "c", "d", "e"]) p = loseHeart(p, id, "2027-01-08");
+  assert.deepEqual(p.hurt, { day: "2027-01-08", lost: 6, words: ["a", "c", "d", "e"] });
+  assert.deepEqual([heartsLeft(p, 8, "2027-01-08"), heartsLeft(p, 3, "2027-01-08"), heartsLeft(p, 3, "2027-01-09"), heartsLeft({ ...p, hurt: null }, 3, "2027-01-08")], [2, 0, 3, 3]);
+  assert.equal(loseHeart(p, "a", "2027-01-09").hurt.lost, 1);
+});
+
+test("the last dream fills the last heart", () => {
+  for (const [from, max] of [[0, 3], [1, 3], [2, 8]]) for (const n of [1, 2, 3, 4]) {
+    assert.equal(heartsAfter(from, max, 0, n), from);
+    assert.equal(heartsAfter(from, max, n, n), max);
   }
 });
 

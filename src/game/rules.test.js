@@ -21,7 +21,7 @@ test("belts follow mastered characters and are never taken away", () => {
   assert.equal(beltOf(mastered(WORDS.length)).more, 0);
 });
 
-test("buying needs the Chi and the belt, and charges once", () => {
+test("buying needs the Jin and the belt, and charges once", () => {
   assert.equal(owns(buy(mastered(15, { totalStars: 1999 }), "weapon", "sword"), "weapon", "sword"), false);
   assert.equal(owns(buy(mastered(5, { totalStars: 9000 }), "weapon", "sword"), "weapon", "sword"), false);
   const bought = buy(mastered(15, { totalStars: 2400 }), "weapon", "sword");
@@ -31,7 +31,7 @@ test("buying needs the Chi and the belt, and charges once", () => {
   assert.equal(wear(mastered(0), "weapon", "sword").equipped.weapon, "none");
 });
 
-test("Chi stops at 700 a day and starts again the next", () => {
+test("Jin stops at 700 a day and starts again the next", () => {
   let { progress, paid } = payChi(defaultProgress(), "2026-12-24", 650);
   assert.equal(paid, 650);
   ({ progress, paid } = payChi(progress, "2026-12-24", 150));

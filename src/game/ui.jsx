@@ -67,9 +67,9 @@ export const Life = ({ hp, max, className = "", style }) => (
 );
 export const Dots = ({ done, total }) => <div className="dots" role="img" aria-label={`${done} of ${total}`}>{Array.from({ length: total }, (_, i) => <span key={i} className={"dot" + (i < done ? " on" : i === done ? " cur" : "")} />)}</div>;
 
-export const Grid = ({ hanzi, size }) => (
+export const Grid = ({ hanzi, size, children }) => (
   <div className="tian" lang="zh-CN" style={{ width: size, height: size, fontSize: size * 0.82 }}>
-    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100" /></svg><span>{hanzi}</span>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100" /></svg><span>{hanzi}</span>{children}
   </div>
 );
 // head and shoulders of a character in a round sticker

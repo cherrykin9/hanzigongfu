@@ -488,3 +488,15 @@
 .puffs { inset: 0; pointer-events: none; } .puffs i { position: absolute; aspect-ratio: 1; box-sizing: border-box; background: #fff9e8; border: 4px solid var(--ink); border-radius: 50%; }
 .wake { justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .dream { animation: none; } }
+
+/* the Dark City: the demons' tricks, naming the Demon King */
+.foe-name { display: block; text-align: center; padding: 4px 18px 8px; } .foe-name .zh { font-size: 26px; } .foe-name b { display: block; font-size: 15px; }
+.webs { position: absolute; inset: 0; pointer-events: none; } .webs .art { position: absolute; left: 42%; top: -8%; width: 78%; } .webs .art + .art { left: -12%; top: 60%; width: 48%; } .webs.other { transform: scaleX(-1); }
+.webs svg { position: static; stroke-dasharray: none; stroke: none; display: block; width: 100%; }
+.what { margin: 22px 0 26px; } .what em { display: block; font: 700 62px/1.1 Andika, sans-serif; color: #b8322e; } .what b { font-size: 26px; } .tiles3 + p { font-size: 18px; margin-top: 20px; }
+.page-name { text-align: center; } .page-name .zh { font-size: 32px; } .page-name b { display: block; font-size: 19px; }
+.namer { padding: 30px 34px 34px; } .namer > .zh { font-size: 34px; } .namer > b { display: block; font-size: 20px; }
+.slots { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0; } .slots > :not(.btn) { width: 112px; height: 118px; display: grid; place-items: center; padding: 0; background: #ffe9a8; border: 4px solid var(--ink); border-radius: 20px; } .slots > span { background: none; border-style: dashed; opacity: .4; } .slots > button .zh { font-size: 56px; }
+.letters { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 100px; gap: 10px; margin-bottom: 18px; min-height: 320px; } .letters button { background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 16px; padding: 4px 2px; box-shadow: 0 4px 0 #c9a25e; } .letters .used { background: #bfe5c4; } .letters .zh { font-size: 32px; } .letters b { display: block; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.callout { background: #ffd23f; border: 3px solid var(--ink); border-radius: 14px; padding: 4px 12px; font-size: 16px; }
+.sign small .zh { font-size: 23px; } .books.many { grid-template-columns: repeat(4, 1fr); } .books.many .zh { font-size: 23px; }

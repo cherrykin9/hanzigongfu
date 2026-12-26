@@ -1,14 +1,15 @@
 // His house: what he has earned, somewhere to change clothes, and a bed. After a lost fight, sleep brings his hearts back.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { hero, FRIENDS, WEAPONS } from "../art/chars.js";
 import { itemSvg } from "../art/scenes.js";
 import { houseScene } from "../art/house.js";
 import { petOf } from "../art/pets.js";
 import { WORDS, sayOf } from "../words.js";
+import { todayStr } from "../dates.js";
 import { VILLAGERS } from "./quests.js";
 import { SHOP, TREASURES, PRESENTS, helpedCount, medalCount, owns } from "./rules.js";
 import { sealCount } from "./hunt.js";
-import { dreamsOf, heartsAfter } from "./rest.js";
+import { hurtOn, heartsLeft, heartsAfter, maxHearts } from "./rest.js";
 import { plain } from "./quiz.js";
 import { play } from "./sound.js";
 import { Zh, Art, Stage, Back, Life, useTime } from "./ui.jsx";
@@ -34,7 +35,7 @@ function Closet({ progress, look, slot, onSlot, onWear, onClose }) {
             const mine = owns(progress, slot, i.id), on = mine && look[slot] === i.id;
             return (
               <button key={i.id} className={on ? "on" : mine ? "" : "none"} disabled={!mine} aria-pressed={on} onClick={() => onWear(slot, i.id)}>
-                <Art svg={pictures[k]} /><Zh t={mine ? i.zh : "？"} /><b>{on ? "✓ Wearing" : mine ? i.en : i.friend ? "A friend has it" : i.medals ? "The boss has it" : "In the shop"}</b>
+                <Art svg={pictures[k]} /><Zh t={mine ? i.zh : "？"} /><b>{on ? "✓ Wearing" : mine ? i.en : i.friend ? "A friend has it" : i.medals ? "In the Dark City" : "In the shop"}</b>
               </button>
             );
           })}
@@ -75,10 +76,11 @@ export function House({ progress, look, tired, onRest, onWear, onFriends, onMeda
 
 const NOD_OFF = 1200, DREAM = 3000;
 
-// tired: { words: ids he missed, hearts } after a lost fight, else a nap he ends with a tap. onRested as soon as the hearts are full.
-export function Rest({ progress, look, tired, speak, onRested, onGo, onHouse }) {
-  const lost = useRef(tired).current; // the app forgets it once he is rested
-  const dreams = useMemo(() => (lost ? dreamsOf(lost.words) : []).map((id) => WORDS.find((w) => w.id === id)), []);
+// Sleep fills his hearts; with none lost it is a nap he ends with a tap. going: { screen, again, max } when a fight waits for him. onRested as soon as they are full.
+export function Rest({ progress, look, going, speak, onRested, onGo, onHouse }) {
+  // as he fell asleep: the app forgets it once he is rested
+  const [{ max, from, words, lost }] = useState(() => { const now = hurtOn(progress, todayStr()), max = going?.max || maxHearts(look); return { max, from: heartsLeft(progress, max, todayStr()), words: now.words, lost: going || now.lost > 0 }; });
+  const dreams = useMemo(() => words.map((id) => WORDS.find((w) => w.id === id)), []);
   const [step, setStep] = useState(0); // dreams so far
   const [awake, setAwake] = useState(false);
   const has = useMemo(() => had(progress), []), time = useTime();
@@ -99,11 +101,11 @@ export function Rest({ progress, look, tired, speak, onRested, onGo, onHouse }) 
       {look.pet && <Art svg={petOf(look.pet).draw(awake ? "happy" : "asleep")} style={awake ? { left: 740, top: 512, width: 140 } : { left: 682, top: 595, width: 120 }} />}
       {word && <><div className="puffs" aria-hidden="true"><i style={{ left: 318, top: 392, width: 26 }} /><i style={{ left: 362, top: 342, width: 42 }} /><i style={{ left: 424, top: 286, width: 60 }} /></div>
         <div key={step} className="dream" role="status"><Zh t={`${word.hanzi} ${word.pinyin}`} /><b>{plain(word.meaning)}</b></div></>}
-      {lost && <Life hp={awake ? lost.hearts : heartsAfter(lost.hearts, step, dreams.length)} max={lost.hearts} style={awake ? { left: 476, top: 286 } : { left: 440, top: 560 }} />}
+      {lost && <Life hp={awake ? max : dreams.length ? heartsAfter(from, max, step, dreams.length) : from} max={max} style={awake ? { left: 476, top: 286 } : { left: 440, top: 560 }} />}
       {(awake || !lost) && (
         <div className="row wake" style={{ left: 0, right: 0, top: 672 }}>
           {!awake ? <button className="btn big" onClick={wake}><Zh t="起 qǐ|床 chuáng" /><b>Wake up</b></button> : <>
-            {lost && <button className="btn big" onClick={() => onGo(lost)}><Zh t={lost.again ? "再 zài|去 qù|打 dǎ" : "出 chū|发 fā|！"} /><b>{lost.again ? "Back to the fight" : "Let's go!"}</b></button>}
+            {going && <button className="btn big" onClick={() => onGo(going)}><Zh t={going.again ? "再 zài|去 qù|打 dǎ" : "出 chū|发 fā|！"} /><b>{going.again ? "Back to the fight" : "Let's go!"}</b></button>}
             <button className="btn big jade" onClick={onHouse}><Zh t="我 wǒ|的 de|家 jiā" /><b>My house</b></button></>}
         </div>
       )}

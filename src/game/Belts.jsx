@@ -1,4 +1,4 @@
-// Opened from his belt on the map: how belts and Chi are earned.
+// Opened from his belt on the map: how belts and Jin are earned.
 import { useMemo } from "react";
 import { teacher } from "../art/chars.js";
 import { dojoScene, beltArt } from "../art/scenes.js";
@@ -28,8 +28,8 @@ export default function Belts({ belt, speak, onBack }) {
           <li><div className="thrice"><Dots done={DOTS} total={DOTS} /></div><Zh t="答 dá|对 duì|三 sān|次 cì" /><b>Get it right 3 times</b></li>
           <li className="gold"><Grid hanzi={word} size={112} /><Zh t="学 xué|会 huì|了 le|！" /><b>It turns gold. Mastered!</b></li>
         </ol>
-        <p>Every right answer in class or against a monster fills a dot. Fill all three!</p>
-        <p className="chi"><Coin /> Chi is for the shop. Earn up to {DAILY_CHI} a day in class and adventures. The boss gives extra!</p>
+        <p>Every right answer in class or against a demon fills a dot. Fill all three!</p>
+        <p className="chi"><Coin /> Jin is for the shop. Earn up to {DAILY_CHI} a day in class and adventures. The Dark City gives extra!</p>
       </div>
       <Ladder belt={belt} style={{ left: 24, top: 648, width: 1132 }} />
     </Stage>

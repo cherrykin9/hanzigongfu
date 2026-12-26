@@ -37,7 +37,7 @@ const fight = ({ foe, z, e, left, total, hp = 4, body, extra = "", foeAt = [800,
 const web = `<svg class="over" viewBox="-60 -60 120 120" style="position:absolute;left:44%;top:-8%;width:76%;height:76%">${webArt(58)}</svg><svg class="over" viewBox="-60 -60 120 120" style="position:absolute;left:-14%;top:60%;width:48%;height:48%">${webArt(58)}</svg>`;
 const Q = (z, e) => zh(z) + `<b>${e}</b>`;
 const fights = [
-  fight({ foe: bullKing({ broken: 0.5 }), z: DEMONS.bull[1], e: DEMONS.bull[2], left: 9, total: 16, body: Q("这 zhè|是 shì|什 shén|么 me|？", "What does it mean?") + tian("高", 204) + listen + opts(["tall", "tooth", "wind"]) }),
+  fight({ foe: bullKing({ beaten: 0.5 }), z: DEMONS.bull[1], e: DEMONS.bull[2], left: 9, total: 16, body: Q("这 zhè|是 shì|什 shén|么 me|？", "What does it mean?") + tian("高", 204) + listen + opts(["tall", "tooth", "wind"]) }),
   fight({ foe: redBoy(), z: DEMONS.boy[1], e: DEMONS.boy[2], left: 11, total: 16, hp: 3, body: Q("怎 zěn|么 me|读 dú|？", "How do you read it?") + tian("火", 204) + `<div class="hear"></div>` + opts(["huǒ", "shuǐ", "hé"]) }),
   fight({ foe: spiderDemon(), z: DEMONS.spider[1], e: DEMONS.spider[2], left: 12, total: 16, body: Q("这 zhè|是 shì|什 shén|么 me|？", "Which character is under the web?") + tian("花", 204, web) + listen + opts(["flower", "tea", "grass"]) }),
   fight({ foe: goldHorn(), z: DEMONS.gold[1], e: DEMONS.gold[2], left: 7, total: 16, hp: 2, foeAt: [790, 272, 360], body: Q("他 tā|说 shuō|什 shén|么 me|？", "What did he shout?") + `<button class="btn jade ear">${ear}<b>Hear it again</b></button>` + tiles(["雨", "鱼", "月"]) + `<button class="mute">No sound? Read it instead</button>` }),
