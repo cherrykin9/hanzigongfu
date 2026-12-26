@@ -42,9 +42,9 @@ const POSES = {
 export const HERO_POSES = Object.keys(POSES);
 
 // Everything the shop sells. Ids match those already saved in players' `unlocked` lists.
-export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"], frog: ["#7CC85A", "#F08AA6"], carrot: ["#F0883A", "#5FAE4E"] }; // robe, scarf if not red, sleeves if not like the robe
+export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"], frog: ["#7CC85A", "#F08AA6"], carrot: ["#F0883A", "#5FAE4E"], newyear: ["#D2342F", "#F6C945", "#B3261F"] }; // robe, scarf if not red, sleeves if not like the robe
 export const HAIRS = { black: ["#2B2036", "#7C6A9C"], brown: ["#7A4A2C", "#C08A5A"], blue: ["#2D6FA8", "#8CC4E8"], silver: ["#B9BDCB", "#FFFFFF"] };
-export const HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8", phoenix: "#E4672E", tiger: "#F2A03C", monkey: "#EDB73C", elephant: "#9DB3CC", lion: "#EDB73C" };
+export const HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8", phoenix: "#E4672E", tiger: "#F2A03C", monkey: "#EDB73C", elephant: "#9DB3CC", lion: "#EDB73C", goat: "#D8432F" };
 // a peacock's eye spot
 const spot = (x, y, s = 1) => ell(x, y, 11 * s, 13 * s, "#F6C945") + ell(x, y + s, 8 * s, 9.5 * s, "#2FA08E") + ell(x, y + 2 * s, 5 * s, 6 * s, "#2B3F8F");
 export const CAPES = { peacock: ["#1F9A84", "#F6C945", [[52, 234], [80, 240], [188, 234], [160, 240], [120, 242], [66, 204], [174, 204]].map(([x, y]) => spot(x, y)).join("")], red: ["#B8322E", "#E8BE4A"], gold: ["#E6AC38", "#FFF0B8"], dragon: ["#1F6F5C", GOLD], shell: ["#8FBF7A"], bee: ["#DDF3FA"],
@@ -63,6 +63,12 @@ const lionHat = both(shape("M66 34 C50 22 40 24 34 36 C40 52 56 58 72 54 Z", "#D
   shape("M50 100 C40 46 74 6 121 6 C168 6 202 46 192 100 C172 84 148 77 121 77 C94 77 70 84 50 100 Z", "#D8432F", flat("M150 0 C178 30 184 70 176 104 H210 V0 Z", "#8E2420", 0.25) + line("M78 30 Q92 16 112 16 M164 30 Q150 16 130 16", GOLD, 5)) +
   [...Array(9)].map((_, i) => { const t = (i - 4) / 4; return oval(121 + t * 68, 82 + t * t * 14, 11, 10, "#FFF6DC", 2.6); }).join("") +
   both(shape("M78 52 C78 40 88 34 98 36 C108 40 110 52 104 62 C94 66 82 62 78 52 Z", "#FFF6DC", ell(95, 52, 6.5, 8, INK) + ell(93, 49, 2.2, 2.6, "#fff"), 2.6) + line("M76 38 Q90 26 106 34", GOLD, 5)) + oval(121, 62, 11, 8, GOLD, 2.6) + shape("M121 -4 C112 6 110 18 121 26 C132 18 130 6 121 -4 Z", GOLD, "", 2.6) + oval(121, 34, 5, 5, "#5DBE93", 2.4);
+// Goat's hat, for the Year of the Goat: curly wool, gold horns and a red ribbon
+const goatHat = both(shape("M58 62 C36 56 20 66 16 84 C34 94 54 92 68 80 Z", "#FFF6DC", flat("M56 70 C42 66 32 72 28 82 C40 86 52 84 62 78 Z", "#F5B9A6"))) +
+  [[62, 78, 17], [180, 78, 17], [66, 54, 19], [176, 54, 19], [84, 32, 20], [158, 32, 20], [121, 24, 23]].map(([x, y, k]) => oval(x, y, k, k, "#FFFDF4", 2.8)).join("") +
+  shape("M58 90 C54 46 82 24 121 24 C160 24 188 46 184 90 C164 78 146 74 121 74 C96 74 78 78 58 90 Z", "#FFFDF4", line("M80 62 a9 9 0 1 1 14 6 M112 48 a9 9 0 1 1 14 6 M146 62 a9 9 0 1 1 14 6", "#E3CFA6", 3.4)) +
+  both(shape("M92 36 C84 8 58 -4 36 6 C16 16 18 42 38 44 C52 44 54 28 44 24 C56 18 68 28 72 46 Z", GOLD, line("M78 14 L70 26 M56 4 L56 17 M34 9 L42 19 M22 28 L34 29", "#A8641E", 3))) +
+  both(shape("M121 82 C108 70 94 72 92 82 C94 92 108 94 121 84 Z", RED)) + oval(121, 83, 7, 7, GOLD, 2.6);
 // Bee's wings
 const wings = both(shape("M96 176 C62 140 14 136 4 166 C-2 192 40 212 92 200 Z", "#DDF3FA", line("M90 184 C62 164 34 158 16 168 M88 192 C64 186 42 186 26 190", "#8CC4DE", 3) + flat("M4 160 Q40 150 70 170 L60 150 Z", "#fff", 0.7), 3) + shape("M94 200 C62 200 34 220 38 244 C48 262 84 240 102 214 Z", "#C9EAF5", line("M90 208 C70 216 56 228 48 242", "#8CC4DE", 3), 3));
 // Monkey's crown: gold, with two long pheasant feathers
@@ -129,7 +135,7 @@ export const STYLES = {
 
 export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep, hairstyle = "tousled", skin: skinId = "light", eyes: eyeId = "brown", lashes, glasses } = {}) {
   const [ll, rl, la, ra] = POSES[pose];
-  const skin = SKINS[skinId], style = STYLES[hairstyle], hat = ["tiger", "elephant", "lion", "monkey"].includes(headband), [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
+  const skin = SKINS[skinId], style = STYLES[hairstyle], hat = ["tiger", "elephant", "lion", "monkey", "goat"].includes(headband), [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
   const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
   const [turned, lean] = HOLD[pose];
   const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${WEAPONS[weapon]()}</g>` : "";
@@ -141,13 +147,13 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
     ribbon([[140, 156], [172, 150], [190, 176], [214, 178], [236, 152]], 30, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     ribbon([[140, 160], [166, 172], [180, 200], [204, 206], [226, 196]], 20, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     turn(ll, leg("#35506E", "#3B2A3E", GOLD)) + flip(turn(rl, leg("#35506E", "#3B2A3E", GOLD))) +
-    robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4) + flat("M100 206 H140 L146 252 H94 Z", CREAM) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, sleeves) + (outfit === "star" ? [[82, 225], [160, 223], [102, 184], [139, 188]].map(([x, y]) => star(x, y, 0.75, "#FFE48A", 0)).join("") : outfit === "carrot" ? line("M80 222 h12 M150 228 h12 M86 236 h10 M96 186 h11 M136 190 h11", "#B9561E", 3.4) : outfit === "frog" ? [[80, 226, 6], [160, 226, 6], [90, 190, 4.5], [150, 190, 4.5], [88, 210, 3.5]].map(([x, y, k]) => ell(x, y, k, k, "#4E9A44")).join("") : "")) +
+    robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4) + flat("M100 206 H140 L146 252 H94 Z", CREAM) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, sleeves) + (outfit === "star" ? [[82, 225], [160, 223], [102, 184], [139, 188]].map(([x, y]) => star(x, y, 0.75, "#FFE48A", 0)).join("") : outfit === "newyear" ? [[86, 222], [156, 222], [91, 192], [149, 192]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#F6C945" stroke-width="2.6"/>` + ell(x, y, 2.6, 2.6, "#F6C945")).join("") : outfit === "carrot" ? line("M80 222 h12 M150 228 h12 M86 236 h10 M96 186 h11 M136 190 h11", "#B9561E", 3.4) : outfit === "frog" ? [[80, 226, 6], [160, 226, 6], [90, 190, 4.5], [150, 190, 4.5], [88, 210, 3.5]].map(([x, y, k]) => ell(x, y, k, k, "#4E9A44")).join("") : "")) +
     collar(CREAM, "#E4573F") + (metal ? plate(metal, armour) : "") + sash(belt) + knot(belt) + turn(la, held + arm(sleeves, CREAM, skin) + badge + shoulder) + flip(turn(ra, arm(sleeves, CREAM, skin) + badge + shoulder)) +
     path("M88 150 Q120 170 152 150 L154 160 Q120 182 86 160 Z", scarf) + line("M94 157 Q120 172 146 157", scarf === RED ? "#F9A98A" : "#FCE3A8", 2.4) +
     both(oval(66, 114, 10, 12, skin)) + face(skin) +
     shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", band, line("M64 96 Q120 78 176 96", "#fff", 2.4, 0.45), 2.6) +
     style.front(hair, hairShine) + (style.side?.(hair, hairShine) || "") + (style.top && !hat ? style.top(hair, hairShine) : "") +
-    (headband === "tiger" ? tigerHat : headband === "elephant" ? elephantHat : headband === "lion" ? lionHat : headband === "monkey" ? monkeyCrown : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
+    (headband === "tiger" ? tigerHat : headband === "elephant" ? elephantHat : headband === "lion" ? lionHat : headband === "goat" ? goatHat : headband === "monkey" ? monkeyCrown : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
     brow(4, hairId === "silver" ? "#6F7488" : hair) + (asleep ? both(line("M86 116 Q98 126 110 116", INK, 4)) : eyes(EYES[eyeId])) + (lashes && !asleep ? both(line("M89 110 L80 106 M91 106 L84 99", INK, 3)) : "") + (glasses ? both(path("M80 119 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0", "none", "#3D3850", 3.4) + line("M80 116 L68 112", "#3D3850", 3.4)) + line("M116 116 Q120 112 124 116", "#3D3850", 3.4) : "") + cheeks() + (asleep ? smile : sad ? worry : grin)
   );
 }

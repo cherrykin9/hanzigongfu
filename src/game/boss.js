@@ -5,6 +5,7 @@ import { shuffle } from "./quiz.js";
 import { trickyWords, logAnswers } from "./rules.js";
 import { alikeOf } from "./alike.js";
 import { maxHearts } from "./rest.js";
+import { NIAN_ON } from "./newyear.js";
 
 export const FIRST = "2027-01-08"; // a Friday; he is back every 14 days and stays 3
 const EVERY = 14, STAY = 3;
@@ -19,11 +20,14 @@ export const DEMONS = [
   { id: "gold", zh: "金 jīn|角 jiǎo|大 dà|王 wáng", en: "Golden Horn King", mode: "sound" },
   { id: "bone", zh: "白 bái|骨 gǔ|精 jīng", en: "White Bone Demon", mode: "look" },
 ];
-export const demonOn = (day) => DEMONS[Math.max(0, Math.floor(daysBetween(FIRST, day) / EVERY)) % DEMONS.length];
+// comes for the New Year weekend instead of whoever is next, and everyone after comes one visit later
+export const NIAN = { id: "nian", zh: "年 nián", en: "Nian", mode: "pinyin" };
+const turnOf = (day) => Math.max(0, Math.floor(daysBetween(FIRST, day) / EVERY)), NIAN_TURN = turnOf(NIAN_ON);
+export const demonOn = (day) => { const n = turnOf(day); return n === NIAN_TURN ? NIAN : DEMONS[(n - (n > NIAN_TURN)) % DEMONS.length]; };
 // the next one out of the book after this visit, and the day it comes
 export function nextFromBook(visit) {
   let day = addDays(visit, EVERY);
-  while (!demonOn(day).mode) day = addDays(day, EVERY);
+  while (!DEMONS.includes(demonOn(day)) || !demonOn(day).mode) day = addDays(day, EVERY);
   return { demon: demonOn(day), day };
 }
 

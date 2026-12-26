@@ -4,9 +4,12 @@ import { hero } from "../art/chars.js";
 import { petOf } from "../art/pets.js";
 import { FURNITURE, SPOTS, PLACE, livingRoom, pieceArt } from "../art/furniture.js";
 import { buyPiece, isOut, outIn, ownsPiece, setOut } from "./room.js";
+import { goatLantern } from "../art/newyear.js";
+import { won } from "./newyear.js";
 import { play } from "./sound.js";
 import { Zh, Art, Stage, Back, Coin, useTime, plainZh } from "./ui.jsx";
 
+const GOAT = goatLantern();
 const num = (n) => n.toLocaleString("en");
 
 function Buy({ progress, picked, onPick, onSave, onBought }) {
@@ -56,6 +59,7 @@ export default function Room({ progress, look, speak, onSave, onPet, onBack }) {
     <Stage art={art}>
       <Art svg={kid} style={{ left: 652, top: 554, width: 200 }} />
       {Object.keys(SPOTS).map((spot) => { const f = things.find((t) => t.spot === spot); return (f || spot !== "table") && <button key={spot} className="hot" aria-label={f ? f.en : "Empty place: buy furniture"} style={box(spot)} onClick={() => (f ? say(f) : open())} />; })}
+      {won(progress).riddles && <button className="hot" aria-label="Goat lantern" style={{ left: 708, top: 32, width: 180 }} onClick={() => speak("羊灯")}><Art svg={GOAT} /></button>}
       {pet && <button className="hot" aria-label="My pet" style={{ left: px - 56, top: feet - 133, width: 112, height: 140 }} onClick={onPet}><Art svg={pet} /></button>}
       {said && <div className="talk said" role="status" style={{ left: SPOTS[said.spot][0], top: Math.max(100, SPOTS[said.spot][1] + PLACE[said.spot][1] - (said.id === "basket" && pet ? 162 : 112)) }}><Zh t={said.zh} /><b>{said.en}</b></div>}
       <Back onClick={onBack} style={{ left: 20, top: 14 }} />

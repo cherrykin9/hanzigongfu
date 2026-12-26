@@ -14,9 +14,12 @@ import { mealOf, mealsOn } from "./petplay.js";
 import { todayStr } from "../dates.js";
 import RedPacket from "./RedPacket.jsx";
 import { bookOf } from "./quests.js";
+import { fu } from "../art/newyear.js";
+import { MapDeco } from "./Festive.jsx";
 import { soundSettings, setSound } from "./sound.js";
 import { Zh, Art, Stage, Flame, Coin, Life, Sticker, Speaker, useTime } from "./ui.jsx";
 
+const FU = fu();
 const box = ([left, top, width, height]) => ({ left, top, width, height });
 
 // ten lanterns wind up from class to the Dark City
@@ -33,8 +36,9 @@ const STARS = [[270, 270, 9], [588, 232, 7], [735, 66, 9], [880, 150, 7], [330, 
 const PENCIL = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 52 50"><g stroke="#43262B" stroke-width="3" stroke-linejoin="round"><rect x="10" y="9" width="36" height="43" rx="4" fill="#fffdf4"/><path d="M28 9V52M10 30H46" stroke="#e08a78" stroke-width="2" stroke-dasharray="4 3"/><path d="M50 12L30 38L27 46L34 42L54 17Z" fill="#E8453C"/></g></svg>`;
 const HOUSE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 56"><path d="M10 26V52H50V26Z" fill="#FFF0CF" stroke="#43262B" stroke-width="3.4"/><path d="M24 52V38Q30 32 36 38V52Z" fill="#9A4B34" stroke="#43262B" stroke-width="2.6"/><path d="M3 30Q16 24 20 6H40Q44 24 57 30Q30 34 3 30Z" fill="#D8432F" stroke="#43262B" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
 
+// newYear: { task } while it is on, task = what today still has for him
 // boss: { ready, who, note, lanterns, nameless }
-export default function MapHome({ progress, belt, look, streak, boss, quest, chest, hearts, maxHearts, onHouse, onGift, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onSwitch, onSpelling, onMedals, onBelts, onPet, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, quest, chest, newYear, hearts, maxHearts, onHouse, onNewYear, onGift, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onSwitch, onSpelling, onMedals, onBelts, onPet, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
@@ -59,6 +63,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
 
   return (
     <Stage art={art} onParent={onParent}>
+      {newYear && <MapDeco page={page} />}
       <Art svg={kid} style={{ left: heroX, top: heroY, width: 128 }} />
       <button className="pill who" style={{ left: 20, top: 18 }} onClick={onBelts}>
         <Art svg={face} className="face" style={{ borderColor: belt.color }} />
@@ -74,6 +79,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
       {/* pictures only: the words are inside */}
       <div className="side" style={{ left: 20, top: 146 }}>
         <button className="round" aria-label="My friends" onClick={onFriends}><Sticker svg={friends[0]} size={62} />{quest && <i className="bang">!</i>}</button>
+        {newYear && <button className="round fu" aria-label="Chinese New Year" onClick={onNewYear}><Art svg={FU} />{newYear.task && <i className="bang">!</i>}</button>}
         <button className="round" aria-label="My house" onClick={onHouse}><Art svg={HOUSE} />{!hearts && <i className="bang" aria-label="Time to rest">!</i>}</button>
         {(chest || sealCount(progress) > 0) && <button className="round" aria-label="Treasure" onClick={onTreasure}><Art svg={boxArt} />{prizeWaits(progress) ? <i className="bang" aria-label="A prize to open">!</i> : chest?.isNew && <i className="bang" aria-label="A new clue">!</i>}</button>}
         {onSpelling && <button className="round" aria-label="Spelling practice" onClick={onSpelling}><Art svg={PENCIL} />{progress.spellDay?.day !== today && <i className="bang" aria-label="Practise today">!</i>}</button>}

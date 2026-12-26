@@ -77,7 +77,7 @@ export function Chest({ at, progress, speak, onAnswer, onDone, onPrize, onExit }
         <MovedUp n={up} />
         <Strip found={found} />
         <b>{found} of {ZODIAC.length} seals found</b><p>A new chest hides somewhere on Monday.</p>
-        {prizeWaits(progress) ? <button className="btn" onClick={onPrize}><Zh t="打 dǎ|开 kāi|！" /><b>Open the big prize</b></button> : <button className="btn" onClick={onExit}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>}
+        <div className="row">{prizeWaits(progress) && <button className="btn" onClick={onPrize}><Zh t="打 dǎ|开 kāi|！" /><b>Open the big prize</b></button>}<button className={"btn" + (prizeWaits(progress) ? " jade" : "")} onClick={onExit}><Zh t="继 jì|续 xù" /><b>Keep going</b></button></div>
       </Scroll>
     </Stage>
   );

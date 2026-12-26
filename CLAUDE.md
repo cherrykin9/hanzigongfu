@@ -41,6 +41,11 @@ context without the person needing to re-explain the project.
 - `src/game/hunt.js` (which place, clues) + `Chest.jsx` (clue, locks, seals) + `src/art/chest.js`: the weekly treasure chest. From Monday one hides in an open place;
   a Chinese clue on the map says where (`CLUES`, one per area: a new area needs one), and it is only there once the clue is read. In `world.js` it counts as one more foe.
   Each chest gives the next zodiac seal and 200 Jin on top of the daily limit; a missed week loses no seal. 蛇 and 猴 are not in the MOE lists: names only, never questions.
+  `Chest` is drawn over the adventure, which waits underneath (`chest` in `Adventure.jsx`), so he goes back to where he was.
+- `src/game/newyear.js` (dates, jobs, greetings, riddles) + `NewYear.jsx` (the 福 button) + `Festive.jsx` (decorations) + `src/art/newyear.js`: Chinese New Year, 29 Jan to 21 Feb 2027. Dates are typed in for one year:
+  add the next year's, and its animal, before January 2028. One job at home a day (missed ones wait), Nian in the Dark City (`NIAN` in `boss.js`, everyone after comes one visit later; not in `DEMONS` or the book),
+  a visit a day (88 Jin on top of the daily limit), five lantern riddles. `progress.newyear` = "job:fu", "visit:<day>", "riddle:明" -> day; the prizes (`FESTIVE` in `rules.js`, goat lantern in `Room.jsx`) are counted from it.
+  Jobs, visits and riddles change no dots and cost no hearts. 春 and 兽 are not in the MOE lists: names only.
 - `src/game/story.js` (what is said, when a scene opens) + `Story.jsx` (scene, storybook in My friends) + `src/art/story.js` (one picture a line).
   A scene plays once on the way to the map when its place opens, after the first win over the Demon King, or (`book`) once his first visit is over; `progress.story` = scene -> day seen, "" = open but
   waiting in the storybook. Outline: the boss cannot read; the egg hatches when Book 1B opens; 2A he leaves letters with one mistake each; end of 2B he joins the school.
@@ -87,7 +92,7 @@ context without the person needing to re-explain the project.
   only (stronger hits would mean less practice); armour gives one extra heart.
 - `src/game/boss.js` — the two-week fight ("boss" in code only; to him 妖怪 is a demon and 妖王 the Demon King): visits (every 14 days from `FIRST`, Friday to
   Sunday), a lantern per class day (5 give a heart), 16 characters, damage kept between tries in `progress.boss`. `DEMONS` take turns: the Demon King (three rounds),
-  then five from 西游记, each with one kind of question (`mode`; `web` and `look` are theirs alone) and art in `src/art/demons.js` that shows how far it is worn down.
+  then five from 西游记 (Nian takes the New Year weekend), each with one kind of question (`mode`; `web` and `look` are theirs alone) and art in `src/art/demons.js` that shows how far it is worn down.
   Beaten, they go back into the book. He names only the Demon King (`NameIt.jsx`, which also names the pet, `progress.king` = word ids, `nameOf`). `alike.js`: look-alikes for the White Bone Demon.
   `bossHistory` holds one medal per win date; treasures (`TREASURES` in `rules.js`) are owned by medal count, never bought.
   Listening questions need the "No sound?" way out for a muted iPad.

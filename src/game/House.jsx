@@ -7,15 +7,17 @@ import { petOf } from "../art/pets.js";
 import { WORDS, sayOf } from "../words.js";
 import { todayStr } from "../dates.js";
 import { VILLAGERS } from "./quests.js";
-import { SHOP, TREASURES, PRESENTS, helpedCount, medalCount, owns } from "./rules.js";
+import { FESTIVE, SHOP, TREASURES, PRESENTS, helpedCount, medalCount, owns } from "./rules.js";
 import { sealCount } from "./hunt.js";
 import { hurtOn, heartsLeft, heartsAfter, maxHearts } from "./rest.js";
 import { plain } from "./quiz.js";
 import { play } from "./sound.js";
+import { isNewYear } from "./newyear.js";
+import { HouseDeco } from "./Festive.jsx";
 import { Zh, Art, Stage, Back, Life, useTime } from "./ui.jsx";
 
-const thingsFor = (slot) => [...SHOP.find((s) => s.slot === slot).items, ...TREASURES.filter((t) => t.slot === slot), ...PRESENTS.filter((p) => p.slot === slot)];
-const had = (progress) => {
+const thingsFor = (slot) => [...SHOP.find((s) => s.slot === slot).items, ...TREASURES.filter((t) => t.slot === slot), ...PRESENTS.filter((p) => p.slot === slot), ...FESTIVE.filter((f) => f.slot === slot)];
+export const had = (progress) => {
   const mine = (slot, most) => thingsFor(slot).filter((i) => i.id !== "none" && owns(progress, slot, i.id)).map((i) => i.id).slice(-most);
   return { outfits: mine("outfit", 4), bands: mine("headband", 4), weapons: mine("weapon", 7), armour: mine("armour", 3), medals: medalCount(progress), seals: sealCount(progress), friends: VILLAGERS.map((v) => (helpedCount(progress, v.id) ? FRIENDS[v.id]() : null)) };
 };
@@ -35,7 +37,7 @@ function Closet({ progress, look, slot, onSlot, onWear, onClose }) {
             const mine = owns(progress, slot, i.id), on = mine && look[slot] === i.id;
             return (
               <button key={i.id} className={on ? "on" : mine ? "" : "none"} disabled={!mine} aria-pressed={on} onClick={() => onWear(slot, i.id)}>
-                <Art svg={pictures[k]} /><Zh t={mine ? i.zh : "？"} /><b>{on ? "✓ Wearing" : mine ? i.en : i.friend ? "A friend has it" : i.medals ? "In the Dark City" : "In the shop"}</b>
+                <Art svg={pictures[k]} /><Zh t={mine ? i.zh : "？"} /><b>{on ? "✓ Wearing" : mine ? i.en : i.friend ? "A friend has it" : i.won ? "At New Year" : i.medals ? "In the Dark City" : "In the shop"}</b>
               </button>
             );
           })}
@@ -54,6 +56,7 @@ export function House({ progress, look, tired, onRest, onWear, onFriends, onMeda
   return (
     <Stage art={art}>
       {!slot && <>
+        {isNewYear(todayStr()) && <HouseDeco progress={progress} />}
         {spot({ left: 40, top: 108, width: 288, height: 214 }, "Pictures of my friends", onFriends)}
         {spot({ left: 50, top: 335, width: 280, height: 330 }, "My bed", onRest)}
         {spot({ left: 604, top: 96, width: 262, height: 80 }, "My medals", onMedals)}

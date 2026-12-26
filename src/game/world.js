@@ -289,10 +289,10 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
     },
     defeat(i) {
       cheer();
-      const m = monsters[i], next = relay && monsters[i + 1], s = scene();
+      const m = monsters[i], next = relay && i + 1 < foes.length && monsters[i + 1], s = scene();
       m.out = true;
       if (m.bush) s.tweens.add({ targets: m.bush, alpha: 0, duration: 500 });
-      if (foes[i].free) { m.setTexture("free" + i).setOrigin(0.5, 0.953).setDisplaySize(176, 220); s.tweens.add({ targets: m, y: m.y - 40, duration: 260, yoyo: true, repeat: 5 }); }
+      if (foes[i]?.free) { m.setTexture("free" + i).setOrigin(0.5, 0.953).setDisplaySize(176, 220); s.tweens.add({ targets: m, y: m.y - 40, duration: 260, yoyo: true, repeat: 5 }); }
       else if (next) {
         // the thief runs for it and waits further on
         s.tweens.add({ targets: m, x: m.x + 900, y: m.y - 60, duration: 1100, ease: "Quad.easeIn", onComplete: () => { m.setVisible(false); next.out = false; next.setVisible(true); } });

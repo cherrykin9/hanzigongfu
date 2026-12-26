@@ -35,6 +35,7 @@ export function combine(base, mine, theirs) {
   out.story = each("story", (a, b) => (a > b ? a : b));
   out.bossHistory = { ...theirs.bossHistory, ...mine.bossHistory };
   out.chests = { ...theirs.chests, ...mine.chests };
+  if (mine.newyear || theirs.newyear) out.newyear = { ...theirs.newyear, ...mine.newyear };
   out.helped = { ...theirs.helped, ...mine.helped };
   out.unlocked = Object.fromEntries(keysOf(mine.unlocked, theirs.unlocked).map((slot) => [slot, [...new Set([...(theirs.unlocked?.[slot] || []), ...(mine.unlocked?.[slot] || [])])]]));
   out.totalStars = total(old?.totalStars, mine.totalStars, theirs.totalStars);
