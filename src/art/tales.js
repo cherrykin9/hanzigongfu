@@ -1,7 +1,7 @@
 // Story corner: the bookshelf, the covers, and the pictures in the books.
 import { INK, GOLD, RED, CREAM, path, line, flat, ell, oval, shape, use, cloud } from "./kit.js";
 import { petOf } from "./pets.js";
-import { hero, necromancer } from "./chars.js";
+import { hero } from "./chars.js";
 
 const svg = (box, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" preserveAspectRatio="xMidYMid slice" overflow="hidden">${body}</svg>`;
 const stand = (art, x, feet, w, mirror) => use(art, x - w / 2, feet - w * 1.19, w, mirror);
@@ -33,7 +33,7 @@ const wave = (y, c) => flat(`M0 ${y} Q30 ${y - 22} 60 ${y} T120 ${y} T180 ${y} T
 const COVERS = {
   cat: ["#5DB0C4", () => umbrella(120, 214, 0.62, use(cat(), -60, -134, 120))],
   fish: ["#8F74C6", () => cloud(66, 178, 0.6) + cloud(186, 66, 0.45) + `<g transform="translate(118 122) rotate(-12)">${shape("M-70 0 C-40 -50 34 -48 62 0 C34 48 -40 50 -70 0 Z", "#F2A63B", flat("M-70 0 C-40 50 34 48 62 0 Q0 26 -70 0 Z", "#E07F2C"), 4)}${path("M58 0 L96 -32 Q86 0 96 32 Z", "#E07F2C", INK, 4)}${path("M-10 -18 C-8 -74 34 -92 62 -84 C54 -58 44 -32 22 -14 Z", CREAM, INK, 4)}${oval(-40, -8, 9, 10, "#fff", 3)}${ell(-42, -7, 4, 5, INK)}</g>`],
-  king: ["#E9C46A", () => use(necromancer({}), 34, 32, 172)],
+  tiger: ["#E9C46A", () => [-1, 1].map((d) => oval(120 + d * 62, 66, 27, 27, "#F2A03C", 5) + ell(120 + d * 62, 68, 13, 13, "#F9C9B6")).join("") + shape("M120 44 C186 44 212 90 208 136 C204 190 168 212 120 212 C72 212 36 190 32 136 C28 90 54 44 120 44 Z", "#F2A03C", flat("M20 108 l44 12 l-40 14 Z M20 146 l42 8 l-34 18 Z M220 108 l-44 12 l40 14 Z M220 146 l-42 8 l34 18 Z", "#5A3A2E") + ell(120, 176, 48, 34, CREAM), 5) + line("M98 62 H142 M100 78 H140 M96 94 H144 M120 62 V94", "#5A3A2E", 8) + [-1, 1].map((d) => oval(120 + d * 36, 126, 12, 15, "#fff", 3) + ell(120 + d * 34, 128, 6, 8, INK)).join("") + path("M106 154 H134 L120 168 Z", "#8E2420", INK, 3) + line("M120 168 V178 M100 180 Q110 194 120 180 Q130 194 140 180", INK, 4)],
   bun: ["#76BB84", () => path("M34 190 H206 L190 218 H50 Z", "#B9774A", INK, 5) + shape("M44 190 C40 118 92 92 120 72 C148 92 200 118 196 190 Z", "#FFF9EA", flat("M196 190 C200 130 170 104 140 90 C172 130 168 170 150 190 Z", "#EADDBE") + line("M120 78 V112 M104 92 Q98 108 88 116 M136 92 Q142 108 152 116", "#D9C49A", 5), 5) + flat("M150 104 a24 24 0 1 0 50 26 l6 -40 z", "#76BB84") + path("M151 107 Q150 132 172 134 Q178 150 197 143", "none", INK, 5)],
   sea: ["#BDE6F0", () => ell(178, 60, 28, 28, "#FFD23F") + wave(118, "#4FA8C6") + wave(150, "#2F7D9A") + flat("M0 190 Q120 166 240 190 V240 H0 Z", "#F1D9A0") + path("M92 206 C80 176 100 158 120 158 C140 158 160 176 148 206 Q120 218 92 206 Z", "#F4A6A0", INK, 4) + line("M120 162 V208 M106 166 L102 206 M134 166 L138 206", INK, 3)],
   rainbow: ["#CFEBF7", () => [[96, "#D8432F"], [80, "#F2A63B"], [64, "#F6D860"], [48, "#76BB84"], [32, "#4C9DC4"]].map(([r, c]) => path(`M${120 - r} 176 A${r} ${r} 0 0 1 ${120 + r} 176`, "none", c, 17)).join("") + cloud(40, 190, 0.5) + cloud(200, 190, 0.5)],
