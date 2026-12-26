@@ -5,6 +5,7 @@ import { FIRST } from "./boss.js";
 // 字不见了: the boss cannot read, so he took every character. Each place he opens tells a little more.
 // at: the map area that opens the scene, or "win" for his first medal. Lines are [who speaks, Chinese, English]; no name means the storyteller.
 const TELLER = null, GRANDMA = ["奶 nǎi|奶 nai", "Grandma"], TEACHER = ["师 shī|父 fu", "Master"], PANDA = ["熊 xióng|猫 māo", "Panda"], GRANDPA = ["爷 yé|爷 ye", "Grandpa"], CRANE = ["白 bái|鸟 niǎo", "Crane"], ME = ["我 wǒ", "Me"];
+const POST = ["叔 shū|叔 shu", "Uncle Postman"], ELEPHANT = ["大 dà|象 xiàng", "Elephant"], FROG = ["青 qīng|蛙 wā", "Frog"], PEACOCK = ["孔 kǒng|雀 què", "Peacock"];
 
 export const STORY = [
   { at: "home", zh: "字 zì|不 bú|见 jiàn|了 le", en: "The words are gone", lines: [
@@ -40,7 +41,32 @@ export const STORY = [
     [ME, "他 tā|在 zài|写 xiě|“|我 wǒ|”|字 zì|。", "He was trying to write 我."],
     [ME, "他 tā|不 bú|会 huì|写 xiě|字 zì|吗 ma|？", "Can't he write?"],
   ] },
+  // Book 2A: after line 0 he puts the boss's letter right. text: as the boss wrote it, with the sound of what he meant (a clue, on purpose);
+  // wrong: which part is the mistake; say: for the voice, where it would read the right letter badly
+  { at: "town", zh: "一 yì|封 fēng|信 xìn", en: "A letter", fix: { text: "你 nǐ|门 men|好 hǎo|！", wrong: 1, from: ["问", "们", "间"], right: "们", en: "Hello, everyone!" }, lines: [
+    [POST, "这 zhè|封 fēng|信 xìn|是 shì|谁 shéi|写 xiě|的 de|？", "Who wrote this letter?"],
+    [POST, "信 xìn|里 lǐ|说 shuō|：|“|你 nǐ|们 men|好 hǎo|！|”", "The letter says hello to us!"],
+    [ME, "谁 shéi|在 zài|那 nà|里 lǐ|？", "Who is there?"],
+  ] },
+  { at: "bridge", zh: "水 shuǐ|有 yǒu|心 xīn|吗 ma", en: "A funny sign", fix: { text: "水 xiǎo|心 xīn|！", wrong: 0, from: ["小", "少", "天"], right: "小", en: "Be careful!" }, lines: [
+    [ELEPHANT, "“|水 shuǐ|心 xīn|”|？|水 shuǐ|有 yǒu|心 xīn|吗 ma|？", "“Water heart”? Does water have a heart?"],
+    [ELEPHANT, "小 xiǎo|心 xīn|！|桥 qiáo|坏 huài|了 le|。", "Be careful! The bridge is broken."],
+    [ME, "他 tā|在 zài|帮 bāng|我 wǒ|们 men|！", "He is helping us!"],
+  ] },
+  { at: "pond", zh: "他 tā|没 méi|有 yǒu|朋 péng|友 you", en: "All by himself", fix: { text: "我 wǒ|白 zì|己 jǐ|一 yí|个 gè|人 rén|。", wrong: 1, from: ["目", "日", "自"], right: "自", en: "I am all by myself." }, lines: [
+    [FROG, "水 shuǐ|里 lǐ|有 yǒu|一 yì|封 fēng|信 xìn|！", "There is a letter in the water!"],
+    [FROG, "他 tā|没 méi|有 yǒu|朋 péng|友 you|。", "He has no friends."],
+    [ME, "他 tā|也 yě|想 xiǎng|玩 wán|。", "He wants to play too."],
+  ] },
+  { at: "rainbow", zh: "我 wǒ|来 lái|教 jiāo|你 nǐ", en: "I will teach you", fix: { text: "请 qǐng|教 jiāo|我 wǒ|写 xiě|子 zì|。", wrong: 4, from: ["字", "学", "家"], right: "字", en: "Please teach me to write.", say: "请，教我写字。" }, lines: [
+    [PEACOCK, "这 zhè|是 shì|给 gěi|你 nǐ|的 de|信 xìn|。", "This letter is for you."],
+    [TELLER, "他 tā|想 xiǎng|学 xué|写 xiě|字 zì|。", "The boss wants to learn to write."],
+    [ME, "我 wǒ|来 lái|教 jiāo|你 nǐ|！", "I will teach you!"],
+  ] },
 ];
+
+// a letter with the mistake put right, for the voice
+export const righted = ({ text, wrong, right, say }) => say || text.split("|").map((p, i) => (i === wrong ? right : p.split(" ")[0])).join("");
 
 const areas = CHAPTERS.flatMap((c) => c.areas);
 export const placeOf = (scene) => areas.find((a) => a.id === scene.at);
