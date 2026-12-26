@@ -4,8 +4,11 @@ import { WORDS, isP2 } from "../words.js";
 import { todayStr, addDays } from "../dates.js";
 import { beltArt } from "../art/scenes.js";
 import { SHOP, MASTERED, PAUSE_ABOVE, beltOf, dueWords, masteredCount, trickyWords, medalCount } from "./rules.js";
+import { hero } from "../art/chars.js";
+import { FIRST, MOST, cleanName, lookOf, wordsFor } from "../players.js";
 import { WRITE } from "../write.js";
 import { LANTERNS, demonOn, nameOf, visitOn } from "./boss.js";
+import SpellingSetup from "./SpellingSetup.jsx";
 import { Art } from "./ui.jsx";
 import { soundSettings, setSound } from "./sound.js";
 
@@ -15,7 +18,7 @@ const BOOKS = [["Book 1A", P1_UNITS.slice(0, 10)], ["Book 1B", P1_UNITS.slice(10
 const shortDay = (date) => new Date(date + "T00:00:00").toLocaleDateString("en-SG", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 const Tile = ({ label, value, children }) => <div className="tile"><span>{label}</span><strong>{value}</strong>{children}</div>;
 
-function Calendar({ days, today, streak }) {
+function Calendar({ days, today, streak, he }) {
   const [month, setMonth] = useState(today.slice(0, 7));
   const first = new Date(month + "-01T00:00:00");
   const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -26,7 +29,7 @@ function Calendar({ days, today, streak }) {
       <h2>{first.toLocaleDateString("en-SG", { month: "long", year: "numeric" })}
         <span className="nav"><button aria-label="Previous month" disabled={month <= earliest} onClick={() => move(-1)}>‹</button><button aria-label="Next month" disabled={month >= today.slice(0, 7)} onClick={() => move(1)}>›</button></span>
       </h2>
-      <p>{streak}-day streak. Filled days are days he went to class.</p>
+      <p>{streak}-day streak. Filled days are days {he} went to class.</p>
       <div className="cal">
         {[..."MTWTFSS"].map((d, i) => <small key={i}>{d}</small>)}
         {Array.from({ length: (first.getDay() + 6) % 7 }, (_, i) => <i key={i} />)}
@@ -40,17 +43,17 @@ function Calendar({ days, today, streak }) {
 }
 
 // After a reset that cannot be undone: the parent fills in what he had.
-function PutBack({ onPutBack }) {
+function PutBack({ onPutBack, he }) {
   const [learned, setLearned] = useState(""), [chi, setChi] = useState(""), [items, setItems] = useState([]);
   const n = Number(learned), c = Number(chi), ok = (learned || chi || items.length) && Number.isInteger(n) && n >= 0 && n <= WORDS.length && Number.isInteger(c) && c >= 0 && c <= 50000;
   return (
     <section className="putback">
       <h2>Put back lost progress</h2>
-      <p>Fill in what he had before the reset. It is added to what he has done since, and can be used once.</p>
+      <p>Fill in what {he} had before the reset. It is added to what {he} has done since, and can be used once.</p>
       <form onSubmit={(e) => { e.preventDefault(); if (ok) onPutBack({ learned: n, chi: c, items }); }}>
-        <label>Characters he had learned<input inputMode="numeric" value={learned} placeholder="e.g. 80" onChange={(e) => setLearned(e.target.value.trim())} /></label>
+        <label>Characters {he} had learned<input inputMode="numeric" value={learned} placeholder="e.g. 80" onChange={(e) => setLearned(e.target.value.trim())} /></label>
         <label>Jin to add<input inputMode="numeric" value={chi} placeholder="e.g. 1000" onChange={(e) => setChi(e.target.value.trim())} /></label>
-        <fieldset><legend>Things he had from the shop</legend>
+        <fieldset><legend>Things {he} had from the shop</legend>
           {SHOP.flatMap((s) => s.items.filter((i) => i.cost).map((i) => [`${s.slot}:${i.id}`, i.en])).map(([key, name]) => (
             <label key={key} className="had"><input type="checkbox" checked={items.includes(key)} onChange={() => setItems(items.includes(key) ? items.filter((k) => k !== key) : [...items, key])} />{name}</label>
           ))}
@@ -62,10 +65,51 @@ function PutBack({ onPutBack }) {
   );
 }
 
-export default function Parents({ progress, familyCode, saveStatus, streak, onBack, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
+// Everyone under this Family Code: whose progress shows, and adding, renaming or removing a player.
+function Kids({ players, gone, player, familyCode, onShow, onAddPlayer, onPlayer }) {
+  const [doing, setDoing] = useState(null); // "add", "rename" or "remove"
+  const [name, setName] = useState(""), [firstName, setFirstName] = useState(""), [newFrom, setNewFrom] = useState("P1");
+  const now = players.find((p) => p.id === player), others = players.filter((p) => p.id !== FIRST), unnamed = !players[0].name;
+  const art = useMemo(() => players.map((p) => hero({ ...(p.progress && { ...lookOf(p.progress), belt: beltOf(p.progress).color }) })), [players.map((p) => p.progress?.saveId).join()]);
+  const start = (what) => { setName(what === "rename" ? now.name || "" : ""); setDoing(what); };
+  const field = (label, value, set) => <label>{label}<input autoComplete="off" maxLength={12} value={value} onChange={(e) => set(e.target.value)} /></label>;
+  const cancel = <button type="button" onClick={() => setDoing(null)}>Cancel</button>;
+  const last = (p) => p.progress?.lastActiveDate;
+  return (
+    <section><h2>Players</h2>
+      <p>{players.length > 1 ? <>One Family Code for everyone: <strong>{familyCode}</strong>. Each player has their own characters, Jin, belt, pet and story.</> : "Add a brother, sister or friend. Everyone uses the same Family Code, and each has their own game."}</p>
+      {players.length > 1 && <div className="kids">{players.map((p, i) => (
+        <div key={p.id} className={"kid" + (p.id === player ? " on" : "")}><Art svg={art[i]} /><div><strong>{p.name || "Player 1"}</strong><p>{p.progress ? `${masteredCount(p.progress)} mastered. ${last(p) ? `Last class ${last(p) === todayStr() ? "today" : shortDay(last(p))}` : "No class yet"}` : "Getting their progress…"}</p></div>
+          {p.id === player ? <em>Showing below</em> : <button onClick={() => onShow(p.id)}>Show</button>}</div>
+      ))}</div>}
+      {doing === "add" ? (
+        <form className="naming" onSubmit={(e) => { e.preventDefault(); if (cleanName(name) && (!unnamed || cleanName(firstName))) onAddPlayer({ name, firstName, newFrom }); }}>
+          {unnamed && field("Name of the player who is already here", firstName, setFirstName)}{field("Name of the new player", name, setName)}
+          <div><strong>New characters from</strong><div className="pair" style={{ justifyContent: "flex-start", marginTop: 4 }} role="group" aria-label="New characters from">{["P1", "P2"].map((l) => <button key={l} type="button" className="pick" aria-pressed={newFrom === l} onClick={() => setNewFrom(l)}>{l}</button>)}</div></div>
+          <p>Next, the new player makes their own hero.</p>
+          <div className="kid-acts">{cancel}<button className="pick" aria-pressed="true" disabled={!cleanName(name) || (unnamed && !cleanName(firstName))}>Add player</button></div>
+        </form>
+      ) : doing === "rename" ? (
+        <form className="naming" onSubmit={(e) => { e.preventDefault(); if (cleanName(name)) { onPlayer(player, { name: cleanName(name) }); setDoing(null); } }}>{field("New name", name, setName)}<div className="kid-acts">{cancel}<button disabled={!cleanName(name)}>Save</button></div></form>
+      ) : doing === "remove" ? (
+        <div className="naming"><p>Hides {now.name} from the game. Nothing is erased, and you can bring {now.name} back here.</p><div className="kid-acts">{cancel}<button className="red" onClick={() => { setDoing(null); onPlayer(player, { gone: true }); }}>Yes, remove {now.name}</button></div></div>
+      ) : (
+        <div className="kid-acts">
+          {gone.map((p) => <button key={p.id} disabled={players.length >= MOST} onClick={() => onPlayer(p.id, { gone: false })}>Bring back {p.name}</button>)}
+          {others.length > 0 && <button onClick={() => start("rename")}>Rename {now.name}</button>}
+          {player !== FIRST && <button className="red" onClick={() => start("remove")}>Remove {now.name}</button>}
+          {players.length < MOST && <button className="pick" aria-pressed="true" onClick={() => start("add")}>Add a player</button>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function Parents({ progress, familyCode, saveStatus, streak, players, gone, player, onShow, onAddPlayer, onPlayer, onBack, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
   const [code, setCode] = useState(null); // text while editing
   const [music, setMusic] = useState(soundSettings().music);
   const [resetting, setResetting] = useState(false);
+  const { he, He, his, His } = wordsFor(progress), several = players?.length > 1, name = players?.find((p) => p.id === player)?.name;
   const today = todayStr(), history = progress.history || [], words = progress.words || {};
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const days = useMemo(() => new Set(history.filter((h) => h.reviewed + h.learned > 0).map((h) => h.date)), [history]);
@@ -102,8 +146,12 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
   return (
     <div className="pd-page"><main className="pd">
       <header><button onClick={onBack}>‹ Back</button><h1>Parent dashboard</h1></header>
-      {onUndoReset ? <section><h2>Undo the reset</h2><div className="set"><p>Brings back everything from before the reset. Anything he has done since then is replaced.</p><button onClick={onUndoReset}>Undo the reset</button></div></section>
-        : progress.resetAt && !progress.putBack && <PutBack onPutBack={onPutBack} />}
+      {onUndoReset ? <section><h2>Undo the reset</h2><div className="set"><p>Brings back everything from before the reset. Anything {he} has done since then is replaced.</p><button onClick={onUndoReset}>Undo the reset</button></div></section>
+        : progress.resetAt && !progress.putBack && <PutBack he={he} onPutBack={onPutBack} />}
+
+      {players && <Kids {...{ players, gone, player, familyCode, onShow, onAddPlayer, onPlayer }} />}
+
+      <SpellingSetup key={player} {...{ progress, he, He, his }} onSave={(spelling) => onUpdate({ spelling })} />
 
       <section className="tiles">
         <Tile label="Days practised, last 7 days" value={week.filter((d) => days.has(d)).length}>
@@ -111,22 +159,22 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
         </Tile>
         <Tile label="New characters, last 7 days" value={sum("learned")}><p>{learned} learned so far</p></Tile>
         <Tile label="Review accuracy, last 7 days" value={reviewed ? `${Math.round((correct / reviewed) * 100)}%` : "–"}><p>{reviewed ? `${correct} of ${reviewed} right` : "No reviews yet"}</p></Tile>
-        <Tile label="Reviews waiting" value={waiting}><p>{waiting > PAUSE_ABOVE ? "New characters are paused until he catches up" : `New characters pause above ${PAUSE_ABOVE}`}</p></Tile>
+        <Tile label="Reviews waiting" value={waiting}><p>{waiting > PAUSE_ABOVE ? `New characters are paused until ${he} catches up` : `New characters pause above ${PAUSE_ABOVE}`}</p></Tile>
       </section>
 
       <div className="two">
         <section>
-          <h2>Tricky characters</h2>
-          <p>{tricky.length ? "Missed most often lately, in class and fights. Good ones to practise together." : "None yet. Characters he misses twice or more, in class or in fights, will show here."}</p>
+          <h2>Tricky characters{several && ` for ${name}`}</h2>
+          <p>{tricky.length ? "Missed most often lately, in class and fights. Good ones to practise together." : "None yet. Characters missed twice or more, in class or in fights, will show here."}</p>
           <ul>{tricky.map(({ word, asked, missed }) => <li key={word.id}><span className="zh" lang="zh-CN">{word.hanzi}</span><span><strong>{word.pinyin}</strong>{word.meaning}</span><span className="miss">Missed {missed} of {asked}</span></li>)}</ul>
         </section>
-        <Calendar days={days} today={today} streak={streak} />
+        <Calendar he={he} days={days} today={today} streak={streak} />
       </div>
 
       <section>
         <h2>Progress by lesson</h2>
         <div className="set">
-          <div><strong>New characters from</strong><p>{newFrom === "P2" ? "New characters in class come from P2. Reviews of the P1 characters he has met carry on." : "New characters in class come from P1. P2 starts once he has met them all, if P2 lessons are ticked."}</p></div>
+          <div><strong>New characters from</strong><p>{newFrom === "P2" ? "New characters in class come from P2. Reviews of the P1 characters already met carry on." : "New characters in class come from P1. P2 starts once they have all been met, if P2 lessons are ticked."}</p></div>
           <div className="pair" role="group" aria-label="New characters from">{["P1", "P2"].map((l) => <button key={l} className="pick" aria-pressed={newFrom === l} onClick={() => takeNewFrom(l)}>{l}</button>)}</div>
         </div>
         <p>Untick a lesson to leave it out of class, reviews too. Before a school test, keep only the lessons being tested.</p>
@@ -140,8 +188,8 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
 
       <section>
         <h2>Writing</h2>
-        <p>Characters MOE asks pupils to write, not only read. He practises two in each class, and more in My words. One counts once he has written it from memory.</p>
-        <dl>{["P1", "P2"].map((l) => <div key={l}><dt>{l} characters he can write</dt><dd>{WRITE[l].filter((w) => progress.written?.[w.id]).length} of {WRITE[l].length}</dd></div>)}</dl>
+        <p>Characters MOE asks pupils to write, not only read. {He} practises two in each class, and more in My words. One counts once {he} has written it from memory.</p>
+        <dl>{["P1", "P2"].map((l) => <div key={l}><dt>{l} characters {he} can write</dt><dd>{WRITE[l].filter((w) => progress.written?.[w.id]).length} of {WRITE[l].length}</dd></div>)}</dl>
       </section>
 
       <section className="belt"><Art svg={beltArt(belt.color)} /><div><h2>{belt.name} belt</h2><p>{mastered} mastered. {belt.next ? `${belt.next.name} belt at ${belt.next.at}.` : "That is the top belt!"}</p></div></section>
@@ -161,7 +209,7 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
         <h2>Settings</h2>
         {saveStatus && (
           <div className="set"><div role="status"><strong>{{ online: `Saved online, ${new Date(saveStatus.at).toLocaleTimeString("en-SG", { hour: "numeric", minute: "2-digit" })}`, saving: "Saving online…", device: "Not saved online yet" }[saveStatus.state]}</strong>
-            <p>{saveStatus.state === "device" ? `His progress is safe on this device, and the app keeps trying. Reason: ${/^the online/.test(saveStatus.why) ? saveStatus.why : "no connection"}.` : "Other devices with the same Family Code see it when the app is opened there."}</p></div></div>
+            <p>{saveStatus.state === "device" ? `${His} progress is safe on this device, and the app keeps trying. Reason: ${/^the online/.test(saveStatus.why) ? saveStatus.why : "no connection"}.` : "Other devices with the same Family Code see it when the app is opened there."}</p></div></div>
         )}
         <div className="set"><div><strong>Music</strong><p>For this device only. The speaker button on the map turns off all sounds, but never the voice.</p></div>
           <div className="pair" role="group" aria-label="Music">{[["On", true], ["Off", false]].map(([name, on]) => <button key={name} className="pick" aria-pressed={music === on} onClick={() => { setSound({ music: on }); setMusic(on); }}>{name}</button>)}</div></div>
@@ -177,7 +225,7 @@ export default function Parents({ progress, familyCode, saveStatus, streak, onBa
           </div>
         )}
         <div className="set">
-          <div><strong>{resetting ? "Erase everything?" : "Reset all progress"}</strong><p>Erases every character, belt, item and Jin, on every device. It can be undone here, on this device only.</p></div>
+          <div><strong>{resetting ? "Erase everything?" : "Reset all progress"}</strong><p>Erases {several ? `all of ${name}'s characters, belts, items` : "every character, belt, item"} and Jin, on every device. It can be undone here, on this device only.</p></div>
           {resetting ? <div className="pair"><button onClick={() => setResetting(false)}>Cancel</button><button className="red" onClick={() => { onReset(); setResetting(false); }}>Yes, erase it</button></div> : <button className="red" onClick={() => setResetting(true)}>Reset</button>}
         </div>
       </section>

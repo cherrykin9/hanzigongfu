@@ -108,9 +108,28 @@ const plate = ([c, trim, shine], kind) => {
 };
 const pad = ([c, trim, shine], kind) => shape("M100 150 C78 148 60 164 54 184 C64 194 80 194 92 186 C98 176 102 164 100 150 Z", c, line("M66 166 C76 176 88 178 98 174 M58 178 C68 187 82 188 94 182", trim, 3) + line("M92 153 C78 154 68 162 62 172", shine, 4, 0.9) + flat("M88 190 L104 150 L110 190 Z", SH, 0.16)) + (kind === "gold" ? path("M60 172 C50 166 46 156 48 146 C56 150 66 156 72 162 Z", c, INK, 2.6) : "");
 
-export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep } = {}) {
+// How a player looks, apart from what the shop sells. The first of each is the hero as he always was.
+export const SKINS = { light: "#FAD3AC", fair: "#FFE4C9", tan: "#E3AC7C", brown: "#B87A50" };
+export const EYES = { brown: "#8A4A2C", black: "#4A3A44", blue: "#3E86C6", green: "#4E9A5B", violet: "#8A62C0" };
+const part = "#15101F";
+const smooth = (c, shine) => shape("M61 122 C46 88 54 28 121 20 C188 28 196 88 179 122 C177 106 173 94 167 82 C152 90 135 87 125 70 C113 87 92 92 76 81 C69 92 63 106 61 122 Z", c, line("M74 62 C84 44 100 36 118 35 M136 36 C152 40 164 50 170 64", shine, 5, 0.75) + line("M125 70 C124 54 122 40 121 28", part, 2.4, 0.5));
+const plait = (c, shine) => both(shape("M58 116 C42 122 40 138 48 146 C36 153 37 170 48 176 C40 184 44 198 54 201 C66 197 70 184 62 176 C72 168 72 154 62 147 C74 138 72 122 58 116 Z", c, line("M44 144 Q54 150 64 146 M44 174 Q54 180 64 176", shine, 3)) + path("M46 197 H63 V207 H46 Z", RED, INK, 2.2) + shape("M48 207 C42 217 46 226 54 230 C62 226 66 217 61 207 Z", c, "", 2.4));
+const bun = (c, shine) => both(shape("M58 46 C40 40 36 18 52 8 C70 0 90 12 88 30 C86 46 72 52 58 46 Z", c, line("M50 28 C50 18 60 12 70 14 M62 38 C58 30 64 22 72 24", shine, 4, 0.8)) + path("M64 47 Q78 46 88 34", "none", RED, 7));
+// front goes over the forehead, back behind the body, top above the head (a hat hides it), side over the face
+export const STYLES = {
+  tousled: { zh: "短 duǎn|发 fà", en: "Short", front: (c, shine) => shape("M61 122 C48 98 48 70 62 54 C56 50 54 44 54 38 C66 42 74 40 82 34 C92 20 108 14 124 18 C134 8 150 8 162 16 C158 20 158 24 160 28 C178 36 190 52 188 66 C194 68 198 74 198 80 C190 80 187 84 187 88 C187 102 184 112 178 122 C177 108 174 96 169 86 C164 90 157 88 153 78 C147 90 136 90 131 76 C124 92 106 94 99 78 C93 90 82 92 77 82 C69 92 63 106 61 122 Z", c, line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", shine, 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) },
+  spiky: { zh: "尖 jiān|尖 jiān|的 de", en: "Spiky", front: (c, shine) => shape("M61 122 C52 104 48 88 52 74 L34 70 L56 54 L44 34 L72 38 L74 12 L98 26 L116 0 L132 24 L160 8 L164 34 L194 30 L184 54 L206 68 L188 76 C191 92 186 108 178 122 C177 108 174 96 169 84 L156 92 L146 76 L132 92 L122 74 L106 92 L96 76 L82 92 L74 82 C68 94 63 106 61 122 Z", c, line("M72 58 L84 44 M100 46 L112 28 M132 44 L148 30 M160 54 L176 46", shine, 5, 0.75)) },
+  curly: { zh: "卷 juǎn|发 fà", en: "Curly", front: (c, shine) => shape("M61 122 C48 116 44 104 52 96 C40 88 42 70 54 66 C48 50 60 36 74 38 C78 22 98 16 108 24 C118 10 140 12 146 24 C160 16 178 28 176 42 C192 44 198 62 188 72 C200 80 198 98 187 102 C190 112 186 120 178 122 C178 108 175 100 170 92 C160 98 150 92 150 82 C142 92 128 90 125 80 C118 92 104 90 100 80 C94 92 80 92 76 84 C68 94 63 108 61 122 Z", c, line("M66 72 a10 10 0 1 1 14 6 M90 48 a10 10 0 1 1 14 6 M126 42 a10 10 0 1 1 14 6 M158 66 a10 10 0 1 1 14 6 M112 68 a7 7 0 1 1 10 4", shine, 3.6, 0.8)) },
+  neat: { zh: "分 fēn|头 tóu", en: "Side part", front: (c, shine) => shape("M61 118 C48 86 56 32 118 24 C182 22 196 80 179 118 C177 106 174 94 168 84 C138 88 104 78 88 54 C86 70 80 80 72 86 C66 96 63 106 61 118 Z", c, line("M100 46 C122 38 150 44 168 64 M68 66 C70 56 74 50 80 46", shine, 5, 0.75) + line("M88 54 C90 42 96 34 104 28", part, 2.6, 0.7)) },
+  plaits: { zh: "辫 biàn|子 zi", en: "Plaits", front: smooth, side: plait },
+  buns: { zh: "包 bāo|包 bāo|头 tóu", en: "Buns", front: smooth, top: bun },
+  ponytail: { zh: "马 mǎ|尾 wěi", en: "Ponytail", front: smooth, back: (c, shine) => shape("M150 34 C186 14 226 40 222 92 C220 132 206 150 214 178 C188 172 176 144 180 112 C184 84 172 62 150 54 Z", c, line("M176 42 C200 50 206 84 200 116 M194 128 C192 142 196 154 202 164", shine, 5, 0.7)) + oval(163, 38, 12, 12, RED, 2.8) },
+  long: { zh: "长 cháng|发 fà", en: "Long", front: smooth, back: (c, shine) => shape("M60 80 C34 120 40 178 52 216 Q86 230 120 222 Q154 230 188 216 C200 178 206 120 180 80 Z", c, line("M52 130 C48 160 54 184 60 206 M188 130 C192 160 186 184 180 206", shine, 5, 0.6)) },
+};
+
+export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep, hairstyle = "tousled", skin: skinId = "light", eyes: eyeId = "brown", lashes, glasses } = {}) {
   const [ll, rl, la, ra] = POSES[pose];
-  const skin = "#FAD3AC", [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
+  const skin = SKINS[skinId], style = STYLES[hairstyle], hat = ["tiger", "elephant", "lion", "monkey"].includes(headband), [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
   const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
   const [turned, lean] = HOLD[pose];
   const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${WEAPONS[weapon]()}</g>` : "";
@@ -118,7 +137,7 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
   const shoulder = metal ? pad(metal, armour) : "";
   return wrap(
     (cape === "bee" ? wings : cape === "shell" ? shell("#4F8656", "#8FBF7A", "#C5DE9C", 90, 80) : CAPES[cape] ? shape("M92 150 C64 176 44 220 34 262 Q56 274 78 264 Q100 278 122 266 Q146 278 166 264 Q188 272 206 260 C196 216 176 176 148 150 Z", CAPES[cape][0], line("M34 256 Q56 268 78 258 Q100 272 122 260 Q146 272 166 258 Q188 266 206 254", CAPES[cape][1], 5) + (CAPES[cape][2] || "") + line("M74 190 Q60 226 56 262 M166 190 Q180 226 184 262", SH, 3, 0.3)) : "") +
-    (headband === "monkey" ? plume : "") +
+    (headband === "monkey" ? plume : "") + (style.back?.(hair, hairShine) || "") +
     ribbon([[140, 156], [172, 150], [190, 176], [214, 178], [236, 152]], 30, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     ribbon([[140, 160], [166, 172], [180, 200], [204, 206], [226, 196]], 20, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
     turn(ll, leg("#35506E", "#3B2A3E", GOLD)) + flip(turn(rl, leg("#35506E", "#3B2A3E", GOLD))) +
@@ -127,10 +146,9 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
     path("M88 150 Q120 170 152 150 L154 160 Q120 182 86 160 Z", scarf) + line("M94 157 Q120 172 146 157", scarf === RED ? "#F9A98A" : "#FCE3A8", 2.4) +
     both(oval(66, 114, 10, 12, skin)) + face(skin) +
     shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", band, line("M64 96 Q120 78 176 96", "#fff", 2.4, 0.45), 2.6) +
-    shape("M61 122 C48 98 48 70 62 54 C56 50 54 44 54 38 C66 42 74 40 82 34 C92 20 108 14 124 18 C134 8 150 8 162 16 C158 20 158 24 160 28 C178 36 190 52 188 66 C194 68 198 74 198 80 C190 80 187 84 187 88 C187 102 184 112 178 122 C177 108 174 96 169 86 C164 90 157 88 153 78 C147 90 136 90 131 76 C124 92 106 94 99 78 C93 90 82 92 77 82 C69 92 63 106 61 122 Z", hair,
-      line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", hairShine, 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) +
+    style.front(hair, hairShine) + (style.side?.(hair, hairShine) || "") + (style.top && !hat ? style.top(hair, hairShine) : "") +
     (headband === "tiger" ? tigerHat : headband === "elephant" ? elephantHat : headband === "lion" ? lionHat : headband === "monkey" ? monkeyCrown : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
-    brow(4, hairId === "silver" ? "#6F7488" : hair) + (asleep ? both(line("M86 116 Q98 126 110 116", INK, 4)) : eyes()) + cheeks() + (asleep ? smile : sad ? worry : grin)
+    brow(4, hairId === "silver" ? "#6F7488" : hair) + (asleep ? both(line("M86 116 Q98 126 110 116", INK, 4)) : eyes(EYES[eyeId])) + (lashes && !asleep ? both(line("M89 110 L80 106 M91 106 L84 99", INK, 3)) : "") + (glasses ? both(path("M80 119 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0", "none", "#3D3850", 3.4) + line("M80 116 L68 112", "#3D3850", 3.4)) + line("M116 116 Q120 112 124 116", "#3D3850", 3.4) : "") + cheeks() + (asleep ? smile : sad ? worry : grin)
   );
 }
 

@@ -33,7 +33,7 @@ export function FamilyCode({ onSubmit }) {
     <Door who={kid}>
       <Zh t="我 wǒ|们 men|的 de|家 jiā" /><b>Your Family Code</b>
       <div className="code" role="img" aria-label={[...made].join(" ")}>{[...made].map((c, i) => <i key={i}>{c}</i>)}</div>
-      <p>Write it down. Type it on your phone later to see his progress there.</p>
+      <p>Write it down. Type it on your phone later to see the same progress there.</p>
       <button className="btn big" onClick={() => onSubmit(made)}><Zh t="开 kāi|始 shǐ" /><b>Start training</b></button>
     </Door>
   );
@@ -42,7 +42,7 @@ export function FamilyCode({ onSubmit }) {
       <form onSubmit={(e) => { e.preventDefault(); if (typed.trim().length >= 4) onSubmit(typed.trim()); }}>
         <Zh t="我 wǒ|们 men|的 de|家 jiā" /><b>Type your Family Code</b>
         <input aria-label="Family Code" autoFocus autoComplete="off" autoCapitalize="characters" value={typed} maxLength={8} onChange={(e) => setTyped(e.target.value.toUpperCase())} />
-        <p>It is in the parent dashboard on his iPad, under Settings.</p>
+        <p>It is in the parent dashboard on the first device, under Settings.</p>
         <button className="btn big" disabled={typed.trim().length < 4}><Zh t="开 kāi|始 shǐ" /><b>Continue</b></button>
         <button type="button" className="mute" onClick={() => setTyped(null)}>Back</button>
       </form>
@@ -51,7 +51,7 @@ export function FamilyCode({ onSubmit }) {
   return (
     <Door who={kid}>
       <Zh t="欢 huān|迎 yíng|！" /><b>Welcome!</b>
-      <p>A Family Code keeps his progress the same on every device.</p>
+      <p>A Family Code keeps progress the same on every device.</p>
       <button className="btn big" onClick={make}><Zh t="新 xīn|的 de" /><b>Make a new code</b></button>
       <button className="btn jade" onClick={() => setTyped("")}><Zh t="我 wǒ|有 yǒu" /><b>I have a code</b></button>
     </Door>

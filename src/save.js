@@ -1,5 +1,6 @@
 // Keeps the copy on this device and the one online in step. The device copy is always written first.
 import { GIFTS, loadSave, defaultProgress } from "./game/rules.js";
+import { daysOf } from "./game/spelling.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const keysOf = (...objects) => [...new Set(objects.flatMap((o) => Object.keys(o || {})))];
@@ -8,7 +9,10 @@ const keysOf = (...objects) => [...new Set(objects.flatMap((o) => Object.keys(o 
 // earned on both devices adds up. Without it (first time together) the larger number is kept.
 export function combine(base, mine, theirs) {
   // a reset beats everything from before it, on any device
-  if ((mine.resetAt || 0) !== (theirs.resetAt || 0)) return (mine.resetAt || 0) > (theirs.resetAt || 0) ? mine : theirs;
+  if ((mine.resetAt || 0) !== (theirs.resetAt || 0)) {
+    const [last, older] = (mine.resetAt || 0) > (theirs.resetAt || 0) ? [mine, theirs] : [theirs, mine];
+    return older.players ? { ...last, players: { ...older.players, ...last.players } } : last; // the other players are not part of it
+  }
 
   const old = base && (base.resetAt || 0) === (mine.resetAt || 0) ? base : null;
   const from = old || defaultProgress(); // a side that still has the starting value has not changed it
@@ -23,6 +27,10 @@ export function combine(base, mine, theirs) {
   out.answers = each("answers");
   out.equipped = each("equipped");
   out.room = each("room");
+  if (mine.spelt || theirs.spelt) out.spelt = each("spelt", daysOf);
+  if (mine.spellDay && theirs.spellDay && mine.spellDay.day === theirs.spellDay.day) out.spellDay = { day: mine.spellDay.day, done: [...new Set([...mine.spellDay.done, ...theirs.spellDay.done])] };
+  else if (mine.spellDay && theirs.spellDay) out.spellDay = mine.spellDay.day > theirs.spellDay.day ? mine.spellDay : theirs.spellDay;
+  if (mine.players || theirs.players) out.players = each("players");
   out.written = each("written", (a, b) => (a > b ? a : b));
   out.story = each("story", (a, b) => (a > b ? a : b));
   out.bossHistory = { ...theirs.bossHistory, ...mine.bossHistory };
@@ -41,7 +49,7 @@ export function combine(base, mine, theirs) {
   const day = (p, date) => (p?.history || []).find((h) => h.date === date);
   out.history = [...new Set([...(mine.history || []), ...(theirs.history || [])].map((h) => h.date))].sort().map((date) => {
     const was = day(old, date), a = day(mine, date), b = day(theirs, date);
-    return { date, ...Object.fromEntries(["reviewed", "correct", "learned", "chi"].map((k) => [k, total(was?.[k], a?.[k], b?.[k])])) };
+    return { date, ...Object.fromEntries(["reviewed", "correct", "learned", "chi", ...(a?.spelt || b?.spelt ? ["spelt"] : [])].map((k) => [k, total(was?.[k], a?.[k], b?.[k])])) };
   }).slice(-400);
   const [a, b] = [mine.chiDay, theirs.chiDay];
   if (a && b) out.chiDay = a.date !== b.date ? (a.date > b.date ? a : b) : { date: a.date, earned: total(old?.chiDay?.date === a.date ? old.chiDay.earned : 0, a.earned, b.earned) };
@@ -63,7 +71,7 @@ export function createSaver({ device, online, onProgress, onStatus }) {
   // progress from before saves had ids still has to go online
   if (record.progress && !record.progress.saveId) record.progress = { ...record.progress, saveId: newId() };
   let etag, running = null, stopped = false, timer;
-  const keep = (changes) => { record = { ...record, ...changes }; device.write(record); };
+  const keep = (changes) => { record = { ...record, ...changes }; if (!stopped) device.write(record); }; // stopped: the same copy may be open again elsewhere
   const waiting = () => record.progress && record.progress.saveId !== record.base?.saveId;
 
   function takeIn({ data, etag: version }) {

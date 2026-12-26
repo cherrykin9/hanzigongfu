@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, useReducer, useRef, lazy, Suspense } from "react";
 
 import { todayStr, addDays } from "./dates.js";
 import { shuffle, sentenceRound } from "./game/quiz.js";
@@ -29,7 +29,11 @@ import BeltUp from "./game/BeltUp.jsx";
 import Belts from "./game/Belts.jsx";
 import Parents from "./game/Parents.jsx";
 import Loading from "./game/Loading.jsx";
+import Spelling from "./game/Spelling.jsx";
+import { spelled, spellingOn } from "./game/spelling.js";
 import Write, { loadWriting } from "./game/Write.jsx";
+import { FIRST, cleanName, codeOf, goneFrom, lookOf, newId, playersOf, setPlayer } from "./players.js";
+import { MyLook, Who } from "./game/Players.jsx";
 import { FamilyCode, ParentGate } from "./game/Door.jsx";
 import { Listening, Lightning, Match, FillGap } from "./game/MiniGames.jsx";
 import { Sentences } from "./game/Sentences.jsx";
@@ -42,7 +46,7 @@ const Adventure = lazy(() => import("./game/Adventure.jsx"));
 const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2], ["order", (s) => s.sentences.length === 4]];
 
 // School, My words and the parent pages stay quiet
-const MUSIC = { home: "map", house: "map", room: "map", prize: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
+const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", adventure: "adventure", chest: "adventure", quest: "adventure", boss: "boss" };
 
 function logHistory(existing, date, entry) {
   const history = [...(existing || [])];
@@ -54,9 +58,10 @@ function logHistory(existing, date, entry) {
       correct: history[idx].correct + (entry.correct || 0),
       learned: history[idx].learned + (entry.learned || 0),
       chi: history[idx].chi + (entry.chi || 0),
+      ...((history[idx].spelt || entry.spelt) && { spelt: (history[idx].spelt || 0) + (entry.spelt || 0) }), // words in spelling practice
     };
   } else {
-    history.push({ date, reviewed: entry.reviewed || 0, correct: entry.correct || 0, learned: entry.learned || 0, chi: entry.chi || 0 });
+    history.push({ date, reviewed: entry.reviewed || 0, correct: entry.correct || 0, learned: entry.learned || 0, chi: entry.chi || 0, ...(entry.spelt && { spelt: entry.spelt }) });
   }
   while (history.length > 400) history.shift(); // over a year, for the parent calendar
   return history;
@@ -197,6 +202,10 @@ export default function App() {
   const [inside, setInside] = useState(false); // opened from his house, so Back goes there
   const [familyCode, setFamilyCode] = useState(null);
   const [needsFamilyCode, setNeedsFamilyCode] = useState(false);
+  const [player, setPlayerId] = useState(FIRST); // whose game is open
+  const [choosing, setChoosing] = useState(false); // the "Who's playing?" screen
+  const aside = useRef({}); // the savers of the players whose game is not open, by id
+  const [, redraw] = useReducer((n) => n + 1, 0);
   const saverRef = useRef(null);
   const [saveStatus, setSaveStatus] = useState(null); // for the parent dashboard
   const runRef = useRef(null);
@@ -216,7 +225,7 @@ export default function App() {
   }, []);
 
   useEffect(listenForTaps, []);
-  const tune = progress && !loading && !needsFamilyCode ? MUSIC[screen] ?? null : null;
+  const tune = progress && !loading && !needsFamilyCode ? MUSIC[choosing ? "home" : screen] ?? null : null;
   useEffect(() => { music(tune); }, [tune]);
 
   useEffect(() => {
@@ -234,7 +243,8 @@ export default function App() {
     }
   }, []);
 
-  async function loadProgress(code) {
+  // opens one player's game. Then: the screen to start on, or nothing to ask who is playing.
+  async function loadProgress(family, id = FIRST, then) {
     setLoading(true);
     if (HAS_CLAUDE_STORAGE) {
       let loaded = null;
@@ -245,13 +255,57 @@ export default function App() {
       setProgress(loaded ? loadSave(loaded) : defaultProgress());
     } else {
       saverRef.current?.stop();
-      const saver = (saverRef.current = createSaver({ device: deviceCopy(code), online: onlineCopy(code), onProgress: setProgress, onStatus: setSaveStatus }));
+      Object.values(aside.current).forEach((s) => s.stop());
+      aside.current = {};
+      const code = codeOf(family, id), mine = (set) => (x) => saverRef.current === saver && set(x);
+      const saver = createSaver({ device: deviceCopy(code), online: onlineCopy(code), onProgress: mine((p) => setProgress(p)), onStatus: mine((s) => setSaveStatus(s)) });
+      saverRef.current = saver;
       const synced = saver.sync(true);
       if (!saver.progress()) await synced; // nothing on this device yet: wait for the online copy
       if (saverRef.current !== saver) return;
       setProgress(saver.progress() || defaultProgress());
+      setPlayerId(id);
+      if (then) setScreen(then);
+      else if (id === FIRST && playersOf(saver.progress()).length > 1) askWho(family, id);
     }
     setLoading(false);
+  }
+
+  // another player's progress, without opening their game
+  function saverOf(id, family = familyCode, open = player) {
+    if (id === open) return saverRef.current;
+    const code = codeOf(family, id);
+    return (aside.current[id] ||= createSaver({ device: deviceCopy(code), online: onlineCopy(code), onProgress: redraw, onStatus: () => {} }));
+  }
+  const firstPlayer = () => (player === FIRST ? progress : familyCode && saverOf(FIRST).progress());
+  const players = () => playersOf(firstPlayer()).map((p) => ({ ...p, progress: p.id === player ? progress : saverOf(p.id).progress() }));
+  function askWho(family = familyCode, open = player) {
+    const first = saverOf(FIRST, family, open).progress();
+    playersOf(first).forEach((p) => { const s = saverOf(p.id, family, open); if (!s.progress()) s.sync(true); }); // not on this device yet
+    setChoosing(true);
+  }
+  const goHome = () => { setScreen("home"); if (familyCode && playersOf(firstPlayer()).length > 1) askWho(); };
+  function saveFamily(change) {
+    if (player === FIRST) return saveProgress(change(latest()));
+    const saver = saverOf(FIRST);
+    saver.save(change(saver.progress() || defaultProgress()));
+    redraw();
+  }
+  async function openPlayer(id, then = "home") {
+    setChoosing(false);
+    [setAgain, setGoing, setHunt, setSession].forEach((set) => set(null));
+    setInside(false);
+    if (id === player) return setScreen(then);
+    setLoading(true);
+    // send what is waiting first, but do not hold a child up for long: it stays safe on this device
+    await Promise.race([Promise.all([saverRef.current, ...Object.values(aside.current)].map((s) => s.sync())), new Promise((r) => setTimeout(r, 4000))]);
+    loadProgress(familyCode, id, then);
+  }
+  function addPlayer({ name, firstName, newFrom }) {
+    const id = newId();
+    saveFamily((first) => setPlayer(setPlayer(first, FIRST, { name: first.players?.[FIRST]?.name || cleanName(firstName) }), id, { name: cleanName(name) }));
+    saverOf(id).save({ ...defaultProgress(), newFrom });
+    openPlayer(id, "newlook");
   }
 
   // Coming back to the app, or back online: fetch what another device saved, and send what is still waiting. Leaving it: send.
@@ -275,17 +329,18 @@ export default function App() {
     if (code === familyCode) return;
     if (familyCode) deviceCopy(familyCode).read(); // moves an old single copy to its own code first
     localSet("zi-bao-family-code", code);
+    setScreen("home");
     setFamilyCode(code);
     setNeedsFamilyCode(false);
     loadProgress(code);
   }
 
   // resetAt keeps an older copy on another device from bringing it all back
-  const resetNow = () => Math.max(Date.now(), (progress.resetAt || 0) + 1), beforeReset = `zi-bao-before-reset-${familyCode}`;
+  const resetNow = () => Math.max(Date.now(), (progress.resetAt || 0) + 1), beforeReset = `zi-bao-before-reset-${familyCode && codeOf(familyCode, player)}`, kept = () => ({ ...(progress.players && { players: progress.players }), ...(progress.hero && { hero: progress.hero }) }); // a reset leaves the other players and his looks alone;
   const handleReset = () => {
     const at = resetNow();
     localSet(beforeReset, { at, progress }); // so this device can undo it
-    saveProgress({ ...defaultProgress(), resetAt: at });
+    saveProgress({ ...defaultProgress(), ...kept(), resetAt: at });
   };
   // the copy from before the latest reset, if that was done on this device
   const undoable = () => { const kept = localGet(beforeReset); return kept && kept.at === progress.resetAt ? kept.progress : null; };
@@ -390,6 +445,12 @@ export default function App() {
     saveProgress({ ...markWritten(rewarded, today, [word.id]), history: logHistory(progress.history, today, { chi: paid }) });
   }
 
+  function saveSpelled(zh, fromMemory) {
+    const today = todayStr(), { paid, progress: next } = spelled(latest(), today, zh, fromMemory);
+    saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid, spelt: 1 }) }, false);
+    return paid;
+  }
+
   function handleGameComplete(bonus) {
     saveInClass(latest(), bonus);
     goOn(session, step);
@@ -462,7 +523,9 @@ export default function App() {
   if (loading || !progress) return <Loading />;
 
   const belt = beltOf(progress);
-  const look = { ...progress.equipped, belt: belt.color, pet: progress.pet, cloud: progress.cloud };
+  const look = { ...lookOf(progress), belt: belt.color, pet: progress.pet, cloud: progress.cloud };
+
+  if (choosing) return <Who players={players()} onPick={(id) => openPlayer(id)} onParent={() => { setChoosing(false); setScreen("parentGate"); }} />;
 
   if (screen === "home" && belt.idx !== progress.belt) {
     return <BeltUp progress={progress} belt={belt} from={progress.belt} look={look} onDone={() => saveProgress({ ...progress, belt: belt.idx })} onParent={() => setScreen("parentGate")} />;
@@ -516,7 +579,9 @@ export default function App() {
         onBelts={() => setScreen("belts")}
         onPet={() => setScreen("pet")}
         onWords={() => setScreen("words")}
+        onSpelling={spellingOn(progress, today) && (() => setScreen("spelling"))}
         onShop={() => setScreen("shop")}
+        onSwitch={familyCode && playersOf(firstPlayer()).length > 1 && (() => { saverRef.current?.sync(); askWho(); })}
         onParent={() => setScreen("parentGate")}
       />
     );
@@ -527,6 +592,7 @@ export default function App() {
   if (screen === "chest") return <Chest at={hunt.at} progress={progress} speak={speak} onAnswer={handleFightAnswer} onDone={saveChest} onPrize={() => setScreen("prize")} onExit={backToHome} />;
   if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onPrize={() => setScreen("prize")} onRide={(cloud) => saveProgress({ ...latest(), cloud })} onBack={backOut} />;
   if (screen === "prize") return <Prize look={look} speak={speak} onDone={() => { saveProgress({ ...latest(), cloud: true }); backToHome(); }} />;
+  if (screen === "spelling" && progress.spelling) return <Spelling progress={progress} look={look} speak={speak} onWord={saveSpelled} onExit={backToHome} />;
   if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onBack={backToHome} />;
 
   if (screen === "shop") {
@@ -542,7 +608,7 @@ export default function App() {
   }
 
   if (screen === "parentGate") {
-    return <ParentGate onBack={() => setScreen("home")} onSuccess={() => setScreen("parent")} />;
+    return <ParentGate onBack={goHome} onSuccess={() => { setScreen("parent"); if (familyCode) playersOf(firstPlayer()).forEach((p) => p.id !== player && saverOf(p.id).sync(true)); }} />;
   }
 
   if (screen === "parent") {
@@ -552,18 +618,30 @@ export default function App() {
         familyCode={familyCode}
         saveStatus={saveStatus}
         streak={displayStreak()}
-        onBack={() => setScreen("home")}
+        players={familyCode && players()}
+        gone={familyCode ? goneFrom(firstPlayer()) : []}
+        player={player}
+        onShow={(id) => openPlayer(id, "parent")}
+        onAddPlayer={addPlayer}
+        onPlayer={(id, changes) => { saveFamily((first) => setPlayer(first, id, changes)); if (changes.gone && id === player) openPlayer(FIRST, "parent"); }}
+        onBack={goHome}
         onChangeFamilyCode={handleFamilyCodeSubmit}
         onUpdate={(changes) => saveProgress({ ...progress, ...changes })}
         onReset={handleReset}
-        onUndoReset={undoable() && (() => saveProgress({ ...undoable(), resetAt: resetNow() }))}
+        onUndoReset={undoable() && (() => saveProgress({ ...undoable(), ...kept(), resetAt: resetNow() }))}
         onPutBack={(lost) => saveProgress(putBack(progress, lost, todayStr()))}
       />
     );
   }
 
   const onWear = (slot, id) => saveProgress(wear(progress, slot, id));
-  if (screen === "house") return <House progress={progress} look={look} tired={hurtOn(progress, todayStr()).lost > 0} onRest={() => { setGoing(null); setScreen("rest"); }} onWear={onWear} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onRoom={() => setScreen("room")} onPet={() => setScreen("pet")} onBack={backToHome} />;
+  if (screen === "house") return <House progress={progress} look={look} tired={hurtOn(progress, todayStr()).lost > 0} onRest={() => { setGoing(null); setScreen("rest"); }} onWear={onWear} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onRoom={() => setScreen("room")} onLook={() => setScreen("look")} onPet={() => setScreen("pet")} onBack={backToHome} />;
+  if (screen === "look" || screen === "newlook") {
+    const fresh = screen === "newlook", name = playersOf(firstPlayer()).find((p) => p.id === player)?.name;
+    return <MyLook name={name} progress={progress} look={look} fresh={fresh} onChange={(hero) => saveProgress({ ...latest(), hero }, false)}
+      onRobe={(robe) => { const now = latest(); saveProgress({ ...now, equipped: { ...now.equipped, outfit: robe }, unlocked: { ...now.unlocked, outfit: robe === "blue" ? [] : [robe] } }, false); }}
+      onDone={() => { saverRef.current?.sync(); setScreen(fresh ? "home" : "house"); }} />;
+  }
   if (screen === "room") return <Room progress={progress} look={look} speak={speak} onSave={saveProgress} onPet={() => setScreen("pet")} onBack={() => setScreen("house")} />;
   if (screen === "rest") return <Rest progress={progress} look={look} going={going} speak={speak} onRested={() => saveProgress({ ...latest(), hurt: null })} onGo={(lost) => { setAgain(lost.again ? lost : null); setScreen(lost.screen); }} onHouse={() => { setInside(true); setScreen("house"); }} />;
   if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} {...losing} onRename={() => setScreen("name")} onExit={backToHome} />;

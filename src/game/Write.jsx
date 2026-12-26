@@ -4,18 +4,20 @@ import { teacher } from "../art/chars.js";
 import { dojoScene } from "../art/scenes.js";
 import { INK, RED } from "../art/kit.js";
 import { sayOf } from "../words.js";
-import { writeLevel } from "../write.js";
+import { WRITE } from "../write.js";
 import { play } from "./sound.js";
 import { Zh, Art, Stage, Scroll, Back, Listen } from "./ui.jsx";
 
 const SIZE = 480;
 const STEPS = [["看 kàn", "Watch"], ["描 miáo", "Trace"], ["写 xiě", "On your own"]];
 
-const books = {}; // one download per level
-const strokesOf = (level) => (books[level] ||= fetch(`/strokes/${level.toLowerCase()}.json`)
+const books = {}; // one download per level; characters outside the writing list are in 64 small files
+const bookOf = (name) => (books[name] ||= fetch(`/strokes/${name}.json`)
   .then((r) => { if (!r.ok) throw new Error(`strokes ${r.status}`); return r.json(); })
-  .catch((e) => { delete books[level]; throw e; }));
-export const loadWriting = (word) => Promise.all([import("hanzi-writer"), strokesOf(writeLevel(word))]).then(([lib, book]) => ({ HanziWriter: lib.default, strokes: book[word.hanzi] }));
+  .catch((e) => { delete books[name]; throw e; }));
+// undefined for a character we have no strokes for
+export const strokesFor = (hanzi) => bookOf(["P1", "P2"].find((l) => WRITE[l].some((w) => w.hanzi === hanzi))?.toLowerCase() || `more/${hanzi.codePointAt(0) % 64}`).then((book) => book[hanzi]);
+export const loadWriting = (word) => Promise.all([import("hanzi-writer"), strokesFor(word.hanzi)]).then(([lib, strokes]) => ({ HanziWriter: lib.default, strokes }));
 
 // where a finger writes, `size` wide. Safari can leave the stage's scaling out of getScreenCTM, which would put his strokes in the wrong place
 export function strokePaper(size) {

@@ -30,10 +30,11 @@ const BESIDE_HERO = 532; // the third one waits on the path when the hero is the
 const PET_BY = [[-66, 14], [-56, 6], [80, 28], [-62, 6]], UNDER_SIGN = 2;
 
 const STARS = [[270, 270, 9], [588, 232, 7], [735, 66, 9], [880, 150, 7], [330, 235, 6], [540, 262, 6], [1160, 120, 8]];
+const PENCIL = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 6 52 50"><g stroke="#43262B" stroke-width="3" stroke-linejoin="round"><rect x="10" y="9" width="36" height="43" rx="4" fill="#fffdf4"/><path d="M28 9V52M10 30H46" stroke="#e08a78" stroke-width="2" stroke-dasharray="4 3"/><path d="M50 12L30 38L27 46L34 42L54 17Z" fill="#E8453C"/></g></svg>`;
 const HOUSE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 56"><path d="M10 26V52H50V26Z" fill="#FFF0CF" stroke="#43262B" stroke-width="3.4"/><path d="M24 52V38Q30 32 36 38V52Z" fill="#9A4B34" stroke="#43262B" stroke-width="2.6"/><path d="M3 30Q16 24 20 6H40Q44 24 57 30Q30 34 3 30Z" fill="#D8432F" stroke="#43262B" stroke-width="3.4" stroke-linejoin="round"/></svg>`;
 
 // boss: { ready, who, note, lanterns, nameless }
-export default function MapHome({ progress, belt, look, streak, boss, quest, chest, hearts, maxHearts, onHouse, onGift, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onMedals, onBelts, onPet, onParent }) {
+export default function MapHome({ progress, belt, look, streak, boss, quest, chest, hearts, maxHearts, onHouse, onGift, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onSwitch, onSpelling, onMedals, onBelts, onPet, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
@@ -75,6 +76,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
         <button className="round" aria-label="My friends" onClick={onFriends}><Sticker svg={friends[0]} size={62} />{quest && <i className="bang">!</i>}</button>
         <button className="round" aria-label="My house" onClick={onHouse}><Art svg={HOUSE} />{!hearts && <i className="bang" aria-label="Time to rest">!</i>}</button>
         {(chest || sealCount(progress) > 0) && <button className="round" aria-label="Treasure" onClick={onTreasure}><Art svg={boxArt} />{prizeWaits(progress) ? <i className="bang" aria-label="A prize to open">!</i> : chest?.isNew && <i className="bang" aria-label="A new clue">!</i>}</button>}
+        {onSpelling && <button className="round" aria-label="Spelling practice" onClick={onSpelling}><Art svg={PENCIL} />{progress.spellDay?.day !== today && <i className="bang" aria-label="Practise today">!</i>}</button>}
         <button className="round" aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
       </div>
       <Life hp={hearts} max={maxHearts} style={{ left: 102, top: 152 }} />
@@ -110,6 +112,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
         <button className="btn gold" onClick={onShop}><Zh t="商 shāng|店 diàn" /><b>Shop</b></button>
       </div>
       <button className="btn big school" style={{ right: 24, bottom: 24 }} onClick={onClass}><Zh t="学 xué|校 xiào" /><b>School</b></button>
+      {onSwitch && <button className="round swap" aria-label="Change player" style={{ left: 20, top: 680, position: "absolute" }} onClick={onSwitch}><Art svg={face} className="face" />
+        <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#FFD23F" stroke="#43262B" strokeWidth="3" /><path d="M9 14H24L20 10M25 21H10L14 25" fill="none" stroke="#43262B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
       <button className="parents" style={{ left: 20, bottom: 12 }} onClick={onParent}>For parents</button>
       <RedPacket at={giftOn(progress, today)} onOpen={onGift} />
     </Stage>
