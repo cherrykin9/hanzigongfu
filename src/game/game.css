@@ -170,10 +170,10 @@
 .pd :is(h1, h2, h3) { font-weight:700 }
 /* the number key for each answer, only where there is a mouse */
 @media (hover: hover) and (pointer: fine) {
-  .opt, .tile3 { position: relative }
-  .opt::before, .tile3::before { z-index: 1; content: attr(aria-keyshortcuts); position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font: 700 15px/24px Andika; width: 24px; border-radius: 7px; background: #fff; border: 2px solid var(--ink); text-align: center }
+  .opt, .tile3, .bank .word { position: relative }
+  .opt::before, .tile3::before, .bank .word::before { z-index: 1; content: attr(aria-keyshortcuts); position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font: 700 15px/24px Andika; width: 24px; border-radius: 7px; background: #fff; border: 2px solid var(--ink); text-align: center }
 }
-.tile3::before { left: 6px !important; top: 18px !important }
+.tile3::before { left: 6px !important; top: 18px !important } .bank .word::before { left: -8px !important; top: -2px !important }
 
 /* boss */
 .glow svg { filter: drop-shadow(0 0 22px #7cf0c488) } .ghost svg { opacity: .5 } .shade svg { filter: grayscale(1) brightness(.5) sepia(1) hue-rotate(215deg) saturate(2.6) drop-shadow(0 0 7px #b79be0) }
@@ -434,3 +434,22 @@
 .seals button { background: none; border: 0; padding: 0; }
 .seals .art { width: 122px; margin: 0 auto 6px; }
 .seals .none { color: #74654f; }
+
+/* the sentence game */
+.panel.wide { left: 325px; width: 600px; max-height: 730px; }
+.order > .zh { font-size: 36px; }
+.order .en { font-size: 25px; margin: 20px 0 0; color: #b8322e; }
+.order .made, .order .bank, .order .after { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; }
+.order .made { margin: 16px 0 24px; padding: 16px 0 18px; border: dashed #d9b97a; border-width: 3px 0; }
+.order .made > span { position: relative; display: inline-flex; }
+.order .made i { position: absolute; left: calc(100% + 4px); bottom: 4px; font: 700 40px/1 "LXGW WenKai", serif; }
+.order .word { box-sizing: border-box; min-width: 86px; height: 98px; padding: 4px 13px 8px; background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 #c9a25e; }
+.order .word .zh { font-size: 43px; }
+.order.many .word { min-width: 74px; height: 84px; padding: 2px 9px 6px; }
+.order.many .word .zh { font-size: 38px; }
+.order.many :is(.made, .bank) { gap: 10px 8px; }
+.order .word.slot { background: none; border: 3px dashed #c9a25e; box-shadow: none; }
+.order .word.good { background: #bfe5c4; box-shadow: 0 5px 0 #4e9a6a; }
+.order .word.gone { visibility: hidden; }
+.order .word.glows { background: #ffd977; outline: 5px solid var(--red); outline-offset: 2px; }
+.order p { min-height: 28px; margin: 16px 0 -8px; font-size: 20px; }
