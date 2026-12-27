@@ -6,7 +6,7 @@ import { PATHS } from "./paths.js";
 import { shuffle, soundOthers, plain } from "./quiz.js";
 import { FINDS } from "./quests.js";
 import { WORDS, sayOf } from "../words.js";
-import { Zh, Stage, Scroll, Life, Dots, Back, Speaker } from "./ui.jsx";
+import { Zh, Stage, Scroll, Life, Dots, Back, Speaker, Turn, useNoZoom } from "./ui.jsx";
 import { heartsLeft, maxHearts } from "./rest.js";
 import { todayStr } from "../dates.js";
 import { play } from "./sound.js";
@@ -18,6 +18,7 @@ const RIGHT_MS = 1000, WRONG_MS = 2400;
 
 export default function FindIt({ progress, area, look, speak, friend, nextWord, onAnswer, onHints, hints, onWin, onHurt, onTired, onRest, onExit }) {
   const HP = maxHearts(look);
+  useNoZoom();
   const holder = useRef(null), world = useRef(null), round = useRef(null), timer = useRef(null), did = useRef(hints);
   const [word, setWord] = useState(null);
   const [state, setState] = useState("loading"); // loading | failed | play | lost
@@ -67,6 +68,7 @@ export default function FindIt({ progress, area, look, speak, friend, nextWord, 
 
   return (
     <div className="hz explore">
+      <Turn />
       <div ref={holder} className="world" />
       {state === "failed" ? <p className="loading">The adventure could not load. Go back and try again.</p> : state === "loading" && <Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}
       {(state === "failed" || state === "loading") && <Back onClick={onExit} style={{ left: 20, top: 20 }} />}

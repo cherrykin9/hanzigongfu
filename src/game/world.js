@@ -273,6 +273,9 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
     scene: { create, update },
   });
   await whenReady;
+  // Phaser's own check stays one turn behind when a phone is turned
+  const sized = new ResizeObserver(() => { const { width, height } = parent.getBoundingClientRect(); if (width && height) game.scale.setParentSize(width, height); });
+  sized.observe(parent);
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKey);
   window.addEventListener("blur", dropKeys);
@@ -318,7 +321,7 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
       window.removeEventListener("blur", dropKeys);
-      game.destroy(true);
+      sized.disconnect(); game.destroy(true);
     },
   };
 }

@@ -19,27 +19,63 @@ export function Art({ svg, className = "", style }) {
   return <div className={"art " + className} style={style} aria-hidden="true" dangerouslySetInnerHTML={html} />;
 }
 
+// a phone's shorter side is under 600; the shop, the map and the words would be unreadable upright
+const SMALL = 600, isUpright = () => window.innerWidth < SMALL && window.innerHeight > window.innerWidth;
 const fit = () => Math.min(window.innerWidth / 1180, window.innerHeight / 820);
-export function Stage({ art, tint, onParent, children }) {
-  const [scale, setScale] = useState(fit);
+function useSize(read) {
+  const [size, setSize] = useState(read);
   useEffect(() => {
-    const on = () => setScale(fit());
+    const on = () => setSize(read());
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
   }, []);
-  // a phone held upright: labels would be unreadable
-  if (scale < 0.4) return (
+  return size;
+}
+
+// Phones only: hides the browser's bars and turns the game sideways. iPhones can't; there the game goes on the home screen.
+export function FullScreen({ style }) {
+  const [on, setOn] = useState(() => !!document.fullscreenElement);
+  useEffect(() => {
+    const change = () => setOn(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", change);
+    return () => document.removeEventListener("fullscreenchange", change);
+  }, []);
+  const media = (q) => window.matchMedia(q).matches;
+  if (on || !document.fullscreenEnabled || Math.min(screen.width, screen.height) >= SMALL || !media("(pointer: coarse)") || media("(display-mode: fullscreen), (display-mode: standalone)")) return null;
+  const open = () => document.documentElement.requestFullscreen().then(() => screen.orientation.lock("landscape")).catch(() => {}); // where turning is refused, he turns the phone
+  return <button className="btn small gold full" style={style} onClick={open}><svg width="36" height="36" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9V3H9M17 3H23V9M23 17V23H17M9 23H3V17" /></svg><b>Full screen</b></button>;
+}
+
+// Two fingers would get in the way of moving, so an adventure can't be zoomed. Coming in zoomed goes back to normal, or he could not get out of it.
+export function useNoZoom() {
+  useEffect(() => {
+    const view = document.querySelector("meta[name=viewport]"), was = view.content;
+    view.content = was.replace("maximum-scale=3", "maximum-scale=1");
+    return () => { view.content = was; };
+  }, []);
+}
+
+// covers the game while a phone is held upright; what is under it stays as it was
+export function Turn({ onParent }) {
+  if (!useSize(isUpright)) return null;
+  return (
     <div className="hz stage-wrap turn">
       <Zh t="请 qǐng|转 zhuǎn|一 yī|下 xià" /><b>Please turn your screen sideways</b>
+      <FullScreen />
       {onParent && <button className="btn jade" onClick={onParent}><b>For parents</b></button>}
     </div>
   );
+}
+
+export function Stage({ art, tint, onParent, children }) {
+  const scale = useSize(fit);
   return (
     <div className={"hz stage-wrap" + (tint ? " tint" : "")}>
       <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
         {art && <Art svg={art} className="scene" />}
         {children}
       </div>
+      <Turn onParent={onParent} />
     </div>
   );
 }

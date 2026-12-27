@@ -64,6 +64,8 @@ export function dojoScene({ lanterns = true } = {}) {
 // --- explore: layers for the scrolling world, sized for the widest screen at each scroll speed
 export const FAR_SIZE = [2300, 820], NEAR_SIZE = [2800, 820], GROUND_SIZE = [1600, 170];
 export const farLayer = () => svg(sky(0, 2300) + farPeaks(60, 2400) + wavy(-120, 2500, 215, 45, 100, GOLD_BANDS) + wavy(-160, 2500, 405, 34, 60, PINK_BANDS, { stroke: "#D98A78" }) + mist(380, 260, 0, 2300), ...FAR_SIZE);
+// the same sky for a still screen, wide enough for any phone
+export const wideSky = () => svg(sky() + farPeaks(-830, 2000) + wavy(-960, 2200, 215, 45, 100, GOLD_BANDS) + wavy(-1000, 2200, 405, 34, 60, PINK_BANDS, { stroke: "#D98A78" }) + mist(380, 260) + `<rect x="-900" y="690" width="3000" height="172" fill="url(#fade)"/>`);
 const spread = (n, gap, draw) => Array.from({ length: n }, (_, i) => draw(60 + i * gap, i)).join("");
 export function nearLayer(type) {
   const hills = spread(7, 430, (x, i) => peak(x + 170, 780, 200 + (i % 2) * 25, 300 + ((i * 53) % 90), i % 2 ? TEAL : BLUE, i % 2 ? -8 : 8));

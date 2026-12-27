@@ -6,7 +6,7 @@ import { pathOf } from "./paths.js";
 import { AIMS, nextAim } from "./aims.js";
 import { WORDS } from "../words.js";
 import { todayStr } from "../dates.js";
-import { MovedUp, Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger, Sticker } from "./ui.jsx";
+import { MovedUp, Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger, Sticker, Turn, useNoZoom } from "./ui.jsx";
 import { heartsLeft, maxHearts } from "./rest.js";
 import { play } from "./sound.js";
 import { hero } from "../art/chars.js";
@@ -38,6 +38,7 @@ export default function Adventure(props) {
 
 function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onWin, onAgain, onHurt, onTired, onRest, onExit }) {
   const HP = maxHearts(look);
+  useNoZoom();
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
   const path = useMemo(() => pathOf(area), []), foes = useMemo(() => foesIn(area, aim, path), []);
@@ -158,6 +159,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
           </Scroll>
         </Stage>
       )}
+      <Turn />
     </div>
   );
 }

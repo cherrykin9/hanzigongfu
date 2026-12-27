@@ -19,7 +19,7 @@ import { bookOf } from "./quests.js";
 import { fu } from "../art/newyear.js";
 import { MapDeco } from "./Festive.jsx";
 import { soundSettings, setSound } from "./sound.js";
-import { Zh, Art, Stage, Flame, Coin, Life, Sticker, Speaker, useTime } from "./ui.jsx";
+import { Zh, Art, Stage, Flame, Coin, Life, Sticker, Speaker, FullScreen, useTime } from "./ui.jsx";
 
 const FU = fu();
 const box = ([left, top, width, height]) => ({ left, top, width, height });
@@ -123,6 +123,7 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
       {onSwitch && <button className="round swap" aria-label="Change player" style={{ left: 20, top: 680, position: "absolute" }} onClick={onSwitch}><Art svg={face} className="face" />
         <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#FFD23F" stroke="#43262B" strokeWidth="3" /><path d="M9 14H24L20 10M25 21H10L14 25" fill="none" stroke="#43262B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
       <button className="parents" style={{ left: 20, bottom: 12 }} onClick={onParent}>For parents</button>
+      <FullScreen style={{ right: -240, bottom: 18 }} />
       <RedPacket at={giftOn(progress, today)} onOpen={onGift} />
     </Stage>
   );

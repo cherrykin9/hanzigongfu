@@ -50,6 +50,7 @@
 .btn:disabled { filter: saturate(.35); }
 .btn.small { display: inline-flex; align-items: center; gap: 10px; padding: 9px 20px 8px; }
 .btn.small .zh { font-size: 26px; }
+.btn.full { padding: 16px 24px; white-space: nowrap; } .btn.full b { font-size: 26px; }
 .dock, .pages { display: flex; gap: 18px; } .dock .btn { position: relative; }
 .pages { gap: 8px; }
 .tab { background: #fff6dcb8; border: 3px solid var(--ink); border-radius: 14px; padding: 5px 14px 6px; }
@@ -326,6 +327,8 @@
 .hint svg { display: block; margin: 10px auto 0; animation: tap .7s ease-in-out infinite alternate; }
 .hint.attack svg { margin-right: 19px; rotate: 180deg; }
 @keyframes tap { from { transform: translateY(12px); } to { transform: translateY(-6px); } }
+/* phones: the hint above Attack would run off the top */
+@media (max-height: 500px) { .hint .zh { font-size: 26px; } .hint b { font-size: 17px; } .hint .pill { padding: 4px 16px 8px; } .hint svg { width: 48px; height: auto; margin-top: 4px; } .hint.attack svg { margin-right: 32px; } }
 @media (prefers-reduced-motion: reduce) { .bob, .hint svg { animation: none; } .opening .bar i { animation-duration: 4s; } }
 
 /* villagers and quests */
