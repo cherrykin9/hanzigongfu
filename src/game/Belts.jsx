@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { teacher } from "../art/chars.js";
 import { dojoScene, beltArt } from "../art/scenes.js";
 import { WORDS } from "../words.js";
-import { DAILY_CHI, DOTS } from "./rules.js";
+import { DAILY_CHI, DOTS, GOLD_JIN } from "./rules.js";
 import { Ladder } from "./BeltUp.jsx";
 import { Zh, Art, Stage, Back, Coin, Dots, Grid, Listen, plainZh } from "./ui.jsx";
 
@@ -28,7 +28,7 @@ export default function Belts({ belt, speak, onBack }) {
           <li><div className="thrice"><Dots done={DOTS} total={DOTS} /></div><Zh t="答 dá|对 duì|三 sān|次 cì" /><b>Get it right 3 times</b></li>
           <li className="gold"><Grid hanzi={word} size={112} /><Zh t="学 xué|会 huì|了 le|！" /><b>It turns gold. Mastered!</b></li>
         </ol>
-        <p>Every right answer in class or against a demon fills a dot. Fill all three!</p>
+        <p>Every right answer in class or against a demon fills a dot. Fill all three for {GOLD_JIN} Jin!</p>
         <p className="chi"><Coin /> Jin is for the shop. Earn up to {DAILY_CHI} a day in class and adventures. The Dark City gives extra!</p>
       </div>
       <Ladder belt={belt} style={{ left: 24, top: 648, width: 1132 }} />

@@ -1,5 +1,6 @@
 // Keeps the copy on this device and the one online in step. The device copy is always written first.
-import { GIFTS, loadSave, defaultProgress } from "./game/rules.js";
+import { GIFTS, GOLD_JIN, loadSave, defaultProgress } from "./game/rules.js";
+import { joinGoals } from "./game/goals.js";
 import { daysOf } from "./game/spelling.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -48,6 +49,13 @@ export function combine(base, mine, theirs) {
     out.gift = g.n >= h.n ? g : h;
     if (old && g.day === h.day && old.gift?.day !== g.day) out.totalStars = Math.max(0, out.totalStars - GIFTS[(Math.min(g.n, h.n) - 1) % GIFTS.length]);
   }
+  // the same character mastered on both: paid once
+  if (mine.gold || theirs.gold) {
+    out.gold = { ...theirs.gold, ...mine.gold };
+    const twice = old ? Object.keys(mine.gold || {}).filter((id) => mine.gold[id] && theirs.gold?.[id] && old.gold?.[id] === undefined).length : 0;
+    out.totalStars = Math.max(0, out.totalStars - twice * GOLD_JIN);
+  }
+  Object.assign(out, joinGoals(old, mine, theirs, out));
   out.belt = mine.belt == null || theirs.belt == null ? mine.belt ?? theirs.belt : Math.max(mine.belt, theirs.belt);
 
   const day = (p, date) => (p?.history || []).find((h) => h.date === date);

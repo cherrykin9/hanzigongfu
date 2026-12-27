@@ -127,6 +127,11 @@ context without the person needing to re-explain the project.
   `SPLITS`: 448 characters in two parts, with the strokes the first part has, read by hand: `npm test` checks a part has the same strokes everywhere. `FAMILIES`: 18 shared parts, only characters where the meaning shows.
   Stones that look alike are never offered together (`ALIKE`). 30 Jin for the first round a day (`progress.pinDay`), on top of the daily limit; no hearts; right with no wrong stone counts for a dot, else as a miss in a fight.
   `progress.built` = word id -> day first built. `public/strokes/parts.json` holds the strokes outside the writing list (same licence): a new split needs its strokes there. "Next" waits half a second, or the touch that placed the last stone presses it.
+- `src/game/goals.js` (rules) + `Today.jsx`: three things a day (今天三件事): a finished class, a won adventure and one that changes (`CAN`: only what he can do today). 100 Jin for all three, on top of the daily limit.
+  `progress.goals` = { day, third, done, open }. Call `reach` (`App.jsx`) on the progress from before the thing is saved, or the third one can change under him. `joinGoals` keeps two devices from being paid twice.
+- Mastering a character pays 20 Jin once (`GOLD_JIN`, in `rightAnswer`), on top of the limit: `progress.gold` = word id -> 1 paid, 0 mastered before this came. `onAnswer` gives back "gold" then, so the question waits while `Mastered` (over any screen) is up.
+  A demon with three hearts pays 40 (`FIGHT_JIN`), within the limit.
+- `src/game/guide.js` (texts, `waysOf`, `nowOf`) + `Guide.jsx` + `pics.js`: how to play, behind the ? on the map. When something in the game changes or a new way to earn comes, change it here too. Go buttons lead to `go` in `App.jsx`.
 - Phones: `Stage` shrinks to fit, so sideways is the only shape that works. `Turn` in `ui.jsx` covers the game while a phone (shorter side under 600) is upright, without unmounting it; `FullScreen` (phones only, not iPhone) hides the browser's bars;
   `public/manifest.webmanifest` + icons make it open like an app from the home screen. Pinch zoom is on up to 3x, but off in adventures (`useNoZoom`), which also undoes a zoom he came in with. Still backgrounds use `wideSky`, not `farLayer`: it is wide enough for phones.
 - `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);

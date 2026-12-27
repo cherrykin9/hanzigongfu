@@ -47,8 +47,10 @@ export function Chest({ at, progress, speak, onAnswer, onDone, onPrize, onExit }
   const had = useRef(sealCount(progress)).current;
   const nextWord = () => { if (!deck.current.length) deck.current = newDeck(pool, progress, todayStr()); return deck.current.pop(); };
   const state = useQuestion(useMemo(nextWord, []), (right) => {
-    if (onAnswer(state.q.word, right)) setUp((n) => n + 1);
+    const more = onAnswer(state.q.word, right);
+    if (more) setUp((n) => n + 1);
     if (right) { setOpen(++got.current); play("coin", 0.25); }
+    return more;
   }, () => { if (got.current < LOCKS) return nextWord(); setPaid(onDone()); });
   const found = sealCount(progress), won = found > had && ZODIAC[found - 1];
   useEffect(() => {

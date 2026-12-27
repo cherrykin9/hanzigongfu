@@ -16,6 +16,9 @@ import { mealOf, mealsOn } from "./petplay.js";
 import { todayStr } from "../dates.js";
 import RedPacket from "./RedPacket.jsx";
 import { bookOf } from "./quests.js";
+import { goalsOn } from "./goals.js";
+import { GoalsCard, GoalsDone, GoalsPill } from "./Today.jsx";
+import Guide from "./Guide.jsx";
 import { fu } from "../art/newyear.js";
 import { MapDeco } from "./Festive.jsx";
 import { soundSettings, setSound } from "./sound.js";
@@ -40,7 +43,7 @@ const HOUSE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 56"><path
 
 // newYear: { task } while it is on, task = what today still has for him
 // boss: { ready, who, note, lanterns, nameless }
-export default function MapHome({ progress, belt, look, streak, boss, quest, chest, newYear, hearts, maxHearts, onHouse, onNewYear, onGift, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onSwitch, onSpelling, onMedals, onBelts, onPet, onParent }) {
+export default function MapHome({ progress, belt, look, speak, streak, boss, quest, chest, newYear, hearts, maxHearts, onHouse, onNewYear, onGift, onQuest, onTreasure, onFriends, onClass, onArea, onBoss, onWords, onShop, onSwitch, onSpelling, onMedals, onBelts, onPet, onGo, onGoalsSeen, onParent }) {
   const states = CHAPTERS.map((c) => c.areas.map((a) => areaState(WORDS, progress, a)));
   // start on the furthest page that has something open
   const furthest = Math.max(0, states.findLastIndex((s) => s.some((a) => a.open)));
@@ -58,6 +61,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
   const lights = useMemo(() => SPOTS.map((_, i) => lantern(i < boss.lanterns, i % 5 === 4)), [boss.lanterns]);
   const friends = useMemo(() => [FRIENDS.home(), quest && FRIENDS[quest.villager.id]()], [quest?.villager.id]);
   const asksOn = quest ? bookOf(quest.villager.id) : -1, asks = asksOn === page ? areas.findIndex((a) => a.id === quest.villager.id) : -1, together = asks === 2 && heroAt === 2;
+  const goals = goalsOn(progress, today), gift = giftOn(progress, today), [over, setOver] = useState(null); // over: "goals" or "guide", on top of the map
+  const who = { look, friend: quest?.villager.id }, go = (where) => (where === "goals" ? setOver("goals") : onGo(where));
   const [muted, setMuted] = useState(soundSettings().muted);
   const mute = () => { setSound({ muted: !muted }); setMuted(!muted); };
   const petArt = useMemo(() => look.pet && petOf(look.pet).draw("idle"), [look.pet?.id]), petW = look.pet && 66 * (heroAt === UNDER_SIGN ? 1 : PET_SCALE[look.pet.size]), [heroX, heroY] = ISLANDS[heroAt].hero, [petX, petY] = PET_BY[heroAt], hungry = petArt && !mealsOn(progress, today);
@@ -72,7 +77,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
         <div><Zh t={`${belt.zh}|带 dài`} /><b>{belt.name} belt</b>{belt.next && <small><span className="bar"><i style={{ width: `${(belt.mastered / belt.next.at) * 100}%`, background: belt.color }} /></span>{belt.mastered} / {belt.next.at}</small>}</div>
         <i className="ask-me" aria-hidden="true">?</i>
       </button>
-      <div className="dock" style={{ right: 22, top: 22 }}>
+      <div className="dock tops" style={{ right: 22, top: 22 }}>
+        <button className="round help-me" aria-label="How to play" onClick={() => setOver("guide")}><b>?</b></button>
         <button className="pill" aria-label={`${medalCount(progress)} medals`} onClick={onMedals}><Art svg={medalArt} style={{ width: 27 }} /><b>{medalCount(progress)}</b></button>
         <div className="pill" aria-label={`${streak} day streak`}><Flame /><b>{streak}</b></div>
         <div className="pill" aria-label={`${progress.totalStars || 0} Jin`}><Coin /><b>{(progress.totalStars || 0).toLocaleString("en")}</b></div>
@@ -88,7 +94,8 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
         <button className="round" aria-label="Sound" aria-pressed={!muted} onClick={mute}><Speaker off={muted} /></button>
       </div>
       <Life hp={hearts} max={maxHearts} style={{ left: 102, top: 152 }} />
-      {hearts < 2 && <div className="callout" style={{ left: 102, top: 214 }}>{hearts ? "One heart left. Rest to fill them." : "No hearts left. Rest at home!"}</div>}
+      <GoalsPill goals={goals} onOpen={() => setOver("goals")} />
+      {hearts < 2 && <div className="callout" style={{ left: 102, top: 288 }}>{hearts ? "One heart left. Rest to fill them." : "No hearts left. Rest at home!"}</div>}
 
       <div className="pages" style={{ left: 300, top: 24 }}>
         {CHAPTERS.map((c, i) => <button key={c.en} className={"tab" + (i === page ? " on" : "")} aria-pressed={i === page} onClick={() => setPage(i)}><Zh t={c.zh} /><b>{c.en}</b>{i === asksOn && i !== page && <i className="bang" aria-label="Someone needs help">!</i>}</button>)}
@@ -124,7 +131,10 @@ export default function MapHome({ progress, belt, look, streak, boss, quest, che
         <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#FFD23F" stroke="#43262B" strokeWidth="3" /><path d="M9 14H24L20 10M25 21H10L14 25" fill="none" stroke="#43262B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
       <button className="parents" style={{ left: 20, bottom: 12 }} onClick={onParent}>For parents</button>
       <FullScreen style={{ right: -240, bottom: 18 }} />
-      <RedPacket at={giftOn(progress, today)} onOpen={onGift} />
+      {over === "goals" && <GoalsCard goals={goals} who={who} onGo={go} onClose={() => setOver(null)} />}
+      {over === "guide" && <Guide progress={progress} today={today} who={who} boss={boss} speak={speak} now={{ quest, chest, newYear, hearts, spelling: !!onSpelling, cityOpen: boss.ready }} onGo={go} onClose={() => setOver(null)} />}
+      {goals.open && gift === null && <GoalsDone onDone={onGoalsSeen} />}
+      <RedPacket at={gift} onOpen={onGift} />
     </Stage>
   );
 }

@@ -113,3 +113,25 @@ export const Sticker = ({ svg, size }) => <Art className="sticker" style={{ widt
 export const Listen = ({ onClick }) => <button className="btn small jade" onClick={onClick}><Speaker /><Zh t="听 tīng" /><b>Listen</b></button>;
 export const Scroll = ({ children, className = "", style }) => <div className={"scroll " + className} style={style}>{children}</div>;
 export const MovedUp = ({ n, none }) => n === 0 ? none && <p>{none}</p> : <p>{n} character{n === 1 ? "" : "s"} moved up!</p>;
+
+export const Plus = ({ n, className = "", style }) => <div className={"jin-plus " + className} style={style} role="status" aria-label={`${n} Jin`}><Coin />+{n}</div>;
+
+// Over any screen for a moment, when the last dot of a character fills. The game under it can be tapped on.
+export function Mastered({ word, jin, onDone }) {
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    const a = setTimeout(() => setUp(true), 500), b = setTimeout(onDone, 2600); // first he sees that his answer was right
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
+  return up && (
+    <div className="mastered" role="status">
+      <Stage tint>
+        <Scroll style={{ left: 350, top: 110, width: 480 }}>
+          <Zh t="学 xué|会 huì|了 le|！" /><b>You mastered it!</b>
+          <Grid hanzi={word.hanzi} size={210} /><Dots done={3} total={3} />
+          <Plus n={jin} />
+        </Scroll>
+      </Stage>
+    </div>
+  );
+}
