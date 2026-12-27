@@ -6,6 +6,7 @@ import { pathOf } from "./paths.js";
 import { AIMS, nextAim } from "./aims.js";
 import { WORDS } from "../words.js";
 import { todayStr } from "../dates.js";
+import { FIGHT_JIN } from "./rules.js";
 import { MovedUp, Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger, Sticker, Turn, useNoZoom } from "./ui.jsx";
 import { heartsLeft, maxHearts } from "./rest.js";
 import { play } from "./sound.js";
@@ -20,7 +21,7 @@ const HINTS = [
   ["jump", "点 diǎn|高 gāo|一 yì|点 diǎn|！", "Tap up high to jump", { left: "50vw", top: "24vh", transform: "translateX(-50%)" }],
   ["attack", "去 qù|打 dǎ|妖 yāo|怪 guài|！", "Walk up to a demon, then tap Attack", { right: 20, bottom: "calc(196px + env(safe-area-inset-bottom))" }],
 ];
-const HEART_CHI = 20 / 3; // 20 for a monster with three hearts
+const HEART_CHI = FIGHT_JIN / 3; // for each heart it had
 
 function Fight({ word, onHit, onDone, ...duel }) {
   return <Duel state={useQuestion(word, onHit, onDone)} {...duel} />;
@@ -36,7 +37,7 @@ export default function Adventure(props) {
   return <Play key={go.n} {...props} aim={go.aim} onAgain={() => setGo({ n: go.n + 1, aim: nextAim() })} />;
 }
 
-function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onWin, onAgain, onHurt, onTired, onRest, onExit }) {
+function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onWin, onWon, onAgain, onHurt, onTired, onRest, onExit }) {
   const HP = maxHearts(look);
   useNoZoom();
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
@@ -89,11 +90,14 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
     onDid("attack");
     setFight({ monster, word: nextWord() });
   }
+  const payOf = (i) => Math.min(Math.round(full[i] * HEART_CHI), left.current);
   function hit(right) {
-    if (onAnswer(fight.word, right)) setUp((n) => n + 1);
+    const more = onAnswer(fight.word, right);
+    if (more) setUp((n) => n + 1);
     if (right) play("hit", 0.2);
     if (right) setMonsterHp((all) => all.map((v, i) => (i === fight.monster ? v - 1 : v)));
     else if (!foes[fight.monster].locked) { setHp((v) => v - 1); onHurt(fight.word.id); }
+    return more;
   }
   // returns the next character to ask, or nothing when this fight is over
   function next() {
@@ -102,9 +106,9 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
     setFight(null);
     world.current.defeat(fight.monster);
     play("poof");
-    earn(Math.round(full[fight.monster] * HEART_CHI));
+    earn(payOf(fight.monster));
     bank();
-    if (monsterHp.every((v) => v === 0)) { if (onWin) return onWin(); play("master", 0.6); return setEnd("win"); }
+    if (monsterHp.every((v) => v === 0)) { if (onWin) return onWin(); onWon(); play("master", 0.6); return setEnd("win"); }
     world.current.setPaused(false);
   }
   const nextRef = useRef(next);
@@ -142,7 +146,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
       )}
 
       {atLocks && chest(leaveChest)}
-      {fight && <Fight word={fight.word} heroHp={hp} heroMax={HP} foeHp={monsterHp[fight.monster]} foeMax={full[fight.monster]} foe={foes[fight.monster].locked?.(monsterHp[fight.monster]) || foes[fight.monster].art} still={!!foes[fight.monster].locked} big={!!foes[fight.monster].size} look={look} speak={speak} onHit={hit} onDone={() => nextRef.current()} />}
+      {fight && <Fight word={fight.word} heroHp={hp} heroMax={HP} foeHp={monsterHp[fight.monster]} foeMax={full[fight.monster]} pay={monsterHp[fight.monster] === 0 && payOf(fight.monster)} foe={foes[fight.monster].locked?.(monsterHp[fight.monster]) || foes[fight.monster].art} still={!!foes[fight.monster].locked} big={!!foes[fight.monster].size} look={look} speak={speak} onHit={hit} onDone={() => nextRef.current()} />}
 
       {end && (
         <Stage tint>

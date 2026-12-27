@@ -3,7 +3,7 @@ import { useState, useEffect, useReducer, useRef, lazy, Suspense } from "react";
 import { todayStr, addDays } from "./dates.js";
 import { shuffle, sentenceRound } from "./game/quiz.js";
 import { play, music, hush, listenForTaps } from "./game/sound.js";
-import { GIFTS, giftOn, openGift, hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, quizWords, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
+import { GIFTS, giftOn, openGift, hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, quizWords, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, GOLD_JIN, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Quest from "./game/Quest.jsx";
@@ -47,6 +47,10 @@ import { MyLook, Who } from "./game/Players.jsx";
 import { FamilyCode, ParentGate } from "./game/Door.jsx";
 import { Listening, Lightning, Match, FillGap } from "./game/MiniGames.jsx";
 import { Sentences } from "./game/Sentences.jsx";
+import { markGoal } from "./game/goals.js";
+import { CHAPTERS, areaState } from "./game/areas.js";
+import { WORDS } from "./words.js";
+import { Mastered } from "./game/ui.jsx";
 import { Review, NewWord, GameRoom, Summary } from "./game/ClassRoom.jsx";
 
 // loaded on demand: the game engine is much larger than the rest of the app
@@ -194,6 +198,11 @@ const deviceCopy = (code) => ({
 });
 
 export default function App() {
+  const [gold, setGold] = useState(null); // the character he has just mastered
+  return <><Game onGold={(word) => setGold({ word, at: Date.now() })} />{gold && <Mastered key={gold.at} word={gold.word} jin={GOLD_JIN} onDone={() => setGold(null)} />}</>;
+}
+
+function Game({ onGold }) {
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(null);
   const [screen, setScreen] = useState("home");
@@ -394,7 +403,7 @@ export default function App() {
   function goOn(s, from) {
     const next = PARTS.slice(PARTS.findIndex(([part]) => part === from) + 1).find(([, has]) => has(s));
     if (next) setStep(next[0]);
-    else endClass();
+    else { saveProgress(reach(latest(), "school"), false); endClass(); }
   }
 
   // Everything in class is saved as it happens, so closing the app loses nothing. It goes online when class ends or
@@ -406,13 +415,27 @@ export default function App() {
       next.streak = next.lastActiveDate === addDays(today, -1) ? (next.streak || 0) + 1 : 1;
       next.lastActiveDate = today;
     }
-    run.chi += paid;
-    saveProgress({ ...next, history: logHistory(next.history, today, { ...entry, chi: paid }) }, false);
+    const got = paid + (entry.gold || 0);
+    run.chi += got;
+    saveProgress({ ...next, history: logHistory(next.history, today, { ...entry, chi: got }) }, false);
   }
   // another device's progress can arrive between a tap and the next screen
   const latest = () => saverRef.current?.progress() || progress;
 
   const dotSound = (dots) => play(dots === DOTS ? "master" : "dot", 0.5); // after the answer's own sound
+
+  // the Jin for mastering this character, if that has just happened; it is in `next` already
+  function goldIn(now, next, word) {
+    const jin = (next.totalStars || 0) - (now.totalStars || 0);
+    if (jin > 0) onGold(word);
+    return jin;
+  }
+
+  // One of today's three things is done. `now` is the progress from before it.
+  function reach(now, what) {
+    const today = todayStr(), next = markGoal(now, what, today), jin = (next.totalStars || 0) - (now.totalStars || 0);
+    return jin > 0 ? { ...next, history: logHistory(next.history, today, { chi: jin }) } : next;
+  }
 
   function handleReviewAnswer(word, right) {
     const run = runRef.current, now = latest(), was = dotsOf(now.words[word.id]);
@@ -421,7 +444,9 @@ export default function App() {
     if (dots > was) run.up++;
     if (dots > was && dots === DOTS) run.mastered++;
     if (dots > was) dotSound(dots);
-    saveInClass(next, right ? 10 : 2, { reviewed: 1, correct: right ? 1 : 0 });
+    const gold = goldIn(now, next, word);
+    saveInClass(next, right ? 10 : 2, { reviewed: 1, correct: right ? 1 : 0, gold });
+    return gold > 0 && "gold";
   }
 
   function handleReviewNext() {
@@ -453,8 +478,8 @@ export default function App() {
   // writing outside class: Jin once a day for each character
   function writtenAtHome(word) {
     const today = todayStr();
-    const { paid, progress: rewarded } = payChi(progress, today, progress.written?.[word.id] === today ? 0 : WRITE_CHI);
-    saveProgress({ ...markWritten(rewarded, today, [word.id]), history: logHistory(progress.history, today, { chi: paid }) });
+    const now = reach(latest(), "write"), { paid, progress: rewarded } = payChi(now, today, progress.written?.[word.id] === today ? 0 : WRITE_CHI);
+    saveProgress({ ...markWritten(rewarded, today, [word.id]), history: logHistory(rewarded.history, today, { chi: paid }) });
   }
 
   function saveSpelled(zh, fromMemory) {
@@ -479,13 +504,14 @@ export default function App() {
     else backToHome();
   }
 
-  // Adventures are saved as they happen too, and go online on the way back to the map. Says whether a dot was filled.
+  // Adventures are saved as they happen too, and go online on the way back to the map. Says whether a dot was filled, or "gold" when it was the last.
   function handleFightAnswer(word, right) {
     const now = latest(), next = fightWord(now, word.id, right, todayStr());
-    saveProgress(next, false);
+    const gold = goldIn(now, next, word);
+    saveProgress(gold > 0 ? { ...next, history: logHistory(next.history, todayStr(), { chi: gold }) } : next, false);
     const dots = dotsOf(next.words[word.id]), more = dots > dotsOf(now.words[word.id]);
     if (more) dotSound(dots);
-    return more;
+    return gold > 0 ? "gold" : more;
   }
 
   function saveAdventure(chi) {
@@ -496,8 +522,9 @@ export default function App() {
 
   // Pays for today's quest once, even if another device finished it meanwhile. Gives back the Jin paid.
   function saveQuest() {
-    const today = todayStr(), now = latest();
-    if (now.helped?.[today]) return 0;
+    const today = todayStr();
+    if (latest().helped?.[today]) return 0;
+    const now = reach(latest(), "help");
     const { paid, progress: next } = payChi(now, today, questPay(quest.kind));
     saveProgress({ ...next, helped: { ...now.helped, [today]: quest.villager.id }, history: logHistory(next.history, today, { chi: paid }) }, false);
     return paid;
@@ -513,29 +540,29 @@ export default function App() {
 
   // a naughty word in the jar: bonus Jin, on top of the daily limit
   function saveCaught(id) {
-    const today = todayStr(), { paid, progress: next } = catchWord(latest(), id, today);
+    const today = todayStr(), { paid, progress: next } = catchWord(reach(latest(), "naughty"), id, today);
     if (paid) saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) }, false);
     return paid;
   }
 
   // a book in Story corner, read for the first time: bonus Jin, on top of the daily limit
   function saveBook(id) {
-    const today = todayStr(), { paid, progress: next } = finishBook(latest(), id, today);
-    if (paid) saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
+    const today = todayStr(), { paid, progress: next } = finishBook(reach(latest(), "book"), id, today);
+    saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
     return paid;
   }
 
   // the pet's room tidied, the first time each day: bonus Jin, on top of the daily limit
   function saveTidy() {
-    const today = todayStr(), { paid, progress: next } = finishTidy(latest(), today);
-    if (paid) saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
+    const today = todayStr(), { paid, progress: next } = finishTidy(reach(latest(), "tidy"), today);
+    saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
     return paid;
   }
 
   // a round in the workshop, the first each day: bonus Jin, on top of the daily limit
   function saveRound() {
-    const today = todayStr(), { paid, progress: next } = payRound(latest(), today);
-    if (paid) saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
+    const today = todayStr(), { paid, progress: next } = payRound(reach(latest(), "build"), today);
+    saveProgress({ ...next, history: logHistory(next.history, today, { chi: paid }) });
     return paid;
   }
 
@@ -604,16 +631,28 @@ export default function App() {
       who: nameOf(demon, progress),
       note: !next.here ? `Comes in ${days(next.daysTo)}` : !ready ? "Learn 3 words first" : next.daysLeft === 1 ? "Here now! Last day" : `Here now! ${days(next.daysLeft)} left`,
     };
+    const toArea = (a) => { setArea(a); setHunt(chest && !chest.isNew && chest.at === a.id ? chest : null); goFight("adventure"); };
+    const toCity = () => { if (!facing.ready || (!facing.demon.mode && !progress.king)) return setScreen("name"); setVisit(facing.next); goFight("boss"); };
+    const toHouse = (room) => { setInside(true); setScreen(room); };
+    // where Go leads, from the guide and the three things a day
+    const go = {
+      school: startLesson, win: () => toArea(CHAPTERS.flatMap((c) => c.areas).findLast((a) => areaState(WORDS, progress, a).open)), help: startQuest, book: () => toHouse("books"), rest: () => toHouse("house"),
+      build: () => { setMaking("build"); setScreen("workshop"); }, naughty: () => { setChasing("hunt"); setScreen("naughty"); }, city: toCity, chest: openTreasure,
+      ...Object.fromEntries(Object.entries({ tidy: "petroom", write: "words", pet: "pet", spelling: "spelling", newyear: "newyear", belts: "belts", shop: "shop" }).map(([k, to]) => [k, () => setScreen(to)])),
+    };
     return (
       <MapHome
         progress={progress}
         belt={belt}
         look={look}
+        speak={speak}
         streak={displayStreak()}
         boss={boss}
+        onGo={(where) => go[where]()}
+        onGoalsSeen={() => { const now = latest(); play("coin"); saveProgress({ ...now, goals: { ...now.goals, open: false } }); }}
         onClass={startLesson}
-        onArea={(a) => { setArea(a); setHunt(chest && !chest.isNew && chest.at === a.id ? chest : null); goFight("adventure"); }}
-        onBoss={() => { if (!facing.ready || (!facing.demon.mode && !progress.king)) return setScreen("name"); setVisit(facing.next); goFight("boss"); }}
+        onArea={toArea}
+        onBoss={toCity}
         hearts={heartsLeft(progress, maxHearts(look), today)}
         maxHearts={maxHearts(look)}
         onHouse={() => { setInside(true); setScreen("house"); }}
@@ -655,7 +694,7 @@ export default function App() {
     const locks = hunt && ((back) => <Chest at={hunt.at} progress={progress} speak={speak} onAnswer={handleFightAnswer} onDone={saveChest} onPrize={() => setScreen("prize")} onExit={() => { const opened = !!latest().chests?.[hunt.week]; back(opened); if (opened) setHunt(null); }} />);
     return (
       <Suspense fallback={<Loading look={look} say={["出 chū|发 fā|！", "Off we go…"]} />}>
-        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} chest={locks} {...losing} onExit={backToHome} />
+        <Adventure area={area} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onWon={() => saveProgress(reach(latest(), "win"), false)} onHints={saveHints} chest={locks} {...losing} onExit={backToHome} />
       </Suspense>
     );
   }

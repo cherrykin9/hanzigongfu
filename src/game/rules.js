@@ -108,7 +108,7 @@ export function buy(progress, slot, id) {
 export const openedBy = (from, to) => SHOP.flatMap((s) => s.items.filter((i) => i.belt > from && i.belt <= to).map((i) => ({ ...i, slot: s.slot })));
 
 // --- Jin: class and adventures share a daily limit, boss rewards are on top
-export const DAILY_CHI = 1000;
+export const DAILY_CHI = 1000, FIGHT_JIN = 40; // FIGHT_JIN: a demon with three hearts
 export const chiLeft = (progress, today) => DAILY_CHI - (progress.chiDay?.date === today ? progress.chiDay.earned : 0);
 export function payChi(progress, today, amount) {
   const left = chiLeft(progress, today), paid = Math.max(0, Math.min(amount, left));
@@ -136,19 +136,25 @@ export const DOTS = MASTERED - 1; // right answers to master a character; meetin
 export const dotsOf = (word) => Math.min(DOTS, Math.max(0, (word?.level || 0) - 1));
 const setLevel = (progress, id, level, days, today) => ({ ...progress, words: { ...progress.words, [id]: { level, dueDate: addDays(today, days) } } });
 export const meetWord = (progress, id, today) => (progress.words?.[id] ? progress : setLevel(progress, id, 1, INTERVALS[1], today));
+// Mastering a character pays once, on top of the daily limit. progress.gold = word id -> 1 paid, 0 mastered before this came
+export const GOLD_JIN = 20;
 // Every right answer fills a dot, on any day. Once mastered, only a due review moves the next one further away.
 const isDue = (word, today) => word?.dueDate <= today;
 function rightAnswer(progress, id, today) {
   const word = progress.words?.[id], next = logAnswers(progress, [[id, true]]);
   if (!word || (word.level >= MASTERED && !isDue(word, today))) return next;
   const level = Math.min(Math.max(word.level, 1) + 1, INTERVALS.length - 1);
-  return setLevel(next, id, level, INTERVALS[level], today);
+  const got = setLevel(next, id, level, INTERVALS[level], today);
+  if (level < MASTERED || word.level >= MASTERED || progress.gold?.[id] !== undefined) return got;
+  return { ...got, gold: { ...got.gold, [id]: 1 }, totalStars: (got.totalStars || 0) + GOLD_JIN };
 }
 // A due review in class: a miss takes a dot away, unless another device has asked it since this class began.
 export function reviewWord(progress, id, right, today) {
   if (right) return rightAnswer(progress, id, today);
   const next = logAnswers(progress, [[id, false]]), word = progress.words?.[id];
-  return isDue(word, today) ? setLevel(next, id, Math.max(word.level - 1, 0), 1, today) : next;
+  if (!isDue(word, today)) return next;
+  const missed = setLevel(next, id, Math.max(word.level - 1, 0), 1, today);
+  return word.level >= MASTERED && progress.gold?.[id] === undefined ? { ...missed, gold: { ...missed.gold, [id]: 0 } } : missed;
 }
 // Fights, quests and the pop quiz: a miss takes no dot away, and one that was due is asked again tomorrow.
 export function fightWord(progress, id, right, today) {

@@ -22,8 +22,8 @@ const FindIt = lazy(() => import("./FindIt.jsx"));
 function BringIt({ room, nextWord, onAnswer, speak, onWin }) {
   const got = useRef(0), [done, setDone] = useState(0);
   const state = useQuestion(useMemo(nextWord, []), (right) => {
-    onAnswer(state.q.word, right);
     if (right) setDone(++got.current);
+    return onAnswer(state.q.word, right);
   }, () => { if (got.current === FINDS) onWin(); else return { word: nextWord(), mode: "sound" }; }, "sound");
   useEffect(() => { speak(sayOf(state.q.word)); }, [state.q.word]);
   return room(<QuestionScroll state={state} speak={speak} style={{ left: 350, top: 34, width: 480 }} say={["请 qǐng|给 gěi|我 wǒ|……", "Listen, then bring what I ask for"]} top={<Dots done={done} total={FINDS} />} />);

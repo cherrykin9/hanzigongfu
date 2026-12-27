@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Zh, Speaker, Grid, Listen, Scroll, Stage, Art, Life } from "./ui.jsx";
+import { Zh, Speaker, Grid, Listen, Scroll, Stage, Art, Life, Plus } from "./ui.jsx";
 import { hero } from "../art/chars.js";
 import { petOf, PET_SCALE } from "../art/pets.js";
 import { makeQuestion, plain } from "./quiz.js";
@@ -8,7 +8,7 @@ import { WORDS, sayOf } from "../words.js";
 import { cheerFor } from "./petplay.js";
 import { play, hush } from "./sound.js";
 
-const RIGHT_MS = 1000, WRONG_MS = 2400; // longer after a miss so the right answer can be read
+const RIGHT_MS = 1000, WRONG_MS = 2400, GOLD_MS = 2700; // longer after a miss so the right answer can be read, and while "You mastered it!" is up
 
 // Number keys answer on a computer.
 export function useNumberKeys(choices, choose) {
@@ -26,7 +26,7 @@ export function useNumberKeys(choices, choose) {
 const WEB = `<svg viewBox="-60 -60 120 120">${webArt(58)}</svg>`;
 const Web = ({ word }) => <div className={"webs" + (word.hanzi.charCodeAt(0) % 2 ? " other" : "")} aria-hidden="true"><Art svg={WEB} /><Art svg={WEB} /></div>;
 
-// One question from first look to moving on. onPick fires at once (for hits), onNext after the pause and returns the next word.
+// One question from first look to moving on. onPick fires at once (for hits) and says "gold" when that mastered the character, onNext after the pause and returns the next word.
 // mode picks the kind of question; without it, meaning or reading at random.
 export function useQuestion(word, onPick, onNext, mode) {
   const [q, setQ] = useState(() => makeQuestion(word, WORDS, mode));
@@ -39,11 +39,11 @@ export function useQuestion(word, onPick, onNext, mode) {
     const right = choice === q.answer;
     setPicked(choice);
     play(right ? "right" : "wrong");
-    onPick?.(right);
+    const gold = onPick?.(right) === "gold";
     timer.current = setTimeout(() => {
       const next = onNext(right);
       if (next) { setQ(next.mode ? makeQuestion(next.word, WORDS, next.mode) : makeQuestion(next, WORDS)); setPicked(null); }
-    }, right ? RIGHT_MS : WRONG_MS);
+    }, gold ? GOLD_MS : right ? RIGHT_MS : WRONG_MS);
   }
   useNumberKeys(q.choices, choose);
   return { q, picked, right: picked === null ? null : picked === q.answer, choose, change: (newMode) => setQ(makeQuestion(q.word, WORDS, newMode)) };
@@ -110,13 +110,14 @@ export function Cheer({ look, right }) {
 }
 
 // Hero and monster on either side of the question
-export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeMax, still, big }) {
+export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeMax, still, big, pay }) {
   const { right } = state;
   return (
     <Stage tint>
       <Art svg={hero({ ...look, pose: right ? "attack" : "idle" })} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
       <Art svg={foe} className={"fighter foe" + (right === false && !still ? " lunge" : right ? " hurt" : "")} style={big ? { left: 820, top: 268, width: 350 } : { left: 870 }} />
       <Cheer look={look} right={right} />
+      {pay > 0 && <Plus n={pay} className="float" style={{ left: 940, top: 196 }} />}
       <Life hp={heroHp} max={heroMax} style={{ left: 62 - (heroMax - 3) * 23, top: 262 }} />
       <Life hp={foeHp} max={foeMax} style={{ left: big ? 900 : 934, top: big ? 212 : 262 }} />
       <QuestionScroll state={state} speak={speak} style={{ left: 350, top: 34, width: 480 }} />
