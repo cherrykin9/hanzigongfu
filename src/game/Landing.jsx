@@ -25,7 +25,7 @@ const ASKED = [
 ];
 
 export default function Landing({ onStart, onCode, onBack }) {
-  const art = useMemo(() => ({ sky: farLayer(), cloud: cloudArt(), kid: hero({ ...NEW_LOOK, pose: "jump" }) }), []);
+  const art = useMemo(() => ({ sky: farLayer(), cloud: cloudArt(), kid: hero({ ...NEW_LOOK, pose: "attack", weapon: "staff" }) }), []);
   const start = onBack ? <button className="btn" onClick={onBack}><Zh t="回 huí|去 qù" /><b>Back</b></button> : <button className="btn" onClick={onStart}><Zh t="开 kāi|始 shǐ" /><b>Start playing</b></button>;
   return (
     <div className="hz lp">
@@ -33,7 +33,7 @@ export default function Landing({ onStart, onCode, onBack }) {
         <Art svg={art.sky} className="sky" />
         <div className="lp-top">
           <div className="lp-lead">
-            <h1><Zh t="汉 hàn|字 zì|功 gōng|夫 fu" /></h1>
+            <h1><Zh t="文 wén|武 wǔ|小 xiǎo|侠 xiá" /></h1>
             <div className="lp-say"><p>A kung fu game for learning Primary 1 and 2 Chinese characters.</p>
               <div className="lp-go">{start}{!onBack && <button className="btn jade" onClick={onCode}><Zh t="我 wǒ|有 yǒu" /><b>I have a code</b></button>}</div></div>
           </div>

@@ -1,4 +1,6 @@
-# 汉字功夫 · Han Zi Gong Fu — Project Notes
+# 文武小侠 · Wen Wu Xiao Xia — Project Notes
+
+Called 汉字功夫 until the end of 2026; the repository and web address keep that name. 武 and 侠 are not in the MOE lists: names only.
 
 Daily Chinese-character practice app for a 7-year-old (P1, Singapore), built as a
 single-page React app. This file exists so a fresh Claude Code session has full
