@@ -126,7 +126,7 @@ function Tricky({ progress, name, speak, open, setOpen, box }) {
   );
 }
 
-export default function Parents({ progress, speak, familyCode, saveStatus, streak, players, gone, player, onShow, onAddPlayer, onPlayer, onBack, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
+export default function Parents({ progress, speak, familyCode, saveStatus, streak, players, gone, player, onShow, onAddPlayer, onPlayer, onBack, onAbout, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
   const [tab, setTab] = useState("week"), [open, setOpen] = useState(null), trickyBox = useRef(null); // open: the tricky character being practised
   const [code, setCode] = useState(null), [shown, setShown] = useState(false); // code: text while editing
   const [music, setMusic] = useState(soundSettings().music);
@@ -247,6 +247,7 @@ export default function Parents({ progress, speak, familyCode, saveStatus, strea
           </div>
         )}
         </section>
+        <section className="plain"><div className="set"><div><strong>About the game</strong><p>The page new families see. Show it to a friend, or send them the link to the game.</p></div><button onClick={onAbout}>Open</button></div></section>
         <section className="plain">
         <div className="set">
           <div><strong>{resetting ? "Erase everything?" : "Reset all progress"}</strong><p>Erases {several ? `all of ${name}'s characters, belts, items` : "every character, belt, item"} and Jin, on every device. It can be undone here, on this device only.</p></div>

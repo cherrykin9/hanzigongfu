@@ -137,6 +137,8 @@ context without the person needing to re-explain the project.
 - `src/game/guide.js` (texts, `waysOf`, `nowOf`) + `Guide.jsx` + `pics.js`: how to play, behind the ? on the map. When something in the game changes or a new way to earn comes, change it here too. Go buttons lead to `go` in `App.jsx`.
 - Phones: `Stage` shrinks to fit, so sideways is the only shape that works. `Turn` in `ui.jsx` covers the game while a phone (shorter side under 600) is upright, without unmounting it; `FullScreen` (phones only, not iPhone) hides the browser's bars;
   `public/manifest.webmanifest` + icons make it open like an app from the home screen. Pinch zoom is on up to 3x, but off in adventures (`useNoZoom`), which also undoes a zoom he came in with. Still backgrounds use `wideSky`, not `farLayer`: it is wide enough for phones.
+- `Landing.jsx`: what the game is, for friends and family the parent sends the link to. Shown on a device with no Family Code, and from Settings on the parent page. Its pictures are `public/landing/`, taken from the real game: take them again when those screens change.
+  A new family then gets a code and picks P1 or P2 (`FamilyCode` with `isNew`), makes a hero (`newlook`), sees the first story, and "Start here!" points to School until the first character is learned.
 - `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
   `MiniGames.jsx` (the four games in class, one at random; Fill the gap shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).

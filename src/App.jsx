@@ -45,6 +45,7 @@ import Write, { loadWriting } from "./game/Write.jsx";
 import { FIRST, cleanName, codeOf, goneFrom, lookOf, newId, playersOf, setPlayer } from "./players.js";
 import { MyLook, Who } from "./game/Players.jsx";
 import { FamilyCode, ParentGate } from "./game/Door.jsx";
+import Landing from "./game/Landing.jsx";
 import { Listening, Lightning, Match, FillGap } from "./game/MiniGames.jsx";
 import { Sentences } from "./game/Sentences.jsx";
 import { markGoal } from "./game/goals.js";
@@ -222,7 +223,7 @@ function Game({ onGold }) {
   const [chasing, setChasing] = useState(null); // naughty words: "hunt" or "jar"
   const [inside, setInside] = useState(false); // opened from his house, so Back goes there
   const [familyCode, setFamilyCode] = useState(null);
-  const [needsFamilyCode, setNeedsFamilyCode] = useState(false);
+  const [needsFamilyCode, setNeedsFamilyCode] = useState(false), [door, setDoor] = useState(null); // door: "new" or "have", once he leaves the landing page
   const [player, setPlayerId] = useState(FIRST); // whose game is open
   const [choosing, setChoosing] = useState(false); // the "Who's playing?" screen
   const aside = useRef({}); // the savers of the players whose game is not open, by id
@@ -347,14 +348,16 @@ function Game({ onGold }) {
     else if (HAS_CLAUDE_STORAGE) window.storage.set("zi-bao-progress", JSON.stringify(p)).catch(() => {});
   }
 
-  function handleFamilyCodeSubmit(code) {
+  // newFrom: only for a code just made; its player makes a hero first
+  async function handleFamilyCodeSubmit(code, newFrom) {
     if (code === familyCode) return;
     if (familyCode) deviceCopy(familyCode).read(); // moves an old single copy to its own code first
     localSet("zi-bao-family-code", code);
     setScreen("home");
     setFamilyCode(code);
     setNeedsFamilyCode(false);
-    loadProgress(code);
+    await loadProgress(code, FIRST, newFrom && "newlook");
+    if (newFrom) saveProgress({ ...(saverRef.current.progress() || defaultProgress()), newFrom });
   }
 
   // resetAt keeps an older copy on another device from bringing it all back
@@ -594,7 +597,7 @@ function Game({ onGold }) {
   }
   const losing = { again, onHurt: (id) => saveProgress(loseHeart(latest(), id, todayStr()), false), onTired: (lost) => setGoing({ screen, again: true, ...lost }), onRest: () => setScreen("rest") };
 
-  if (needsFamilyCode) return <FamilyCode onSubmit={handleFamilyCodeSubmit} />;
+  if (needsFamilyCode) return door ? <FamilyCode isNew={door === "new"} onSubmit={handleFamilyCodeSubmit} onBack={() => setDoor(null)} /> : <Landing onStart={() => setDoor("new")} onCode={() => setDoor("have")} />;
 
   if (loading || !progress) return <Loading />;
 
@@ -704,6 +707,7 @@ function Game({ onGold }) {
     return <ParentGate onBack={goHome} onSuccess={() => { setScreen("parent"); if (familyCode) playersOf(firstPlayer()).forEach((p) => p.id !== player && saverOf(p.id).sync(true)); }} />;
   }
 
+  if (screen === "about") return <Landing onBack={() => setScreen("parent")} />;
   if (screen === "parent") {
     return (
       <Parents
@@ -719,6 +723,7 @@ function Game({ onGold }) {
         onAddPlayer={addPlayer}
         onPlayer={(id, changes) => { saveFamily((first) => setPlayer(first, id, changes)); if (changes.gone && id === player) openPlayer(FIRST, "parent"); }}
         onBack={goHome}
+        onAbout={() => setScreen("about")}
         onChangeFamilyCode={handleFamilyCodeSubmit}
         onUpdate={(changes) => saveProgress({ ...progress, ...changes })}
         onReset={handleReset}
