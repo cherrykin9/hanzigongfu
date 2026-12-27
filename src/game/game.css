@@ -97,6 +97,7 @@
 .panel { left: 390px; top: 80px; width: 520px; max-height: 720px; overflow: auto; }
 
 /* fight */
+.striker { left: 0; top: 318px; width: 310px; } .striker.front { z-index: 1; }
 .fighter { width: 310px; top: 318px; }
 .fighter.lunge { animation: lunge .45s ease-out; }
 .fighter.foe.lunge { animation-name: lunge-left; }
@@ -673,3 +674,8 @@
 @media (max-height: 500px) and (min-width: 761px), (max-height: 500px) and (orientation: landscape) { .lp header { height: auto; } .lp-top { padding: 14px 32px 20px; } .lp h1 .zh { font-size: 56px; -webkit-text-stroke-width: 8px; } .lp-say { margin-top: 10px; padding: 12px 20px 16px; } .lp-say p { font-size: 19px; margin-bottom: 12px; } .lp .stand { width: 250px; } }
 .door .from { font-size: 17px; } .level { display: flex; gap: 10px; margin: 6px 0 16px; } .level button { flex: 1; min-height: 50px; font: 700 18px Andika, sans-serif; color: inherit; background: #fbe9c0; border: 3.5px solid var(--ink); border-radius: 16px; } .level [aria-pressed=true] { background: #ffd23f; }
 .start-here { left: 926px; top: 548px; padding: 6px 18px 10px; pointer-events: none; } .start-here, .start-here::after { background: #ffd23f; } .start-here .zh { font-size: 28px; }
+
+/* the wushu warm-up */
+.panel.warmup { left: 345px; top: 74px; width: 575px; max-height: none; box-sizing: border-box; padding: 18px 24px 8px; text-align: center; background: #fff9e8; border: 4px solid var(--ink); border-radius: 28px; } .warmup > .zh { font-size: 46px; } .warmup > .btn { position: static; margin-top: 16px; } .warmup > .art { width: 215px; margin: 12px auto 0; } .warmup > .mute { display: block; margin: 8px auto 0; }
+.moves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; } .moves button { background: #cfe8da; border: 4px solid var(--ink); border-radius: 22px; padding: 20px 10px 10px; } .moves .good { background: #bfe5c4; box-shadow: 0 0 0 6px #ffd23f; } .moves .bad { opacity: .45; }
+.beats { display: flex; justify-content: center; gap: 12px; margin-top: 14px; } .beats > span { width: 72px; height: 90px; box-sizing: border-box; display: grid; place-items: center; border: 4px solid var(--ink); border-radius: 18px; background: #fff; font-size: 36px; } .beats > .on { background: #ffd23f; }

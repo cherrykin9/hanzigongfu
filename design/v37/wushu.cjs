@@ -1,4 +1,4 @@
-// Mockups: the wushu warm-up at School, and a move each for the staff and the sabre. Needs vite on 5199 and wushu.patch applied.
+// Mockups: the wushu warm-up at School, and a move each for the staff and the sabre. Needs vite on 5199.
 const { chromium } = require("playwright"), fs = require("fs"), FR = process.env.FRAMES;
 const zh = (t) => `<span class="zh" lang="zh-CN">${t.split("|").map((x) => { const [c, p] = x.split(" "); return p ? `<ruby>${c}<rt>${p}</rt></ruby>` : c; }).join("")}</span>`;
 const LIST = [["mabu", "马 mǎ|步 bù", "Horse stance"], ["gongbu", "弓 gōng|步 bù", "Bow stance"], ["pubu", "仆 pū|步 bù", "Drop stance"], ["xubu", "虚 xū|步 bù", "Empty stance"], ["xiebu", "歇 xiē|步 bù", "Resting stance"]];

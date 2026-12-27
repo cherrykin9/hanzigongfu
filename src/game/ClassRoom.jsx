@@ -5,12 +5,13 @@ import { dojoScene, beltArt } from "../art/scenes.js";
 import { Zh, Art, Stage, Scroll, Dots, Grid, Listen, Back, Coin, Flame, MovedUp } from "./ui.jsx";
 import { useQuestion, QuestionScroll } from "./Question.jsx";
 
-function Room({ look, pose, say, onBack, children }) {
+// alone: his own picture is in the panel already
+export function Room({ look, pose, say, onBack, alone, children }) {
   const art = useMemo(dojoScene, []), master = useMemo(teacher, []), kid = useMemo(() => hero(pose ? { ...look, pose } : look), [look, pose]);
   return (
     <Stage art={art}>
       <Art svg={master} style={{ left: 60, top: 322, width: 320 }} />
-      <Art svg={kid} className="mirrored" style={{ left: 925, top: 480, width: 220 }} />
+      {!alone && <Art svg={kid} className="mirrored" style={{ left: 925, top: 480, width: 220 }} />}
       {say && <div className="talk" style={{ left: 90, top: 196 }}><Zh t={say[0]} /><b>{say[1]}</b></div>}
       {onBack && <Back onClick={onBack} style={{ left: 20, top: 60 }} />}
       {children}
