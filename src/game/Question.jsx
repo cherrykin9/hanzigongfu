@@ -114,7 +114,7 @@ export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeM
   const { right } = state;
   return (
     <Stage tint>
-      <Art svg={hero({ ...look, pose: right ? "attack" : "idle" })} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
+      <Art svg={hero({ ...look, pose: right ? "gongbu" : "mabu" })} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
       <Art svg={foe} className={"fighter foe" + (right === false && !still ? " lunge" : right ? " hurt" : "")} style={big ? { left: 820, top: 268, width: 350 } : { left: 870 }} />
       <Cheer look={look} right={right} />
       {pay > 0 && <Plus n={pay} className="float" style={{ left: 940, top: 196 }} />}

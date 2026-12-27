@@ -1,4 +1,4 @@
-// Mockup: wushu stances, today's pose next to the new one. Needs vite on 5199 and stances.patch applied (git apply design/v36/stances.patch).
+// Mockup: wushu stances, today's pose next to the new one. Needs vite on 5199.
 const { chromium } = require("playwright");
 const ROWS = [["mabu", "idle", "马 mǎ|步 bù", "Horse stance", "Ready, while he thinks", "staff"], ["gongbu", "attack", "弓 gōng|步 bù", "Bow stance", "A right answer: he strikes", "staff"], ["salute", "jump", "抱 bào|拳 quán", "Wushu salute", "The fight is won", "sabre"]];
 const zh = (t) => `<span class="zh" lang="zh-CN">${t.split("|").map((x) => { const [c, p] = x.split(" "); return `<ruby>${c}<rt>${p}</rt></ruby>`; }).join("")}</span>`;

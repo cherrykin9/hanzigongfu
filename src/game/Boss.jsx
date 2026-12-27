@@ -43,7 +43,7 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
 
   const round = roundOf(item), done = total - left.current.length;
   const struck = right ? " hurt" : right === false ? " lunge" : "";
-  const kid = useMemo(() => hero({ ...look, pose: right ? "attack" : "idle" }), [right]);
+  const kid = useMemo(() => hero({ ...look, pose: right ? "gongbu" : "mabu" }), [right]);
   const foes = useMemo(() => ({ boss: king(), mist: mistArt(), shades: [[niuTou(), 960, 250, 190], [hairGhost(), 842, 330, 200], [jiangshi(), 930, 388, 230]] }), []);
   const beaten = demon.mode ? done / total : 0, paint = ART[demon.id], drawn = useMemo(() => paint?.({ beaten }), [beaten]);
   const foe = (svg, left, top, width, look) => <Art key={left} svg={svg} className={`fighter foe ${look}${struck}`} style={{ left, top, width }} />;
@@ -132,7 +132,7 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
       <Stage art={art.city}>
         {[["#FFD23F", 60, 30, 230], ["#F0705A", 300, 120, 150], ["#8CC4E8", 930, 20, 210]].map(([c, left, top, width]) => <Art key={c} svg={firework(c)} style={{ left, top, width }} />)}
         <Art svg={bigNian({ scared: true })} style={{ left: 60, top: 520, width: 150, transform: "rotate(-9deg)", opacity: 0.85 }} />
-        <Art svg={hero({ ...look, headband: hat.id, pose: "jump" })} style={{ left: 210, top: 250, width: 320 }} />
+        <Art svg={hero({ ...look, headband: hat.id, pose: "salute" })} style={{ left: 210, top: 250, width: 320 }} />
         <Art svg={medal()} style={{ left: 40, top: 250, width: 120 }} />
         <Scroll className="result" style={{ left: 570, top: gift ? 40 : 120, width: 500 }}>
           <Zh t="年 nián|跑 pǎo|了 le|！" /><b>Nian ran away! Medal number {medals}.</b>
@@ -147,7 +147,7 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
       <Stage art={art.room}>
         <Art svg={raysArt()} style={{ left: -650, top: -610, width: 1900 }} />
         <Art svg={cloudArt()} style={{ left: 120, top: 520, width: 400 }} />
-        <Art svg={hero({ ...look, ...(gift && { [gift.slot]: gift.id }), pose: "jump" })} style={{ left: 150, top: 200, width: 330 }} />
+        <Art svg={hero({ ...look, ...(gift && { [gift.slot]: gift.id }), pose: "salute" })} style={{ left: 150, top: 200, width: 330 }} />
         <Art svg={medal()} style={{ left: 228, top: 40, width: 160 }} />
         <Scroll className="result" style={{ left: 530, top: gift ? 96 : 170, width: 580 }}>
           <Zh t="你 nǐ|赢 yíng|了 le|！" /><b>You beat {name.en.replace("The ", "the ")}! Medal number {medals}.</b>

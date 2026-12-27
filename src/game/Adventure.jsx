@@ -7,7 +7,7 @@ import { AIMS, nextAim } from "./aims.js";
 import { WORDS } from "../words.js";
 import { todayStr } from "../dates.js";
 import { FIGHT_JIN } from "./rules.js";
-import { MovedUp, Zh, Stage, Scroll, Life, Dots, Back, Coin, Finger, Sticker, Turn, useNoZoom } from "./ui.jsx";
+import { MovedUp, Zh, Art, Stage, Scroll, Life, Dots, Back, Coin, Finger, Sticker, Turn, useNoZoom } from "./ui.jsx";
 import { heartsLeft, maxHearts } from "./rest.js";
 import { play } from "./sound.js";
 import { hero } from "../art/chars.js";
@@ -150,6 +150,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
 
       {end && (
         <Stage tint>
+          {end === "win" && <Art svg={hero({ ...look, pose: "salute" })} style={{ left: 40, top: 400, width: 290 }} />}
           <Scroll className="result" style={{ left: 340, top: 180, width: 500 }}>
             <Zh t={end === "win" ? "太 tài|棒 bàng|了 le|！" : "没 méi|力 lì|气 qi|了 le"} />
             <b>{end === "win" ? won : "Good try! You are out of hearts."}</b>

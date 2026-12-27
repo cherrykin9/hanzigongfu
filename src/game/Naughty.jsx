@@ -34,7 +34,7 @@ function Ask({ word, look, art, speak, onAnswer, onSlip, onNet, onBack }) {
   }, "meaning");
   const { right } = state, caught = step === 1 && right !== false;
   const netted = useMemo(() => net(impBody(word.hanzi, { mood: "caught", hue: hue(word) })), []);
-  const kid = useMemo(() => hero({ ...look, pose: right ? "attack" : "idle" }), [right]);
+  const kid = useMemo(() => hero({ ...look, pose: right ? "gongbu" : "mabu" }), [right]);
   return (
     <Stage art={art}>
       {caught ? <Art svg={netted} style={{ left: 846, top: 330, width: 330 }} /> : <Imp word={word} mood={right ? "caught" : "cheeky"} className={right === false ? "nw-off" : "nw-hop"} style={{ left: 890, top: 370, width: 210 }} />}

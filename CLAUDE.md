@@ -109,6 +109,8 @@ context without the person needing to re-explain the project.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
   (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
   and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`, `design/v9/`.
+- The boy who plays does wushu (staff and sabre), so fights use real stances: 马步 while he thinks, 弓步 for a right answer, 抱拳 when he wins (`STANCES`, `saluting` in `chars.js`; not in `HERO_POSES`, adventures keep the old poses).
+  Never mirror the salute: the right hand is the fist. 拳 is not in the MOE lists: a name only.
 - `src/words.js` — `WORDS`: all **364 P1 and 382 P2 characters, 19 lessons each**, matching
   the official MOE 2024 PDF. P2 units are named "P2 Lesson N". The PDF has no pinyin or meanings; those and the
   examples are ours. Never change an existing `id`: saved progress uses it.
