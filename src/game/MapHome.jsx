@@ -127,6 +127,7 @@ export default function MapHome({ progress, belt, look, speak, streak, boss, que
         <button className="btn gold" onClick={onShop}><Zh t="商 shāng|店 diàn" /><b>Shop</b></button>
       </div>
       <button className="btn big school" style={{ right: 24, bottom: 24 }} onClick={onClass}><Zh t="学 xué|校 xiào" /><b>School</b></button>
+      {!Object.keys(progress.words).length && <div className="talk start-here"><Zh t="先 xiān|去 qù|上 shàng|学 xué|！" /><b>Start here!</b></div>}
       {onSwitch && <button className="round swap" aria-label="Change player" style={{ left: 20, top: 680, position: "absolute" }} onClick={onSwitch}><Art svg={face} className="face" />
         <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#FFD23F" stroke="#43262B" strokeWidth="3" /><path d="M9 14H24L20 10M25 21H10L14 25" fill="none" stroke="#43262B" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></button>}
       <button className="parents" style={{ left: 20, bottom: 12 }} onClick={onParent}>For parents</button>

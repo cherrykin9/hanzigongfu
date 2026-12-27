@@ -22,38 +22,31 @@ function Door({ who, children }) {
 }
 const kid = () => hero({ ...NEW_LOOK, pose: "jump" });
 
-export function FamilyCode({ onSubmit }) {
-  const [typed, setTyped] = useState(null); // null until he says he has one
-  const [made, setMade] = useState(null);
-  function make() {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no ambiguous chars like 0/O, 1/I
-    setMade(Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join(""));
-  }
-  if (made) return (
+const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no ambiguous chars like 0/O, 1/I
+// isNew: makes a code and asks where to start (onSubmit(code, "P1" or "P2")); otherwise he types the one he has
+export function FamilyCode({ isNew, onSubmit, onBack }) {
+  const [typed, setTyped] = useState(""), [level, setLevel] = useState("P1");
+  const [made] = useState(() => Array.from({ length: 6 }, () => CHARS[Math.floor(Math.random() * CHARS.length)]).join(""));
+  if (isNew) return (
     <Door who={kid}>
       <Zh t="我 wǒ|们 men|的 de|家 jiā" /><b>Your Family Code</b>
       <div className="code" role="img" aria-label={[...made].join(" ")}>{[...made].map((c, i) => <i key={i}>{c}</i>)}</div>
       <p>Write it down. Type it on your phone later to see the same progress there.</p>
-      <button className="btn big" onClick={() => onSubmit(made)}><Zh t="开 kāi|始 shǐ" /><b>Start training</b></button>
-    </Door>
-  );
-  if (typed !== null) return (
-    <Door who={kid}>
-      <form onSubmit={(e) => { e.preventDefault(); if (typed.trim().length >= 4) onSubmit(typed.trim()); }}>
-        <Zh t="我 wǒ|们 men|的 de|家 jiā" /><b>Type your Family Code</b>
-        <input aria-label="Family Code" autoFocus autoComplete="off" autoCapitalize="characters" value={typed} maxLength={8} onChange={(e) => setTyped(e.target.value.toUpperCase())} />
-        <p>It is in the parent dashboard on the first device, under Settings.</p>
-        <button className="btn big" disabled={typed.trim().length < 4}><Zh t="开 kāi|始 shǐ" /><b>Continue</b></button>
-        <button type="button" className="mute" onClick={() => setTyped(null)}>Back</button>
-      </form>
+      <b className="from">Start from</b>
+      <div className="level" role="group" aria-label="Start from">{[["P1", "Primary 1"], ["P2", "Primary 2"]].map(([l, name]) => <button key={l} aria-pressed={level === l} onClick={() => setLevel(l)}>{name}</button>)}</div>
+      <button className="btn big" onClick={() => onSubmit(made, level)}><Zh t="开 kāi|始 shǐ" /><b>Start training</b></button>
+      <button className="mute" onClick={onBack}>Back</button>
     </Door>
   );
   return (
     <Door who={kid}>
-      <Zh t="欢 huān|迎 yíng|！" /><b>Welcome!</b>
-      <p>A Family Code keeps progress the same on every device.</p>
-      <button className="btn big" onClick={make}><Zh t="新 xīn|的 de" /><b>Make a new code</b></button>
-      <button className="btn jade" onClick={() => setTyped("")}><Zh t="我 wǒ|有 yǒu" /><b>I have a code</b></button>
+      <form onSubmit={(e) => { e.preventDefault(); if (typed.trim().length >= 4) onSubmit(typed.trim()); }}>
+        <Zh t="我 wǒ|们 men|的 de|家 jiā" /><b>Type your Family Code</b>
+        <input aria-label="Family Code" autoFocus autoComplete="off" autoCapitalize="characters" value={typed} maxLength={8} onChange={(e) => setTyped(e.target.value.toUpperCase())} />
+        <p>On the first device, tap For parents, then Settings, then Show.</p>
+        <button className="btn big" disabled={typed.trim().length < 4}><Zh t="开 kāi|始 shǐ" /><b>Continue</b></button>
+        <button type="button" className="mute" onClick={onBack}>Back</button>
+      </form>
     </Door>
   );
 }
