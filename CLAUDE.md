@@ -127,6 +127,8 @@ context without the person needing to re-explain the project.
   `SPLITS`: 448 characters in two parts, with the strokes the first part has, read by hand: `npm test` checks a part has the same strokes everywhere. `FAMILIES`: 18 shared parts, only characters where the meaning shows.
   Stones that look alike are never offered together (`ALIKE`). 30 Jin for the first round a day (`progress.pinDay`), on top of the daily limit; no hearts; right with no wrong stone counts for a dot, else as a miss in a fight.
   `progress.built` = word id -> day first built. `public/strokes/parts.json` holds the strokes outside the writing list (same licence): a new split needs its strokes there. "Next" waits half a second, or the touch that placed the last stone presses it.
+- Phones: `Stage` shrinks to fit, so sideways is the only shape that works. `Turn` in `ui.jsx` covers the game while a phone (shorter side under 600) is upright, without unmounting it; `FullScreen` (phones only, not iPhone) hides the browser's bars;
+  `public/manifest.webmanifest` + icons make it open like an app from the home screen. Pinch zoom is on up to 3x, but off in adventures (`useNoZoom`), which also undoes a zoom he came in with. Still backgrounds use `wideSky`, not `farLayer`: it is wide enough for phones.
 - `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
   `MiniGames.jsx` (the four games in class, one at random; Fill the gap shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).

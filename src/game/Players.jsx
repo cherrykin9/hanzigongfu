@@ -1,15 +1,15 @@
 // Who is playing, and how their hero looks.
 import { useMemo } from "react";
 import { hero, STYLES, SKINS, EYES, OUTFITS } from "../art/chars.js";
-import { farLayer, cloudArt } from "../art/scenes.js";
+import { wideSky, cloudArt } from "../art/scenes.js";
 import { petOf } from "../art/pets.js";
 import { lookOf } from "../players.js";
 import { beltOf } from "./rules.js";
 import { NEW_LOOK } from "./Loading.jsx";
 import { play } from "./sound.js";
-import { Zh, Art, Stage, Back } from "./ui.jsx";
+import { Zh, Art, Stage, Back, FullScreen } from "./ui.jsx";
 
-const Sky = () => <Art svg={useMemo(farLayer, [])} style={{ left: -420, top: 0, width: 2300 }} />;
+const Sky = () => <Art className="scene" svg={useMemo(wideSky, [])} />;
 
 function Player({ name, progress, onClick }) {
   const belt = progress && beltOf(progress), n = Object.keys(progress?.words || {}).length;
@@ -30,6 +30,7 @@ export function Who({ players, onPick, onParent }) {
       <div className="sign asks" style={{ left: 390, top: 28, width: 400 }}><Zh t="谁 shuí|来 lái|玩 wán|？" /><b>Who's playing?</b></div>
       <div className={"players n" + players.length} style={{ left: 20, right: 20, top: 246 }}>{players.map((p) => <Player key={p.id} {...p} onClick={() => onPick(p.id)} />)}</div>
       <button className="parents" style={{ left: 20, bottom: 12 }} onClick={onParent}>For parents</button>
+      <FullScreen style={{ right: -240, bottom: 18 }} />
     </Stage>
   );
 }
