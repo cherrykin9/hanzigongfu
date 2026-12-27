@@ -102,7 +102,8 @@ context without the person needing to re-explain the project.
   Listening questions need the "No sound?" way out for a muted iPad.
 - `src/game/rest.js` — one set of hearts for the whole game: `progress.hurt` = { day, lost, words }. Fights start with what is left and save each heart lost; the Dark City
   adds `EXTRA` and lanterns. Sleep or a new day fills them. School never costs hearts.
-- `Shop.jsx`, `BeltUp.jsx`, `Belts.jsx`, `Parents.jsx` — shop, belt ceremony, how belts are earned (tap the belt on the map), parent dashboard.
+- `Shop.jsx`, `BeltUp.jsx`, `Belts.jsx` — shop, belt ceremony, how belts are earned (tap the belt on the map).
+- `Parents.jsx` (parent dashboard, "For parents") — four tabs: This week, Spelling (`SpellingSetup.jsx`), Lessons, Settings. The summary and the "How you can help" tips (three at most) come from `parentnotes.js`. The Family Code is hidden until Show.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`
   (characters and hero poses), `scenes.js` (scenery). The hero has no hair tie
   and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`, `design/v9/`.
@@ -118,6 +119,8 @@ context without the person needing to re-explain the project.
   `public/strokes/` holds the stroke data under the Arphic licence: keep `ARPHICPL.TXT` and the `notice` key there.
 - `src/game/spelling.js` (rules) + `Spelling.jsx` (his list, hear and write, his own handwriting at the end) + `SpellingSetup.jsx` (dashboard): spelling practice (听写) for the words a parent types.
   `progress.spelling` = { from, day, words }; the pencil button is on the map until the test day is over. Ready = written from memory on two days (`progress.spelt`). Help brings a word back once at the end.
+  `src/lists.js`: the school's lists, typed from photos the parent sends (words, pinyin and test day only; the parent checks them). `spellingOn` gives the parent's own test first, then the next school list, so always use it, not `progress.spelling`.
+  School lists are the first player's only: other players' saves carry `sibling: true`, set when they are opened.
   10 Jin a character once a day, within the daily limit; no hearts, no dots. While he writes, the screen must never show the answer. The pinyin comes from `pinyin-pro` (dashboard only) and the parent checks it.
   `public/strokes/more/`: 3,406 common characters outside the writing list, 64 files by code point, same licence.
 - `src/game/naughty.js` (rules) + `Naughty.jsx` + `src/art/imps.js`: naughty words (捣蛋字), the tricky words as ink creatures, opened from My words. He catches up to five: meaning, sound, trace, into the jar.

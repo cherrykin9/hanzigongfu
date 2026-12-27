@@ -284,6 +284,7 @@ function Game({ onGold }) {
       const synced = saver.sync(true);
       if (!saver.progress()) await synced; // nothing on this device yet: wait for the online copy
       if (saverRef.current !== saver) return;
+      if (id !== FIRST && !saver.progress()?.sibling) saver.save({ ...(saver.progress() || defaultProgress()), sibling: true }, false); // the school's spelling lists are the first player's
       setProgress(saver.progress() || defaultProgress());
       setPlayerId(id);
       if (then) setScreen(then);
@@ -357,7 +358,7 @@ function Game({ onGold }) {
   }
 
   // resetAt keeps an older copy on another device from bringing it all back
-  const resetNow = () => Math.max(Date.now(), (progress.resetAt || 0) + 1), beforeReset = `zi-bao-before-reset-${familyCode && codeOf(familyCode, player)}`, kept = () => ({ ...(progress.players && { players: progress.players }), ...(progress.hero && { hero: progress.hero }) }); // a reset leaves the other players and his looks alone;
+  const resetNow = () => Math.max(Date.now(), (progress.resetAt || 0) + 1), beforeReset = `zi-bao-before-reset-${familyCode && codeOf(familyCode, player)}`, kept = () => ({ ...(progress.players && { players: progress.players }), ...(progress.hero && { hero: progress.hero }), ...(progress.sibling && { sibling: true }) }); // a reset leaves the other players and his looks alone;
   const handleReset = () => {
     const at = resetNow();
     localSet(beforeReset, { at, progress }); // so this device can undo it
@@ -681,7 +682,7 @@ function Game({ onGold }) {
   if (screen === "newyear") return <NewYear progress={progress} look={look} speak={speak} onDo={(key) => saveProgress(markDone(latest(), key, todayStr()))} onPay={saveVisit} onWear={(slot, id) => saveProgress(wear(latest(), slot, id))} onExit={backToHome} />;
   if (screen === "seals" || screen === "clue") return <Seals progress={progress} waiting={!!chest} speak={speak} onPrize={() => setScreen("prize")} onRide={(cloud) => saveProgress({ ...latest(), cloud })} onBack={backOut} />;
   if (screen === "prize") return <Prize look={look} speak={speak} onDone={() => { saveProgress({ ...latest(), cloud: true }); backToHome(); }} />;
-  if (screen === "spelling" && progress.spelling) return <Spelling progress={progress} look={look} speak={speak} onWord={saveSpelled} onExit={backToHome} />;
+  if (screen === "spelling") return <Spelling progress={progress} look={look} speak={speak} onWord={saveSpelled} onExit={backToHome} />;
   if (screen === "words") return <Words progress={progress} speak={speak} onWritten={writtenAtHome} onNaughty={(start) => { setChasing(start); setScreen("naughty"); }} onWorkshop={(start) => { setMaking(start); setScreen("workshop"); }} onBack={backToHome} />;
   if (screen === "workshop") return <Workshop start={making} progress={progress} look={look} speak={speak} onAnswer={handleFightAnswer} onBuilt={(id) => saveProgress(markBuilt(latest(), id, todayStr()), false)} onRound={saveRound} onExit={() => { saverRef.current?.sync(); setScreen("words"); }} />;
   if (screen === "naughty") return <Naughty start={chasing} progress={progress} look={look} speak={speak} onAnswer={handleFightAnswer} onCaught={saveCaught} onAsked={(id, right) => saveProgress(askAgain(latest(), id, right, todayStr()))} onExit={backToHome} />;
@@ -707,6 +708,7 @@ function Game({ onGold }) {
     return (
       <Parents
         progress={progress}
+        speak={speak}
         familyCode={familyCode}
         saveStatus={saveStatus}
         streak={displayStreak()}
