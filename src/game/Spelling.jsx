@@ -6,7 +6,7 @@ import { dojoScene } from "../art/scenes.js";
 import { INK, RED } from "../art/kit.js";
 import { todayStr, addDays } from "../dates.js";
 import { loadWriting, strokePaper } from "./Write.jsx";
-import { dictate, nextGo, readyOf } from "./spelling.js";
+import { dictate, nextGo, readyOf, spellingOn } from "./spelling.js";
 import { play } from "./sound.js";
 import { Zh, Art, Stage, Scroll, Back, Speaker } from "./ui.jsx";
 
@@ -24,7 +24,7 @@ function testDay(day) {
 }
 
 function List({ progress, art, onStart, onBack }) {
-  const { words, day } = progress.spelling, [zh, en] = testDay(day);
+  const test = spellingOn(progress, todayStr()), { words, day } = test, [zh, en] = testDay(day);
   return (
     <Stage art={art.scene}>
       <Art svg={art.master} style={{ left: 24, top: 380, width: 235 }} />
@@ -32,7 +32,7 @@ function List({ progress, art, onStart, onBack }) {
       <div className="sign now" style={{ left: 104, top: 54 }}><Zh t="听 tīng|写 xiě" /><b>Spelling</b></div>
       <div className="talk" style={{ left: 26, top: 232 }}><Zh t={zh} /><b>{en}</b></div>
       <div className={"case spell-list" + (words.length > 8 ? " many" : "")} style={{ left: 300, top: words.length > 8 ? 60 : 150, width: 840 }}>
-        {words.map((w) => { const n = readyOf(progress, w.zh); return <div key={w.zh} className={["", "half", "good"][n]}><Zh t={withPinyin(w)} />{w.en && <b>{w.en}</b>}<small>{["Not yet", "Nearly", "✓ Ready"][n]}</small></div>; })}
+        {words.map((w) => { const n = readyOf(progress, w.zh, test); return <div key={w.zh} className={["", "half", "good"][n]}><Zh t={withPinyin(w)} />{w.en && <b>{w.en}</b>}<small>{["Not yet", "Nearly", "✓ Ready"][n]}</small></div>; })}
       </div>
       <button className="btn big" style={{ left: 600, top: 672, width: 240 }} onClick={onStart}><Zh t="开 kāi|始 shǐ" /><b>Start</b></button>
     </Stage>
@@ -139,6 +139,9 @@ function Finished({ results, look, art, onAgain, onHome }) {
 export default function Spelling({ progress, look, speak, onWord, onExit }) {
   const [go, setGo] = useState(null), [results, setResults] = useState(null);
   const art = useMemo(() => ({ scene: dojoScene({ lanterns: false }), master: teacher() }), []);
+  const over = !go && !results && !spellingOn(progress, todayStr()); // the test day ended while the list was open
+  useEffect(() => { if (over) onExit(); }, [over]);
+  if (over) return null;
   if (results) return <Finished {...{ results, look, art }} onAgain={() => { setResults(null); setGo(null); }} onHome={onExit} />;
   if (go) return <Dictation words={go} {...{ art, speak, onWord }} onBack={() => setGo(null)} onDone={(r) => { play("master"); setResults(r); }} />;
   return <List {...{ progress, art }} onStart={() => { play("tap"); setGo(nextGo(progress, todayStr())); }} onBack={onExit} />;
