@@ -1,0 +1,72 @@
+diff --git a/src/art/chars.js b/src/art/chars.js
+index 476c0f5..00c6ea1 100644
+--- a/src/art/chars.js
++++ b/src/art/chars.js
+@@ -41,6 +41,9 @@ const POSES = {
+   mabu: ["", "", "rotate(20 98 162)", "rotate(-14 98 162)"],
+   gongbu: ["", "", "rotate(62 98 162)", "rotate(-10 98 162)"],
+   salute: [],
++  pubu: ["", "", "rotate(28 98 162)", "rotate(96 98 162)"],
++  xubu: ["", "", "rotate(64 98 162)", "rotate(96 98 162)"],
++  xiebu: ["", "", "rotate(104 98 162)", "rotate(34 98 162)"],
+   sit: ["translate(-2 -6) rotate(56 100 236)", "translate(-2 -6) rotate(56 100 236)", "rotate(-14 98 162)", "rotate(-14 98 162)"], // on the floor, in the books only
+ };
+ export const HERO_POSES = ["idle", "walkA", "walkB", "jump", "attack"]; // the ones an adventure loads
+@@ -111,7 +114,16 @@ export const WEAPONS = {
+ const PANTS = "#35506E", BOOTS = "#3B2A3E";
+ const bent = (x) => shape(`M112 236 C86 230 ${60 + x} 234 ${48 + x} 247 C${43 + x} 254 ${44 + x} 262 ${46 + x} 267 L${74 + x} 267 C${76 + x} 263 82 261 90 261 L122 264 L122 238 Z`, PANTS, flat(`M122 252 L84 252 C${74 + x} 252 ${66 + x} 258 ${64 + x} 270 L130 272 Z`, SH, 0.2)) + `<g transform="translate(${-38 + x} 0)">${boot(BOOTS, GOLD)}</g>`;
+ const straight = shape("M122 234 L96 232 C74 240 54 252 38 265 L66 271 C84 266 104 262 122 260 Z", PANTS, flat("M122 250 L88 252 C74 256 62 262 54 272 L122 270 Z", SH, 0.2)) + `<g transform="translate(-48 0)">${boot(BOOTS, GOLD)}</g>`;
++const boots = (move) => `<g transform="${move}">${boot(BOOTS, GOLD)}</g>`;
++const low = boots("translate(-68 0)") + shape("M126 244 L98 245 C72 250 44 256 20 263 L46 273 C76 273 104 271 126 269 Z", PANTS, flat("M126 258 C90 260 60 264 34 270 L46 275 L126 272 Z", SH, 0.2));
++const toe = boots("translate(-26 0) rotate(-24 70 284)") + shape("M122 232 L94 232 C76 240 64 250 58 262 L84 272 C92 262 106 256 122 254 Z", PANTS, flat("M122 246 C100 250 86 258 78 270 L84 274 L122 262 Z", SH, 0.2));
++// sitting on crossed legs: the back foot on its toes, the front thigh over it and over the robe
++const under = boots("translate(56 2) rotate(-34 70 284)") + shape("M132 236 C164 232 190 240 190 254 C188 264 176 270 160 270 L128 270 Z", PANTS, flat("M136 258 L186 258 L170 274 H128 Z", SH, 0.2));
++const over = boots("translate(-26 0)") + shape("M152 238 C120 226 70 232 52 246 C44 254 48 266 58 268 L88 268 C92 262 104 262 116 262 C134 262 154 258 160 250 C162 244 158 240 152 238 Z", PANTS, flat("M160 248 C130 254 90 250 66 266 L90 272 C96 262 130 266 160 256 Z", SH, 0.2) + line("M136 238 C112 234 84 238 68 246", "#fff", 2.4, 0.25));
+ const STANCES = {
++  pubu: ["translate(18 24) rotate(6 120 240)", low + flip(bent(-2))],
++  xubu: ["translate(8 9)", toe + flip(bent(12))],
++  xiebu: ["translate(4 20)", under, over],
+   mabu: ["translate(0 13)", bent(0) + flip(bent(0))],
+   gongbu: ["translate(-6 11) rotate(-4 120 240)", flip(straight) + bent(-2)],
+ };
+@@ -120,7 +132,7 @@ const saluting = (c, cuff, skin) => {
+   const up = shape("M98 153 C78 156 58 174 55 193 C56 209 76 214 104 206 L106 184 C96 187 88 186 92 179 Z", c, flat("M52 200 C64 214 86 214 108 204 L108 196 C88 204 70 204 54 192 Z", SH, 0.16) + path("M94 182 C99 188 99 200 95 210 L108 208 L110 180 Z", cuff, INK, 2.4));
+   return up + flip(up) + shape("M126 172 C134 168 141 176 140 188 C140 200 134 208 126 207 C120 200 120 180 126 172 Z", skin) + shape("M106 182 C112 177 124 178 128 184 C132 192 130 202 124 205 C116 208 106 206 104 200 C102 194 102 186 106 182 Z", skin, line("M128 187 L119 188 M129 193 L119 194 M128 199 L119 200", INK, 2, 0.7));
+ };
+-const HOLD = { idle: [0, -30], walkA: [-12, -38], walkB: [28, -30], jump: [86, -30], attack: [62, -78], sit: [-14, -30], mabu: [20, -24], gongbu: [62, -78], salute: [0, 0] };
++const HOLD = { idle: [0, -30], walkA: [-12, -38], walkB: [28, -30], jump: [86, -30], attack: [62, -78], sit: [-14, -30], mabu: [20, -24], gongbu: [62, -78], salute: [0, 0], pubu: [28, -90], xubu: [64, -60], xiebu: [104, 20] };
+ 
+ const plate = ([c, trim, shine], kind) => {
+   const rows = { leather: line("M84 168 L156 196 M156 168 L84 196", trim, 5) + [[120, 182], [98, 172], [142, 172]].map(([x, y]) => oval(x, y, 4.5, 4.5, GOLD, 2)).join(""),
+@@ -150,11 +162,11 @@ export const STYLES = {
+   long: { zh: "长 cháng|发 fà", en: "Long", front: smooth, back: (c, shine) => shape("M60 80 C34 120 40 178 52 216 Q86 230 120 222 Q154 230 188 216 C200 178 206 120 180 80 Z", c, line("M52 130 C48 160 54 184 60 206 M188 130 C192 160 186 184 180 206", shine, 5, 0.6)) },
+ };
+ 
+-export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep, hairstyle = "tousled", skin: skinId = "light", eyes: eyeId = "brown", lashes, glasses } = {}) {
+-  const [ll, rl, la, ra] = POSES[pose];
++export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep, hairstyle = "tousled", skin: skinId = "light", eyes: eyeId = "brown", lashes, glasses, swing, trail = "" } = {}) {
++  const [ll, rl, la, ra] = swing ? ["", "", `rotate(${swing[0]} 98 162)`, POSES[pose][3]] : POSES[pose];
+   const skin = SKINS[skinId], style = STYLES[hairstyle], hat = ["tiger", "elephant", "lion", "monkey", "goat"].includes(headband), [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
+   const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
+-  const [turned, lean] = HOLD[pose];
++  const [turned, lean] = swing || HOLD[pose];
+   const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${WEAPONS[weapon]()}</g>` : "";
+   const badge = outfit === "star" ? star(72, 188, 0.85, "#FFE48A", 0) + star(88, 170, 0.5, "#FFE48A", 0) : outfit === "carrot" ? shape("M66 176 C54 168 48 152 52 140 C64 142 70 150 74 158 C74 146 82 136 92 134 C94 148 90 164 80 176 Z", "#5FAE4E", line("M70 172 L60 150 M76 170 L84 146", "#2F7A4C", 2.4), 2.6) : outfit === "frog" ? oval(76, 164, 10, 10, "#7CC85A", 2.6) + ell(75, 163, 6.5, 6.5, "#fff") + ell(75, 164, 3.4, 4, INK) : "";
+   const shoulder = metal ? pad(metal, armour) : "";
+@@ -166,14 +178,14 @@ export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: h
+     ribbon([[140, 160], [166, 172], [180, 200], [204, 206], [226, 196]], 20, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) +
+     (stance ? `</g>${stance[1]}<g transform="${stance[0]}">` : turn(ll, leg(PANTS, BOOTS, GOLD)) + flip(turn(rl, leg(PANTS, BOOTS, GOLD)))) +
+     robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4) + flat("M100 206 H140 L146 252 H94 Z", CREAM) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, sleeves) + (outfit === "star" ? [[82, 225], [160, 223], [102, 184], [139, 188]].map(([x, y]) => star(x, y, 0.75, "#FFE48A", 0)).join("") : outfit === "newyear" ? [[86, 222], [156, 222], [91, 192], [149, 192]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="#F6C945" stroke-width="2.6"/>` + ell(x, y, 2.6, 2.6, "#F6C945")).join("") : outfit === "carrot" ? line("M80 222 h12 M150 228 h12 M86 236 h10 M96 186 h11 M136 190 h11", "#B9561E", 3.4) : outfit === "frog" ? [[80, 226, 6], [160, 226, 6], [90, 190, 4.5], [150, 190, 4.5], [88, 210, 3.5]].map(([x, y, k]) => ell(x, y, k, k, "#4E9A44")).join("") : "")) +
+-    collar(CREAM, "#E4573F") + (metal ? plate(metal, armour) : "") + sash(belt) + knot(belt) + (pose === "salute" ? saluting(sleeves, CREAM, skin) + badge + both(shoulder) : turn(la, held + arm(sleeves, CREAM, skin) + badge + shoulder) + flip(turn(ra, arm(sleeves, CREAM, skin) + badge + shoulder))) +
++    (stance?.[2] ? `</g>${stance[2]}<g transform="${stance[0]}">` : "") + collar(CREAM, "#E4573F") + (metal ? plate(metal, armour) : "") + sash(belt) + knot(belt) + (pose === "salute" ? saluting(sleeves, CREAM, skin) + badge + both(shoulder) : turn(la, held + arm(sleeves, CREAM, skin) + badge + shoulder) + flip(turn(ra, arm(sleeves, CREAM, skin) + badge + shoulder))) +
+     path("M88 150 Q120 170 152 150 L154 160 Q120 182 86 160 Z", scarf) + line("M94 157 Q120 172 146 157", scarf === RED ? "#F9A98A" : "#FCE3A8", 2.4) +
+     both(oval(66, 114, 10, 12, skin)) + face(skin) +
+     shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", band, line("M64 96 Q120 78 176 96", "#fff", 2.4, 0.45), 2.6) +
+     style.front(hair, hairShine) + (style.side?.(hair, hairShine) || "") + (style.top && !hat ? style.top(hair, hairShine) : "") +
+     (headband === "tiger" ? tigerHat : headband === "elephant" ? elephantHat : headband === "lion" ? lionHat : headband === "goat" ? goatHat : headband === "monkey" ? monkeyCrown : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) +
+     brow(4, hairId === "silver" ? "#6F7488" : hair) + (asleep ? both(line("M86 116 Q98 126 110 116", INK, 4)) : eyes(EYES[eyeId])) + (lashes && !asleep ? both(line("M89 110 L80 106 M91 106 L84 99", INK, 3)) : "") + (glasses ? both(path("M80 119 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0", "none", "#3D3850", 3.4) + line("M80 116 L68 112", "#3D3850", 3.4)) + line("M116 116 Q120 112 124 116", "#3D3850", 3.4) : "") + cheeks() + (asleep ? smile : sad ? worry : grin);
+-  if (stance) return wrap(body + "</g>", 92);
++  if (stance) return wrap(body + trail + "</g>", 92);
+   return wrap(pose === "sit" ? `<g transform="translate(0 26)">${body}</g>` : body);
+ }
+ 
