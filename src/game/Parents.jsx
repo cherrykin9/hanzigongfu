@@ -247,6 +247,8 @@ export default function Parents({ progress, speak, familyCode, saveStatus, strea
           </div>
         )}
         </section>
+        <section className="plain"><div className="set"><div><strong>Wushu warm-up</strong><p>Three stances before the first class of the day, about a minute. {He} can always skip it.</p></div>
+          <div className="pair" style={{ flexShrink: 0 }} role="group" aria-label="Wushu warm-up">{[["On", false], ["Off", true]].map(([name, off]) => <button key={name} className="pick" aria-pressed={!!progress.noWarmup === off} onClick={() => onUpdate({ noWarmup: off })}>{name}</button>)}</div></div></section>
         <section className="plain"><div className="set"><div><strong>About the game</strong><p>The page new families see. Show it to a friend, or send them the link to the game.</p></div><button onClick={onAbout}>Open</button></div></section>
         <section className="plain">
         <div className="set">

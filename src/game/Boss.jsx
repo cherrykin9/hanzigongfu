@@ -12,7 +12,7 @@ import { HIT_CHI, WIN_CHI, EXTRA, demonOn, nameOf, nextFromBook, newFight, round
 import { play, fanfare } from "./sound.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Heart } from "./ui.jsx";
 import { RestButton } from "./House.jsx";
-import { Cheer, QuestionScroll, useQuestion } from "./Question.jsx";
+import { Cheer, FightHero, QuestionScroll, useQuestion } from "./Question.jsx";
 
 const ROUNDS = [["雾 wù", "Mist"], ["影 yǐng|子 zi", "Shadows"], ["妖 yāo|王 wáng", "Demon King"]];
 const ART = { ...DEMON_ART, nian: ({ beaten = 0 } = {}) => bigNian({ scared: beaten > 0 }) }; // Nian is not from the book
@@ -43,7 +43,6 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
 
   const round = roundOf(item), done = total - left.current.length;
   const struck = right ? " hurt" : right === false ? " lunge" : "";
-  const kid = useMemo(() => hero({ ...look, pose: right ? "gongbu" : "mabu" }), [right]);
   const foes = useMemo(() => ({ boss: king(), mist: mistArt(), shades: [[niuTou(), 960, 250, 190], [hairGhost(), 842, 330, 200], [jiangshi(), 930, 388, 230]] }), []);
   const beaten = demon.mode ? done / total : 0, paint = ART[demon.id], drawn = useMemo(() => paint?.({ beaten }), [beaten]);
   const foe = (svg, left, top, width, look) => <Art key={left} svg={svg} className={`fighter foe ${look}${struck}`} style={{ left, top, width }} />;
@@ -52,7 +51,7 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
     <Stage art={art}>
       {nian ? <>{foe(drawn, 846, 330, 270, "")}<Art svg={crackers(total, done)} style={{ left: 1072, top: 92, width: 108 }} /></> : drawn ? foe(drawn, 800, 272, 372, "") : round === 0 ? foe(foes.boss, 868, 230, 300, "ghost") : round === 1 ? foes.shades.map((s) => foe(...s, "shade")) : foe(foes.boss, 840, 268, 330, "glow")}
       {!drawn && round === 0 && <Art svg={foes.mist} style={{ left: 822, top: 258, width: 350 }} />}
-      <Art svg={kid} className={"fighter mirrored" + (right ? " lunge" : right === false ? " hurt" : "")} style={{ left: 0 }} />
+      <FightHero look={look} right={right} />
       <Cheer look={look} right={right} />
       <Back onClick={onBack} style={{ left: 20, top: 20 }} />
       {drawn ? <div className="pill foe-name" style={{ left: 96, top: 12 }}><Zh t={name.zh} /><b>{name.en}</b></div> : <ol className="pill rounds" style={{ left: 96, top: 8, margin: 0, listStyle: "none" }}>

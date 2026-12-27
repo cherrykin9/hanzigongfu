@@ -52,13 +52,15 @@ import { markGoal } from "./game/goals.js";
 import { CHAPTERS, areaState } from "./game/areas.js";
 import { WORDS } from "./words.js";
 import { Mastered } from "./game/ui.jsx";
+import Warmup from "./game/Warmup.jsx";
+import { warmupDue } from "./game/warmup.js";
 import { Review, NewWord, GameRoom, Summary } from "./game/ClassRoom.jsx";
 
 // loaded on demand: the game engine is much larger than the rest of the app
 const Adventure = lazy(() => import("./game/Adventure.jsx"));
 
 // a class, in order; empty parts are skipped
-const PARTS = [["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2], ["order", (s) => s.sentences.length === 4]];
+const PARTS = [["warmup", (s) => s.warmup], ["review", (s) => s.review.length], ["quiz", (s) => s.quiz.length], ["new", (s) => s.fresh.length], ["write", (s) => s.write.length], ["game", (s) => s.gamePool.length >= 2], ["order", (s) => s.sentences.length === 4]];
 
 // School, My words and the parent pages stay quiet
 const MUSIC = { home: "map", house: "map", look: "map", newlook: "map", room: "map", prize: "map", name: "boss", petname: "map", petroom: "map", workshop: "map", belts: "map", shop: "map", friends: "map", stories: "map", pet: "map", medals: "map", clue: "map", seals: "map", newyear: "map", naughty: "adventure", adventure: "adventure", quest: "adventure", boss: "boss" };
@@ -388,7 +390,8 @@ function Game({ onGold }) {
     const gamePool = shuffle([...review, ...fresh, ...quiz]).slice(0, 6);
     const sentences = sentenceRound([...gamePool, ...shuffle([...due, ...quizWords(progress, review, Infinity), ...fresh])]);
     const gameType = shuffle(["match", "listening", "speed", "gap"])[0];
-    return { review, quiz, fresh, write: toWrite(progress, fresh), gamePool, sentences, gameType };
+    const warmup = warmupDue(progress, today) && review.length + quiz.length + fresh.length > 0;
+    return { warmup, review, quiz, fresh, write: toWrite(progress, fresh), gamePool, sentences, gameType };
   }
 
   function startLesson() {
@@ -756,6 +759,7 @@ function Game({ onGold }) {
   if (screen === "medals") return <Medals progress={progress} look={look} onWear={onWear} onBack={backOut} />;
 
   const room = { look, speak, onBack: leaveClass };
+  if (step === "warmup") return <Warmup onDone={() => { saveProgress({ ...latest(), warmed: todayStr() }, false); goOn(session, step); }} {...room} />;
   if (step === "review") {
     const word = session.review[reviewIdx];
     return <Review key={word.id} word={word} onAnswer={handleReviewAnswer} onNext={handleReviewNext} {...room} />;
