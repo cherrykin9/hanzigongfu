@@ -1,4 +1,4 @@
-# 汉字功夫 · Han Zi Gong Fu
+# 文武小侠 · Wen Wu Xiao Xia
 
 A daily Chinese character practice app aligned to the MOE Primary 1 (欢乐伙伴2.0) syllabus.
 
@@ -11,7 +11,7 @@ Cross-device sync uses **Vercel Blob** (plain JSON, one file per Family Code). N
 ```bash
 git init
 git add .
-git commit -m "Han Zi Gong Fu"
+git commit -m "Wen Wu Xiao Xia"
 ```
 Create a new repo on [github.com/new](https://github.com/new), then follow its instructions to push this folder to it.
 

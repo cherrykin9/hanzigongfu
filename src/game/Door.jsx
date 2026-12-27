@@ -12,7 +12,7 @@ function Door({ who, children }) {
       <Art svg={sky} className="sky" />
       <main>
         <div className="porch">
-          <h1 className="name"><Zh t="汉 hàn|字 zì|功 gōng|夫 fu" /></h1>
+          <h1 className="name"><Zh t="文 wén|武 wǔ|小 xiǎo|侠 xiá" /></h1>
           <div className="stand"><Art svg={cloud} /><Art svg={person} /></div>
         </div>
         <Scroll>{children}</Scroll>
