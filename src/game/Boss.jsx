@@ -12,7 +12,7 @@ import { HIT_CHI, WIN_CHI, EXTRA, demonOn, nameOf, nextFromBook, newFight, round
 import { play, fanfare } from "./sound.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Heart } from "./ui.jsx";
 import { RestButton } from "./House.jsx";
-import { Cheer, FightHero, QuestionScroll, useQuestion } from "./Question.jsx";
+import { Cheer, FightHero, QuestionScroll, useEscape, useQuestion } from "./Question.jsx";
 
 const ROUNDS = [["雾 wù", "Mist"], ["影 yǐng|子 zi", "Shadows"], ["妖 yāo|王 wáng", "Demon King"]];
 const ART = { ...DEMON_ART, nian: ({ beaten = 0 } = {}) => bigNian({ scared: beaten > 0 }) }; // Nian is not from the book
@@ -39,6 +39,7 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
     return { word: wordOf(next), mode: modeOf(next) };
   }, item.mode);
   const { q, right, change } = state;
+  useEscape(onBack);
   useEffect(() => { if (q.mode === "sound") speak(sayOf(q.word)); }, [q]);
 
   const round = roundOf(item), done = total - left.current.length;

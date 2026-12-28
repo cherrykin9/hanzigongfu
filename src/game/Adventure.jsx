@@ -13,7 +13,7 @@ import { play } from "./sound.js";
 import { hero } from "../art/chars.js";
 import { RestButton } from "./House.jsx";
 import Loading from "./Loading.jsx";
-import { Duel, useQuestion } from "./Question.jsx";
+import { Duel, useEscape, useQuestion } from "./Question.jsx";
 
 // First adventure: one hint at a time, each gone for good once he has done it. The world is 820 units high, so vh follows it.
 const HINTS = [
@@ -116,6 +116,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
 
   const leaveChest = (opened) => { setAtLocks(false); if (opened) world.current.defeat(foes.length); world.current.setPaused(false); };
   const exit = () => { bank(); onExit(); };
+  useEscape(() => atLocks || exit()); // the treasure chest has its own way back
   const hint = HINTS.find(([what]) => !hints.includes(what));
   const beaten = monsterHp.filter((v) => v === 0).length, atChest = near === foes.length, atCage = near !== null && !!foes[near]?.locked;
 

@@ -23,6 +23,15 @@ export function useNumberKeys(choices, choose) {
   });
 }
 
+// Escape does what the back arrow does.
+export function useEscape(leave) {
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && !e.repeat && leave();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+}
+
 // The Spider Demon's web over part of the character: on one side or the other, always the same for a character
 const WEB = `<svg viewBox="-60 -60 120 120">${webArt(58)}</svg>`;
 const Web = ({ word }) => <div className={"webs" + (word.hanzi.charCodeAt(0) % 2 ? " other" : "")} aria-hidden="true"><Art svg={WEB} /><Art svg={WEB} /></div>;

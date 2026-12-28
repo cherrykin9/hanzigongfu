@@ -169,8 +169,9 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
     if (paused) return;
     // a button reached with Tab keeps its own Space and Enter
     const onButton = document.activeElement?.tagName === "BUTTON";
-    if (e.code === "ArrowUp" || e.code === "KeyW" || (e.code === "Space" && !onButton)) { e.preventDefault(); jump(); }
-    else if (e.code === "Enter" && !onButton && !e.repeat) { e.preventDefault(); onAttack(); }
+    const space = e.code === "Space" && !onButton, hit = near !== null; // Space hits what is in reach, else jumps
+    if (e.code === "ArrowUp" || e.code === "KeyW" || (space && !hit)) { e.preventDefault(); jump(); }
+    else if (space || (e.code === "Enter" && !onButton)) { e.preventDefault(); if (!e.repeat) onAttack(); }
   }
   const dropKeys = () => keys.clear(); // keyup is lost when the window loses focus
 

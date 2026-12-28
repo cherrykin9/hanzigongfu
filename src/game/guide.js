@@ -16,7 +16,7 @@ export const GUIDE = [
   { id: "jin", zh: "金 jīn|从 cóng|哪 nǎ|里 lǐ|来 lái", tab: "How to earn Jin", en: "Where does Jin come from? Tap one to go there." },
   { id: "move", zh: "怎 zěn|么 me|玩 wán", tab: "Move and fight", en: "How to move and fight",
     steps: [["walk", "点 diǎn|地 dì|上 shang", "Tap the ground to walk"], ["jump", "点 diǎn|高 gāo|一 yì|点 diǎn", "Tap up high to jump"], ["demon", "打 dǎ|妖 yāo|怪 guài", "Walk up to a demon, then tap Attack"]],
-    rows: [["hero", "看 kàn|好 hǎo|再 zài|答 dá", "Look at the character, then choose. Every right answer hits the demon!"], ["keys", "用 yòng|电 diàn|脑 nǎo|玩 wán", "On a computer: arrows move, Enter attacks, 1 to 3 answer."]] },
+    rows: [["hero", "看 kàn|好 hǎo|再 zài|答 dá", "Look at the character, then choose. Every right answer hits the demon!"], ["keys", "用 yòng|电 diàn|脑 nǎo|玩 wán", "On a computer: arrows move and jump. Space attacks when a demon is near, or else jumps. 1 to 3 answer. Esc goes back to the map."]] },
   { id: "dots", zh: "学 xué|会 huì|了 le|吗 ma", tab: "Dots and belts", en: "How to master a character",
     steps: [["learn", "学 xué|一 yì|学 xué", "Learn it at School"], ["dots", "答 dá|对 duì|三 sān|次 cì", `Get it right ${DOTS} times, in class or in a fight`], ["gold", "学 xué|会 huì|了 le", `It turns gold, and you get ${GOLD_JIN} Jin!`]],
     rows: [["belt", "学 xué|会 huì|更 gèng|多 duō|字 zì", "Master more characters to get a new belt.", "belts"], ["teacher", "没 méi|答 dá|对 duì|？|再 zài|来 lái", "A wrong answer in a School review takes one dot away. You can win it back."]] },
