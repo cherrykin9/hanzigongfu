@@ -107,12 +107,13 @@ const areas = CHAPTERS.flatMap((c) => c.areas);
 export const placeOf = (scene) => areas.find((a) => a.id === scene.at);
 export const BOOK_DAY = addDays(FIRST, 3); // the Monday after his first visit, so before the first of them comes
 // medals from before the two-week fights do not count: he had not met the Demon King yet
-export const sceneOpen = (scene, progress, today = todayStr()) => (scene.at === "book" ? today >= BOOK_DAY : scene.at === "win" ? Object.keys(progress.bossHistory || {}).some((day) => day >= FIRST && demonOn(day).id === "king") : areaState(WORDS, progress, placeOf(scene)).open);
+export const sceneOpen = (scene, progress, today = todayStr()) => !!progress.admin || (scene.at === "book" ? today >= BOOK_DAY : scene.at === "win" ? Object.keys(progress.bossHistory || {}).some((day) => day >= FIRST && demonOn(day).id === "king") : areaState(WORDS, progress, placeOf(scene)).open);
 
 // progress.story: scene -> the day he saw it, or "" while it waits in the storybook.
-// The opening always comes first. Whatever is open by then waits in the book, so scenes never pile up.
-export const nextScene = (progress, today) => (!progress.story?.home ? STORY[0] : STORY.find((s) => !(s.at in progress.story) && sceneOpen(s, progress, today)));
+// The opening always comes first. For the admin player the others stay in the storybook, all open.
+// Whatever is open by then waits in the book, so scenes never pile up.
+export const nextScene = (progress, today) => (!progress.story?.home ? STORY[0] : progress.admin ? undefined : STORY.find((s) => !(s.at in progress.story) && sceneOpen(s, progress, today)));
 export function seeScene(progress, at, today) {
-  const waiting = progress.story?.home ? {} : Object.fromEntries(STORY.filter((s) => sceneOpen(s, progress, today)).map((s) => [s.at, ""]));
+  const waiting = progress.story?.home || progress.admin ? {} : Object.fromEntries(STORY.filter((s) => sceneOpen(s, progress, today)).map((s) => [s.at, ""]));
   return { ...progress, story: { ...waiting, ...progress.story, [at]: today } };
 }

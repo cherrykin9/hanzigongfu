@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hero, teacher, necromancer, jiangshi, niuTou, hairGhost } from "../art/chars.js";
 import { dojoScene, cloudArt, raysArt } from "../art/scenes.js";
+import { LAIRS } from "../art/lairs.js";
 import { cityScene, lantern, medal, mistArt, ITEM } from "../art/boss.js";
 import { WORDS, sayOf } from "../words.js";
 import { bigNian, crackers, firework } from "../art/newyear.js";
@@ -65,13 +66,15 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
   );
 }
 
+export const demonPicture = (id) => (ART[id] || necromancer)();
+
 export default function Boss({ progress, visit, look, speak, again, onSave, onWear, onHurt, onTired, onRest, onRename, onExit }) {
   const [phase, setPhase] = useState(again ? "fight" : "arrive"); // then fight, and rest or win (after "book", if it goes back there); straight back in after a rest
-  const [fight, setFight] = useState(() => (progress.boss?.visit === visit.start ? { ...progress.boss, tries: progress.boss.tries + 1 } : newFight(progress, visit.start)));
+  const [fight, setFight] = useState(() => (!visit.trial && progress.boss?.visit === visit.start ? { ...progress.boss, tries: progress.boss.tries + 1 } : newFight(progress, visit.start)));
   const demon = demonOn(visit.start), name = nameOf(demon, progress), maxHp = heartsFor(look, visit.lanterns), lost = hurtOn(progress, todayStr()).lost;
   const nian = demon.id === "nian";
   const friend = !demon.mode && !!progress.story?.gold, king = () => necromancer(friend ? { glad: true, pupil: true } : {}); // he has joined the school
-  const art = useMemo(() => ({ city: cityScene(), room: dojoScene({ lanterns: false }), boss: (ART[demon.id] || king)(), kid: hero(look) }), []);
+  const art = useMemo(() => ({ city: (LAIRS[demon.id] || cityScene)(), room: dojoScene({ lanterns: false }), boss: (ART[demon.id] || king)(), kid: hero(look) }), []);
 
   // Damage, Jin and answers are saved when a try ends, and if he leaves or the iPad goes to sleep in the middle.
   const unsaved = useRef({ answers: [], hits: 0 }), latest = useRef(null);

@@ -1,6 +1,6 @@
 // A home for each demon, in the same frame as the Dark City (cityScene): the floor is at 690, the question covers the middle.
-import { path, shape, line, flat, ell, oval, ribbon, peak, cloud, INK, GOLD } from "../../src/art/kit.js";
-import { webArt } from "../../src/art/demons.js";
+import { path, shape, line, flat, ell, oval, ribbon, peak, cloud, INK, GOLD } from "./kit.js";
+import { webArt } from "./demons.js";
 
 const scene = (id, sky, body, floor, edge, seams) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 820" overflow="visible"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${sky.map((c, i) => `<stop offset="${i / (sky.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient></defs>
 <rect x="-900" y="-900" width="3000" height="901" fill="${sky[0]}"/><rect x="-900" width="3000" height="700" fill="url(#${id})"/>${body}${flat("M-900 690 H2100 V1720 H-900 Z", floor)}${line("M-900 690 H2100", INK, 5)}${seams ?? [720, 756, 800].map((y) => line(`M-900 ${y} H2100`, edge, 3)).join("")}</svg>`;

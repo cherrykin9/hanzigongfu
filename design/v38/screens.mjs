@@ -1,12 +1,11 @@
 // node design/v38/screens.mjs — new layouts, two new things to play with, and a home for each demon (sample content)
 import { createRequire } from "node:module";
-import { tinted, ledgeLook, stalk, water, moon } from "../../src/art/stages.js";
+import { tinted, ledgeLook, stalk, water, moon, mushroom, gust } from "../../src/art/stages.js";
 import { hero, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, maMian, foxSpirit, stoneLion } from "../../src/art/chars.js";
 import { farLayer, nearLayer, groundTile, cloudArt, FAR_SIZE, NEAR_SIZE, GROUND_SIZE } from "../../src/art/scenes.js";
 import { DEMON_ART } from "../../src/art/demons.js";
-import { groundOf } from "../../src/game/paths.js";
-import { NEW, mushroom, gust } from "./stages.js";
-import { LAIRS } from "./lairs.js";
+import { PATHS, groundOf } from "../../src/game/paths.js";
+import { LAIRS } from "../../src/art/lairs.js";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const F = new URL("../../node_modules/", import.meta.url).href, HERE = new URL(".", import.meta.url), CSS = new URL("../../src/game/game.css", HERE).href, G = 700, W = 3200;
 const zh = (t) => `<span class="zh">${t.split("|").map((p) => { const [a, r] = p.split(" "); return r ? `<ruby>${a}<rt>${r}</rt></ruby>` : a; }).join("")}</span>`;
@@ -14,6 +13,8 @@ const pic = (svg, x, y, w, more = "") => `<img src="data:image/svg+xml;base64,${
 const who = (svg, x, feet, w = 176, m = "") => pic(svg.replace("<svg ", '<svg width="480" height="600" '), x - w / 2, feet - w * 1.19, w, m);
 const FOES = { home: [jiangshi, hairGhost, baiWuchang], bamboo: [jiangshi, niuTou, heiWuchang], flower: [hairGhost, foxSpirit, baiWuchang], cloud: [niuTou, maMian, stoneLion] };
 const arrow = (d) => `<svg style="position:absolute;left:0;top:0" width="${W}" height="820" fill="none" stroke-linecap="round" stroke-dasharray="2 20"><path d="${d}" stroke="#43262B" stroke-width="15"/><path d="${d}" stroke="#FFF6DC" stroke-width="9"/></svg>`;
+// the pictures were made from these layouts; the lists below are what is special in each
+const NEW = Object.fromEntries(Object.entries(PATHS).map(([k, all]) => [k, all.slice(2).map((p) => ({ ...p, ledges: p.ledges.filter(([, , , m]) => !m?.up && !m?.lift), bounce: p.ledges.filter(([, , , m]) => m?.up && k !== "cloud").map(([x]) => [x, 250]), wind: p.ledges.filter(([, , , m]) => m?.lift || (m?.up && k === "cloud")).map(([x, top, w, m]) => [x - w / 2, x + w / 2, m.up ? 230 : top]) }))]));
 function strip(type, p) {
   const tile = (svg, w, n) => Array.from({ length: n }, (_, i) => pic(svg, -60 + i * (w - 60), 0, w)).join("");
   let o = tile(tinted(farLayer(), type), FAR_SIZE[0], 2) + (type === "cloud" ? pic(moon(), 800, 40, 170) : "") + tile(tinted(nearLayer(type), type), NEAR_SIZE[0], 2);

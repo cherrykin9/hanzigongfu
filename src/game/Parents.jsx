@@ -107,6 +107,34 @@ function Kids({ players, gone, player, onShow, onAddPlayer, onPlayer }) {
   );
 }
 
+// One player can be the admin, who has everything in order to check the game. A sum too hard for a child guards it.
+const newSum = () => [0, 0].map(() => 12 + Math.floor(Math.random() * 8));
+function Admin({ progress, players, player, onAdmin }) {
+  const [sum, setSum] = useState(null), [typed, setTyped] = useState(""), [wrong, setWrong] = useState(false);
+  const nameOf = (p) => p?.name || "Player 1", me = nameOf(players?.find((p) => p.id === player)), other = players?.find((p) => p.id !== player && p.progress?.admin);
+  const ask = () => { setSum(newSum()); setTyped(""); };
+  function check(e) {
+    e.preventDefault();
+    if (Number(typed) === sum[0] * sum[1]) { setSum(null); setWrong(false); return onAdmin(true); }
+    setWrong(true);
+    ask();
+  }
+  return (
+    <section><h2>Admin player</h2>
+      <div className="set"><div><strong>{progress.admin ? `${me} is the admin` : other ? `${nameOf(other)} is the admin` : "No admin"}</strong>
+        <p>For checking the game: owns everything in the shops, can go to every place and can fight any demon on any day. Only one player can be the admin. Turned off, {progress.admin || !other ? me : nameOf(other)} has only what was really earned.</p></div>
+        {progress.admin ? <button onClick={() => onAdmin(false)}>Turn off</button> : !sum && <button style={{ flexShrink: 0 }} onClick={ask}>Make {me} the admin</button>}</div>
+      {sum && !progress.admin && (
+        <form className="naming" onSubmit={check}>
+          <label>{sum[0]} × {sum[1]} = ?<input key={sum.join()} autoFocus autoComplete="off" inputMode="numeric" maxLength={4} value={typed} onChange={(e) => { setTyped(e.target.value); setWrong(false); }} /></label>
+          <p role="alert">{wrong ? "Not quite. Here is a new one." : other ? `${nameOf(other)} will stop being the admin.` : "Work this out first."}</p>
+          <div className="kid-acts"><button type="button" onClick={() => { setSum(null); setWrong(false); }}>Cancel</button><button className="pick" aria-pressed="true" disabled={!typed.trim()}>Make {me} the admin</button></div>
+        </form>
+      )}
+    </section>
+  );
+}
+
 // The characters missed most; one opens to be heard and read in a sentence.
 function Tricky({ progress, name, speak, open, setOpen, box }) {
   const tricky = trickyWords(progress).slice(0, 6);
@@ -126,7 +154,7 @@ function Tricky({ progress, name, speak, open, setOpen, box }) {
   );
 }
 
-export default function Parents({ progress, speak, familyCode, saveStatus, streak, players, gone, player, onShow, onAddPlayer, onPlayer, onBack, onAbout, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
+export default function Parents({ progress, speak, familyCode, saveStatus, streak, players, gone, player, onShow, onAddPlayer, onPlayer, onAdmin, onBack, onAbout, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
   const [tab, setTab] = useState("week"), [open, setOpen] = useState(null), trickyBox = useRef(null); // open: the tricky character being practised
   const [code, setCode] = useState(null), [shown, setShown] = useState(false); // code: text while editing
   const [music, setMusic] = useState(soundSettings().music);
@@ -232,6 +260,7 @@ export default function Parents({ progress, speak, familyCode, saveStatus, strea
             <p>{saveStatus.state === "device" ? `${His} progress is safe on this device, and the app keeps trying. Reason: ${/^the online/.test(saveStatus.why) ? saveStatus.why : "no connection"}.` : "Other devices with the same Family Code see it when the app is opened there."}</p></div></div>
         </section>}
       {players && <Kids {...{ players, gone, player, onShow, onAddPlayer, onPlayer }} />}
+      <Admin key={player} {...{ progress, players, player, onAdmin }} />
         <section><h2>This device</h2>
         <div className="set"><div><strong>Music</strong><p>The speaker button on the map turns off all sounds, but never the voice.</p></div>
           <div className="pair" role="group" aria-label="Music">{[["On", true], ["Off", false]].map(([name, on]) => <button key={name} className="pick" aria-pressed={music === on} onClick={() => { setSound({ music: on }); setMusic(on); }}>{name}</button>)}</div></div>

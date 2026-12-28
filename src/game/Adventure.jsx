@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createWorld, foesIn } from "./world.js";
 import { newDeck, wordPool } from "./quiz.js";
 import { wordsIn } from "./areas.js";
-import { pathOf } from "./paths.js";
+import { nextPath } from "./paths.js";
 import { AIMS, nextAim } from "./aims.js";
 import { WORDS } from "../words.js";
 import { todayStr } from "../dates.js";
@@ -42,7 +42,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
   useNoZoom();
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
   const pool = useMemo(() => wordPool(wordsIn(WORDS, area), WORDS, progress), []);
-  const path = useMemo(() => pathOf(area), []), foes = useMemo(() => foesIn(area, aim, path), []);
+  const path = useMemo(() => nextPath(area), []), foes = useMemo(() => foesIn(area, aim, path), []);
   const { hp: full, zh, en, won } = AIMS[aim];
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);

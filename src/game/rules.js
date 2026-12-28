@@ -93,6 +93,7 @@ export const helpedCount = (progress, friend) => Object.values(progress.helped |
 export const medalCount = (progress) => Object.keys(progress.bossHistory || {}).length;
 const find = (slot, id) => [...SHOP.find((s) => s.slot === slot).items, ...[...TREASURES, ...PRESENTS, ...FESTIVE].filter((t) => t.slot === slot)].find((i) => i.id === id);
 export function owns(progress, slot, id) {
+  if (progress.admin) return true;
   const { cost, medals, friend, won } = find(slot, id);
   if (won) return wonAtNewYear(progress)[won];
   if (friend) return helpedCount(progress, friend) >= GIFT_AT;
@@ -218,6 +219,12 @@ export const defaultProgress = () => ({
   belt: 0, // null = playing since before the ten belts, so 师父 introduces them
   gear: 2, // shop version, so the upgrade below runs once
 });
+// The one player who checks the game: progress.admin opens every place and owns everything, without writing any of it down.
+// Turned off, he keeps on only what he really has.
+export function setAdmin(progress, on) {
+  const next = { ...progress, admin: on }, base = defaultProgress().equipped;
+  return on ? next : { ...next, equipped: Object.fromEntries(Object.entries({ ...base, ...progress.equipped }).map(([slot, id]) => [slot, owns(next, slot, id) ? id : base[slot]])) };
+}
 export function loadSave(saved) {
   const base = defaultProgress();
   const p = { ...base, ...saved, unlocked: { ...saved.unlocked }, equipped: { ...base.equipped, ...saved.equipped } };

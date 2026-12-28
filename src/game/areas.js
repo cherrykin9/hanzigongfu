@@ -31,8 +31,8 @@ export const CHAPTERS = [
 const lesson = (w) => Number(w.unit.split(" ").at(-1));
 export const wordsIn = (words, area) => words.filter((w) => isP2(w) === !!area.p2 && lesson(w) >= area.from && lesson(w) <= area.to);
 
-// An area opens once class has taught one of its characters; the first is always open.
+// An area opens once class has taught one of its characters; the first is always open, and all are for the admin player.
 export function areaState(words, progress, area) {
   const all = wordsIn(words, area), learned = all.filter((w) => progress.words?.[w.id]).length;
-  return { open: area.id === "home" || learned > 0, learned, total: all.length };
+  return { open: area.id === "home" || learned > 0 || !!progress.admin, learned, total: all.length };
 }

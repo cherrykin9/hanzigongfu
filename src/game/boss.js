@@ -31,6 +31,13 @@ export function nextFromBook(visit) {
   return { demon: demonOn(day), day };
 }
 
+// a visit by the demon of the admin player's choice, on any day; nothing of it is saved
+export function tryOut(visit, demon) {
+  let start = FIRST;
+  while (demonOn(start).id !== demon.id) start = addDays(start, EVERY);
+  return { ...visit, start, trial: true };
+}
+
 // He names the Demon King himself: progress.king = word ids, in order. Only characters that can make a kind or silly name.
 export const NAMEABLE = [..."大小黑白红黄蓝绿牙头毛石火风云龙虎花牛马鸟鱼虫山水雨星月天金木土老高长胖快冷冰香甜苦怪黑笑哭飞跳饱元方圆米豆瓜果草叶竹田电雷光明乐王哥弟叔爷狗猫鸡鸭兔狮鼠象熊蛙蜂蚂蚁糖糕饼面汤茶蛋鞋帽包球刀车船灯纸"]
   .map((c) => WORDS.find((w) => w.hanzi === c)).filter((w, i, all) => w && all.indexOf(w) === i);
@@ -62,7 +69,8 @@ export const heartsFor = (look, lanterns) => maxHearts(look) + EXTRA + lanternHe
 
 // Up to 16 characters, tricky ones first and then the least known. The Demon King asks in three rounds: meaning, reading, listening.
 export function newFight(progress, visit) {
-  const known = WORDS.filter((w) => progress.words[w.id]).sort((a, b) => progress.words[a.id].level - progress.words[b.id].level);
+  const met = WORDS.filter((w) => progress.words[w.id]).sort((a, b) => progress.words[a.id].level - progress.words[b.id].level);
+  const known = progress.admin && met.length < 3 ? WORDS.slice(0, 16) : met; // a new player who only checks the game
   const tricky = trickyWords(progress).map((t) => t.word).filter((w) => progress.words[w.id]);
   const { mode } = demonOn(visit), all = [...new Set([...tricky, ...known])];
   if (mode === "look") all.sort((a, b) => !alikeOf(a.hanzi).length - !alikeOf(b.hanzi).length); // disguises need a look-alike
