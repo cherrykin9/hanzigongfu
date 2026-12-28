@@ -2,8 +2,8 @@
 import { FURNITURE } from "../art/furniture.js";
 
 const key = (f) => `${f.spot}:${f.id}`;
-export const ownsPiece = (progress, f) => (progress.unlocked?.room || []).includes(key(f));
-export const isOut = (progress, f) => progress.room?.[f.spot] === f.id;
+export const ownsPiece = (progress, f) => !!progress.admin || (progress.unlocked?.room || []).includes(key(f));
+export const isOut = (progress, f) => progress.room?.[f.spot] === f.id && ownsPiece(progress, f); // the admin player may have put out what was never bought
 export const setOut = (progress, f, out = true) => (ownsPiece(progress, f) ? { ...progress, room: { ...progress.room, [f.spot]: out ? f.id : "" } } : progress);
 // a new piece goes straight into the room
 export function buyPiece(progress, f) {

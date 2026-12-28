@@ -3,7 +3,7 @@ import { useState, useEffect, useReducer, useRef, lazy, Suspense } from "react";
 import { todayStr, addDays } from "./dates.js";
 import { shuffle, sentenceRound } from "./game/quiz.js";
 import { play, music, hush, listenForTaps } from "./game/sound.js";
-import { GIFTS, giftOn, openGift, hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, quizWords, PAUSE_ABOVE, beltOf, buy, wear, chiLeft, payChi, GOLD_JIN, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
+import { GIFTS, giftOn, openGift, hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, quizWords, PAUSE_ABOVE, beltOf, setAdmin, buy, wear, chiLeft, payChi, GOLD_JIN, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Quest from "./game/Quest.jsx";
@@ -12,6 +12,7 @@ import Room from "./game/Room.jsx";
 import Story, { Storybook } from "./game/Story.jsx";
 import Pet from "./game/Pet.jsx";
 import { putBack } from "./game/putback.js";
+import AnyDemon from "./game/AnyDemon.jsx";
 import NameIt from "./game/NameIt.jsx";
 import { feed } from "./game/petplay.js";
 import { hurtOn, loseHeart, heartsLeft, maxHearts } from "./game/rest.js";
@@ -326,6 +327,11 @@ function Game({ onGold }) {
     await Promise.race([Promise.all([saverRef.current, ...Object.values(aside.current)].map((s) => s.sync())), new Promise((r) => setTimeout(r, 4000))]);
     loadProgress(familyCode, id, then);
   }
+  // only one player is the admin: whoever was before is not any more
+  function makeAdmin(on) {
+    if (on && familyCode) players().forEach((p) => p.id !== player && p.progress?.admin && saverOf(p.id).save(setAdmin(p.progress, false)));
+    saveProgress(setAdmin(latest(), on));
+  }
   function addPlayer({ name, firstName, newFrom }) {
     const id = newId();
     saveFamily((first) => setPlayer(setPlayer(first, FIRST, { name: first.players?.[FIRST]?.name || cleanName(firstName) }), id, { name: cleanName(name) }));
@@ -582,6 +588,7 @@ function Game({ onGold }) {
   }
 
   function saveBoss(fight, answers, hits) {
+    if (visit.trial) return;
     const today = todayStr();
     const { progress: next, chi } = saveFight(latest(), today, fight, answers, hits);
     saveProgress({ ...next, history: logHistory(progress.history, today, { chi }) });
@@ -627,19 +634,19 @@ function Game({ onGold }) {
     setScreen(chest && !prizeWaits(progress) ? "clue" : "seals");
   }
   // who is in the Dark City, or comes next
-  const next = visitOn(todayStr(), progress), facing = { next, demon: demonOn(next.start), ready: next.here && Object.keys(progress.words || {}).length >= 3 };
+  const next = visitOn(todayStr(), progress), facing = { next, demon: demonOn(next.start), ready: progress.admin || (next.here && Object.keys(progress.words || {}).length >= 3) };
   if (screen === "home") {
     const today = todayStr();
     const { next, demon, ready } = facing, days = (n) => `${n} day${n === 1 ? "" : "s"}`;
     const boss = {
       ready,
       lanterns: next.lanterns,
-      nameless: !progress.king && !(ready && demon.mode), // a tap goes to naming him
+      nameless: !progress.admin && !progress.king && !(ready && demon.mode), // a tap goes to naming him
       who: nameOf(demon, progress),
-      note: !next.here ? `Comes in ${days(next.daysTo)}` : !ready ? "Learn 3 words first" : next.daysLeft === 1 ? "Here now! Last day" : `Here now! ${days(next.daysLeft)} left`,
+      note: progress.admin ? "Admin: fight any demon" : !next.here ? `Comes in ${days(next.daysTo)}` : !ready ? "Learn 3 words first" : next.daysLeft === 1 ? "Here now! Last day" : `Here now! ${days(next.daysLeft)} left`,
     };
     const toArea = (a) => { setArea(a); setHunt(chest && !chest.isNew && chest.at === a.id ? chest : null); goFight("adventure"); };
-    const toCity = () => { if (!facing.ready || (!facing.demon.mode && !progress.king)) return setScreen("name"); setVisit(facing.next); goFight("boss"); };
+    const toCity = () => { if (progress.admin) return setScreen("demons"); if (!facing.ready || (!facing.demon.mode && !progress.king)) return setScreen("name"); setVisit(facing.next); goFight("boss"); };
     const toHouse = (room) => { setInside(true); setScreen(room); };
     // where Go leads, from the guide and the three things a day
     const go = {
@@ -724,7 +731,8 @@ function Game({ onGold }) {
         player={player}
         onShow={(id) => openPlayer(id, "parent")}
         onAddPlayer={addPlayer}
-        onPlayer={(id, changes) => { saveFamily((first) => setPlayer(first, id, changes)); if (changes.gone && id === player) openPlayer(FIRST, "parent"); }}
+        onPlayer={(id, changes) => { saveFamily((first) => setPlayer(first, id, changes)); if (changes.gone && id === player) { if (progress.admin) saveProgress(setAdmin(latest(), false)); openPlayer(FIRST, "parent"); } }}
+        onAdmin={makeAdmin}
         onBack={goHome}
         onAbout={() => setScreen("about")}
         onChangeFamilyCode={handleFamilyCodeSubmit}
@@ -748,6 +756,7 @@ function Game({ onGold }) {
   if (screen === "books") return <Books progress={progress} look={look} speak={speak} onFinish={saveBook} onBack={() => setScreen("room")} />;
   if (screen === "rest") return <Rest progress={progress} look={look} going={going} speak={speak} onRested={() => saveProgress({ ...latest(), hurt: null })} onGo={(lost) => { setAgain(lost.again ? lost : null); setScreen(lost.screen); }} onHouse={() => { setInside(true); setScreen("house"); }} />;
   if (screen === "boss") return <Boss progress={progress} visit={visit} look={look} speak={speak} onSave={saveBoss} onWear={onWear} {...losing} onRename={() => setScreen("name")} onExit={backToHome} />;
+  if (screen === "demons") return <AnyDemon visit={facing.next} onPick={(v) => { setVisit(v); goFight("boss"); }} onBack={backToHome} />;
   if (screen === "name") return <NameIt progress={progress} speak={speak} onName={(king) => { saveProgress({ ...latest(), king }); if (facing.ready && !facing.demon.mode) { setVisit(facing.next); goFight("boss"); } else backToHome(); }} onBack={backToHome} />;
   if (screen === "petroom") return <PetRoom progress={progress} look={look} speak={speak} onSave={saveProgress} onTidied={saveTidy} onBack={() => setScreen("pet")} />;
   if (screen === "petname") return <NameIt progress={progress} pet={progress.pet} speak={speak} onName={(petName) => { saveProgress({ ...latest(), petName }); setScreen("pet"); }} onBack={() => setScreen("pet")} />;

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GROUND, SPEED, JUMP, GRAVITY, tapGoal, nextMove, standingOn } from "./moves.js";
+import { GROUND, SPEED, GRAVITY, jumpFrom, tapGoal, nextMove, standingOn } from "./moves.js";
 import { PATHS, WIDTH, END, pathOf, ledgesAt } from "./paths.js";
 import { CHAPTERS } from "./areas.js";
 
@@ -45,7 +45,7 @@ function travel(path, from, [x, top], start) {
       if (on === ledge && Math.abs(me.x - now[ledge][0] - to.dx) < 12) return t;
       const move = nextMove(to, me, now, ledgesAt(path, ms + 650), rest);
       land = move.land || null;
-      if (move.jump) vy = -JUMP;
+      if (move.jump || now[on][3]) vy = -jumpFrom(now[on]);
       const dx = move.x - me.x;
       me.x += Math.sign(dx) * Math.min(Math.abs(dx), SPEED * DT);
       if (vy === 0 && standingOn(me, now) < 0) vy = 1;
@@ -61,26 +61,28 @@ function travel(path, from, [x, top], start) {
   return "stuck";
 }
 
+const STAGES = CHAPTERS.flatMap((c) => c.areas).flatMap((area) => [0, 1, 2, 3].map((turn) => [`${area.id} ${turn}`, pathOf(area, turn)]));
+
 test("every monster, chest and far end can be reached in every place, there and back", () => {
-  for (const area of CHAPTERS.flatMap((c) => c.areas)) {
-    const path = pathOf(area), spots = [...path.foes, path.chest, [END, GROUND]];
+  for (const [name, path] of STAGES) {
+    const spots = [...path.foes, path.chest, [END, GROUND]];
     for (const start of [0, 1500, 3000, 4500]) {
       for (const spot of spots) for (const [a, b] of [[[200, GROUND], spot], [spot, [200, GROUND]]]) {
         const took = travel(path, { x: a[0], feet: a[1] }, b, start);
-        assert.ok(took < 30, `${area.id} ${a} to ${b} at ${start}: ${took}`);
+        assert.ok(took < 30, `${name} ${a} to ${b} at ${start}: ${took}`);
       }
     }
   }
 });
 
 test("both ends have ground, and foes and the chest stand on something that keeps still", () => {
-  for (const area of CHAPTERS.flatMap((c) => c.areas)) {
-    const path = pathOf(area), rest = ledgesAt(path);
+  for (const [name, path] of STAGES) {
+    const rest = ledgesAt(path);
     for (const [x, top] of [...path.foes, path.chest]) {
       const at = standingOn({ x, feet: top }, rest);
-      assert.ok(at >= 0 && !path.ledges[at - (rest.length - path.ledges.length)]?.[3], `${area.id} ${x}`);
+      assert.ok(at >= 0 && !path.ledges[at - (rest.length - path.ledges.length)]?.[3], `${name} ${x}`);
     }
-    assert.ok((path.gaps || []).every(([a, b]) => a >= 600 && b <= WIDTH - 600), area.id);
-    assert.ok(path.foes.every((f, i) => f[0] > (path.foes[i - 1]?.[0] ?? 550)), `${area.id} in order, away from the start`);
+    assert.ok((path.gaps || []).every(([a, b]) => a >= 600 && b <= WIDTH - 600), name);
+    assert.ok(path.foes.every((f, i) => f[0] > (path.foes[i - 1]?.[0] ?? 550)), `${name} in order, away from the start`);
   }
 });

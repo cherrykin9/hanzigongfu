@@ -4,7 +4,7 @@ import Phaser from "phaser";
 import { hero, HERO_POSES, jiangshi, hairGhost, heiWuchang, baiWuchang, niuTou, maMian, lanternGhost, foxSpirit, stoneLion, nian, FRIENDS } from "../art/chars.js";
 import { petOf, PET_SCALE } from "../art/pets.js";
 import { play } from "./sound.js";
-import { GROUND, SPEED, JUMP, GRAVITY, tapGoal, steer, nextMove, standingOn } from "./moves.js";
+import { GROUND, SPEED, GRAVITY, jumpFrom, tapGoal, steer, nextMove, standingOn } from "./moves.js";
 import { WIDTH as W, END, ledgesAt, groundOf, coinsOn } from "./paths.js";
 import { hiddenChest, HIDDEN_SIZE, bush } from "../art/chest.js";
 import { lantern } from "../art/boss.js";
@@ -52,7 +52,7 @@ const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 5
 // start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
 export async function createWorld(parent, { look, type, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onWay, onCoin, onAttack, onDid }) {
   const time = timeAt(), dusk = (svg) => atTime(svg, time);
-  const pieces = path.ledges.map(([, top, w], i) => ledgeLook(type, w, GROUND - top, i));
+  const pieces = path.ledges.map(([, top, w, move], i) => ledgeLook(type, w, GROUND - top, i, move));
   const wanted = {
     far: layer(type === "cloud" ? lit(farLayer(), type, time) : withSky(lit(farLayer(), type, time), time, 640, 74, 36, [[180, 60, 9], [330, 96, 6], [460, 40, 7], [820, 54, 9], [960, 100, 6], [1120, 50, 8], [1290, 90, 7]]), FAR_SIZE), near: layer(lit(nearLayer(type), type, time), NEAR_SIZE), ground: layer(dusk(groundTile()), GROUND_SIZE), coin: loadImage(coinArt(), 88, 88),
     bush: loadImage(dusk(bush()), 520, 260), splash: loadImage(splash(), 360, 200),
@@ -73,6 +73,7 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
   let player, ride, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = null, way = 0;
   // clock: how long the clouds have been moving; safe: where he last stood on something that keeps still
   let clock = 0, ledges = ledgesAt(path), movers = [], safe = { x: start, feet: GROUND };
+  let drawn; // the ledges' pictures
   const rest = ledges, grounds = groundOf(path).length;
   const whenReady = new Promise((r) => (ready = r));
   const bob = (m, i) => { m.scene.tweens.add({ targets: m, y: m.y - 14, duration: 600 + i * 90, yoyo: true, repeat: -1, ease: "Sine.easeInOut" }); return m; };
@@ -90,7 +91,10 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
       for (let x = mid - w / 2, end = mid + w / 2; x < end; x += GROUND_SIZE[0]) put("ground", x, GROUND - 14, GROUND_SIZE, 1).setCrop(0, 0, Math.min(end - x, GROUND_SIZE[0]) * RES, GROUND_SIZE[1] * RES);
     });
     if (type === "cloud") (path.gaps || []).forEach(([a, b]) => { for (let x = a - 40, i = 0; x < b - 250; x += 230, i++) put("cloud", x, 610 + (i % 2) * 24, [400, 190], 1); });
-    const drawn = path.ledges.map(([x, top], i) => { const [, w, h, above] = pieces[i]; return put("ledge" + i, x - w / 2, top - above, [w, h], 1); });
+    drawn = path.ledges.map(([x, top], i) => { const [, w, h, above] = pieces[i]; return put("ledge" + i, x - w / 2, top - above, [w, h], 1); });
+
+    // the wind blows upwards
+    path.ledges.forEach(([, , , move], i) => (move?.lift || (move?.up && type === "cloud")) && scene.tweens.add({ targets: drawn[i], y: drawn[i].y - 34, alpha: { from: 0.95, to: 0.35 }, duration: 900, repeat: -1 }));
 
     scene.physics.world.setBounds(0, 0, W, H);
     const solid = scene.physics.add.staticGroup();
@@ -99,7 +103,7 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
     path.ledges.forEach(([x, top, w, move], i) => {
       const r = scene.add.rectangle(x, top + 12, w - 30, 24);
       solid.add(r);
-      if (move) movers.push({ i: grounds + i, parts: [r, drawn[i]], body: r.body });
+      if (move?.dx || move?.dy) movers.push({ i: grounds + i, parts: [r, drawn[i]], body: r.body });
       Object.assign(r.body.checkCollision, { down: false, left: false, right: false });
     });
 
@@ -143,7 +147,10 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
 
   const me = () => ({ x: player.x, feet: player.body.bottom });
   const standing = () => player.body.blocked.down;
-  const jump = () => { if (standing()) { player.setVelocityY(-JUMP); play("jump"); onDid("jump"); } };
+  const jump = () => { if (standing()) { const from = ledges[standingOn(me(), ledges)]; player.setVelocityY(-jumpFrom(from)); play("jump"); if (!from?.[3]) onDid("jump"); } };
+  // the wind over a gap holds him up, and catches him if he falls
+  const winds = path.ledges.filter(([, , , move]) => move?.lift);
+  const inWind = () => winds.find(([x, top, w]) => Math.abs(x - player.x) < w / 2 && player.body.bottom > top - 8);
   const inReach = (m) => !m.out && Math.abs(m.x - player.x) < 200 && Math.abs(m.top - player.body.bottom) < 130;
   const stop = () => { goal = held = landing = null; };
 
@@ -205,16 +212,24 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
         const move = route();
         ({ x, wait } = move);
         landing = move.land || null;
-        if (move.jump) jump();
+        if (move.jump && !ledges[on]?.[3]) jump();
       }
     }
+    if (!paused && standing() && ledges[on]?.[3]) { // a mushroom or a gust throws him up by itself, for as long as he stays on it
+      if (goal?.ledge === on) goal = null;
+      jump();
+      const cap = drawn[on - grounds];
+      if (type !== "cloud") this.tweens.add({ targets: cap, scaleY: cap.scaleY * 0.7, y: cap.y + 36, duration: 90, yoyo: true });
+    }
+    const wind = inWind();
+    if (wind && player.body.bottom > wind[1] + 4) player.setVelocityY(-420);
     const dx = dir ? dir * 1000 : x - player.x;
     const moving = Math.abs(dx) > 10;
     if (goal && !moving && standing() && !landing && !wait) goal = null;
     player.setVelocityX(moving ? Math.sign(dx) * SPEED : 0);
     if (moving) player.setFlipX(dx > 0); // scarf trails behind
     if (moving && standing() && Math.abs(player.x - start) > 60) onDid("walk");
-    const pose = time < attackUntil ? "attack" : !standing() ? "jump" : moving && !ride ? ["walkA", "idle", "walkB", "idle"][Math.floor(time / 110) % 4] : "idle";
+    const pose = time < attackUntil ? "attack" : !standing() || wind ? "jump" : moving && !ride ? ["walkA", "idle", "walkB", "idle"][Math.floor(time / 110) % 4] : "idle";
     if (player.texture.key !== pose) player.setTexture(pose);
   }
 

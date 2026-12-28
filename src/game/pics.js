@@ -1,4 +1,5 @@
 // Small pictures for the guide and the three things a day, by name.
+import { mushroom } from "../art/stages.js";
 import { FRIENDS, WEAPONS, hero, jiangshi, necromancer, teacher } from "../art/chars.js";
 import { chest, hiddenChest, seal } from "../art/chest.js";
 import { packetArt } from "../art/food.js";
@@ -26,7 +27,7 @@ export function picOf(name, { look, friend = "home", pet = look.pet } = {}) {
     now: () => face(hero(look)), hero: () => face(hero(look)), walk: () => hero({ ...look, pose: "walkA" }), jump: () => hero({ ...look, pose: "jump" }), move: () => hero({ ...look, pose: "jump" }),
     school: () => face(teacher()), teacher: () => face(teacher()), win: () => face(jiangshi()), demon: jiangshi, king: () => face(necromancer()), city: () => face(necromancer()),
     help: () => face(FRIENDS[friend]()), friend: () => face(FRIENDS[friend]()), book: () => cover("rainbow"), build: () => stone(), tidy: pets, pet: pets,
-    naughty: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -110 200 210">${impBody("天")}</svg>`, write: () => pen, keys: () => keys,
+    naughty: () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -110 200 210">${impBody("天")}</svg>`, write: () => pen, keys: () => keys, bounce: mushroom,
     jin: coinArt, belt: () => beltArt(look.belt), dots: () => dots, gold: () => grid(true), learn: () => grid(false),
     hearts: () => svg(60, 60, path("M30 54C-14 28 5 -4 30 15C55 -4 74 28 30 54Z", "#D8432F", INK, 4)), two: () => hearts(2), three: () => hearts(3), house: () => svg(190, 150, house(95, 140, 170, "#D8432F")),
     armour: () => face(hero({ ...look, armour: "leather" })), shop: () => itemSvg("sword", WEAPONS.sword()), lantern: () => lantern(true, true), medal, chest: () => chest({ locks: 0 }), goals: () => chest({ locks: 0 }), more: () => chest({ locks: 0 }), hidden: hiddenChest,

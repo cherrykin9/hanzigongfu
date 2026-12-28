@@ -83,7 +83,7 @@ context without the person needing to re-explain the project.
   `play(name)`, `music(tune)` per screen (`MUSIC` in `App.jsx`; school and My words are quiet), `hush()` turns music down for the
   voice and off for listening questions, `fanfare()`. Nothing sounds before the first tap (`wake`). Settings are per device
   (`zi-bao-sound`), not in progress. `design/v10/check.cjs` measures pitch and loudness.
-- `src/game/paths.js` — the stage of each place: ledges, gaps (water, cloud), foe spots, moving clouds. Two per kind of place, mirrored for P2.
+- `src/game/paths.js` — the stage of each place: ledges, gaps (water, cloud), foe spots, moving clouds, mushrooms and gusts that throw him up (`up`), wind that carries him over a gap (`lift`). Four per kind of place, mirrored for P2; `nextPath` gives another each visit.
   Foes and the chest must stand on something that keeps still. Falling in costs nothing: back to the last safe spot. Looks: `src/art/stages.js`
   (`tinted` skies, `ledgeLook`). `FindIt` always uses the first path of Home.
 - `src/game/aims.js` — chase, rescue (cage), race (the fox, three times), big; a new one each play, but quests and first adventures always chase.
@@ -91,6 +91,9 @@ context without the person needing to re-explain the project.
   `foesIn` in `world.js` casts them; `WAYS` there says which monsters hop, float or hide.
 - `src/game/moves.js` — what a tap in an adventure means (walk, jump, climb, chase)
   and how he gets there, ledge by ledge. `moves.test.js` walks every stage to every foe and back: run it after changing a path or the jump. Keys: arrows or WASD, Enter attacks, Space attacks when something is in reach and else jumps; 1-3 answer questions; Escape leaves a fight for the map.
+- `src/art/lairs.js`: where each demon from 西游记 fights (`LAIRS`); the Demon King and Nian keep the Dark City (`cityScene`).
+- The admin player (`progress.admin`, `setAdmin` in `rules.js`): one player, set in the parents' Settings after a hard sum, to check the game. `owns`, `ownsPiece`, `areaState` and `sceneOpen` say yes to everything,
+  and nothing of it is saved, so turning it off leaves what was earned. The Dark City opens `AnyDemon.jsx` instead: any demon on any day (`tryOut` in `boss.js`), and those fights are not saved either. New kinds of prizes must ask `progress.admin` too.
 - `src/game/rules.js` — belts, shop prices and belt locks, the 1,000 Jin daily limit
   (boss is on top), pausing new characters above 16 waiting reviews, tricky
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved

@@ -34,9 +34,14 @@ export const water = (w) => svg(`0 -10 ${w} 150`, `<path d="M0 0 H${w} V140 H0 Z
 export const puff = () => svg("-105 -62 210 96", cloud(0, 0, 1, ["#FFFFFF", "#EAF1FF", "#CFDCF7"], INK));
 export const splash = () => svg("-90 -90 180 100", [-60, -34, 0, 34, 60].map((x, i) => path(`M${x * 0.6} 0 Q${x * 0.9} ${-50 - (i % 2) * 24} ${x * 1.25} ${-34 - (i % 2) * 34} Q${x * 1.1 + 12} -14 ${x * 0.6 + 14} 0 Z`, "#9ADBE0", INK, 3)).join(""));
 
+// --- to be thrown or carried by
+export const mushroom = () => svg("-100 -120 200 130", path("M-26 6 C-18 -22 -20 -40 -26 -58 H26 C20 -40 18 -22 26 6 Z", "#FFF1D6", INK, 4) + line("M-20 -34 Q0 -24 20 -34 M-20 -18 Q0 -8 20 -18", "#D9B98A", 4) + shape("M-90 -54 C-88 -112 88 -112 90 -54 C60 -36 -60 -36 -90 -54 Z", "#E0483A", ell(-46, -78, 16, 11, "#FFF6DC") + ell(6, -92, 18, 10, "#FFF6DC") + ell(54, -74, 14, 10, "#FFF6DC") + flat("M-90 -54 C-60 -44 60 -44 90 -54 C60 -34 -60 -34 -90 -54 Z", "#B8322E"), 4));
+// a gust that lifts him: swirls that rise from the gap
+export const gust = (w, h) => svg(`0 0 ${w} ${h}`, Array.from({ length: Math.max(1, Math.round(w / 150)) }, (_, i, a = Math.round(w / 150) || 1) => { const x = (w / a) * (i + 0.5); return [0, 1].map((j) => { const y = h - 20 - j * h * 0.42 - (i % 2) * 40, d = `M${x - 34} ${y} C${x + 50} ${y - 20} ${x + 44} ${y - 70} ${x + 2} ${y - 68} C${x - 30} ${y - 66} ${x - 26} ${y - 34} ${x + 2} ${y - 38}`; return line(d, "#3B6F86", 20, 0.7) + line(d, "#F4FFFB", 11); }).join(""); }).join(""));
+
 // what a ledge looks like in each kind of place: [svg, width, height, how far the top of the picture is above where he walks]
 const ROOFS = ["#4B8E8B", "#D9803A", RED];
-export const ledgeLook = (type, w, tall, i) => ({
+export const ledgeLook = (type, w, tall, i, { up, lift } = {}) => (up && type !== "cloud" ? [mushroom(), 200, 130, 22] : up ? [gust(w, 380), w, 380, 330] : lift ? [gust(w, tall + 30), w, tall + 30, 0] : {
   home: () => [rooftop(w, tall, ROOFS[i % 3]), w + 120, tall + 30, 22],
   bamboo: () => [plank(w), w + 40, 80, 30],
   flower: () => [lilypad(w, i % 2 === 1), w + 28, 120, 70],
