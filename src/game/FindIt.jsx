@@ -1,5 +1,6 @@
 // Quest: hear and read a word, then jump to its character among four in the level.
 import { useEffect, useRef, useState } from "react";
+import { useEscape } from "./Question.jsx";
 import { createWorld } from "./world.js";
 import { GROUND } from "./moves.js";
 import { PATHS } from "./paths.js";
@@ -26,6 +27,7 @@ export default function FindIt({ progress, area, look, speak, friend, nextWord, 
   const [found, setFound] = useState(0);
   const pickRef = useRef(null);
   pickRef.current = pick; // the world keeps the first render's callbacks
+  useEscape(onExit);
 
   useEffect(() => {
     let gone = false;
