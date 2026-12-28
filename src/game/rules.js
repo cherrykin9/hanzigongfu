@@ -164,6 +164,12 @@ export function fightWord(progress, id, right, today) {
   return isDue(word, today) ? setLevel(next, id, word.level, 1, today) : next;
 }
 
+// A gate of the P1 check-up: a miss takes no dot away, but the character is asked in class tomorrow, however far off it was.
+export function gateWord(progress, id, right, today) {
+  const next = fightWord(progress, id, right, today), word = next.words?.[id];
+  return !right && word?.dueDate > addDays(today, 1) ? setLevel(next, id, word.level, 1, today) : next;
+}
+
 // The pop quiz before new characters: any he has learned, P1 or P2, except this class's reviews.
 // Three are tricky ones, if he has them.
 export const QUIZ = 5, QUIZ_TRICKY = 3;

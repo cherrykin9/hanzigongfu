@@ -50,7 +50,7 @@ const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 5
 // chest: hide the weekly treasure chest, which counts as one more foe after the others. onNear: which foe is in reach, or null.
 // onWay: which side the nearest foe is on (-1 or 1) while none is on the screen, else 0. The chest is left for him to find.
 // start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
-export async function createWorld(parent, { look, type, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onWay, onCoin, onAttack, onDid }) {
+export async function createWorld(parent, { look, type, rain, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onWay, onCoin, onAttack, onDid }) {
   const time = timeAt(), dusk = (svg) => atTime(svg, time);
   const pieces = path.ledges.map(([, top, w, move], i) => ledgeLook(type, w, GROUND - top, i, move));
   const wanted = {
@@ -85,6 +85,7 @@ export async function createWorld(parent, { look, type, path, foes = [], relay, 
     put("far", 0, 0, FAR_SIZE, 0.3);
     if (type === "cloud") put("moon", 800, 40, [170, 170], 0.1);
     put("near", 0, 0, NEAR_SIZE, 0.6);
+    if (rain) scene.add.rectangle(0, 0, W, H, 0x33506b, 0.36).setOrigin(0); // a grey day behind him
     if (type === "flower" && path.gaps) for (let x = 0; x < W; x += GROUND_SIZE[0]) put("water", x, GROUND + 4, [GROUND_SIZE[0], 150], 1);
     if (type === "bamboo") path.ledges.filter(([x, top]) => !path.ledges.some((o) => o[0] === x && o[1] < top)).forEach(([x, top, w]) => [-1, 1].forEach((d) => put("stalk", x + d * (w / 2 - 22) - 30, top - 100, [60, H], 1)));
     groundOf(path).forEach(([mid, , w]) => {

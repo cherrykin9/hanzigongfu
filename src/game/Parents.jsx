@@ -11,6 +11,8 @@ import { LANTERNS, demonOn, nameOf, visitOn } from "./boss.js";
 import SpellingSetup from "./SpellingSetup.jsx";
 import { summaryOf, tipsOf } from "./parentnotes.js";
 import { Art } from "./ui.jsx";
+import { Certificate } from "./Gates.jsx";
+import { LESSONS, allGates, checkUp } from "./gates.js";
 import { soundSettings, setSound } from "./sound.js";
 
 const UNITS = [...new Set(WORDS.map((w) => w.unit))];
@@ -154,8 +156,23 @@ function Tricky({ progress, name, speak, open, setOpen, box }) {
   );
 }
 
-export default function Parents({ progress, speak, familyCode, saveStatus, streak, players, gone, player, onShow, onAddPlayer, onPlayer, onAdmin, onBack, onAbout, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
-  const [tab, setTab] = useState("week"), [open, setOpen] = useState(null), trickyBox = useRef(null); // open: the tricky character being practised
+// what the gates of the P1 check-up found (gates.js)
+function CheckUp({ progress, he, onCertificate }) {
+  const { rows, shaky } = checkUp(progress), half = Math.ceil(rows.length / 2);
+  const row = ({ lesson, asked, knows }) => <div key={lesson} className="gate-row"><span>{lesson}</span><Track parts={[["m", knows], ["x", asked - knows]]} says={`Knew ${knows} of ${asked}`} /><span className="num">{knows} of {asked}</span></div>;
+  return (
+    <section>
+      <h2>P1 check-up</h2>
+      <p>{rows.length ? `${rows.length} of ${LESSONS.length} gates done.` : "Not started yet."} One gate a day, from My words. Each asks every character {he} has met in that lesson, once.</p>
+      {rows.length > 0 && <div className="cols"><div>{rows.slice(0, half).map(row)}</div><div>{rows.slice(half).map(row)}</div></div>}
+      {shaky.length > 0 && <><h3>Shaky: {shaky.length} {shaky.length === 1 ? "character" : "characters"}</h3><div className="shaky" lang="zh-CN">{shaky.map((w) => <span key={w.id}>{w.hanzi}</span>)}</div><p>These come back in class. Each leaves this list once {he} gets it right.</p></>}
+      {allGates(progress) && <button className="go" onClick={onCertificate}>See and print the certificate</button>}
+    </section>
+  );
+}
+
+export default function Parents({ progress, look, speak, familyCode, saveStatus, streak, players, gone, player, onShow, onAddPlayer, onPlayer, onAdmin, onBack, onAbout, onChangeFamilyCode, onUpdate, onReset, onUndoReset, onPutBack }) {
+  const [cert, setCert] = useState(false), [tab, setTab] = useState("week"), [open, setOpen] = useState(null), trickyBox = useRef(null); // open: the tricky character being practised
   const [code, setCode] = useState(null), [shown, setShown] = useState(false); // code: text while editing
   const [music, setMusic] = useState(soundSettings().music);
   const [resetting, setResetting] = useState(false);
@@ -200,6 +217,7 @@ export default function Parents({ progress, speak, familyCode, saveStatus, strea
     trickyBox.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
+  if (cert) return <Certificate {...{ progress, today, name, look }} onBack={() => setCert(false)} />;
   return (
     <div className="pd-page"><main className="pd">
       <header><button onClick={onBack}>‹ Back</button><h1>For parents</h1>
@@ -245,6 +263,7 @@ export default function Parents({ progress, speak, familyCode, saveStatus, strea
               <div className="cols"><div>{list.slice(0, half).map(lesson)}</div><div>{list.slice(half).map(lesson)}</div></div></details>
           ); })}
         </section>
+        <CheckUp progress={progress} he={he} onCertificate={() => setCert(true)} />
         <section>
           <h2>Writing</h2>
           <p>Characters MOE asks pupils to write, not only read. {He} practises two in each class, and more in My words. One counts once {he} has written it from memory.</p>
