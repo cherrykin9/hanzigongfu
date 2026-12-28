@@ -12,6 +12,7 @@ import { heartsLeft, maxHearts } from "./rest.js";
 import { play } from "./sound.js";
 import { hero } from "../art/chars.js";
 import { RestButton } from "./House.jsx";
+import { Sky } from "./Sky.jsx";
 import Loading from "./Loading.jsx";
 import { Duel, useEscape, useQuestion } from "./Question.jsx";
 
@@ -37,7 +38,7 @@ export default function Adventure(props) {
   return <Play key={go.n} {...props} aim={go.aim} onAgain={() => setGo({ n: go.n + 1, aim: nextAim() })} />;
 }
 
-function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onWin, onWon, onAgain, onHurt, onTired, onRest, onExit }) {
+function Play({ area, weather, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onHints, friend, chest, onWin, onWon, onAgain, onHurt, onTired, onRest, onExit }) {
   const HP = maxHearts(look);
   useNoZoom();
   const holder = useRef(null), world = useRef(null), deck = useRef([]), earned = useRef(0), left = useRef(chiLeft);
@@ -72,7 +73,7 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, path, foes, relay: aim === "race", friend, chest, onNear: setNear, onWay: setWay, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid })
+    createWorld(holder.current, { look, type: area.type, rain: weather?.id === "rain", path, foes, relay: aim === "race", friend, chest, onNear: setNear, onWay: setWay, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
@@ -123,6 +124,8 @@ function Play({ area, aim, progress, look, speak, chiLeft, onAnswer, onEarn, onH
   return (
     <div className="hz explore">
       <div ref={holder} className="world" />
+      {weather && ready && !fight && !end && !atLocks && <Sky kind={weather.id} ground={area.type !== "cloud"} />}
+      {weather && ready && !fight && !end && !atLocks && <div className="pill sky-sign" role="status"><Zh t={weather.zh} /><b>{weather.en}</b></div>}
       {failed ? <p className="loading">The adventure could not load. Go back and try again.</p> : !ready && <Loading look={look} say={OFF} />}
       {(failed || !ready) && <Back onClick={exit} style={{ left: 20, top: 20 }} />}
 

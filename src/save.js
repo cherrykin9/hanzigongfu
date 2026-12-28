@@ -38,6 +38,7 @@ export function combine(base, mine, theirs) {
   out.chests = { ...theirs.chests, ...mine.chests };
   if (mine.newyear || theirs.newyear) out.newyear = { ...theirs.newyear, ...mine.newyear };
   if (mine.books || theirs.books) out.books = { ...theirs.books, ...mine.books };
+  if (mine.gates || theirs.gates) out.gates = { ...theirs.gates, ...mine.gates };
   if (mine.built || theirs.built) out.built = { ...theirs.built, ...mine.built };
   if (mine.jar || theirs.jar) out.jar = each("jar", (a, b) => (a.on !== b.on ? (a.on > b.on ? a : b) : a.due ? b : a));
   out.helped = { ...theirs.helped, ...mine.helped };

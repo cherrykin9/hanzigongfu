@@ -1,6 +1,8 @@
 // How to play (怎么玩): the guide behind the ? on the map. Amounts come from the rules, so they can't go out of date here.
+import { ALOUD_JIN, aloudReady } from "./aloud.js";
 import { BOOK_JIN, newBook } from "./books.js";
 import { WIN_CHI } from "./boss.js";
+import { GATE_JIN, gateOpen, gateToday } from "./gates.js";
 import { GOALS, GOALS_JIN, allDone, goalsOn, listOf } from "./goals.js";
 import { CHEST_CHI } from "./hunt.js";
 import { CATCH_JIN, naughty } from "./naughty.js";
@@ -40,11 +42,13 @@ export function waysOf(progress, today, { quest, chest, cityOpen }) {
     { id: "win", en: "Chase off a demon", jin: FIGHT_JIN, go: "win" },
     { id: "gold", en: "Master a character", jin: GOLD_JIN, go: "school" },
     { id: "help", en: "Help a friend", jin: `${questPay("find")} to ${questPay("order")}`, done: !!progress.helped?.[today], go: quest && "help" },
-    { id: "gift", en: "Red packet, every day", jin: `${GIFTS[0]} to ${GIFTS.at(-1)}`, done: progress.gift?.day === today },
-    { id: "chest", en: "Weekly treasure chest", jin: CHEST_CHI, done: met && !chest && Object.keys(progress.words).length >= 3, go: chest && "chest" },
+    { id: "gift", en: "Daily red packet", jin: `${GIFTS[0]} to ${GIFTS.at(-1)}`, done: progress.gift?.day === today },
+    { id: "chest", en: "Weekly chest", jin: CHEST_CHI, done: met && !chest && Object.keys(progress.words).length >= 3, go: chest && "chest" },
     { id: "city", en: "Win in the Dark City", jin: WIN_CHI, go: cityOpen && "city" },
     { id: "book", en: "Finish a new story", jin: BOOK_JIN, go: newBook(progress) && "book" },
     { id: "build", en: "Build characters", jin: `${PIN_JIN} a day`, done: pinned, go: ready(progress) && "build" },
+    { id: "aloud", en: "Read aloud", jin: `${ALOUD_JIN} a day`, done: progress.aloudDay === today, go: aloudReady(progress) && "aloud" },
+    { id: "gate", en: "Go through a P1 gate", jin: `${GATE_JIN} a day`, done: gateToday(progress, today), go: gateOpen(progress, today) && "gate" },
     { id: "naughty", en: "Catch naughty words", jin: `${CATCH_JIN} each`, go: naughty(progress).length > 0 && "naughty" },
     { id: "tidy", en: "Tidy your pet's room", jin: `${TIDY_JIN} a day`, done: tidied, go: progress.pet && "tidy" },
   ];
