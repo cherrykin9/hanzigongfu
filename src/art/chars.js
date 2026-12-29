@@ -279,7 +279,7 @@ export const MARKS = {
   freckles: () => both([[78, 130], [86, 127], [84, 135], [92, 132]].map(([x, y]) => ell(x, y, 1.9, 1.7, "#B5643C", 0.85)).join("")),
   dimples: () => both(line("M99 137 Q95 142 99 147", "#A8483A", 2.8, 0.9)),
   tooth: () => path("M117.5 140 H124.5 V146.5 H117.5 Z", "#6E1F22", "none", 0),
-  plaster: () => `<g transform="rotate(-24 152 134)">${shape("M140 128 H164 Q168 134 164 140 H140 Q136 134 140 128 Z", "#F3C48E", flat("M147 126 H157 V142 H147 Z", "#FBE3C0"), 2.4)}${[[150, 132], [154, 132], [150, 136], [154, 136]].map(([x, y]) => ell(x, y, 0.9, 0.9, "#B5643C")).join("")}</g>`,
+  plaster: () => `<g transform="translate(1.5 5) rotate(-24 152 134) translate(38 33.5) scale(.75)">${shape("M140 128 H164 Q168 134 164 140 H140 Q136 134 140 128 Z", "#F3C48E", flat("M147 126 H157 V142 H147 Z", "#FBE3C0"), 2.4)}${[[150, 132], [154, 132], [150, 136], [154, 136]].map(([x, y]) => ell(x, y, 0.9, 0.9, "#B5643C")).join("")}</g>`,
   star: () => star(88, 134, 0.75, "#FFD23F", 1),
 };
 export const FRAMES = { black: "#3D3850", red: "#D42A2A", blue: "#2C6FB8", gold: "#D9961F" };
