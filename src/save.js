@@ -28,6 +28,7 @@ export function combine(base, mine, theirs) {
   out.answers = each("answers");
   out.equipped = each("equipped");
   out.room = each("room");
+  if (mine.looks || theirs.looks) out.looks = each("looks");
   if (mine.spelt || theirs.spelt) out.spelt = each("spelt", daysOf);
   if (mine.spellDay && theirs.spellDay && mine.spellDay.day === theirs.spellDay.day) out.spellDay = { day: mine.spellDay.day, done: [...new Set([...mine.spellDay.done, ...theirs.spellDay.done])] };
   else if (mine.spellDay && theirs.spellDay) out.spellDay = mine.spellDay.day > theirs.spellDay.day ? mine.spellDay : theirs.spellDay;

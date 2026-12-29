@@ -2,6 +2,7 @@
 import { WORDS, isP2 } from "../words.js";
 import { WRITE } from "../write.js";
 import { addDays } from "../dates.js";
+import { PLAIN } from "../players.js";
 import { shuffle } from "./quiz.js";
 import { won as wonAtNewYear } from "./newyear.js";
 
@@ -47,6 +48,14 @@ export const SHOP = [
   { slot: "outfit", zh: "衣 yī|服 fu", en: "Clothes", items: [
     item("blue", "蓝 lán|衣 yī", "Blue robe"), item("red", "红 hóng|衣 yī", "Red robe", 600), item("green", "绿 lǜ|衣 yī", "Green robe", 600), item("gold", "金 jīn|衣 yī", "Gold robe", 600), item("black", "黑 hēi|衣 yī", "Black robe", 600),
     ...[["wushured", "红 hóng", "Red"], ["wushu", "白 bái", "White"], ["wushublue", "蓝 lán", "Blue"], ["wushublack", "黑 hēi", "Black"]].map(([id, zh, en]) => item(id, zh + "|武 wǔ|术 shù|服 fú", en + " wushu suit", 2000))] },
+  { slot: "outfit", zh: "戏 xì|服 fú", en: "Costumes", items: [ // the same slot as Clothes; prizes to wear are shown with these
+    item("tiger", "老 lǎo|虎 hǔ|衣 yī", "Tiger suit", 5000), item("dragon", "龙 lóng|袍 páo", "Dragon robe", 6000), item("ninja", "忍 rěn|者 zhě|衣 yī", "Ninja suit", 5000), item("general", "小 xiǎo|将 jiāng|军 jūn", "Little general", 6000),
+    item("blossom", "花 huā|裙 qún", "Blossom dress", 5000), item("fairy", "仙 xiān|女 nǚ|裙 qún", "Fairy dress", 6000), item("phoenix", "凤 fèng|凰 huáng|裙 qún", "Phoenix dress", 6000), item("rabbit", "玉 yù|兔 tù|衣 yī", "Moon rabbit", 5000)] },
+  { slot: "shoes", zh: "鞋 xié|子 zi", en: "Shoes", items: [
+    item("none", "靴 xuē|子 zi", "Boots"), item("white", "白 bái|武 wǔ|术 shù|鞋 xié", "White wushu shoes", 1500), item("red", "红 hóng|武 wǔ|术 shù|鞋 xié", "Red wushu shoes", 1500), item("sandals", "草 cǎo|鞋 xié", "Straw sandals", 1500), item("flower", "绣 xiù|花 huā|鞋 xié", "Flower shoes", 1500),
+    item("cloud", "云 yún|靴 xuē", "Cloud boots", 3000), item("rabbit", "兔 tù|子 zi|鞋 xié", "Rabbit shoes", 4000), item("tiger", "虎 hǔ|头 tóu|鞋 xié", "Tiger shoes", 4000)] },
+  { slot: "tie", zh: "腰 yāo|带 dài", en: "Belt", items: [ // how it is tied; its colour is only ever earned
+    item("none", "平 píng|结 jié", "Knot"), item("long", "长 cháng|腰 yāo|带 dài", "Long ends", 1000), item("bow", "蝴 hú|蝶 dié|结 jié", "Bow", 1000), item("tassel", "玉 yù|佩 pèi", "Jade tassel", 2500)] },
   { slot: "armour", zh: "盔 kuī|甲 jiǎ", en: "Armour", items: [
     item("none", "没 méi|有 yǒu", "No armour"), item("leather", "皮 pí|甲 jiǎ", "Leather armour", 3000, BRIGHT_GREEN), item("iron", "铁 tiě|甲 jiǎ", "Iron armour", 6000, ORANGE), item("gold", "金 jīn|甲 jiǎ", "Golden armour", 12000, DARK_BLUE)] },
   { slot: "weapon", zh: "武 wǔ|器 qì", en: "Weapons", items: [
@@ -59,7 +68,8 @@ export const SHOP = [
   { slot: "headband", zh: "头 tóu|带 dài", en: "Bands", items: [
     item("red", "红 hóng|头 tóu|带 dài", "Red band"), item("white", "白 bái|头 tóu|带 dài", "White band", 600), item("gold", "金 jīn|头 tóu|带 dài", "Gold band", 600), item("purple", "紫 zǐ|头 tóu|带 dài", "Purple band", 600)] },
   { slot: "hair", zh: "头 tóu|发 fa", en: "Hair", items: [
-    item("black", "黑 hēi|发 fà", "Black hair"), item("brown", "棕 zōng|发 fà", "Brown hair", 600), item("blue", "蓝 lán|发 fà", "Blue hair", 600), item("silver", "银 yín|发 fà", "Silver hair", 600)] },
+    item("black", "黑 hēi|发 fà", "Black hair"), item("brown", "棕 zōng|发 fà", "Brown hair", 600), item("blue", "蓝 lán|发 fà", "Blue hair", 600), item("silver", "银 yín|发 fà", "Silver hair", 600),
+    ...[["red", "红 hóng"], ["green", "绿 lǜ"], ["purple", "紫 zǐ"], ["pink", "粉 fěn|红 hóng"]].map(([id, zh]) => item(id, zh + "|发 fà", id[0].toUpperCase() + id.slice(1) + " hair", 2000)), item("rainbow", "彩 cǎi|虹 hóng|发 fà", "Rainbow hair", 10000)] },
 ];
 // won with boss medals, never sold
 export const TREASURES = [
@@ -94,7 +104,7 @@ export const FESTIVE = [
 ];
 export const helpedCount = (progress, friend) => Object.values(progress.helped || {}).filter((id) => id === friend).length;
 export const medalCount = (progress) => Object.keys(progress.bossHistory || {}).length;
-const find = (slot, id) => [...SHOP.find((s) => s.slot === slot).items, ...[...TREASURES, ...PRESENTS, ...FESTIVE].filter((t) => t.slot === slot)].find((i) => i.id === id);
+const find = (slot, id) => [...SHOP.filter((s) => s.slot === slot).flatMap((s) => s.items), ...[...TREASURES, ...PRESENTS, ...FESTIVE].filter((t) => t.slot === slot)].find((i) => i.id === id);
 export function owns(progress, slot, id) {
   if (progress.admin) return true;
   const { cost, medals, friend, won } = find(slot, id);
@@ -112,7 +122,7 @@ export function buy(progress, slot, id) {
 export const openedBy = (from, to) => SHOP.flatMap((s) => s.items.filter((i) => i.belt > from && i.belt <= to).map((i) => ({ ...i, slot: s.slot })));
 
 // --- Jin: class and adventures share a daily limit, boss rewards are on top
-export const DAILY_CHI = 1000, FIGHT_JIN = 40; // FIGHT_JIN: a demon with three hearts
+export const DAILY_CHI = 2000, FIGHT_JIN = 40; // FIGHT_JIN: a demon with three hearts
 export const chiLeft = (progress, today) => DAILY_CHI - (progress.chiDay?.date === today ? progress.chiDay.earned : 0);
 export function payChi(progress, today, amount) {
   const left = chiLeft(progress, today), paid = Math.max(0, Math.min(amount, left));
@@ -222,7 +232,7 @@ export const defaultProgress = () => ({
   history: [],
   answers: {},
   unlocked: {},
-  equipped: { outfit: "blue", headband: "red", hair: "black", weapon: "none", colour: "none", cape: "none", armour: "none" },
+  equipped: { outfit: "blue", headband: "red", hair: "black", weapon: "none", colour: "none", cape: "none", armour: "none", shoes: "none", tie: "none" },
   enabledUnits: null, // null = all lessons in play; otherwise an array of enabled unit names
   newFrom: "P1", // where new characters come from first: "P1" or "P2"
   belt: 0, // null = playing since before the ten belts, so 师父 introduces them
@@ -231,9 +241,17 @@ export const defaultProgress = () => ({
 // The one player who checks the game: progress.admin opens every place and owns everything, without writing any of it down.
 // Turned off, he keeps on only what he really has.
 export function setAdmin(progress, on) {
-  const next = { ...progress, admin: on }, base = defaultProgress().equipped;
-  return on ? next : { ...next, equipped: Object.fromEntries(Object.entries({ ...base, ...progress.equipped }).map(([slot, id]) => [slot, owns(next, slot, id) ? id : base[slot]])) };
+  const next = { ...progress, admin: on };
+  return on ? next : { ...next, equipped: onlyHis(next, progress.equipped) };
 }
+function onlyHis(progress, equipped) {
+  const base = defaultProgress().equipped;
+  return Object.fromEntries(Object.entries({ ...base, ...equipped }).map(([slot, id]) => [slot, owns(progress, slot, id) ? id : base[slot]]));
+}
+// --- three hangers in the wardrobe: progress.looks = 0, 1 or 2 -> { hero, equipped }
+export const HANGERS = [0, 1, 2];
+export const keepLook = (progress, at) => ({ ...progress, looks: { ...progress.looks, [at]: { hero: { ...PLAIN, ...progress.hero }, equipped: progress.equipped } } });
+export const wearLook = (progress, at) => ({ ...progress, hero: progress.looks[at].hero, equipped: onlyHis(progress, progress.looks[at].equipped) });
 export function loadSave(saved) {
   const base = defaultProgress();
   const p = { ...base, ...saved, unlocked: { ...saved.unlocked }, equipped: { ...base.equipped, ...saved.equipped } };

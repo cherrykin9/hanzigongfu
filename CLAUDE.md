@@ -73,8 +73,10 @@ context without the person needing to re-explain the project.
   `unlocked.room` = what he owns ("sofa:red"), `progress.room` = spot -> the piece that is out. Tapping one says its name. 缸 and 毯 are not in the MOE lists: names only.
 - `src/players.js` + `Players.jsx`: up to four players under one Family Code. The first player's save stays at the code itself; the others are at `<code>-<id>`, too long to type.
   Names are in the first player's `progress.players` = id -> { name, gone }: a removed player is only hidden. In `App.jsx` `player` is whose game is open, `openPlayer` switches, `saverOf(id)`
-  reaches the others. With two or more, "Who's playing?" (`choosing`) opens first. `progress.hero` = { girl, hairstyle, eyes, skin, glasses }, free to change in the house ("My look"); hair colours stay in the shop.
-  `STYLES`, `EYES`, `SKINS` in `chars.js`. The dashboard says he or she by `hero.girl` (`wordsFor`): write new texts there that way.
+  reaches the others. With two or more, "Who's playing?" (`choosing`) opens first. `progress.hero` = { girl, hairstyle, eyes, eyeShape, brows, marks, skin, glasses, frame, clip } (`PLAIN` in `players.js`), free to change in the house ("My look"); hair colours stay in the shop.
+  `STYLES`, `EYES`, `SKINS`, `EYE_SHAPES`, `MARKS`, `CLIPS`… in `chars.js`. Shop slots "shoes" (`SHOES`) and "tie" (`TIES`, how the belt is tied; its colour is only earned). Clothes and Costumes are two tabs of the one slot "outfit".
+  `GARB` = clothes that are more than a colour (tail, mask, long dress: `hidesFeet`). `hero()` puts the shoes where `SHOE` stands, so a new pose must use `SHOE`, not `boot`. Everything is open to boys and girls.
+  Wardrobe hangers: `progress.looks` = 0-2 -> { hero, equipped } (`keepLook`, `wearLook`: only what he owns). Samples: `design/v45/`. The dashboard says he or she by `hero.girl` (`wordsFor`): write new texts there that way.
 - `Prize` in `Chest.jsx` + `src/art/prize.js`: all twelve seals open the golden cloud. `progress.cloud`: true = he rides it in adventures, false = he walks (switch on the seals page),
   not there = not opened. Looks only: in `world.js` he is drawn `LIFT` higher and what he bumps into stays the same.
 - `src/art/time.js`: day, sunset (6-7pm) and night (7pm-6am) by the device's clock. `atTime` recolours scenery only; the hero, foes, coins and buttons are
@@ -94,7 +96,7 @@ context without the person needing to re-explain the project.
 - `src/art/lairs.js`: where each demon from 西游记 fights (`LAIRS`); the Demon King and Nian keep the Dark City (`cityScene`).
 - The admin player (`progress.admin`, `setAdmin` in `rules.js`): one player, set in the parents' Settings after a hard sum, to check the game. `owns`, `ownsPiece`, `areaState` and `sceneOpen` say yes to everything,
   and nothing of it is saved, so turning it off leaves what was earned. The Dark City opens `AnyDemon.jsx` instead: any demon on any day (`tryOut` in `boss.js`), and those fights are not saved either. New kinds of prizes must ask `progress.admin` too.
-- `src/game/rules.js` — belts, shop prices and belt locks, the 1,000 Jin daily limit
+- `src/game/rules.js` — belts, shop prices and belt locks, the 2,000 Jin daily limit (`DAILY_CHI`)
   (boss is on top), pausing new characters above 16 waiting reviews, tricky
   characters, and `loadSave`, which upgrades old saves. Item ids are in saved
   progress, so never rename them. Belts are never taken away. Weapons are looks

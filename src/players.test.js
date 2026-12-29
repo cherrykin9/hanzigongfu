@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { FIRST, codeOf, goneFrom, isFull, playersOf, setPlayer } from "./players.js";
 import { combine } from "./save.js";
 import { defaultProgress } from "./game/rules.js";
-import { hero, STYLES, SKINS, EYES, HEADBANDS, HERO_POSES } from "./art/chars.js";
+import { hero, STYLES, SKINS, EYES, HEADBANDS, HERO_POSES, OUTFITS, SHOES, TIES, HAIRS, EYE_SHAPES, BROW_IDS, MARKS, GLASS_SHAPES, FRAMES, CLIPS } from "./art/chars.js";
 
 const his = { ...defaultProgress(), words: { w1: { level: 3, dueDate: "2027-01-05" } }, totalStars: 500 };
 const names = (p) => playersOf(p).map((x) => x.name);
@@ -33,5 +33,10 @@ test("players added on two devices are both kept, also when one of them was rese
 
 test("every look can be drawn", () => {
   for (const hairstyle of Object.keys(STYLES)) for (const headband of Object.keys(HEADBANDS)) for (const pose of HERO_POSES) assert.ok(!/undefined|NaN/.test(hero({ hairstyle, headband, pose, lashes: true, glasses: true })), hairstyle);
+  const all = { outfit: OUTFITS, shoes: SHOES, tie: TIES, hair: HAIRS, frame: FRAMES, clip: CLIPS };
+  for (const pose of [...HERO_POSES, "mabu", "pubu", "xiebu", "salute", "sit"]) {
+    for (const [key, list] of Object.entries(all)) for (const id of Object.keys(list)) assert.ok(!/undefined|NaN|<!--/.test(hero({ [key]: id, pose, glasses: "star" })), key + id + pose);
+  }
+  for (const [key, list] of Object.entries({ eyeShape: EYE_SHAPES, brows: BROW_IDS, glasses: GLASS_SHAPES, marks: Object.keys(MARKS).map((m) => [m]) })) for (const id of list) assert.ok(!/undefined|NaN/.test(hero({ [key]: id })), key + id);
   for (const skin of Object.keys(SKINS)) for (const eyes of Object.keys(EYES)) assert.ok(!/undefined/.test(hero({ skin, eyes })));
 });

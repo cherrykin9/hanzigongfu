@@ -213,6 +213,9 @@ export const NEW_STYLES = {
   undercut: { zh: "酷 kù|头 tóu", en: "Cool cut", front: (c, shine) => both(shape("M62 112 C52 84 60 54 84 44 L100 72 C78 78 68 92 66 112 Z", c, flat("M40 30 H110 V120 H40 Z", "#fff", 0.22) + line("M60 80 L78 72 M60 92 L72 86", part, 2, 0.35))) + shape("M70 74 C60 46 82 10 126 6 C160 2 190 18 196 44 C184 36 176 38 170 44 C178 52 180 62 176 74 C160 52 128 58 104 72 C92 80 78 82 70 74 Z", c, line("M84 56 C94 34 116 22 142 22 M112 56 C128 40 150 34 168 38", shine, 5, 0.75)) },
 };
 
+Object.assign(STYLES, NEW_STYLES);
+export const hidesFeet = (outfit) => !!GARB[outfit]?.dress; // a long dress
+
 // silk: the shine, the middle seam with its knot buttons, and a cloud on each side
 const suit = (trim) => flat("M92 152 C86 190 80 220 72 240 L84 243 C92 214 98 184 104 152 Z", "#fff", 0.35) + flat("M138 150 C144 190 150 222 154 244 L162 242 C158 210 152 180 146 150 Z", "#fff", 0.22) + line("M120 160 V250", INK, 2.4) + [180, 192, 230].map((y) => line(`M108 ${y} H132`, INK, 6) + line(`M108 ${y} H132`, trim, 3.2) + oval(120, y, 3.6, 3.6, trim, 2)).join("") + swirl(92, 226, 0.8, trim) + swirl(150, 226, 0.8, trim);
 
@@ -286,7 +289,7 @@ const spectacles = (kind, c) => both(path(GLASSES[kind], "#FFFFFF33", c, 3.4) + 
 
 export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep, hairstyle = "tousled", eyeShape = "round", brows = "hero", marks = [], frame = "black", clip, shoes, tie, skin: skinId = "light", eyes: eyeId = "brown", lashes, glasses, swing, trail = "", held: moving, kick, colour } = {}) {
   const [ll, rl, la, ra] = kick !== undefined ? [`translate(${-34 * kick} ${-22 * kick}) rotate(${98 * kick} 100 232)`, ...POSES.attack.slice(1)] : swing ? ["", "", `rotate(${swing[0]} 98 162)`, swing.length > 2 ? `rotate(${swing[2]} 98 162)` : POSES[pose][3]] : POSES[pose];
-  const skin = SKINS[skinId], style = STYLES[hairstyle] || NEW_STYLES[hairstyle], garb = GARB[outfit], hat = ["tiger", "elephant", "lion", "monkey", "goat"].includes(headband), [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine, browC = hairId === "silver" ? "#6F7488" : hair] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
+  const skin = SKINS[skinId], style = STYLES[hairstyle], garb = GARB[outfit], hat = ["tiger", "elephant", "lion", "monkey", "goat"].includes(headband), [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine, browC = hairId === "silver" ? "#6F7488" : hair] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
   const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
   const [turned, lean] = swing || HOLD[pose];
   const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${dyed(weapon, moving || WEAPONS[weapon](), colour)}</g>` : "";

@@ -10,6 +10,8 @@ export const newId = () => Math.random().toString(36).slice(2, 8).padEnd(6, "0")
 export const setPlayer = (first, id, changes) => ({ ...first, players: { ...first.players, [id]: { ...first.players?.[id], ...changes } } });
 export const cleanName = (typed) => typed.trim().replace(/\s+/g, " ").slice(0, 12);
 
+// a hero nobody has changed yet
+export const PLAIN = { girl: false, hairstyle: "tousled", eyes: "brown", eyeShape: "round", brows: "hero", marks: [], skin: "light", glasses: false, frame: "black", clip: "" };
 // the hero as this player has made it, for hero() in art/chars.js
 export const lookOf = (progress) => ({ ...progress.equipped, ...progress.hero, lashes: !!progress.hero?.girl });
 // for the parent dashboard
