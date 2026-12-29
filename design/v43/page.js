@@ -1,6 +1,6 @@
 import { gates, brush, badge, icon, WRITE_S } from "./openings.js";
 import { hero } from "../../src/art/chars.js";
-const ALL = { gates: { draw: gates, zh: "开门！", en: "Opening the gates…", name: "1. The gates", ready: 1.6, stay: 1.5 }, brush: { draw: brush, zh: "写字！", en: "Getting the ink ready…", name: "2. The brush", ready: WRITE_S, stay: 1.6 }, badge: { draw: badge, zh: "来了！", en: "Here we come…", name: "3. The crest", ready: 3.2, stay: 0.8 } };
+const ALL = { gates: { draw: gates, zh: "开门！", en: "Opening the gates…", name: "1. The gates", ready: 1.6, stay: 1.5 }, brush: { draw: brush, zh: "准备中…", en: "Getting the ink ready…", name: "2. The brush", ready: WRITE_S, stay: 1.6 }, badge: { draw: badge, zh: "来了！", en: "Here we come…", name: "3. The crest", ready: 3.2, stay: 0.8 } };
 const $ = (id) => document.getElementById(id), still = matchMedia("(prefers-reduced-motion: reduce)").matches; let now = "gates", start = 0;
 const draw = (id, t, done) => { $("big").innerHTML = ALL[id].draw(t, done); };
 $("picks").innerHTML = Object.entries(ALL).map(([id, a]) => `<button data-v="${id}"><svg viewBox="0 0 1180 820" aria-hidden="true">${a.draw(id === "brush" ? 9 : 1, id === "gates" ? 0.45 : 0).replace(/id="(nw\d+|disc)"/g, 'id="$1t"').replace(/url\(#(nw\d+|disc)\)/g, "url(#$1t)")}</svg><span>${a.name}</span></button>`).join("");
