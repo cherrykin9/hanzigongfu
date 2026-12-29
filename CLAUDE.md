@@ -160,7 +160,9 @@ context without the person needing to re-explain the project.
   `public/manifest.webmanifest` + icons make it open like an app from the home screen. Pinch zoom is on up to 3x, but off in adventures (`useNoZoom`), which also undoes a zoom he came in with. Still backgrounds use `wideSky`, not `farLayer`: it is wide enough for phones.
 - `Landing.jsx`: what the game is, for friends and family the parent sends the link to. Shown on a device with no Family Code, and from Settings on the parent page. Its pictures are `public/landing/`, taken from the real game: take them again when those screens change.
   A new family then gets a code and picks P1 or P2 (`FamilyCode` with `isNew`), makes a hero (`newlook`), sees the first story, and "Start here!" points to School until the first character is learned.
-- `Loading.jsx`; `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
+- `Loading.jsx`: `Opening` when the game opens or another player's does (a brush writes 文武小侠 and stamps the seal, `src/art/opening.js`; `opened` in `App.jsx` holds the game until it is done), and `Loading`, with his own hero, before adventures.
+  The app icon is the seal (`sealIcon`; `icon-mask-512.png` is smaller inside, for Android's circles). 准 and 备 are not in the MOE lists: a label only.
+- `Door.jsx` (Family Code, parents' check; must also fit an upright phone);
   `MiniGames.jsx` (the four games in class, one at random; Fill the gap shows the English because other characters can fit the Chinese).
   `progress.hints` = first-adventure hints he has done (`HINTS` in `Adventure.jsx`).
   Which monsters live where: `FOES` and `P2_FOES` in `world.js`.

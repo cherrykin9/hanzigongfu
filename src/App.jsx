@@ -44,7 +44,7 @@ import Shop from "./game/Shop.jsx";
 import BeltUp from "./game/BeltUp.jsx";
 import Belts from "./game/Belts.jsx";
 import Parents from "./game/Parents.jsx";
-import Loading from "./game/Loading.jsx";
+import Loading, { Opening } from "./game/Loading.jsx";
 import Spelling from "./game/Spelling.jsx";
 import { spelled, spellingOn } from "./game/spelling.js";
 import Write, { loadWriting } from "./game/Write.jsx";
@@ -212,7 +212,7 @@ export default function App() {
 }
 
 function Game({ onGold }) {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true), [opened, setOpened] = useState(false); // opened: the brush has written the name
   const [progress, setProgress] = useState(null);
   const [screen, setScreen] = useState("home");
   const [session, setSession] = useState(null);
@@ -255,7 +255,7 @@ function Game({ onGold }) {
   }, []);
 
   useEffect(listenForTaps, []);
-  const tune = progress && !loading && !needsFamilyCode ? MUSIC[choosing ? "home" : screen] ?? null : null;
+  const tune = progress && !loading && opened && !needsFamilyCode ? MUSIC[choosing ? "home" : screen] ?? null : null;
   useEffect(() => { music(tune); }, [tune]);
 
   useEffect(() => {
@@ -329,6 +329,7 @@ function Game({ onGold }) {
     setInside(false);
     if (id === player) return setScreen(then);
     setLoading(true);
+    setOpened(false);
     // send what is waiting first, but do not hold a child up for long: it stays safe on this device
     await Promise.race([Promise.all([saverRef.current, ...Object.values(aside.current)].map((s) => s.sync())), new Promise((r) => setTimeout(r, 4000))]);
     loadProgress(familyCode, id, then);
@@ -616,7 +617,7 @@ function Game({ onGold }) {
 
   if (needsFamilyCode) return door ? <FamilyCode isNew={door === "new"} onSubmit={handleFamilyCodeSubmit} onBack={() => setDoor(null)} /> : <Landing onStart={() => setDoor("new")} onCode={() => setDoor("have")} />;
 
-  if (loading || !progress) return <Loading />;
+  if (loading || !progress || !opened) return <Opening ready={!loading && !!progress} onDone={() => setOpened(true)} />;
 
   const belt = beltOf(progress);
   const look = { ...lookOf(progress), belt: belt.color, pet: progress.pet, cloud: progress.cloud };
