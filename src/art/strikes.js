@@ -156,10 +156,12 @@ export function attack(look, t, last) {
   const shaking = move.shake && t > move.shake && t < move.shake + 0.16 ? 8 : last && t > end && t < end + 0.14 ? 10 : 0;
   return { hero: body, x, foe: [foeX, turn, bright, seen], front, shake: shaking ? shaking * Math.sin(t * 120) : 0 };
 }
-export function block(look, t) {
-  const { weapon: id = "none" } = look, lift = ease(part(t, 0, 0.22)), hit = 0.36, back = t > hit ? Math.sin(ease(part(t, hit, 1)) * Math.PI) ** 0.7 : 0, open = id === "umbrella", held = open ? -72 : id === "fan" ? -40 : id === "rod" ? -6 : 0, down = ease(part(t, 0.84, 1));
+export const HIT_AT = 0.36 * STRIKE_MS / 1000; // when the foe's claws reach him, in seconds
+// saved: he meets them with his weapon and throws the foe back; else they push him back
+export function block(look, t, saved) {
+  const { weapon: id = "none" } = look, lift = saved ? ease(part(t, 0, 0.22)) : 0, hit = 0.36, away = t > hit ? Math.sin(ease(part(t, hit, 1)) * Math.PI) ** 0.7 : 0, back = away * (saved ? 0.4 : 1.8), open = id === "umbrella", held = open ? -72 : id === "fan" ? -40 : id === "rod" ? -6 : 0, down = ease(part(t, 0.84, 1));
   const arm = mix(mix(20, 86, lift), 20, down) - 14 * back, lean = mix(mix(-24, held, lift), -24, down) + 10 * back;
   const body = hero({ ...look, pose: "mabu", swing: PAIRS.includes(id) ? [arm, lean - 14, arm - 20, lean - 34] : [arm, lean] }), rush = Math.sin(part(t, 0.12, 0.62) * Math.PI);
   const claw = t > 0.2 && t < hit ? ((k) => g(`translate(${f(mix(900, 330, k))} 480)`, list(3, (i) => path(`M${40 + i * 26} ${-70 + i * 12} C${-20 + i * 24} -30 ${-20 + i * 24} 30 ${40 + i * 26} ${70 - i * 12} C${10 + i * 24} 30 ${10 + i * 24} -30 ${40 + i * 26} ${-70 + i * 12} Z`, "#8A62C0", "#F0E2FF", 4))))(part(t, 0.2, hit)) : "";
-  return { hero: body, x: -34 * back, foe: [-90 * rush, -8 * rush, 1, 1], front: claw + flash(part(t, hit, hit + 0.26), "#E3D0FF", false, [(open ? 385 : 292) - 34 * back, 470]), shake: t > hit && t < hit + 0.12 ? 7 * Math.sin(t * 120) : 0 };
+  return { hero: body, x: -34 * back, foe: [-90 * rush + (saved ? 110 * away : 0), -8 * rush + (saved ? 14 * away : 0), 1, 1], front: claw + flash(part(t, hit, hit + 0.26), saved ? "#FFE27A" : "#E3D0FF", false, [(open ? 385 : 292) - 34 * back, 470]), shake: t > hit && t < hit + 0.12 ? 7 * Math.sin(t * 120) : 0 };
 }

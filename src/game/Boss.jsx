@@ -14,7 +14,7 @@ import { play, fanfare } from "./sound.js";
 import { landsAt } from "../art/strikes.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Heart } from "./ui.jsx";
 import { RestButton } from "./House.jsx";
-import { Cheer, Clash, QuestionScroll, useEscape, useQuestion } from "./Question.jsx";
+import { Cheer, Clash, Guard, QuestionScroll, useEscape, useQuestion } from "./Question.jsx";
 
 const ROUNDS = [["雾 wù", "Mist"], ["影 yǐng|子 zi", "Shadows"], ["妖 yāo|王 wáng", "Demon King"]];
 const ART = { ...DEMON_ART, nian: ({ beaten = 0 } = {}) => bigNian({ scared: beaten > 0 }) }; // Nian is not from the book
@@ -23,7 +23,7 @@ const Hearts = ({ n, max = n }) => Array.from({ length: max }, (_, i) => <Heart 
 
 const SAYS = { gold: ["他 tā|说 shuō|什 shén|么 me|？", "What did he shout?"] };
 
-function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, speak, onAnswer, onWin, onLose, onBack }) {
+function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, speak, onAnswer, onHurt, onWin, onLose, onBack }) {
   const left = useRef(start), hp = useRef(startHp), muted = useRef(false);
   const [item, setItem] = useState(start[0]); // the one being asked; the round changes with it, not with the hit
   const nian = demon.id === "nian";
@@ -31,7 +31,6 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
   const state = useQuestion(wordOf(item), (right) => {
     left.current = afterAnswer(left.current, right);
     if (right) play(nian ? "crackers" : "hit", landsAt(look.weapon));
-    else hp.current -= 1;
     onAnswer(item.id, right, left.current);
   }, () => {
     if (!left.current.length) return onWin();
@@ -39,7 +38,7 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
     const next = left.current[0];
     setItem(next);
     return { word: wordOf(next), mode: modeOf(next) };
-  }, item.mode);
+  }, item.mode, () => { hp.current -= 1; onHurt(item.id); });
   const { q, right, change } = state;
   useEscape(onBack);
   useEffect(() => { if (q.mode === "sound") speak(sayOf(q.word)); }, [q]);
@@ -52,7 +51,7 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
   return (
     <Stage art={art}>
       {nian && <Art svg={crackers(total, done)} style={{ left: 1072, top: 92, width: 108 }} />}
-      <Clash look={look} right={right} last={done === total}>
+      <Clash look={look} right={right} guard={state.guard} last={done === total}>
         {nian ? foe(drawn, 846, 330, 270, "") : drawn ? foe(drawn, 800, 272, 372, "") : round === 0 ? foe(foes.boss, 868, 230, 300, "ghost") : round === 1 ? foes.shades.map((s) => foe(...s, "shade")) : foe(foes.boss, 840, 268, 330, "glow")}
         {!drawn && round === 0 && <Art svg={foes.mist} style={{ left: 822, top: 258, width: 350 }} />}
       </Clash>
@@ -64,6 +63,7 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
       <div className="pill hearts" role="img" aria-label={`${hp.current} of ${maxHp} hearts left`} style={{ left: 24, top: 206 }}><Hearts n={hp.current} max={maxHp} /></div>
       <div className="pill foe-life" role="img" aria-label={`${name.en}: ${total - done} of ${total} left`} style={{ right: 20, top: 22 }}>{nian ? <b>{total - done} firecracker{total - done === 1 ? "" : "s"} left</b> : <><Heart on /><span className="bar"><i style={{ width: `${((total - done) / total) * 100}%` }} /></span><b>{total - done}</b></>}</div>
       <QuestionScroll state={{ ...state, change: (mode) => { muted.current = true; change(mode); } }} speak={speak} say={SAYS[demon.id]} style={{ left: 350, top: 112, width: 480 }} />
+      <Guard state={state} at={{ left: 24, top: 146 }} say={6} />
     </Stage>
   );
 }
@@ -94,14 +94,14 @@ export default function Boss({ progress, visit, look, speak, again, onSave, onWe
   }, []);
   function answered(id, right, left) {
     unsaved.current.answers.push([id, right]);
-    if (right) unsaved.current.hits += 1; else onHurt(id);
+    if (right) unsaved.current.hits += 1;
     setFight((f) => ({ ...f, left }));
   }
   const finish = (next) => { bank(); setPhase(next); };
   const leave = () => { bank(); onExit(); };
   const home = <button className="btn jade" onClick={leave}><Zh t="回 huí|地 dì|图 tú" /><b>Back to map</b></button>;
 
-  if (phase === "fight") return <Fight art={art.city} king={king} look={look} demon={demon} name={name} maxHp={maxHp} startHp={maxHp - lost} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onWin={() => { finish(demon.mode && !nian ? "book" : "win"); fanfare(); }} onLose={() => { finish("rest"); onTired({ max: maxHp }); }} onBack={leave} />;
+  if (phase === "fight") return <Fight art={art.city} king={king} look={look} demon={demon} name={name} maxHp={maxHp} startHp={maxHp - lost} start={fight.left} total={fight.total} speak={speak} onAnswer={answered} onHurt={onHurt} onWin={() => { finish(demon.mode && !nian ? "book" : "win"); fanfare(); }} onLose={() => { finish("rest"); onTired({ max: maxHp }); }} onBack={leave} />;
 
   if (phase === "rest") return (
     <Stage art={art.room}>

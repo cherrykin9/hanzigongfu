@@ -48,9 +48,10 @@ const roomy = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="-130 -20 5
 
 // path: the stage (paths.js). foes: from foesIn; relay: only one is there at a time, and it runs to the next spot when beaten.
 // chest: hide the weekly treasure chest, which counts as one more foe after the others. onNear: which foe is in reach, or null.
+// onFall: he fell into the water or through the clouds.
 // onWay: which side the nearest foe is on (-1 or 1) while none is on the screen, else 0. The chest is left for him to find.
 // start: where he does. friend: a villager waiting nearby. onCoin: leave out for no coins.
-export async function createWorld(parent, { look, type, rain, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onWay, onCoin, onAttack, onDid }) {
+export async function createWorld(parent, { look, type, rain, path, foes = [], relay, start = 200, friend, friendAt = 420, chest, onNear, onWay, onCoin, onAttack, onDid, onFall }) {
   const time = timeAt(), dusk = (svg) => atTime(svg, time);
   const pieces = path.ledges.map(([, top, w, move], i) => ledgeLook(type, w, GROUND - top, i, move));
   const wanted = {
@@ -70,7 +71,7 @@ export async function createWorld(parent, { look, type, rain, path, foes = [], r
   const names = Object.keys(wanted), images = await Promise.all(Object.values(wanted));
   const keys = new Set();
   // landing: { ledge, dx } where the jump he is in should come down
-  let player, ride, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = null, way = 0;
+  let player, ride, coins, goal = null, landing = null, held = null, paused = false, attackUntil = 0, sparedUntil = 0, airborne = 0, monsters = [], ready, pet, petFeet = GROUND, cheerUntil = 0, near = null, way = 0;
   // clock: how long the clouds have been moving; safe: where he last stood on something that keeps still
   let clock = 0, ledges = ledgesAt(path), movers = [], safe = { x: start, feet: GROUND };
   let drawn; // the ledges' pictures
@@ -173,7 +174,7 @@ export async function createWorld(parent, { look, type, rain, path, foes = [], r
   function onKey(e) {
     if (e.type === "keyup") return keys.delete(e.code);
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (DIRS[e.code]) keys.add(e.code);
+    if (DIRS[e.code] && !e.repeat) keys.add(e.code); // a repeat would undo the letting go after a fall
     if (paused) return;
     // a button reached with Tab keeps its own Space and Enter
     const onButton = document.activeElement?.tagName === "BUTTON";
@@ -246,10 +247,13 @@ export async function createWorld(parent, { look, type, rain, path, foes = [], r
       body.updateFromGameObject();
     });
   }
-  // Into the water or through the clouds: back to where he last stood, nothing lost.
+  // Into the water or through the clouds: a heart lost, and back to where he last stood on something that keeps still.
+  // Keys let go, and no second heart straight after, so one slip never costs two.
   function fell() {
     play("splash");
     const s = scene();
+    keys.clear();
+    if (s.time.now > sparedUntil) { sparedUntil = s.time.now + 2500; onFall?.(); }
     if (type === "flower") { const drops = s.add.image(player.x, GROUND + 26, "splash").setOrigin(0.5, 0.9).setDisplaySize(180, 100); s.tweens.add({ targets: drops, alpha: 0, y: GROUND - 10, duration: 700, onComplete: () => drops.destroy() }); }
     stop();
     player.setPosition(safe.x, safe.feet - 60).setVelocity(0, 0);

@@ -99,6 +99,10 @@
 /* fight */
 .striker { left: 0; top: 318px; width: 310px; } .striker.front { z-index: 1; pointer-events: none; }
 .foes { inset: 0; transform-origin: 1025px 690px; pointer-events: none; } .foes > * { position: absolute; }
+.shield { width: 44px; } .shield .art { position: static; } .shield svg { display: block; width: 100%; }
+.ring { left: 35px; top: 372px; width: 240px; height: 240px; box-sizing: border-box; border: 6px dashed #fff6dccc; border-radius: 50%; z-index: 2; pointer-events: none; } .ring i { position: absolute; inset: -6px; border: 13px solid #fff6dc; border-radius: 50%; animation: close-in linear both; } @keyframes close-in { from { transform: scale(2.6); } } .ring.gold { background: #ffd23f55; border-style: solid; border-color: #ffd23f; box-shadow: 0 0 34px 10px #ffd23f; } .ring.gold i { border-color: #ffd23f; animation: none; }
+.act.guard { left: 940px; top: 610px; width: 180px; height: 180px; z-index: 3; background: #7a666a; box-shadow: 0 7px 0 #43262b; } .act.guard .zh { font-size: 56px; } .act.guard b { font-size: 20px; } .act.guard.gold { background: #e5a91c; box-shadow: 0 7px 0 #8a5a10, 0 0 30px 10px #ffd23f; }
+.talk.guard-say { left: 350px; width: 480px; box-sizing: border-box; z-index: 3; } .talk.guard-say::after, .talk.guard-say::before { display: none; }
 .flying { inset: 0; z-index: 2; pointer-events: none; }
 
 /* explore */

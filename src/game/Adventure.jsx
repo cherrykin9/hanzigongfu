@@ -25,8 +25,8 @@ const HINTS = [
 ];
 const HEART_CHI = FIGHT_JIN / 3; // for each heart it had
 
-function Fight({ word, onHit, onDone, ...duel }) {
-  return <Duel state={useQuestion(word, onHit, onDone)} {...duel} />;
+function Fight({ word, onHit, onStruck, onDone, ...duel }) {
+  return <Duel state={useQuestion(word, onHit, onDone, undefined, onStruck)} {...duel} />;
 }
 
 const OFF = ["出 chū|发 fā|！", "Off we go…"];
@@ -63,6 +63,7 @@ function Play({ area, weather, aim, progress, look, speak, chiLeft, onAnswer, on
   const [hp, setHp] = useState(() => heartsLeft(progress, HP, todayStr()));
   const [monsterHp, setMonsterHp] = useState(full);
   const [fight, setFight] = useState(null); // { monster, word }
+  const [fell, setFell] = useState(0); // says that a fall cost a heart, for a moment
   const [near, setNear] = useState(null); // the foe in reach; the treasure chest comes after the last
   const [way, setWay] = useState(0); // where to go when no foe is on the screen
   const [end, setEnd] = useState(null); // "win" | "lose"
@@ -74,7 +75,7 @@ function Play({ area, weather, aim, progress, look, speak, chiLeft, onAnswer, on
 
   useEffect(() => {
     let gone = false;
-    createWorld(holder.current, { look, type: area.type, rain: weather?.id === "rain", path, foes, relay: aim === "race", friend, chest, onNear: setNear, onWay: setWay, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid })
+    createWorld(holder.current, { look, type: area.type, rain: weather?.id === "rain", path, foes, relay: aim === "race", friend, chest, onNear: setNear, onWay: setWay, onCoin: () => { play("coin"); earn(1); }, onAttack: attack, onDid, onFall: () => fallRef.current() })
       .then((w) => { if (gone) return w.destroy(); world.current = w; setReady(true); })
       .catch(() => setFailed(true));
     return () => { gone = true; world.current?.destroy(); world.current = null; };
@@ -98,12 +99,24 @@ function Play({ area, weather, aim, progress, look, speak, chiLeft, onAnswer, on
     if (more) setUp((n) => n + 1);
     if (right) play("hit", landsAt(look.weapon));
     if (right) setMonsterHp((all) => all.map((v, i) => (i === fight.monster ? v - 1 : v)));
-    else if (!foes[fight.monster].locked) { setHp((v) => v - 1); onHurt(fight.word.id); }
     return more;
   }
+  const struck = () => { setHp((v) => v - 1); onHurt(fight.word.id); };
+  const lose = () => { setEnd("lose"); bank(); onTired({ aim }); };
+  // into the water or through the clouds
+  function fall() {
+    if (end || fight) return;
+    setHp(hp - 1);
+    setFell((n) => n + 1);
+    onHurt();
+    if (hp <= 1) { world.current.setPaused(true); lose(); }
+  }
+  const fallRef = useRef(fall);
+  fallRef.current = fall; // the world keeps the first render's callbacks
+  useEffect(() => { if (!fell) return; const t = setTimeout(() => setFell(0), 2200); return () => clearTimeout(t); }, [fell]);
   // returns the next character to ask, or nothing when this fight is over
   function next() {
-    if (hp === 0) { setFight(null); setEnd("lose"); bank(); return onTired({ aim }); }
+    if (hp === 0) { setFight(null); return lose(); }
     if (monsterHp[fight.monster] > 0) { const word = nextWord(); setFight({ ...fight, word }); return word; }
     setFight(null);
     world.current.defeat(fight.monster);
@@ -143,6 +156,7 @@ function Play({ area, weather, aim, progress, look, speak, chiLeft, onAnswer, on
             </div>
           </div>
           <button className="act red" onClick={(e) => { if (e.detail) e.currentTarget.blur(); attack(); }}><Zh t={atChest || atCage ? "开 kāi" : "打 dǎ"} /><b>{atChest || atCage ? "Open" : "Attack"}</b></button>
+          {fell > 0 && <div key={fell} className="hint fell" role="status" style={HINTS[1][3]}><div className="pill"><Zh t="小 xiǎo|心 xīn|！" /><b>You fell! One heart gone.</b></div></div>}
           {atCage && <div className="hint" role="status" style={HINTS[1][3]}><div className="pill"><Zh t="救 jiù|救 jiu|我 wǒ|！" /><b>Help me! Open the cage!</b></div></div>}
           {atChest && <div className="hint" role="status" style={HINTS[1][3]}><div className="pill"><Zh t="你 nǐ|找 zhǎo|到 dào|了 le|！" /><b>You found it! Open the chest!</b></div></div>}
           {!!way && !hint && !atChest && <div className={"hint way" + (way < 0 ? " back" : "")} role="status"><div className="pill"><Zh t="这 zhè|边 biān|！" /><b>This way!</b></div><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 21H30V7L54 30L30 53V39H8Z" /></svg></div>}
@@ -151,7 +165,7 @@ function Play({ area, weather, aim, progress, look, speak, chiLeft, onAnswer, on
       )}
 
       {atLocks && chest(leaveChest)}
-      {fight && <Fight word={fight.word} heroHp={hp} heroMax={HP} foeHp={monsterHp[fight.monster]} foeMax={full[fight.monster]} pay={monsterHp[fight.monster] === 0 && payOf(fight.monster)} foe={foes[fight.monster].locked?.(monsterHp[fight.monster]) || foes[fight.monster].art} still={!!foes[fight.monster].locked} big={!!foes[fight.monster].size} look={look} speak={speak} onHit={hit} onDone={() => nextRef.current()} />}
+      {fight && <Fight word={fight.word} heroHp={hp} heroMax={HP} foeHp={monsterHp[fight.monster]} foeMax={full[fight.monster]} pay={monsterHp[fight.monster] === 0 && payOf(fight.monster)} foe={foes[fight.monster].locked?.(monsterHp[fight.monster]) || foes[fight.monster].art} still={!!foes[fight.monster].locked} big={!!foes[fight.monster].size} look={look} speak={speak} onHit={hit} onStruck={foes[fight.monster].locked ? undefined : struck} onDone={() => nextRef.current()} />}
 
       {end && (
         <Stage tint>
