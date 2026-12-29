@@ -91,3 +91,12 @@ export const raysArt = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-
 export const beltArt = (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72">${shape("M4 14 Q60 34 116 14 L118 34 Q60 54 2 34 Z", c, line("M8 22 Q60 41 112 22", "#fff", 3, 0.4), 4) + path("M52 34 L34 62 L50 68 L62 40 Z M60 36 L70 70 L86 64 L72 32 Z", c, INK, 4) + path("M48 24 H74 V44 H48 Z", c, INK, 4)}</svg>`;
 const ITEM_BOX = { swords: "-64 -112 128 176", sabres: "-64 -112 128 176", fan: "-96 -104 192 124", nunchaku: "-54 -94 74 124", rod: "-82 -152 114 226", brush: "-52 -158 104 250" };
 export const itemSvg = (id, weapon) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ITEM_BOX[id] || "-50 -152 100 230"}">${weapon}</svg>`;
+
+// the kung fu training post he tries weapons on in the shop, its arms towards him
+export function woodenDummy() {
+  const arm = (y, tilt, w = 74) => `<g transform="rotate(${tilt} 100 ${y})">${shape(`M96 ${y - 10} H${100 - w} Q${88 - w} ${y} ${100 - w} ${y + 10} H96 Z`, "#D9A066", line(`M92 ${y + 5} H${104 - w}`, "#A86B3C", 4, 0.6))}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 330" overflow="visible">${shape("M44 304 Q44 288 62 288 H150 Q168 288 168 304 V320 H44 Z", "#7E4F3E", line("M50 312 H162", "#5D3B33", 4))}` +
+    shape("M92 226 L54 250 L62 286 L80 284 L74 258 L100 244 Z", "#D9A066") + arm(112, 14) + arm(134, -8) + arm(186, 0, 66) +
+    shape("M70 40 Q70 14 106 14 Q142 14 142 40 V292 H70 Z", "#C98A52", flat("M118 0 H150 V300 H118 Z", "#A86B3C", 0.45) + line("M84 100 V170 M94 200 V270 M108 150 V230 M84 220 V280", "#A86B3C", 3, 0.6) + flat("M60 34 H150 V50 H60 Z", "#D8432F") + flat("M60 160 H150 V170 H60 Z M60 206 H150 V216 H60 Z", "#E8BE4A"), 4) +
+    line("M80 70 q7 -8 14 0 M106 70 q7 -8 14 0", INK, 4) + line("M92 86 q8 8 16 0", INK, 4) + ell(78, 82, 6, 4, "#E8604A", 0.5) + ell(122, 82, 6, 4, "#E8604A", 0.5) + "</svg>";
+}
