@@ -1,6 +1,6 @@
 // How each weapon moves when he gets an answer right, what flies across to the demon, and how he blocks after a miss.
 // t runs from 0 to 1 over STRIKE_MS. Looks only: no weapon hits harder. The last hit has to land before the next question.
-import { hero, WEAPONS, PAIRS } from "./chars.js";
+import { hero, WEAPONS, PAIRS, bowArt, daggerArt, dartHead, dyed, rope } from "./chars.js";
 import { INK, GOLD, RED, path, line, flat, ell, oval, shape } from "./kit.js";
 
 export const STRIKE_MS = 900;
@@ -47,7 +47,8 @@ const sweets = (k) => list(5, (i) => { const x = mix(340, 1000, clamp(k * 1.2 - 
 const ring = (k) => g(`translate(${f(mix(350, 960, k))} 500)`, `<ellipse rx="26" ry="${f(mix(40, 90, k))}" fill="#FFF0B4" fill-opacity=".5" stroke="#fff" stroke-width="12"/><ellipse rx="26" ry="${f(mix(40, 90, k))}" fill="none" stroke="#F0A93C" stroke-width="6"/>`);
 const whirl = (k) => g(`translate(${f(mix(350, 980, k))} 490) rotate(${f(k * 900)})`, list(3, (i) => g(`rotate(${i * 120})`, path("M0 -16 C34 -60 74 -30 66 8 C56 -20 30 -24 0 -16 Z", "#8FE0CC", "#fff", 4))));
 const cross = (color) => (k) => moon(color, 34, 1.3)(k) + moon(color, -34, 1.3)(k);
-const storm = (k) => g(`translate(${f(mix(350, 985, k))} 490)`, list(5, (i) => { const w = 34 + i * 17, y = 120 - i * 58, s = Math.sin(k * 24 + i) * 12; return `<ellipse cx="${f(s)}" cy="${y}" rx="${w}" ry="17" fill="${i % 2 ? "#FFC2B4" : "#E4F6FC"}" fill-opacity=".55" stroke="#fff" stroke-width="6" stroke-dasharray="${w * 2.6} ${w * 0.7}" stroke-dashoffset="${f(k * 400 + i * 40)}"/>`; }));
+const arrow = (y, size = 1) => (k) => g(`translate(${f(mix(400, 985, k))} ${f(500 + y * k)}) scale(${size})`, path("M-250 -4 L10 -6 V-20 L64 0 L10 20 V6 L-250 4 Z", "#FFE48A", "#fff", 4) + path("M-120 0 l-22 -20 h34 l22 20 l-22 20 h-34 Z", "#FFC23C", "#fff", 3), 0.95);
+const thrown = (y) => (k, colour) => g(`translate(${f(mix(390, 985, k))} ${f(480 + y * k)})`, line("M-210 0 H-50 M-170 -16 H-60 M-170 16 H-60", "#E4F6FC", 7, 0.8) + g("rotate(90) scale(1.5)", dyed("daggers", daggerArt(), colour)));
 const INKED = "M770 430 C850 330 950 400 1010 470 S1130 560 1150 430";
 const stroke = (k) => [[74, INK, 1], [58, "#2B2036", 1], [8, "#8C7CB0", 0.7]].map(([w, c, o]) => `<path d="${INKED}" pathLength="100" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" stroke-dasharray="${f(Math.max(0.1, k * 100))} 200"/>`).join("") ;
 const drops = (k) => list(9, (i) => ell(800 + i * 44, 560 + (i % 3) * 30 + k * 50, 9 - (i % 4), 12 - (i % 4), "#2B2036", 1 - k));
@@ -68,7 +69,12 @@ export const MOVES = {
   brush: { keys: [[0, 20, -24, 0], [0.18, 126, 20, 0], [0.36, 84, -100, 70], [0.5, 100, -50, 100], [0.68, 50, -112, 130], [0.84, 50, -112, 120], [1, 62, -78, 0]], trail: [0.2, 0.78, 0.18, [[146, 104]], "#4A3A66"], shots: [[0.34, 0.72, stroke]], hits: [0.72], color: "#B9A6E0", stays: true },
   candy: { keys: [[0, 20, -24, 0], [0.18, 118, 26, 0], [0.32, 58, -96, 80], [0.44, 104, 0, 60], [0.6, 52, -106, 130], [0.84, 52, -106, 120], [1, 62, -78, 0]], trail: [0.2, 0.68, 0.12, [[136, 60]], "#FFB3A6"], shots: [[0.3, 0.52, sweets], [0.58, 0.78, sweets]], hits: [0.52, 0.78], color: "#FFB3A6" },
   swords: { keys: [[0, 20, -24, 0, 0, -14, -44], [0.14, 74, -60, 20, 0, 74, -60], [0.52, 96, -700, 40, 0, 96, -700], [0.6, 118, -704, 50, 0, 118, -704], [0.74, 50, -816, 140, 0, 84, -790], [0.88, 50, -816, 130, 0, 84, -790], [1, 62, -798, 0, 0, -10, -760]], trail: [0.1, 0.82, 0.13, [[124, 44]], "#BFE1FF"], shots: [[0.62, 0.78, cross("#BFE1FF")]], hits: [0.78], color: "#BFE1FF" },
-  sabres: { keys: [[0, 20, -24, 0, 0, -14, -44], [0.14, 116, 14, 20, 0, 30, -90], [0.32, 46, -114, 70, 0, 116, 10], [0.48, 116, 14, 90, 0, 40, -110], [0.64, 46, -114, 150, 0, 118, 10], [0.86, 46, -114, 140, 0, 118, 10], [1, 62, -78, 0, 0, -10, -40]], trail: [0.14, 0.76, 0.14, [[112, 36]], "#FFC2B4"], shots: [[0.24, 0.42, moon("#FFC2B4", 24, 0.9)], [0.4, 0.58, moon("#E4F6FC", -24, 1)], [0.58, 0.78, storm]], hits: [0.42, 0.58, 0.78], color: "#FFB3A6" },
+  sabres: { keys: [[0, 20, -24, 0, 0, -14, -44], [0.1, 74, -60, 20, 0, 74, -60], [0.34, 96, -420, 40, 0, 96, -420], [0.62, 118, -424, 110, 0, 118, -424], [0.75, 50, -476, 160, 0, 84, -450], [0.88, 50, -476, 150, 0, 84, -450], [1, 62, -438, 0, 0, -10, -400]], trail: [0.08, 0.84, 0.13, [[112, 36]], "#FFC2B4"], shots: [[0.66, 0.8, cross("#FFC2B4")]], hits: [0.8], color: "#FFB3A6", flip: [0.3, 0.64] },
+  bow: { keys: [[0, 20, -24, 0, 0, 20], [0.12, 64, 4, 10, 0, 24], [0.26, 66, 4, 10, 0, 60], [0.32, 66, 4, 0, 0, 78], [0.42, 66, 4, 30, 0, 30], [0.48, 66, 4, 20, 0, 78], [0.56, 66, 4, 50, 0, 30], [0.64, 66, 4, 30, 0, 84], [0.72, 66, 4, 70, 0, 100], [0.88, 66, 4, 60, 0, 80], [1, 62, -20, 0, 0, 20]], shots: [[0.27, 0.4, arrow(-50, 0.8)], [0.45, 0.58, arrow(60, 0.8)], [0.65, 0.78, arrow(10, 1.25)]], hits: [0.4, 0.58, 0.78], color: "#FFE48A",
+    draw: (t) => bowArt([[0.12, 0.27], [0.32, 0.45], [0.49, 0.65]].reduce((pull, [a, b]) => (t > a && t <= b ? 46 * ease(part(t, a, a + (b - a) * 0.75)) : pull), 0)) },
+  daggers: { keys: [[0, 20, -24, 0], [0.12, -10, -40, -10], [0.4, 100, 0, 40], [0.46, 62, -90, 70], [0.52, 112, 0, 60], [0.58, 62, -90, 100], [0.64, 118, 6, 80], [0.72, 56, -96, 140], [0.86, 56, -96, 130], [1, 62, -78, 0]], shots: [[0.44, 0.56, thrown(-60)], [0.56, 0.67, thrown(60)], [0.69, 0.8, thrown(10)]], hits: [0.56, 0.67, 0.8], color: "#DCEFF8", twirl: [0.1, 0.38],
+    draw: (t) => WEAPONS.daggers(t < 0.44 || t > 0.93 ? 3 : t < 0.56 ? 2 : t < 0.69 ? 1 : 0) },
+  dart: { keys: [[0, 20, -24, 0], [0.12, 96, 0, 0], [0.5, 98, 0, 20], [0.6, 76, 0, 130], [0.76, 76, 0, 120], [0.92, 100, 0, 20], [1, 62, -20, 0]], shots: [], hits: [0.72], color: "#FFC59B", rope: [0.08, 0.52, 0.72, 0.94], draw: (t) => WEAPONS.dart(t > 0.08 && t < 0.94) },
   none: { keys: [[0, 20, -24, 0], [0.16, -30, 0, -20], [0.28, 78, 0, 90], [0.4, 78, 0, 80], [0.52, 20, 0, 60], [0.84, 20, 0, 60], [1, 62, 0, 0]], shots: [[0.26, 0.42, ring], [0.62, 0.78, ring]], hits: [0.42, 0.78], color: "#FFD65C", kick: [0.5, 0.86] },
 };
 Object.assign(MOVES.jade, { ...MOVES.sword, color: "#8FE8BE", trail: [0.54, 0.84, 0.24, [[128, 30]], "#8FE8BE"], shots: [[0.32, 0.46, lance("#8FE8BE")], [0.6, 0.76, moon("#8FE8BE", -30, 1.1)]] });
@@ -83,16 +89,34 @@ function trail(move, t) {
   if (!move.trail || t < move.trail[0] || t > move.trail[1]) return "";
   const [from, , back, blades, color] = move.trail, N = 14, times = Array.from({ length: N + 1 }, (_, i) => Math.max(from, t - (back * i) / N));
   const spot = (hand) => (time, r) => { const k = at(move.keys, time); return hand ? point([k[4], k[5]], r).split(" ").map((v, i) => (i ? v : f(240 - v))).join(" ") : point(k, r, blades ? undefined : move.bend(time)); };
-  return (move.keys[0].length > 5 ? [false, true] : [false]).flatMap((hand) => (blades || [[100, 60]]).map(([tip, inner]) => {
+  return (move.keys[0].length > 6 ? [false, true] : [false]).flatMap((hand) => (blades || [[100, 60]]).map(([tip, inner]) => {
     const out = times.map((s) => spot(hand)(s, tip)), inside = times.map((s, i) => spot(hand)(s, tip + (inner - tip) * (1 - i / N))).reverse();
     return flat(`M${out.join(" L")} L${inside.join(" L")} Z`, color, 0.65) + line(`M${out.slice(0, 11).join(" L")}`, "#fff", 5, 0.9);
   })).join("");
 }
-// where the tip of the rod is on the stage: it bends forward, and the front stance leans the body
-function rodTip(arm, weapon, step) {
+// where a point beside his hand is on the stage (off: across and along the weapon): the front stance leans the body
+function handAt(arm, weapon, step, off = [0, 0]) {
   const [hx, hy] = point([arm, weapon], 0).split(" ").map(Number), w = weapon * RAD, tilt = -4 * RAD;
-  const x = hx - 26 * Math.cos(w) + 142 * Math.sin(w) - 120, y = hy - 26 * Math.sin(w) - 142 * Math.cos(w) - 240;
+  const x = hx - off[0] * Math.cos(w) + off[1] * Math.sin(w) - 120, y = hy - off[0] * Math.sin(w) - off[1] * Math.cos(w) - 240;
   return [310 - (120 + x * Math.cos(tilt) - y * Math.sin(tilt) - 6) * 1.2917 + step, 318 + (240 + x * Math.sin(tilt) + y * Math.cos(tilt) + 11) * 1.2917];
+}
+// a somersault (tucked, forwards) or a twirl on the spot; his shadow stays on the ground
+function acrobat(svg, move, t) {
+  const over = move.flip && part(t, ...move.flip), round = move.twirl && part(t, ...move.twirl);
+  const how = over > 0 && over < 1 ? `translate(0 ${f(-96 * Math.sin(over * Math.PI))}) rotate(${f(-360 * ease(over))} 120 190)` : round > 0 && round < 1 ? `translate(120 0) scale(${Math.cos(round * 4 * Math.PI).toFixed(2)} 1) translate(-120 0)` : "";
+  return how ? svg.replace(/^(<svg[^>]*><ellipse[^>]*>)(.*)<\/svg>$/s, `$1<g transform="${how}">$2</g></svg>`) : svg;
+}
+// the dart goes round over his head, flies out and comes back to his hand
+function ropeDart([swing, out, hit, home], [x, y], t, colour) {
+  if (t <= swing || t >= home) return "";
+  const head = (x1, y1, turn, size = 1.25) => g(`translate(${f(x1)} ${f(y1)}) rotate(${f(turn)}) scale(${size})`, dyed("dart", dartHead(), colour)), cord = (d) => dyed("dart", rope(d), colour);
+  if (t < out) {
+    const spot = (time) => { const a = ease(part(time, swing, out)) * 4.5 * Math.PI + Math.PI, r = 40 + 130 * part(time, swing, 0.2); return [x - 50 + Math.cos(a) * r, y - 158 + Math.sin(a) * r * 0.26, a]; };
+    const [dx, dy, a] = spot(t), ghost = Array.from({ length: 13 }, (_, i) => spot(Math.max(swing, t - i * 0.011)).slice(0, 2).map(f).join(" "));
+    return line("M" + ghost.join(" L"), "#fff", 13, 0.55) + cord(`M${f(x)} ${f(y)} Q${f((x + dx) / 2)} ${f((y + dy) / 2 - 16)} ${f(dx)} ${f(dy)}`) + head(dx, dy, 90 + Math.atan2(Math.sin(a) * 0.26, Math.cos(a)) / RAD, 1);
+  }
+  const k = t < hit ? part(t, out, hit) ** 1.4 : 1 - ease(part(t, hit + 0.05, home)), dx = mix(x + 30, 950, k), dy = mix(y, 500, k), sag = t < hit ? 0 : 90 * (1 - k);
+  return (t < hit ? line(`M${f(dx - 170 * k)} ${f(dy)} H${f(dx)}`, "#fff", 22, 0.5) : "") + cord(`M${f(x)} ${f(y)} Q${f((x + dx) / 2)} ${f((y + dy) / 2 + sag)} ${f(dx)} ${f(dy)}`) + head(dx, dy, 90, 1.7);
 }
 const spiky = (r, n = 9) => "M" + Array.from({ length: n * 2 }, (_, i) => { const a = (i * Math.PI) / n - 0.2, q = i % 2 ? r * 0.5 : r * (i % 4 ? 1 : 0.8); return `${f(Math.cos(a) * q)} ${f(Math.sin(a) * q)}`; }).join(" L") + " Z";
 const star = "M0 -15 L4 -5 L15 -4 L7 4 L10 15 L0 9 L-10 15 L-7 4 L-15 -4 L-4 -5 Z";
@@ -113,9 +137,10 @@ export const landsAt = (weapon = "none") => (MOVES[weapon].hits.at(-1) * STRIKE_
 // one picture: { hero, x: his step forward, foe: [x, turn, bright, seen], front: what is drawn over both, shake }
 export function attack(look, t, last) {
   const { weapon: id = "none" } = look, move = MOVES[id], [arm, weapon, x, slide, ...other] = at(move.keys, t), kicking = move.kick && t > move.kick[0] && t < move.kick[1], end = move.hits.at(-1);
-  const body = kicking ? hero({ ...look, pose: "attack", kick: Math.sin(part(t, ...move.kick) * Math.PI) ** 0.5 }) : hero({ ...look, pose: t < 0.2 ? "mabu" : "gongbu", swing: PAIRS.includes(id) ? [arm, weapon, ...other] : [arm, weapon], trail: trail(move, t), held: drawn(id, t, slide) });
+  const body = acrobat(kicking ? hero({ ...look, pose: "attack", kick: Math.sin(part(t, ...move.kick) * Math.PI) ** 0.5 }) : hero({ ...look, pose: t < 0.2 || (move.flip && t < move.flip[1]) ? "mabu" : "gongbu", swing: move.keys[0].length > 5 ? [arm, weapon, ...other] : [arm, weapon], trail: trail(move, t), held: drawn(id, t, slide) }), move, t);
   let foeX = 0, turn = 0, bright = 1, front = "", seen = 1;
-  for (const [a, b, draw] of move.shots) if (t > a && t <= (move.stays ? 0.94 : b)) front += draw(part(t, a, b));
+  for (const [a, b, draw] of move.shots) if (t > a && t <= (move.stays ? 0.94 : b)) front += draw(part(t, a, b), look.colour);
+  if (move.rope) front += ropeDart(move.rope, handAt(arm, weapon, x), t, look.colour);
   if (move.stays && t > end) front += drops(part(t, end, 0.95));
   move.hits.forEach((h) => {
     const big = h === end, q = part(t, h, Math.min(1, h + (big ? 0.22 : 0.14))), kick = Math.sin(q * Math.PI);
@@ -123,7 +148,7 @@ export function attack(look, t, last) {
     if (t >= h) front += flash(q, move.color, big && last);
   });
   if (move.tug && t > 0.38 && t < 0.92) { // the fish flies out on its line, bites and pulls
-    const k = part(t, 0.38, 0.56), pull = ease(part(t, 0.62, 0.74)) * (1 - ease(part(t, 0.84, 0.92))), a = rodTip(arm, weapon, x), b = [mix(a[0], 985 - 120 * pull, k), mix(a[1], 500, k) - Math.sin(k * Math.PI) * 130];
+    const k = part(t, 0.38, 0.56), pull = ease(part(t, 0.62, 0.74)) * (1 - ease(part(t, 0.84, 0.92))), a = handAt(arm, weapon, x, [26, 142]), b = [mix(a[0], 985 - 120 * pull, k), mix(a[1], 500, k) - Math.sin(k * Math.PI) * 130];
     foeX -= 120 * pull; turn -= 10 * pull;
     front += line(`M${a.map(f).join(" ")} Q${f((a[0] + b[0]) / 2)} ${f(Math.min(a[1], b[1]) - 60 + 80 * pull * 0.5)} ${b.map(f).join(" ")}`, INK, 4) + g(`translate(${b.map(f).join(" ")}) rotate(${f(-70 * k + Math.sin(t * 60) * 12)}) scale(1.5)`, fish(1));
   }
