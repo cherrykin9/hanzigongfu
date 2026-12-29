@@ -120,7 +120,13 @@ export const COLOURS = { red: ["#C8362F", "#F59A80", "#FFE3DA", "#E08A7C"], blue
 const BLADE = { "#DCE8EE": 2, "#8FA9BC": 3 };
 const DYES = { staff: { "#A8532E": 0, "#E09A62": 1 }, sword: { "#8E2420": 0, [RED]: 0, ...BLADE }, swords: { "#8E2420": 0, "#3E86C6": 0, ...BLADE }, sabre: { "#3A3547": 0, [RED]: 0, ...BLADE }, sabres: { "#3A3547": 0, [RED]: 0, ...BLADE }, spear: { "#8A5A3A": 0, "#C99A68": 1, [RED]: 0, ...BLADE },
   guandao: { "#2E7F72": 0, "#7CC0A8": 1, [RED]: 0, ...BLADE }, nunchaku: { "#2E7F72": 0 }, hammer: { "#8E2420": 0, "#E0A23C": 1, "#A8641E": 0 }, fan: { "#E4573F": 0, [RED]: 0 } };
+export const canDye = (id) => id in DYES;
 export const dyed = (id, svg, colour) => (COLOURS[colour] && DYES[id] ? svg.replace(/#[0-9A-F]{6}/gi, (c) => (c in DYES[id] ? COLOURS[colour][DYES[id][c]] : c)) : svg);
+// a weapon on its own, in his colour: a pair is crossed
+export function weaponArt(id, colour) {
+  const one = () => dyed(id, WEAPONS[id](), colour);
+  return PAIRS.includes(id) ? `<g transform="translate(0 -12) scale(.66)"><g transform="rotate(24)">${one()}</g><g transform="scale(-1 1) rotate(24)">${one()}</g></g>` : one();
+}
 // lean of a held weapon, in degrees, once the arm has moved: [arm turn, weapon lean]
 // wushu stances: how far the body drops, and legs that stay on the ground. The far leg is drawn as a near one and mirrored.
 const PANTS = "#35506E", BOOTS = "#3B2A3E";

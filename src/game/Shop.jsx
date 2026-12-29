@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { hero, WEAPONS } from "../art/chars.js";
+import { hero, WEAPONS, canDye, weaponArt } from "../art/chars.js";
 import { dojoScene, cloudArt, itemSvg } from "../art/scenes.js";
 import { SHOP, BELTS, beltOf, owns } from "./rules.js";
 import { Zh, Art, Stage, Back, Coin, Lock, Heart } from "./ui.jsx";
@@ -12,9 +12,10 @@ export default function Shop({ progress, look, onBuy, onWear, onBack }) {
   const { slot, items } = SHOP[tab];
   const chi = progress.totalStars || 0, belt = beltOf(progress);
   const art = useMemo(() => dojoScene({ lanterns: false }), []), cloud = useMemo(cloudArt, []);
+  const staff = slot === "colour" && !canDye(look.weapon), on = staff ? { ...look, weapon: "staff" } : look; // a prize weapon keeps its own colour
   const lookKey = JSON.stringify(look);
-  const pictures = useMemo(() => items.map((i) => (WEAPONS[i.id] && slot === "weapon" ? itemSvg(i.id, WEAPONS[i.id]()) : hero({ ...look, weapon: "none", [slot]: i.id }))), [slot, lookKey]);
-  const preview = useMemo(() => hero(trying ? { ...look, [slot]: trying.id } : look), [lookKey, trying, slot]);
+  const pictures = useMemo(() => items.map((i) => (slot === "colour" ? itemSvg(on.weapon, weaponArt(on.weapon, i.id)) : WEAPONS[i.id] && slot === "weapon" ? itemSvg(i.id, weaponArt(i.id, look.colour)) : hero({ ...look, weapon: "none", [slot]: i.id }))), [slot, lookKey]);
+  const preview = useMemo(() => hero(trying ? { ...on, [slot]: trying.id } : on), [lookKey, trying, slot]);
 
   function pick(i) {
     if (!owns(progress, slot, i.id)) return setTrying(i);
@@ -39,20 +40,20 @@ export default function Shop({ progress, look, onBuy, onWear, onBack }) {
             </button>
             <b className="note">{locked ? "Master more characters to earn it." : short > 0 ? "Go to school or chase demons to earn more." : `Trying it on. You will have ${num(-short)} left.`}</b>
           </>
-        ) : <b className="note idle">Tap something to try it on!</b>}
+        ) : <b className="note idle">{staff ? "Shown on a staff. Prize weapons keep their own colour." : "Tap something to try it on!"}</b>}
       </div>
       <div style={{ left: 455, top: 54, width: 700 }}>
         <div className="stabs">
           {SHOP.map((s, i) => <button key={s.slot} className={"tab" + (i === tab ? " on" : "")} aria-pressed={i === tab} onClick={() => { setTab(i); setTrying(null); }}><Zh t={s.zh} /><b>{s.en}</b></button>)}
         </div>
-        <div className={"shelf" + (items.length > 6 ? " small" : "")}>
+        <div className={"shelf" + (items.length > 9 ? " many" : items.length > 6 ? " small" : "")}>
           {items.map((i, k) => {
-            const mine = owns(progress, slot, i.id), on = mine && look[slot] === i.id, shut = !mine && belt.idx < i.belt;
+            const mine = owns(progress, slot, i.id), worn = mine && look[slot] === i.id, shut = !mine && belt.idx < i.belt;
             return (
-              <button key={i.id} className={"item" + (trying === i ? " pick" : on ? " wear" : shut ? " locked" : "")} aria-pressed={on || trying === i} onClick={() => pick(i)}>
+              <button key={i.id} className={"item" + (trying === i ? " pick" : worn ? " wear" : shut ? " locked" : "")} aria-pressed={worn || trying === i} onClick={() => pick(i)}>
                 {slot === "armour" && i.cost > 0 && <span className="plus" aria-label="One extra heart"><Heart on />+1</span>}
                 <Art svg={pictures[k]} className="pic" /><span className="name"><Zh t={i.zh} /><b>{i.en}</b></span>
-                <span className="tag">{on ? "✓ Wearing" : mine ? "Yours" : shut ? <><Lock />{BELTS[i.belt].name} belt</> : <><Coin />{num(i.cost)}</>}</span>
+                <span className="tag">{worn ? "✓ Wearing" : mine ? "Yours" : shut ? <><Lock />{BELTS[i.belt].name} belt</> : <><Coin />{num(i.cost)}</>}</span>
               </button>
             );
           })}

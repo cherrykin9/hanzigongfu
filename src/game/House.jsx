@@ -1,7 +1,7 @@
 // His house: what he has earned, somewhere to change clothes, and a bed. After a lost fight, sleep brings his hearts back.
 import { newBook } from "./books.js";
 import { useEffect, useMemo, useState } from "react";
-import { hero, FRIENDS, WEAPONS } from "../art/chars.js";
+import { hero, FRIENDS, WEAPONS, canDye, weaponArt } from "../art/chars.js";
 import { itemSvg } from "../art/scenes.js";
 import { houseScene } from "../art/house.js";
 import { petOf } from "../art/pets.js";
@@ -20,12 +20,12 @@ import { Zh, Art, Stage, Back, Life, useTime } from "./ui.jsx";
 const thingsFor = (slot) => [...SHOP.find((s) => s.slot === slot).items, ...TREASURES.filter((t) => t.slot === slot), ...PRESENTS.filter((p) => p.slot === slot), ...FESTIVE.filter((f) => f.slot === slot)];
 export const had = (progress) => {
   const mine = (slot, most) => thingsFor(slot).filter((i) => i.id !== "none" && owns(progress, slot, i.id)).map((i) => i.id).slice(-most);
-  return { outfits: mine("outfit", 4), bands: mine("headband", 4), weapons: mine("weapon", 7), armour: mine("armour", 3), medals: medalCount(progress), seals: sealCount(progress), friends: VILLAGERS.map((v) => (helpedCount(progress, v.id) ? FRIENDS[v.id]() : null)) };
+  return { outfits: mine("outfit", 4), bands: mine("headband", 4), weapons: mine("weapon", 7), colour: progress.equipped.colour, armour: mine("armour", 3), medals: medalCount(progress), seals: sealCount(progress), friends: VILLAGERS.map((v) => (helpedCount(progress, v.id) ? FRIENDS[v.id]() : null)) };
 };
 
 function Closet({ progress, look, slot, onSlot, onWear, onClose }) {
-  const items = thingsFor(slot), key = JSON.stringify(look);
-  const pictures = useMemo(() => items.map((i) => (slot === "weapon" && WEAPONS[i.id] ? itemSvg(i.id, WEAPONS[i.id]()) : hero({ ...look, weapon: "none", [slot]: i.id }))), [slot, key]);
+  const items = thingsFor(slot), key = JSON.stringify(look), sample = canDye(look.weapon) ? look.weapon : "staff";
+  const pictures = useMemo(() => items.map((i) => (slot === "colour" ? itemSvg(sample, weaponArt(sample, i.id)) : slot === "weapon" && WEAPONS[i.id] ? itemSvg(i.id, weaponArt(i.id, look.colour)) : hero({ ...look, weapon: "none", [slot]: i.id }))), [slot, key]);
   return (
     <>
       <div className="dim" onClick={onClose} />
@@ -33,7 +33,7 @@ function Closet({ progress, look, slot, onSlot, onWear, onClose }) {
       <Back onClick={onClose} style={{ left: 20, top: 14 }} />
       <div className="case closet" style={{ left: 300, top: 24, width: 850 }}>
         <div className="stabs">{SHOP.map((s) => <button key={s.slot} className={"tab" + (s.slot === slot ? " on" : "")} aria-pressed={s.slot === slot} onClick={() => onSlot(s.slot)}><Zh t={s.zh} /><b>{s.en}</b></button>)}</div>
-        <div className="things">
+        <div className={"things" + (items.length > 15 ? " more" : "")}>
           {items.map((i, k) => {
             const mine = owns(progress, slot, i.id), on = mine && look[slot] === i.id;
             return (
