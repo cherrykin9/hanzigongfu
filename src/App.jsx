@@ -3,7 +3,7 @@ import { useState, useEffect, useReducer, useRef, lazy, Suspense } from "react";
 import { todayStr, addDays } from "./dates.js";
 import { shuffle, sentenceRound } from "./game/quiz.js";
 import { play, music, hush, listenForTaps } from "./game/sound.js";
-import { GIFTS, giftOn, openGift, hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, gateWord, quizWords, PAUSE_ABOVE, beltOf, setAdmin, buy, wear, chiLeft, payChi, GOLD_JIN, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
+import { GIFTS, giftOn, openGift, hatchPet, petGrowth, DOTS, dotsOf, meetWord, reviewWord, fightWord, gateWord, quizWords, PAUSE_ABOVE, beltOf, setAdmin, buy, wear, keepLook, wearLook, chiLeft, payChi, GOLD_JIN, dueWords, newWords, defaultProgress, loadSave, toWrite, markWritten, WRITE_CHI } from "./game/rules.js";
 import MapHome from "./game/MapHome.jsx";
 import Boss from "./game/Boss.jsx";
 import Quest from "./game/Quest.jsx";
@@ -756,7 +756,7 @@ function Game({ onGold }) {
   }
 
   const onWear = (slot, id) => saveProgress(wear(progress, slot, id));
-  if (screen === "house") return <House progress={progress} look={look} tired={hurtOn(progress, todayStr()).lost > 0} onRest={() => { setGoing(null); setScreen("rest"); }} onWear={onWear} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onRoom={() => setScreen("room")} onLook={() => setScreen("look")} onPet={() => setScreen("pet")} onBack={backToHome} />;
+  if (screen === "house") return <House progress={progress} look={look} tired={hurtOn(progress, todayStr()).lost > 0} onRest={() => { setGoing(null); setScreen("rest"); }} onWear={onWear} onKeep={(at) => saveProgress(keepLook(latest(), at))} onWearLook={(at) => saveProgress(wearLook(latest(), at))} onFriends={() => setScreen("friends")} onMedals={() => setScreen("medals")} onSeals={() => setScreen("seals")} onRoom={() => setScreen("room")} onLook={() => setScreen("look")} onPet={() => setScreen("pet")} onBack={backToHome} />;
   if (screen === "look" || screen === "newlook") {
     const fresh = screen === "newlook", name = nameNow;
     return <MyLook name={name} progress={progress} look={look} fresh={fresh} onChange={(hero) => saveProgress({ ...latest(), hero }, false)}

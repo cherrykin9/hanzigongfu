@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { nextScene, seeScene } from "./story.js";
-import { quizWords, QUIZ, hatchPet, petGrowth, fightWord, meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten } from "./rules.js";
+import { quizWords, QUIZ, hatchPet, petGrowth, fightWord, meetWord, reviewWord, dotsOf, masteredCount, BELTS, beltOf, buy, wear, owns, payChi, chiLeft, dueWords, newWords, logAnswers, trickyWords, defaultProgress, loadSave, openedBy, SHOP, toWrite, markWritten, keepLook, wearLook, setAdmin } from "./rules.js";
 import { WRITE, writeLevel } from "../write.js";
 import { readFileSync } from "node:fs";
 import { WORDS } from "../words.js";
-import { OUTFITS, HAIRS, HEADBANDS, CAPES, ARMOURS, WEAPONS, COLOURS } from "../art/chars.js";
+import { OUTFITS, HAIRS, HEADBANDS, CAPES, ARMOURS, WEAPONS, COLOURS, SHOES, TIES } from "../art/chars.js";
 
 const mastered = (n, extra) => ({ ...defaultProgress(), words: Object.fromEntries(WORDS.slice(0, n).map((w) => [w.id, { level: 4, dueDate: "2030-01-01" }])), ...extra });
 
@@ -34,14 +34,24 @@ test("buying needs the Jin and the belt, and charges once", () => {
   assert.equal(loadSave({ gear: 2, equipped: { weapon: "staff" } }).equipped.colour, "none");
 });
 
-test("Jin stops at 1,000 a day and starts again the next", () => {
-  let { progress, paid } = payChi(defaultProgress(), "2026-12-24", 950);
-  assert.equal(paid, 950);
+test("Jin stops at 2,000 a day and starts again the next", () => {
+  let { progress, paid } = payChi(defaultProgress(), "2026-12-24", 1950);
+  assert.equal(paid, 1950);
   ({ progress, paid } = payChi(progress, "2026-12-24", 150));
   assert.equal(paid, 50);
-  assert.equal(progress.totalStars, 1000);
+  assert.equal(progress.totalStars, 2000);
   assert.equal(chiLeft(progress, "2026-12-24"), 0);
-  assert.equal(chiLeft(progress, "2026-12-25"), 1000);
+  assert.equal(chiLeft(progress, "2026-12-25"), 2000);
+});
+
+test("a hanger gives back the whole look, but only what he owns", () => {
+  let p = buy(buy({ ...defaultProgress(), totalStars: 9000 }, "outfit", "ninja"), "shoes", "red");
+  p = keepLook({ ...p, hero: { hairstyle: "topknot", marks: ["tooth"] } }, 1);
+  const now = wear(wear({ ...p, hero: { hairstyle: "long" } }, "outfit", "blue"), "shoes", "none"), back = wearLook(now, 1);
+  assert.deepEqual([back.equipped.outfit, back.equipped.shoes, back.hero.hairstyle, back.hero.marks, back.totalStars], ["ninja", "red", "topknot", ["tooth"], 2500]);
+  const admin = keepLook(wear({ ...defaultProgress(), admin: true }, "outfit", "dragon"), 0);
+  assert.equal(wearLook(setAdmin(admin, false), 0).equipped.outfit, "blue");
+  assert.equal(new Set(SHOP.flatMap((s) => s.items.map((i) => s.slot + (i.id)))).size, SHOP.flatMap((s) => s.items).length);
 });
 
 test("an old save keeps everything, with the blue robe refunded once", () => {
@@ -78,7 +88,7 @@ test("tricky characters use the latest answers", () => {
 });
 
 test("every item for sale has art, and locks name a real belt", () => {
-  const art = { outfit: OUTFITS, hair: HAIRS, headband: HEADBANDS, cape: CAPES, armour: ARMOURS, weapon: WEAPONS, colour: COLOURS };
+  const art = { outfit: OUTFITS, hair: HAIRS, headband: HEADBANDS, cape: CAPES, armour: ARMOURS, weapon: WEAPONS, colour: COLOURS, shoes: SHOES, tie: TIES };
   for (const { slot, items } of SHOP) for (const i of items) assert.ok(i.id === "none" || art[slot][i.id], slot + i.id);
   assert.deepEqual(openedBy(3, 4).map((i) => i.id), ["iron", "spear"]);
   assert.equal(BELTS.at(-1).at, WORDS.length);

@@ -30,7 +30,7 @@ export const GUIDE = [
     rows: [["hero", "没 méi|打 dǎ|完 wán|？|再 zài|来 lái", "Try again before it leaves. It stays as tired as you left it."]] },
   { id: "more", zh: "宝 bǎo|箱 xiāng|和 hé|朋 péng|友 you", tab: "Chests and friends", en: "Chests, friends and your pet",
     steps: [["chest", "找 zhǎo|宝 bǎo|箱 xiāng", "A chest hides every week. The clue says where"], ["friend", "帮 bāng|朋 péng|友 you", `A friend asks for help every day. Help one ${GIFT_AT} times for a present`], ["pet", "小 xiǎo|动 dòng|物 wù", "Feed your pet three times a day. It grows as you master characters"]],
-    rows: [["seal", "十 shí|二 èr|个 gè|宝 bǎo|箱 xiāng", "Every chest gives you a seal. Find all twelve for a big prize!"], ["shop", "买 mǎi|东 dōng|西 xi", "Clothes and weapons are in the shop. Tap a weapon to see its move. Furniture is in your house.", "shop"]] },
+    rows: [["seal", "十 shí|二 èr|个 gè|宝 bǎo|箱 xiāng", "Every chest gives you a seal. Find all twelve for a big prize!"], ["shop", "买 mǎi|东 dōng|西 xi", "Clothes, shoes and weapons are in the shop. Tap a weapon to see its move. Furniture is in your house.", "shop"], ["hero", "我 wǒ|的 de|新 xīn|样 yàng|子 zi", "In your house, My look changes your face and hair for free. The wardrobe has three hangers to save whole looks."]] },
 ];
 
 // All the ways to earn Jin. done: finished for today (or this week); go: where a tap leads, nothing while it can't be done yet
