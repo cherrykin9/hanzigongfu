@@ -33,7 +33,7 @@ function Closet({ progress, look, slot, onSlot, onWear, onClose }) {
       <Back onClick={onClose} style={{ left: 20, top: 14 }} />
       <div className="case closet" style={{ left: 300, top: 24, width: 850 }}>
         <div className="stabs">{SHOP.map((s) => <button key={s.slot} className={"tab" + (s.slot === slot ? " on" : "")} aria-pressed={s.slot === slot} onClick={() => onSlot(s.slot)}><Zh t={s.zh} /><b>{s.en}</b></button>)}</div>
-        <div className={"things" + (items.length > 15 ? " more" : "")}>
+        <div className={"things" + (items.length > 18 ? " more seven" : items.length > 15 ? " more" : "")}>
           {items.map((i, k) => {
             const mine = owns(progress, slot, i.id), on = mine && look[slot] === i.id;
             return (

@@ -20,7 +20,7 @@ export const BELTS = [
   { name: "Silver", zh: "银 yín", color: "#AEBBC7", at: 550 },
   { name: "Gold", zh: "金 jīn", color: "#DDA12B", at: 746 },
 ];
-const YELLOW = 1, BRIGHT_GREEN = 2, DARK_GREEN = 3, ORANGE = 4, LIGHT_BLUE = 5, DARK_BLUE = 6;
+const YELLOW = 1, BRIGHT_GREEN = 2, DARK_GREEN = 3, ORANGE = 4, LIGHT_BLUE = 5, DARK_BLUE = 6, BROWN = 7;
 
 export const MASTERED = 4; // review level
 export const masteredCount = (progress) => Object.values(progress.words || {}).filter((w) => w.level >= MASTERED).length;
@@ -51,7 +51,7 @@ export const SHOP = [
     item("none", "没 méi|有 yǒu", "No armour"), item("leather", "皮 pí|甲 jiǎ", "Leather armour", 3000, BRIGHT_GREEN), item("iron", "铁 tiě|甲 jiǎ", "Iron armour", 6000, ORANGE), item("gold", "金 jīn|甲 jiǎ", "Golden armour", 12000, DARK_BLUE)] },
   { slot: "weapon", zh: "武 wǔ|器 qì", en: "Weapons", items: [
     item("none", "空 kōng|手 shǒu", "No weapon"), item("fan", "扇 shàn|子 zi", "Fan", 1000), item("staff", "长 cháng|棍 gùn", "Staff", 1500, YELLOW), item("sword", "宝 bǎo|剑 jiàn", "Sword", 2000, BRIGHT_GREEN), item("nunchaku", "双 shuāng|节 jié|棍 gùn", "Nunchaku", 2500, BRIGHT_GREEN),
-    item("sabre", "大 dà|刀 dāo", "Sabre", 3000, DARK_GREEN), item("spear", "长 cháng|枪 qiāng", "Spear", 4000, ORANGE), item("hammer", "铜 tóng|锤 chuí", "Hammer", 5000, LIGHT_BLUE), item("guandao", "关 guān|刀 dāo", "Moon blade", 6000, DARK_BLUE), item("swords", "双 shuāng|剑 jiàn", "Double swords", 7000, DARK_BLUE), item("sabres", "双 shuāng|刀 dāo", "Double sabres", 8000, DARK_BLUE)] },
+    item("sabre", "大 dà|刀 dāo", "Sabre", 3000, DARK_GREEN), item("spear", "长 cháng|枪 qiāng", "Spear", 4000, ORANGE), item("hammer", "铜 tóng|锤 chuí", "Hammer", 5000, LIGHT_BLUE), item("bow", "长 cháng|弓 gōng", "Bow", 5000, LIGHT_BLUE), item("guandao", "关 guān|刀 dāo", "Moon blade", 6000, DARK_BLUE), item("daggers", "飞 fēi|刀 dāo", "Flying daggers", 6000, DARK_BLUE), item("swords", "双 shuāng|剑 jiàn", "Double swords", 7000, DARK_BLUE), item("sabres", "双 shuāng|刀 dāo", "Double sabres", 8000, DARK_BLUE), item("dart", "绳 shéng|镖 biāo", "Rope dart", 9000, BROWN)] },
   { slot: "colour", zh: "颜 yán|色 sè", en: "Colours", items: [ // of his weapon: one buy does for every weapon in DYES (chars.js)
     item("none", "本 běn|色 sè", "As it is"), ...[["red", "红 hóng"], ["blue", "蓝 lán"], ["green", "绿 lǜ"], ["gold", "金 jīn"], ["purple", "紫 zǐ"], ["black", "黑 hēi"]].map(([id, zh]) => item(id, zh + "|色 sè", id[0].toUpperCase() + id.slice(1) + " weapon", 800))] },
   { slot: "cape", zh: "披 pī|风 fēng", en: "Capes", items: [
