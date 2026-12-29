@@ -1,6 +1,6 @@
 // How each weapon moves when he gets an answer right, what flies across to the demon, and how he blocks after a miss.
 // t runs from 0 to 1 over STRIKE_MS. Looks only: no weapon hits harder. The last hit has to land before the next question.
-import { hero, WEAPONS } from "./chars.js";
+import { hero, WEAPONS, PAIRS } from "./chars.js";
 import { INK, GOLD, RED, path, line, flat, ell, oval, shape } from "./kit.js";
 
 export const STRIKE_MS = 900;
@@ -9,10 +9,10 @@ const RAD = Math.PI / 180, clamp = (x) => Math.min(1, Math.max(0, x)), ease = (x
 const part = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k, f = (n) => n.toFixed(1);
 const list = (n, make) => Array.from({ length: n }, (_, i) => make(i)).join("");
 const g = (move, inside, o = 1) => `<g transform="${move}" opacity="${f(o * 10) / 10}">${inside}</g>`;
-// keys: [t, arm, weapon, step forward, weapon slid along itself]
+// keys: [t, arm, weapon, step forward, weapon slid along itself, and for a pair the other arm and weapon]
 function at(keys, t) {
   const i = Math.max(1, keys.findIndex((k) => k[0] >= t)), b = keys.at(t >= 1 ? -1 : i), a = keys[keys.indexOf(b) - 1], k = ease(part(t, a[0], b[0]));
-  return [1, 2, 3, 4].map((n) => mix(a[n] || 0, b[n] || 0, k));
+  return [1, 2, 3, 4, 5, 6].map((n) => mix(a[n] || 0, b[n] || 0, k));
 }
 
 // --- weapons with a moving part
@@ -46,6 +46,8 @@ const petals = (k) => list(16, (i) => petal(mix(330, 1010, clamp(k * 1.25 - (i %
 const sweets = (k) => list(5, (i) => { const x = mix(340, 1000, clamp(k * 1.2 - i * 0.05)), y = 480 + i * 14 - Math.sin(clamp(k * 1.2 - i * 0.05) * Math.PI) * (120 + i * 26); return oval(x, y, 19, 18, "#D8322F") + ell(x - 6, y - 7, 5, 4, "#fff", 0.85); });
 const ring = (k) => g(`translate(${f(mix(350, 960, k))} 500)`, `<ellipse rx="26" ry="${f(mix(40, 90, k))}" fill="#FFF0B4" fill-opacity=".5" stroke="#fff" stroke-width="12"/><ellipse rx="26" ry="${f(mix(40, 90, k))}" fill="none" stroke="#F0A93C" stroke-width="6"/>`);
 const whirl = (k) => g(`translate(${f(mix(350, 980, k))} 490) rotate(${f(k * 900)})`, list(3, (i) => g(`rotate(${i * 120})`, path("M0 -16 C34 -60 74 -30 66 8 C56 -20 30 -24 0 -16 Z", "#8FE0CC", "#fff", 4))));
+const cross = (color) => (k) => moon(color, 34, 1.3)(k) + moon(color, -34, 1.3)(k);
+const storm = (k) => g(`translate(${f(mix(350, 985, k))} 490)`, list(5, (i) => { const w = 34 + i * 17, y = 120 - i * 58, s = Math.sin(k * 24 + i) * 12; return `<ellipse cx="${f(s)}" cy="${y}" rx="${w}" ry="17" fill="${i % 2 ? "#FFC2B4" : "#E4F6FC"}" fill-opacity=".55" stroke="#fff" stroke-width="6" stroke-dasharray="${w * 2.6} ${w * 0.7}" stroke-dashoffset="${f(k * 400 + i * 40)}"/>`; }));
 const INKED = "M770 430 C850 330 950 400 1010 470 S1130 560 1150 430";
 const stroke = (k) => [[74, INK, 1], [58, "#2B2036", 1], [8, "#8C7CB0", 0.7]].map(([w, c, o]) => `<path d="${INKED}" pathLength="100" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}" stroke-dasharray="${f(Math.max(0.1, k * 100))} 200"/>`).join("") ;
 const drops = (k) => list(9, (i) => ell(800 + i * 44, 560 + (i % 3) * 30 + k * 50, 9 - (i % 4), 12 - (i % 4), "#2B2036", 1 - k));
@@ -65,6 +67,8 @@ export const MOVES = {
   umbrella: { keys: [[0, 20, -24, 0], [0.2, -10, -80, -20, -10], [0.36, 72, -84, 90, 20], [0.84, 72, -84, 100, 20], [1, 62, -78, 0]], shots: [[0.4, 0.76, petals]], hits: [0.62, 0.76], color: "#F7B6C4", draw: (t) => umbrella(t < 0.12 ? 1 - t / 0.12 : ease(part(t, 0.3, 0.4)), t * 22) },
   brush: { keys: [[0, 20, -24, 0], [0.18, 126, 20, 0], [0.36, 84, -100, 70], [0.5, 100, -50, 100], [0.68, 50, -112, 130], [0.84, 50, -112, 120], [1, 62, -78, 0]], trail: [0.2, 0.78, 0.18, [[146, 104]], "#4A3A66"], shots: [[0.34, 0.72, stroke]], hits: [0.72], color: "#B9A6E0", stays: true },
   candy: { keys: [[0, 20, -24, 0], [0.18, 118, 26, 0], [0.32, 58, -96, 80], [0.44, 104, 0, 60], [0.6, 52, -106, 130], [0.84, 52, -106, 120], [1, 62, -78, 0]], trail: [0.2, 0.68, 0.12, [[136, 60]], "#FFB3A6"], shots: [[0.3, 0.52, sweets], [0.58, 0.78, sweets]], hits: [0.52, 0.78], color: "#FFB3A6" },
+  swords: { keys: [[0, 20, -24, 0, 0, -14, -44], [0.14, 74, -60, 20, 0, 74, -60], [0.52, 96, -700, 40, 0, 96, -700], [0.6, 118, -704, 50, 0, 118, -704], [0.74, 50, -816, 140, 0, 84, -790], [0.88, 50, -816, 130, 0, 84, -790], [1, 62, -798, 0, 0, -10, -760]], trail: [0.1, 0.82, 0.13, [[124, 44]], "#BFE1FF"], shots: [[0.62, 0.78, cross("#BFE1FF")]], hits: [0.78], color: "#BFE1FF" },
+  sabres: { keys: [[0, 20, -24, 0, 0, -14, -44], [0.14, 116, 14, 20, 0, 30, -90], [0.32, 46, -114, 70, 0, 116, 10], [0.48, 116, 14, 90, 0, 40, -110], [0.64, 46, -114, 150, 0, 118, 10], [0.86, 46, -114, 140, 0, 118, 10], [1, 62, -78, 0, 0, -10, -40]], trail: [0.14, 0.76, 0.14, [[112, 36]], "#FFC2B4"], shots: [[0.24, 0.42, moon("#FFC2B4", 24, 0.9)], [0.4, 0.58, moon("#E4F6FC", -24, 1)], [0.58, 0.78, storm]], hits: [0.42, 0.58, 0.78], color: "#FFB3A6" },
   none: { keys: [[0, 20, -24, 0], [0.16, -30, 0, -20], [0.28, 78, 0, 90], [0.4, 78, 0, 80], [0.52, 20, 0, 60], [0.84, 20, 0, 60], [1, 62, 0, 0]], shots: [[0.26, 0.42, ring], [0.62, 0.78, ring]], hits: [0.42, 0.78], color: "#FFD65C", kick: [0.5, 0.86] },
 };
 Object.assign(MOVES.jade, { ...MOVES.sword, color: "#8FE8BE", trail: [0.54, 0.84, 0.24, [[128, 30]], "#8FE8BE"], shots: [[0.32, 0.46, lance("#8FE8BE")], [0.6, 0.76, moon("#8FE8BE", -30, 1.1)]] });
@@ -78,11 +82,11 @@ function point([arm, weapon], r, bend) {
 function trail(move, t) {
   if (!move.trail || t < move.trail[0] || t > move.trail[1]) return "";
   const [from, , back, blades, color] = move.trail, N = 14, times = Array.from({ length: N + 1 }, (_, i) => Math.max(from, t - (back * i) / N));
-  const spot = (time, r) => point(at(move.keys, time), r, blades ? undefined : move.bend(time));
-  return (blades || [[100, 60]]).map(([tip, inner]) => {
-    const out = times.map((s) => spot(s, tip)), inside = times.map((s, i) => spot(s, tip + (inner - tip) * (1 - i / N))).reverse();
+  const spot = (hand) => (time, r) => { const k = at(move.keys, time); return hand ? point([k[4], k[5]], r).split(" ").map((v, i) => (i ? v : f(240 - v))).join(" ") : point(k, r, blades ? undefined : move.bend(time)); };
+  return (move.keys[0].length > 5 ? [false, true] : [false]).flatMap((hand) => (blades || [[100, 60]]).map(([tip, inner]) => {
+    const out = times.map((s) => spot(hand)(s, tip)), inside = times.map((s, i) => spot(hand)(s, tip + (inner - tip) * (1 - i / N))).reverse();
     return flat(`M${out.join(" L")} L${inside.join(" L")} Z`, color, 0.65) + line(`M${out.slice(0, 11).join(" L")}`, "#fff", 5, 0.9);
-  }).join("");
+  })).join("");
 }
 // where the tip of the rod is on the stage: it bends forward, and the front stance leans the body
 function rodTip(arm, weapon, step) {
@@ -108,8 +112,8 @@ export const landsAt = (weapon = "none") => (MOVES[weapon].hits.at(-1) * STRIKE_
 
 // one picture: { hero, x: his step forward, foe: [x, turn, bright, seen], front: what is drawn over both, shake }
 export function attack(look, t, last) {
-  const { weapon: id = "none" } = look, move = MOVES[id], [arm, weapon, x, slide] = at(move.keys, t), kicking = move.kick && t > move.kick[0] && t < move.kick[1], end = move.hits.at(-1);
-  const body = kicking ? hero({ ...look, pose: "attack", kick: Math.sin(part(t, ...move.kick) * Math.PI) ** 0.5 }) : hero({ ...look, pose: t < 0.2 ? "mabu" : "gongbu", swing: [arm, weapon], trail: trail(move, t), held: drawn(id, t, slide) });
+  const { weapon: id = "none" } = look, move = MOVES[id], [arm, weapon, x, slide, ...other] = at(move.keys, t), kicking = move.kick && t > move.kick[0] && t < move.kick[1], end = move.hits.at(-1);
+  const body = kicking ? hero({ ...look, pose: "attack", kick: Math.sin(part(t, ...move.kick) * Math.PI) ** 0.5 }) : hero({ ...look, pose: t < 0.2 ? "mabu" : "gongbu", swing: PAIRS.includes(id) ? [arm, weapon, ...other] : [arm, weapon], trail: trail(move, t), held: drawn(id, t, slide) });
   let foeX = 0, turn = 0, bright = 1, front = "", seen = 1;
   for (const [a, b, draw] of move.shots) if (t > a && t <= (move.stays ? 0.94 : b)) front += draw(part(t, a, b));
   if (move.stays && t > end) front += drops(part(t, end, 0.95));
@@ -130,7 +134,7 @@ export function attack(look, t, last) {
 export function block(look, t) {
   const { weapon: id = "none" } = look, lift = ease(part(t, 0, 0.22)), hit = 0.36, back = t > hit ? Math.sin(ease(part(t, hit, 1)) * Math.PI) ** 0.7 : 0, open = id === "umbrella", held = open ? -72 : id === "fan" ? -40 : id === "rod" ? -6 : 0, down = ease(part(t, 0.84, 1));
   const arm = mix(mix(20, 86, lift), 20, down) - 14 * back, lean = mix(mix(-24, held, lift), -24, down) + 10 * back;
-  const body = hero({ ...look, pose: "mabu", swing: [arm, lean] }), rush = Math.sin(part(t, 0.12, 0.62) * Math.PI);
+  const body = hero({ ...look, pose: "mabu", swing: PAIRS.includes(id) ? [arm, lean - 14, arm - 20, lean - 34] : [arm, lean] }), rush = Math.sin(part(t, 0.12, 0.62) * Math.PI);
   const claw = t > 0.2 && t < hit ? ((k) => g(`translate(${f(mix(900, 330, k))} 480)`, list(3, (i) => path(`M${40 + i * 26} ${-70 + i * 12} C${-20 + i * 24} -30 ${-20 + i * 24} 30 ${40 + i * 26} ${70 - i * 12} C${10 + i * 24} 30 ${10 + i * 24} -30 ${40 + i * 26} ${-70 + i * 12} Z`, "#8A62C0", "#F0E2FF", 4))))(part(t, 0.2, hit)) : "";
   return { hero: body, x: -34 * back, foe: [-90 * rush, -8 * rush, 1, 1], front: claw + flash(part(t, hit, hit + 0.26), "#E3D0FF", false, [(open ? 385 : 292) - 34 * back, 470]), shake: t > hit && t < hit + 0.12 ? 7 * Math.sin(t * 120) : 0 };
 }
