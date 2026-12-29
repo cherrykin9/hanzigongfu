@@ -11,7 +11,7 @@ import { WORDS, sayOf } from "../words.js";
 import { daysBetween, todayStr } from "../dates.js";
 import { HUNT, inJar, naughty, starred, wantsOut } from "./naughty.js";
 import { loadWriting, strokePaper } from "./Write.jsx";
-import { Fighter, QuestionScroll, useQuestion } from "./Question.jsx";
+import { Clash, QuestionScroll, useQuestion } from "./Question.jsx";
 import { play, fanfare } from "./sound.js";
 import { Zh, Art, Stage, Scroll, Back, Coin } from "./ui.jsx";
 
@@ -36,8 +36,9 @@ function Ask({ word, look, art, speak, onAnswer, onSlip, onNet, onBack }) {
   const netted = useMemo(() => net(impBody(word.hanzi, { mood: "caught", hue: hue(word) })), []);
   return (
     <Stage art={art}>
-      {caught ? <Art svg={netted} style={{ left: 846, top: 330, width: 330 }} /> : <Imp word={word} mood={right ? "caught" : "cheeky"} className={right === false ? "nw-off" : "nw-hop"} style={{ left: 890, top: 370, width: 210 }} />}
-      <Fighter look={look} right={right} />
+      <Clash look={look} right={right} calm>
+        {caught ? <Art svg={netted} style={{ left: 846, top: 330, width: 330 }} /> : <Imp word={word} mood={right ? "caught" : "cheeky"} className={right === false ? "nw-off" : "nw-hop"} style={{ left: 890, top: 370, width: 210 }} />}
+      </Clash>
       <Back onClick={onBack} style={{ left: 20, top: 20 }} /><Title />
       <div className="talk" role="status" style={{ left: 990, top: 226, transform: "translateX(-50%)", width: "max-content" }}>{caught || right ? <><Zh t="糟 zāo|了 le|！" /><b>Oh no!</b></> : right === false ? <><Zh t="哈 hā|哈 hā|！" /><b>Missed me!</b></> : <><Zh t="来 lái|抓 zhuā|我 wǒ|！" /><b>Catch me!</b></>}</div>
       <QuestionScroll state={state} speak={speak} top={<Steps now={step} />} style={{ left: 318, top: 40, width: 410 }} />

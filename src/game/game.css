@@ -97,17 +97,9 @@
 .panel { left: 390px; top: 80px; width: 520px; max-height: 720px; overflow: auto; }
 
 /* fight */
-.striker { left: 0; top: 318px; width: 310px; } .striker.front { z-index: 1; }
-.fighter { width: 310px; top: 318px; }
-.fighter.lunge { animation: lunge .45s ease-out; }
-.fighter.foe.lunge { animation-name: lunge-left; }
-.fighter.hurt { animation: hurt .5s .15s; }
-.fighter.foe.hurt { animation-name: hurt-foe; }
-@keyframes lunge { 45% { transform: translateX(70px) scaleX(-1); } }
-@keyframes lunge-left { 45% { transform: translateX(-70px); } }
-@keyframes hurt { 20%, 60% { transform: translateX(-16px) scaleX(-1); filter: brightness(1.6); } 40%, 80% { transform: translateX(10px) scaleX(-1); } }
-@keyframes hurt-foe { 20%, 60% { transform: translateX(16px); filter: brightness(1.6); } 40%, 80% { transform: translateX(-10px); } }
-@media (prefers-reduced-motion: reduce) { .fighter { animation: none !important; } }
+.striker { left: 0; top: 318px; width: 310px; } .striker.front { z-index: 1; pointer-events: none; }
+.foes { inset: 0; transform-origin: 1025px 690px; pointer-events: none; } .foes > * { position: absolute; }
+.flying { inset: 0; z-index: 2; pointer-events: none; }
 
 /* explore */
 .explore { position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #9bd0bf; }

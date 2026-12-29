@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Zh, Speaker, Grid, Listen, Scroll, Stage, Art, Life, Plus } from "./ui.jsx";
 import { hero } from "../art/chars.js";
-import { moves, strike } from "../art/strikes.js";
+import { STRIKE_MS, attack, block } from "../art/strikes.js";
 import { petOf, PET_SCALE } from "../art/pets.js";
 import { makeQuestion, plain } from "./quiz.js";
 import { webArt } from "../art/demons.js";
@@ -119,29 +119,35 @@ export function Cheer({ look, right }) {
   );
 }
 
-const STRIKE_MS = 750, still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-// The hero in a fight: horse stance while he thinks, bow stance for a right answer. The staff spins and the sabre sweeps, in front of the question.
-export function Fighter({ look, right, className = "" }) {
-  const [t, setT] = useState(null), svg = useMemo(() => (t === null ? hero({ ...look, pose: right ? "gongbu" : "mabu" }) : strike(look, t)), [look, right, t]);
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, FRAMES = 27; // 30 pictures a second are enough
+// The hero and whoever he fights (children). A right answer: his weapon's move, and the foe is knocked back, or gone after the last hit.
+// A wrong one: the foe strikes and he blocks; not when calm, for a cage or a word that runs away.
+export function Clash({ look, right, last, calm, children }) {
+  const [at, setT] = useState(null), plays = right !== null && !(calm && !right) && !still(), t = at ?? (plays ? 0 : null);
+  const p = useMemo(() => (!plays ? { hero: hero({ ...look, pose: right ? "gongbu" : "mabu" }), x: 0, foe: [0, 0, 1, 1], front: "", shake: 0 } : right ? attack(look, t, last) : block(look, t)), [look, plays, right, last, t]);
   useEffect(() => {
-    if (!right || !moves(look.weapon) || still()) return;
+    if (!plays) return;
     let frame, start;
-    const step = (now) => { start ??= now; const at = Math.min(1, (now - start) / STRIKE_MS); setT(Math.round(at * 24) / 24); if (at < 1) frame = requestAnimationFrame(step); }; // 24 pictures are enough, and lighter than one a frame
+    const step = (now) => { start ??= now; const done = Math.min(1, (now - start) / STRIKE_MS); setT(Math.round(done * FRAMES) / FRAMES); if (done < 1) frame = requestAnimationFrame(step); };
     frame = requestAnimationFrame(step);
     return () => { cancelAnimationFrame(frame); setT(null); };
-  }, [right]);
-  return <Art svg={svg} className={"mirrored striker " + (right ? "front " : "") + className} />;
+  }, [plays, right]);
+  const [x, turn, bright, seen] = p.foe, moved = (dx) => `translate(${dx + p.shake}px, ${p.shake / 2}px)`;
+  return (
+    <>
+      <div className="foes" style={{ transform: `${moved(x)} rotate(${turn}deg)`, filter: bright > 1 ? `brightness(${bright})` : undefined, opacity: seen }}>{children}</div>
+      <Art svg={p.hero} className={"striker" + (plays ? " front" : "")} style={{ transform: `${moved(p.x)} scaleX(-1)` }} />
+      {p.front && <Art svg={`<svg viewBox="0 0 1180 820" overflow="visible">${p.front}</svg>`} className="flying" />}
+    </>
+  );
 }
-const struck = (right) => "fighter" + (right ? " lunge" : right === false ? " hurt" : "");
-export const FightHero = ({ look, right }) => <Fighter look={look} right={right} className={struck(right)} />;
 
 // Hero and monster on either side of the question
 export function Duel({ state, speak, look, heroHp, heroMax = 3, foe, foeHp, foeMax, still, big, pay }) {
   const { right } = state;
   return (
     <Stage tint>
-      <FightHero look={look} right={right} />
-      <Art svg={foe} className={"fighter foe" + (right === false && !still ? " lunge" : right ? " hurt" : "")} style={big ? { left: 820, top: 268, width: 350 } : { left: 870 }} />
+      <Clash look={look} right={right} last={foeHp === 0 && !still} calm={still}><Art svg={foe} style={big ? { left: 820, top: 268, width: 350 } : { left: 870, top: 318, width: 310 }} /></Clash>
       <Cheer look={look} right={right} />
       {pay > 0 && <Plus n={pay} className="float" style={{ left: 940, top: 196 }} />}
       <Life hp={heroHp} max={heroMax} style={{ left: 62 - (heroMax - 3) * 23, top: 262 }} />

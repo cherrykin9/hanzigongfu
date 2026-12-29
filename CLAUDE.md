@@ -114,7 +114,8 @@ context without the person needing to re-explain the project.
   and starts with no weapon or armour. Approved mockups: `design/v4/` to `design/v6/`, `design/v9/`.
 - The boy who plays does wushu (staff and sabre), so fights use real stances: 马步 while he thinks, 弓步 for a right answer, 抱拳 when he wins (`STANCES`, `saluting` in `chars.js`; not in `HERO_POSES`, adventures keep the old poses).
   Never mirror the salute: the right hand is the fist. 拳 is not in the MOE lists: a name only.
-- `src/art/strikes.js` (the staff spins, the sabre sweeps) + `Fighter` in `Question.jsx`, which plays it on a right answer; other weapons just strike. Under a second, or the next question would cut it off.
+- `src/art/strikes.js` (`MOVES`: a move for every weapon and for empty hands, `attack`, `block`) + `Clash` in `Question.jsx`, which plays them in every fight: what flies across to the demon, the knock back, the smoke on the last hit, and the block after a miss (not for a cage or a naughty word: `calm`).
+  0.9 seconds, or the next question would cut it off. A new weapon needs its move there (`npm test` checks). `landsAt` times the hit sound. Samples: `design/v40/`.
 - `src/game/warmup.js` (rules, five stances) + `Warmup.jsx`: the wushu warm-up (热身) before the first class of the day: pick the stance Teacher calls, then do it while he counts to five, three times. No Jin, no dots.
   `progress.warmed` = day done or skipped; `progress.noWarmup` = turned off in the parents' Settings. 仆, 虚 and 歇 are not in the MOE lists: names only.
 - `src/words.js` — `WORDS`: all **364 P1 and 382 P2 characters, 19 lessons each**, matching

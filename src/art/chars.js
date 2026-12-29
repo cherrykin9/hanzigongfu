@@ -163,12 +163,12 @@ export const STYLES = {
   long: { zh: "长 cháng|发 fà", en: "Long", front: smooth, back: (c, shine) => shape("M60 80 C34 120 40 178 52 216 Q86 230 120 222 Q154 230 188 216 C200 178 206 120 180 80 Z", c, line("M52 130 C48 160 54 184 60 206 M188 130 C192 160 186 184 180 206", shine, 5, 0.6)) },
 };
 
-export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep, hairstyle = "tousled", skin: skinId = "light", eyes: eyeId = "brown", lashes, glasses, swing, trail = "" } = {}) {
-  const [ll, rl, la, ra] = swing ? ["", "", `rotate(${swing[0]} 98 162)`, POSES[pose][3]] : POSES[pose];
+export function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep, hairstyle = "tousled", skin: skinId = "light", eyes: eyeId = "brown", lashes, glasses, swing, trail = "", held: moving, kick } = {}) {
+  const [ll, rl, la, ra] = kick !== undefined ? [`translate(${-34 * kick} ${-22 * kick}) rotate(${98 * kick} 100 232)`, ...POSES.attack.slice(1)] : swing ? ["", "", `rotate(${swing[0]} 98 162)`, POSES[pose][3]] : POSES[pose];
   const skin = SKINS[skinId], style = STYLES[hairstyle], hat = ["tiger", "elephant", "lion", "monkey", "goat"].includes(headband), [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour];
   const REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]];
   const [turned, lean] = swing || HOLD[pose];
-  const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${WEAPONS[weapon]()}</g>` : "";
+  const held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${moving || WEAPONS[weapon]()}</g>` : "";
   const badge = outfit === "star" ? star(72, 188, 0.85, "#FFE48A", 0) + star(88, 170, 0.5, "#FFE48A", 0) : outfit === "carrot" ? shape("M66 176 C54 168 48 152 52 140 C64 142 70 150 74 158 C74 146 82 136 92 134 C94 148 90 164 80 176 Z", "#5FAE4E", line("M70 172 L60 150 M76 170 L84 146", "#2F7A4C", 2.4), 2.6) : outfit === "frog" ? oval(76, 164, 10, 10, "#7CC85A", 2.6) + ell(75, 163, 6.5, 6.5, "#fff") + ell(75, 164, 3.4, 4, INK) : "";
   const shoulder = metal ? pad(metal, armour) : "";
   const stance = STANCES[pose];
