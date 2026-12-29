@@ -13,7 +13,7 @@ button{font:inherit;color:var(--ink);cursor:pointer;background:var(--cream);bord
 button[aria-pressed=true]{background:#ffd23f}
 button:focus-visible{outline:4px solid #7fd4f0;outline-offset:2px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
-@media(min-width:640px){#arms{grid-template-columns:repeat(10,1fr)}#dress{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:640px){#arms{grid-template-columns:repeat(10,1fr)}#dress{grid-template-columns:repeat(5,1fr)}}
 .tiles button{padding:6px 2px;display:grid;justify-items:center;font-size:13px;line-height:1.15}
 .tiles svg{height:50px;width:100%}#arms button:nth-child(n+3) svg{transform:rotate(24deg)}#dress svg{height:120px}
 h2{color:var(--cream);font-size:18px;margin:14px 0 6px}#dye{display:flex;flex-wrap:wrap;gap:8px}#dye button{display:flex;align-items:center;gap:8px}#dye i{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink)}
@@ -119,7 +119,7 @@ h2{color:var(--cream);font-size:18px;margin:14px 0 6px}#dye{display:flex;flex-wr
     sit: ["translate(-2 -6) rotate(56 100 236)", "translate(-2 -6) rotate(56 100 236)", "rotate(-14 98 162)", "rotate(-14 98 162)"]
     // on the floor, in the books only
   };
-  var OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"], frog: ["#7CC85A", "#F08AA6"], carrot: ["#F0883A", "#5FAE4E"], newyear: ["#D2342F", "#F6C945", "#B3261F"], wushu: ["#FBF8F1", "#D8A53A"], wushublue: ["#2D7FD0", "#DCEBF7"], wushublack: ["#2F2B3A", "#E3B048"] };
+  var OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"], frog: ["#7CC85A", "#F08AA6"], carrot: ["#F0883A", "#5FAE4E"], newyear: ["#D2342F", "#F6C945", "#B3261F"], wushured: ["#D42A2A", "#F6C945"], wushu: ["#FBF8F1", "#D8A53A"], wushublue: ["#2D7FD0", "#DCEBF7"], wushublack: ["#2F2B3A", "#E3B048"] };
   var HAIRS = { black: ["#2B2036", "#7C6A9C"], brown: ["#7A4A2C", "#C08A5A"], blue: ["#2D6FA8", "#8CC4E8"], silver: ["#B9BDCB", "#FFFFFF"] };
   var HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8", phoenix: "#E4672E", tiger: "#F2A03C", monkey: "#EDB73C", elephant: "#9DB3CC", lion: "#EDB73C", goat: "#D8432F" };
   var spot = (x, y, s = 1) => ell(x, y, 11 * s, 13 * s, "#F6C945") + ell(x, y + s, 8 * s, 9.5 * s, "#2FA08E") + ell(x, y + 2 * s, 5 * s, 6 * s, "#2B3F8F");
@@ -457,13 +457,13 @@ h2{color:var(--cream);font-size:18px;margin:14px 0 6px}#dye{display:flex;flex-wr
 
   // design/v41/page.js
   var ARMS = [["swords", "Double swords"], ["sabres", "Double sabres"], ["staff", "Staff"], ["sabre", "Sabre"], ["sword", "Sword"], ["spear", "Spear"], ["guandao", "Moon blade"], ["nunchaku", "Nunchaku"], ["hammer", "Hammer"], ["fan", "Fan"]];
-  var DRESS = [["blue", "Blue robe (now)"], ["wushu", "Wushu suit, white"], ["wushublue", "Wushu suit, blue"], ["wushublack", "Wushu suit, black"]];
+  var DRESS = [["blue", "Blue robe (now)"], ["wushured", "Wushu suit, red"], ["wushu", "Wushu suit, white"], ["wushublue", "Wushu suit, blue"], ["wushublack", "Wushu suit, black"]];
   var DYE = [["", "As it is"], ["red", "Red"], ["blue", "Blue"], ["green", "Green"], ["gold", "Gold"], ["purple", "Purple"], ["black", "Black"]];
   var $ = (id) => document.getElementById(id);
   var foe = jiangshi();
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var MS = 900;
-  var pick = { weapon: "swords", outfit: "wushu", colour: "" };
+  var pick = { weapon: "staff", outfit: "wushured", colour: "" };
   var kind = "hit";
   var slow = 1;
   var start = 0;

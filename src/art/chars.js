@@ -49,7 +49,7 @@ const POSES = {
 export const HERO_POSES = ["idle", "walkA", "walkB", "jump", "attack"]; // the ones an adventure loads
 
 // Everything the shop sells. Ids match those already saved in players' `unlocked` lists.
-export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"], frog: ["#7CC85A", "#F08AA6"], carrot: ["#F0883A", "#5FAE4E"], newyear: ["#D2342F", "#F6C945", "#B3261F"], wushu: ["#FBF8F1", "#D8A53A"], wushublue: ["#2D7FD0", "#DCEBF7"], wushublack: ["#2F2B3A", "#E3B048"] }; // robe, scarf if not red, sleeves if not like the robe
+export const OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"], frog: ["#7CC85A", "#F08AA6"], carrot: ["#F0883A", "#5FAE4E"], newyear: ["#D2342F", "#F6C945", "#B3261F"], wushured: ["#D42A2A", "#F6C945"], wushu: ["#FBF8F1", "#D8A53A"], wushublue: ["#2D7FD0", "#DCEBF7"], wushublack: ["#2F2B3A", "#E3B048"] }; // robe, scarf if not red, sleeves if not like the robe
 export const HAIRS = { black: ["#2B2036", "#7C6A9C"], brown: ["#7A4A2C", "#C08A5A"], blue: ["#2D6FA8", "#8CC4E8"], silver: ["#B9BDCB", "#FFFFFF"] };
 export const HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8", phoenix: "#E4672E", tiger: "#F2A03C", monkey: "#EDB73C", elephant: "#9DB3CC", lion: "#EDB73C", goat: "#D8432F" };
 // a peacock's eye spot

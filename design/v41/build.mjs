@@ -17,7 +17,7 @@ button{font:inherit;color:var(--ink);cursor:pointer;background:var(--cream);bord
 button[aria-pressed=true]{background:#ffd23f}
 button:focus-visible{outline:4px solid #7fd4f0;outline-offset:2px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
-@media(min-width:640px){#arms{grid-template-columns:repeat(10,1fr)}#dress{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:640px){#arms{grid-template-columns:repeat(10,1fr)}#dress{grid-template-columns:repeat(5,1fr)}}
 .tiles button{padding:6px 2px;display:grid;justify-items:center;font-size:13px;line-height:1.15}
 .tiles svg{height:50px;width:100%}#arms button:nth-child(n+3) svg{transform:rotate(24deg)}#dress svg{height:120px}
 h2{color:var(--cream);font-size:18px;margin:14px 0 6px}#dye{display:flex;flex-wrap:wrap;gap:8px}#dye button{display:flex;align-items:center;gap:8px}#dye i{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink)}

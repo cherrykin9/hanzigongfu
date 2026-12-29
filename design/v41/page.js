@@ -3,9 +3,9 @@ import { hero, jiangshi, WEAPONS, COLOURS, dyed } from "../../src/art/chars.js";
 import { itemSvg, dojoScene } from "../../src/art/scenes.js";
 import { use } from "../../src/art/kit.js";
 const ARMS = [["swords", "Double swords"], ["sabres", "Double sabres"], ["staff", "Staff"], ["sabre", "Sabre"], ["sword", "Sword"], ["spear", "Spear"], ["guandao", "Moon blade"], ["nunchaku", "Nunchaku"], ["hammer", "Hammer"], ["fan", "Fan"]];
-const DRESS = [["blue", "Blue robe (now)"], ["wushu", "Wushu suit, white"], ["wushublue", "Wushu suit, blue"], ["wushublack", "Wushu suit, black"]], DYE = [["", "As it is"], ["red", "Red"], ["blue", "Blue"], ["green", "Green"], ["gold", "Gold"], ["purple", "Purple"], ["black", "Black"]];
+const DRESS = [["blue", "Blue robe (now)"], ["wushured", "Wushu suit, red"], ["wushu", "Wushu suit, white"], ["wushublue", "Wushu suit, blue"], ["wushublack", "Wushu suit, black"]], DYE = [["", "As it is"], ["red", "Red"], ["blue", "Blue"], ["green", "Green"], ["gold", "Gold"], ["purple", "Purple"], ["black", "Black"]];
 const $ = (id) => document.getElementById(id), foe = jiangshi(), still = matchMedia("(prefers-reduced-motion: reduce)").matches, MS = 900;
-const pick = { weapon: "swords", outfit: "wushu", colour: "" }; let kind = "hit", slow = 1, start = 0, run = !still;
+const pick = { weapon: "staff", outfit: "wushured", colour: "" }; let kind = "hit", slow = 1, start = 0, run = !still;
 const look = () => ({ belt: "#F08A3C", ...pick });
 const icon = (id) => (["swords", "sabres"].includes(id) ? `<svg viewBox="-90 -150 180 240"><g transform="rotate(24) ">${dyed(id, WEAPONS[id](), pick.colour)}</g><g transform="scale(-1 1) rotate(24)">${dyed(id, WEAPONS[id](), pick.colour)}</g></svg>` : itemSvg(id, dyed(id, WEAPONS[id](), pick.colour)));
 function draw(t) {
