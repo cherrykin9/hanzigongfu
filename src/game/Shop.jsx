@@ -48,7 +48,7 @@ export default function Shop({ progress, look, onBuy, onWear, onBack }) {
         <div className="stabs">
           {SHOP.map((s, i) => <button key={s.slot} className={"tab" + (i === tab ? " on" : "")} aria-pressed={i === tab} onClick={() => { setTab(i); setTrying(null); }}><Zh t={s.zh} /><b>{s.en}</b></button>)}
         </div>
-        <div className={"shelf" + (items.length > 9 ? " many" : items.length > 6 ? " small" : "")}>
+        <div className={"shelf" + (items.length > 12 ? " many five" : items.length > 9 ? " many" : items.length > 6 ? " small" : "")}>
           {items.map((i, k) => {
             const mine = owns(progress, slot, i.id), worn = mine && look[slot] === i.id, shut = !mine && belt.idx < i.belt;
             return (

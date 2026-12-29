@@ -114,11 +114,23 @@ export const WEAPONS = {
 const silk = (c, dark) => shape("M-4 24 C-20 34 -14 50 -30 62 C-24 66 -18 64 -14 60 C-16 70 -20 76 -24 82 C-6 76 8 54 5 26 Z", c, flat("M0 26 C-6 44 -10 60 -22 80 L10 70 V24 Z", dark, 0.45) + line("M-3 32 C-12 44 -12 54 -22 62", "#fff", 2, 0.5), 2.6);
 WEAPONS.swords = () => silk("#3E86C6", "#1F4E86") + WEAPONS.sword().replace(/M0 27[^"]*/, "M0 27 V28");
 WEAPONS.sabres = () => `<g transform="scale(-1 1)">${shape("M-10 -20 C-12 -52 -14 -84 -24 -112 C8 -112 26 -82 22 -50 C20 -38 16 -28 11 -20 Z", "#DCE8EE", flat("M-24 -112 C8 -112 26 -82 22 -50 L11 -18 H4 C14 -56 6 -90 -24 -112 Z", "#8FA9BC", 0.75)) + line("M-5 -32 C-5 -60 -8 -80 -14 -98", "#fff", 2, 0.8) + oval(0, -19, 20, 6, GOLD) + grip(-14, 18, "#3A3547") + path("M9 -14 C24 -12 24 18 6 20", "none", INK, 7.5) + path("M9 -14 C24 -12 24 18 6 20", "none", GOLD, 3.6) + oval(0, 22, 6.5, 6.5, GOLD, 2.6)}</g>` + silk(RED, "#8E2420");
+// A bow (drawn back by `pull`, with an arrow of light on the string), three throwing daggers (`n` still in his hand) and a dart on a rope.
+export const bowArt = (pull = 0) => { const s = 24 + pull; return line(`M22 -72 L${s} 0 L22 72`, INK, 4) + line(`M22 -72 L${s} 0 L22 72`, "#FFF6DC", 1.8) +
+  (pull > 3 ? path(`M${s} -3 H-26 V-11 L-54 0 L-26 11 V3 H${s} Z`, "#FFE48A", "#fff", 3) + path(`M${s + 4} 0 l-9 -9 h14 l9 9 l-9 9 h-14 Z`, "#FFC23C", "#fff", 2) : "") +
+  shape("M28 -80 C17 -78 14 -70 9 -62 C-10 -46 -16 -26 -6 -9 V9 C-16 26 -10 46 9 62 C14 70 17 78 28 80 C26 72 22 66 18 58 C8 42 0 28 6 9 V-9 C0 -28 8 -42 18 -58 C22 -66 26 -72 28 -80 Z", "#A8532E", line("M14 -62 C-4 -44 -8 -28 -2 -12 M14 62 C-4 44 -8 28 -2 12", "#E09A62", 3)) + path("M-8 -13 H8 V13 H-8 Z", GOLD, INK, 2.6) + path("M8 -66 L20 -60 M8 66 L20 60", "none", RED, 5); };
+export const daggerArt = () => shape("M-9 -18 L-11 -42 L0 -74 L11 -42 L9 -18 Z", "#DCE8EE", flat("M0 -76 H14 V-14 H0 Z", "#8FA9BC", 0.7) + line("M-4 -26 L-5 -42", "#fff", 2, 0.8), 2.8) + path("M-12 -20 H12 V-12 H-12 Z", GOLD, INK, 2.4) + grip(-12, 10, "#3A3547") + shape("M-3 10 C-12 18 -6 28 -15 38 C-3 38 6 26 5 10 Z", RED, "", 2.2);
+const daggers = (n = 3) => [[-34], [34], [0]].slice(3 - n).map(([d]) => `<g transform="rotate(${d})">${daggerArt()}</g>`).join("");
+export const dartHead = () => path("M-6 4 H6 V-10 H-6 Z", GOLD, INK, 2.6) + shape("M-9 -10 L-12 -26 L0 -58 L12 -26 L9 -10 Z", "#DCE8EE", flat("M0 -60 H14 V-6 H0 Z", "#8FA9BC", 0.7), 2.8) + shape("M-4 2 C-20 0 -22 14 -32 16 C-22 26 -6 18 0 8 C6 18 22 26 32 16 C22 14 20 0 4 2 Z", RED, "", 2.4);
+export const rope = (d) => line(d, INK, 8.5) + line(d, "#C98A4B", 4.6) + `<path d="${d}" fill="none" stroke="#F3D3A0" stroke-width="2.4" stroke-dasharray="3 6"/>`;
+const coil = () => rope("M0 0 C-30 10 -30 54 -4 56 C24 56 26 10 2 2 C-20 12 -18 44 0 44 C16 42 14 12 0 0");
+WEAPONS.bow = () => bowArt();
+WEAPONS.daggers = daggers;
+WEAPONS.dart = (out) => (out ? "" : rope("M0 0 C10 -18 -6 -30 0 -52") + `<g transform="translate(0 -52)">${dartHead()}</g>`) + coil();
 export const PAIRS = ["swords", "sabres"];
 // Weapon colours: main, shine, light and dark of the blade. A weapon only changes the parts named in DYES.
 export const COLOURS = { red: ["#C8362F", "#F59A80", "#FFE3DA", "#E08A7C"], blue: ["#2C6FB8", "#8CC4F0", "#D5ECFF", "#6CA6DC"], green: ["#2F8A57", "#94D8A6", "#DDF7E2", "#70BE8C"], gold: ["#D9961F", "#FFE38A", "#FFF1B8", "#E8B63E"], purple: ["#7446B0", "#C3A0EC", "#EBDDFF", "#A784D8"], black: ["#3A3547", "#8E88A6", "#B9BBCB", "#5F6078"] };
 const BLADE = { "#DCE8EE": 2, "#8FA9BC": 3 };
-const DYES = { staff: { "#A8532E": 0, "#E09A62": 1 }, sword: { "#8E2420": 0, [RED]: 0, ...BLADE }, swords: { "#8E2420": 0, "#3E86C6": 0, ...BLADE }, sabre: { "#3A3547": 0, [RED]: 0, ...BLADE }, sabres: { "#3A3547": 0, [RED]: 0, ...BLADE }, spear: { "#8A5A3A": 0, "#C99A68": 1, [RED]: 0, ...BLADE },
+const DYES = { bow: { "#A8532E": 0, "#E09A62": 1, [RED]: 0 }, daggers: { "#3A3547": 0, [RED]: 0, ...BLADE }, dart: { "#C98A4B": 0, "#F3D3A0": 1, [RED]: 0, ...BLADE }, staff: { "#A8532E": 0, "#E09A62": 1 }, sword: { "#8E2420": 0, [RED]: 0, ...BLADE }, swords: { "#8E2420": 0, "#3E86C6": 0, ...BLADE }, sabre: { "#3A3547": 0, [RED]: 0, ...BLADE }, sabres: { "#3A3547": 0, [RED]: 0, ...BLADE }, spear: { "#8A5A3A": 0, "#C99A68": 1, [RED]: 0, ...BLADE },
   guandao: { "#2E7F72": 0, "#7CC0A8": 1, [RED]: 0, ...BLADE }, nunchaku: { "#2E7F72": 0 }, hammer: { "#8E2420": 0, "#E0A23C": 1, "#A8641E": 0 }, fan: { "#E4573F": 0, [RED]: 0 } };
 export const canDye = (id) => id in DYES;
 export const dyed = (id, svg, colour) => (COLOURS[colour] && DYES[id] ? svg.replace(/#[0-9A-F]{6}/gi, (c) => (c in DYES[id] ? COLOURS[colour][DYES[id][c]] : c)) : svg);
