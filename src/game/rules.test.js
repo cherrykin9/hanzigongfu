@@ -5,7 +5,7 @@ import { quizWords, QUIZ, hatchPet, petGrowth, fightWord, meetWord, reviewWord, 
 import { WRITE, writeLevel } from "../write.js";
 import { readFileSync } from "node:fs";
 import { WORDS } from "../words.js";
-import { OUTFITS, HAIRS, HEADBANDS, CAPES, ARMOURS, WEAPONS } from "../art/chars.js";
+import { OUTFITS, HAIRS, HEADBANDS, CAPES, ARMOURS, WEAPONS, COLOURS } from "../art/chars.js";
 
 const mastered = (n, extra) => ({ ...defaultProgress(), words: Object.fromEntries(WORDS.slice(0, n).map((w) => [w.id, { level: 4, dueDate: "2030-01-01" }])), ...extra });
 
@@ -29,6 +29,9 @@ test("buying needs the Jin and the belt, and charges once", () => {
   assert.equal(bought.equipped.weapon, "sword");
   assert.equal(buy({ ...bought, totalStars: 5000 }, "weapon", "sword").totalStars, 5000);
   assert.equal(wear(mastered(0), "weapon", "sword").equipped.weapon, "none");
+  const gold = buy(mastered(0, { totalStars: 1000 }), "colour", "gold"); // one buy, for every weapon
+  assert.deepEqual([gold.totalStars, gold.equipped.colour, wear(gold, "colour", "none").equipped.colour], [200, "gold", "none"]);
+  assert.equal(loadSave({ gear: 2, equipped: { weapon: "staff" } }).equipped.colour, "none");
 });
 
 test("Jin stops at 1,000 a day and starts again the next", () => {
@@ -75,7 +78,7 @@ test("tricky characters use the latest answers", () => {
 });
 
 test("every item for sale has art, and locks name a real belt", () => {
-  const art = { outfit: OUTFITS, hair: HAIRS, headband: HEADBANDS, cape: CAPES, armour: ARMOURS, weapon: WEAPONS };
+  const art = { outfit: OUTFITS, hair: HAIRS, headband: HEADBANDS, cape: CAPES, armour: ARMOURS, weapon: WEAPONS, colour: COLOURS };
   for (const { slot, items } of SHOP) for (const i of items) assert.ok(i.id === "none" || art[slot][i.id], slot + i.id);
   assert.deepEqual(openedBy(3, 4).map((i) => i.id), ["iron", "spear"]);
   assert.equal(BELTS.at(-1).at, WORDS.length);

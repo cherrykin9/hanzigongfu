@@ -45,12 +45,15 @@ export function petGrowth(progress) {
 const item = (id, zh, en, cost = 0, belt = 0) => ({ id, zh, en, cost, belt });
 export const SHOP = [
   { slot: "outfit", zh: "衣 yī|服 fu", en: "Clothes", items: [
-    item("blue", "蓝 lán|衣 yī", "Blue robe"), item("red", "红 hóng|衣 yī", "Red robe", 600), item("green", "绿 lǜ|衣 yī", "Green robe", 600), item("gold", "金 jīn|衣 yī", "Gold robe", 600), item("black", "黑 hēi|衣 yī", "Black robe", 600)] },
+    item("blue", "蓝 lán|衣 yī", "Blue robe"), item("red", "红 hóng|衣 yī", "Red robe", 600), item("green", "绿 lǜ|衣 yī", "Green robe", 600), item("gold", "金 jīn|衣 yī", "Gold robe", 600), item("black", "黑 hēi|衣 yī", "Black robe", 600),
+    ...[["wushured", "红 hóng", "Red"], ["wushu", "白 bái", "White"], ["wushublue", "蓝 lán", "Blue"], ["wushublack", "黑 hēi", "Black"]].map(([id, zh, en]) => item(id, zh + "|武 wǔ|术 shù|服 fú", en + " wushu suit", 2000))] },
   { slot: "armour", zh: "盔 kuī|甲 jiǎ", en: "Armour", items: [
     item("none", "没 méi|有 yǒu", "No armour"), item("leather", "皮 pí|甲 jiǎ", "Leather armour", 3000, BRIGHT_GREEN), item("iron", "铁 tiě|甲 jiǎ", "Iron armour", 6000, ORANGE), item("gold", "金 jīn|甲 jiǎ", "Golden armour", 12000, DARK_BLUE)] },
   { slot: "weapon", zh: "武 wǔ|器 qì", en: "Weapons", items: [
     item("none", "空 kōng|手 shǒu", "No weapon"), item("fan", "扇 shàn|子 zi", "Fan", 1000), item("staff", "长 cháng|棍 gùn", "Staff", 1500, YELLOW), item("sword", "宝 bǎo|剑 jiàn", "Sword", 2000, BRIGHT_GREEN), item("nunchaku", "双 shuāng|节 jié|棍 gùn", "Nunchaku", 2500, BRIGHT_GREEN),
-    item("sabre", "大 dà|刀 dāo", "Sabre", 3000, DARK_GREEN), item("spear", "长 cháng|枪 qiāng", "Spear", 4000, ORANGE), item("hammer", "铜 tóng|锤 chuí", "Hammer", 5000, LIGHT_BLUE), item("guandao", "关 guān|刀 dāo", "Moon blade", 6000, DARK_BLUE)] },
+    item("sabre", "大 dà|刀 dāo", "Sabre", 3000, DARK_GREEN), item("spear", "长 cháng|枪 qiāng", "Spear", 4000, ORANGE), item("hammer", "铜 tóng|锤 chuí", "Hammer", 5000, LIGHT_BLUE), item("guandao", "关 guān|刀 dāo", "Moon blade", 6000, DARK_BLUE), item("swords", "双 shuāng|剑 jiàn", "Double swords", 7000, DARK_BLUE), item("sabres", "双 shuāng|刀 dāo", "Double sabres", 8000, DARK_BLUE)] },
+  { slot: "colour", zh: "颜 yán|色 sè", en: "Colours", items: [ // of his weapon: one buy does for every weapon in DYES (chars.js)
+    item("none", "本 běn|色 sè", "As it is"), ...[["red", "红 hóng"], ["blue", "蓝 lán"], ["green", "绿 lǜ"], ["gold", "金 jīn"], ["purple", "紫 zǐ"], ["black", "黑 hēi"]].map(([id, zh]) => item(id, zh + "|色 sè", id[0].toUpperCase() + id.slice(1) + " weapon", 800))] },
   { slot: "cape", zh: "披 pī|风 fēng", en: "Capes", items: [
     item("none", "没 méi|有 yǒu", "No cape"), item("red", "红 hóng|披 pī|风 fēng", "Red cape", 1500), item("gold", "金 jīn|披 pī|风 fēng", "Gold cape", 1500)] },
   { slot: "headband", zh: "头 tóu|带 dài", en: "Bands", items: [
@@ -219,7 +222,7 @@ export const defaultProgress = () => ({
   history: [],
   answers: {},
   unlocked: {},
-  equipped: { outfit: "blue", headband: "red", hair: "black", weapon: "none", cape: "none", armour: "none" },
+  equipped: { outfit: "blue", headband: "red", hair: "black", weapon: "none", colour: "none", cape: "none", armour: "none" },
   enabledUnits: null, // null = all lessons in play; otherwise an array of enabled unit names
   newFrom: "P1", // where new characters come from first: "P1" or "P2"
   belt: 0, // null = playing since before the ten belts, so 师父 introduces them
