@@ -10,6 +10,7 @@ import { FIGHT_JIN } from "./rules.js";
 import { MovedUp, Zh, Art, Stage, Scroll, Life, Dots, Back, Coin, Finger, Sticker, Turn, useNoZoom } from "./ui.jsx";
 import { heartsLeft, maxHearts } from "./rest.js";
 import { play } from "./sound.js";
+import { landsAt } from "../art/strikes.js";
 import { hero } from "../art/chars.js";
 import { RestButton } from "./House.jsx";
 import { Sky } from "./Sky.jsx";
@@ -95,7 +96,7 @@ function Play({ area, weather, aim, progress, look, speak, chiLeft, onAnswer, on
   function hit(right) {
     const more = onAnswer(fight.word, right);
     if (more) setUp((n) => n + 1);
-    if (right) play("hit", 0.2);
+    if (right) play("hit", landsAt(look.weapon));
     if (right) setMonsterHp((all) => all.map((v, i) => (i === fight.monster ? v - 1 : v)));
     else if (!foes[fight.monster].locked) { setHp((v) => v - 1); onHurt(fight.word.id); }
     return more;

@@ -11,9 +11,10 @@ import { hurtOn, maxHearts } from "./rest.js";
 import { todayStr } from "../dates.js";
 import { HIT_CHI, WIN_CHI, EXTRA, demonOn, nameOf, nextFromBook, newFight, roundOf, afterAnswer, heartsFor, lanternHearts } from "./boss.js";
 import { play, fanfare } from "./sound.js";
+import { landsAt } from "../art/strikes.js";
 import { Zh, Art, Stage, Scroll, Back, Coin, Heart } from "./ui.jsx";
 import { RestButton } from "./House.jsx";
-import { Cheer, FightHero, QuestionScroll, useEscape, useQuestion } from "./Question.jsx";
+import { Cheer, Clash, QuestionScroll, useEscape, useQuestion } from "./Question.jsx";
 
 const ROUNDS = [["雾 wù", "Mist"], ["影 yǐng|子 zi", "Shadows"], ["妖 yāo|王 wáng", "Demon King"]];
 const ART = { ...DEMON_ART, nian: ({ beaten = 0 } = {}) => bigNian({ scared: beaten > 0 }) }; // Nian is not from the book
@@ -29,7 +30,7 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
   const modeOf = (i) => (muted.current && i.mode === "sound" ? "pinyin" : i.mode);
   const state = useQuestion(wordOf(item), (right) => {
     left.current = afterAnswer(left.current, right);
-    if (right) play(nian ? "crackers" : "hit", 0.2);
+    if (right) play(nian ? "crackers" : "hit", landsAt(look.weapon));
     else hp.current -= 1;
     onAnswer(item.id, right, left.current);
   }, () => {
@@ -44,16 +45,17 @@ function Fight({ art, look, king, demon, name, maxHp, startHp, start, total, spe
   useEffect(() => { if (q.mode === "sound") speak(sayOf(q.word)); }, [q]);
 
   const round = roundOf(item), done = total - left.current.length;
-  const struck = right ? " hurt" : right === false ? " lunge" : "";
   const foes = useMemo(() => ({ boss: king(), mist: mistArt(), shades: [[niuTou(), 960, 250, 190], [hairGhost(), 842, 330, 200], [jiangshi(), 930, 388, 230]] }), []);
   const beaten = demon.mode ? done / total : 0, paint = ART[demon.id], drawn = useMemo(() => paint?.({ beaten }), [beaten]);
-  const foe = (svg, left, top, width, look) => <Art key={left} svg={svg} className={`fighter foe ${look}${struck}`} style={{ left, top, width }} />;
+  const foe = (svg, left, top, width, look) => <Art key={left} svg={svg} className={look} style={{ left, top, width }} />;
 
   return (
     <Stage art={art}>
-      {nian ? <>{foe(drawn, 846, 330, 270, "")}<Art svg={crackers(total, done)} style={{ left: 1072, top: 92, width: 108 }} /></> : drawn ? foe(drawn, 800, 272, 372, "") : round === 0 ? foe(foes.boss, 868, 230, 300, "ghost") : round === 1 ? foes.shades.map((s) => foe(...s, "shade")) : foe(foes.boss, 840, 268, 330, "glow")}
-      {!drawn && round === 0 && <Art svg={foes.mist} style={{ left: 822, top: 258, width: 350 }} />}
-      <FightHero look={look} right={right} />
+      {nian && <Art svg={crackers(total, done)} style={{ left: 1072, top: 92, width: 108 }} />}
+      <Clash look={look} right={right} last={done === total}>
+        {nian ? foe(drawn, 846, 330, 270, "") : drawn ? foe(drawn, 800, 272, 372, "") : round === 0 ? foe(foes.boss, 868, 230, 300, "ghost") : round === 1 ? foes.shades.map((s) => foe(...s, "shade")) : foe(foes.boss, 840, 268, 330, "glow")}
+        {!drawn && round === 0 && <Art svg={foes.mist} style={{ left: 822, top: 258, width: 350 }} />}
+      </Clash>
       <Cheer look={look} right={right} />
       <Back onClick={onBack} style={{ left: 20, top: 20 }} />
       {drawn ? <div className="pill foe-name" style={{ left: 96, top: 12 }}><Zh t={name.zh} /><b>{name.en}</b></div> : <ol className="pill rounds" style={{ left: 96, top: 8, margin: 0, listStyle: "none" }}>
