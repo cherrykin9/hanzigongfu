@@ -86,7 +86,7 @@ context without the person needing to re-explain the project.
   voice and off for listening questions, `fanfare()`. Nothing sounds before the first tap (`wake`). Settings are per device
   (`zi-bao-sound`), not in progress. `design/v10/check.cjs` measures pitch and loudness.
 - `src/game/paths.js` — the stage of each place: ledges, gaps (water, cloud), foe spots, moving clouds, mushrooms and gusts that throw him up (`up`), wind that carries him over a gap (`lift`). Four per kind of place, mirrored for P2; `nextPath` gives another each visit.
-  Foes and the chest must stand on something that keeps still. Falling in costs nothing: back to the last safe spot. Looks: `src/art/stages.js`
+  Foes and the chest must stand on something that keeps still. Falling in costs a heart (`onFall`; not twice within 2.5 seconds) and puts him back on the last safe spot, so a stage must never throw him in by itself. Looks: `src/art/stages.js`
   (`tinted` skies, `ledgeLook`). `FindIt` always uses the first path of Home.
 - `src/game/aims.js` — chase, rescue (cage), race (the fox, three times), big; a new one each play, but quests and first adventures always chase.
   When no foe is on the screen an arrow shows the way (`onWay`), as he got stuck without it; it never points at the treasure chest.
@@ -108,7 +108,8 @@ context without the person needing to re-explain the project.
   `bossHistory` holds one medal per win date; treasures (`TREASURES` in `rules.js`) are owned by medal count, never bought.
   Listening questions need the "No sound?" way out for a muted iPad.
 - `src/game/rest.js` — one set of hearts for the whole game: `progress.hurt` = { day, lost, words }. Fights start with what is left and save each heart lost; the Dark City
-  adds `EXTRA` and lanterns. Sleep or a new day fills them. School never costs hearts.
+  adds `EXTRA` and lanterns. After a wrong answer to a foe that hits back (`onStruck` of `useQuestion`) he can block (`Guard` in `Question.jsx`): read, a ring closes, a tap while it is gold saves the heart, once for each foe; the character still counts as missed. 挡 is not in the MOE lists: a label only.
+  Sleep or a new day fills them. School never costs hearts.
 - `Shop.jsx`, `BeltUp.jsx`, `Belts.jsx` — shop, belt ceremony, how belts are earned (tap the belt on the map).
 - `Parents.jsx` (parent dashboard, "For parents") — four tabs: This week, Spelling (`SpellingSetup.jsx`), Lessons, Settings. The summary and the "How you can help" tips (three at most) come from `parentnotes.js`. The Family Code is hidden until Show.
 - `src/art/` — all art as SVG strings: `kit.js` (drawing helpers), `chars.js`

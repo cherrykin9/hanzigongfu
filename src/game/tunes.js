@@ -120,6 +120,7 @@ export const SOUNDS = {
   right: (c, o, t) => { pluck(c, o, t, 74, 0.5, 0.9); bell(c, o, t, 74, 0.14); pluck(c, o, t + 0.13, 81, 0.55, 1.3); bell(c, o, t + 0.13, 81, 0.18); },
   wrong: (c, o, t) => { tone(c, o, t, "triangle", hz(57), hz(54), 0.4, 0.38, 0.02); wood(c, o, t, 0.16, 360); },
   hit: (c, o, t) => { noise(c, o, t, 1500, 500, 0.08, 0.7); drum(c, o, t + 0.02, 0.8, 120); wood(c, o, t + 0.02, 0.25, 560); },
+  clang: (c, o, t) => { noise(c, o, t, 3200, 1800, 0.05, 0.5); bell(c, o, t, 88, 0.3, 0.9); bell(c, o, t + 0.02, 95, 0.16, 0.7); drum(c, o, t, 0.4, 150); },
   crackers: (c, o, t) => [0, 0.07, 0.13, 0.22, 0.29, 0.41].forEach((d, i) => noise(c, o, t + d, 2600 - i * 200, 800, 0.06, 0.6)),
   poof: (c, o, t) => { noise(c, o, t, 1500, 260, 0.42, 0.75, 0.02, 0.8); [79, 83, 86].forEach((n, i) => bell(c, o, t + 0.12 + i * 0.07, n, 0.1, 0.5)); },
   dot: (c, o, t) => [81, 86].forEach((n, i) => bell(c, o, t + i * 0.09, n, 0.2, 0.7)),

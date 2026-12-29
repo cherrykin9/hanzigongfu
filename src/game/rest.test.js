@@ -9,6 +9,7 @@ test("hearts stay lost all day, whatever he plays, and come back with sleep or a
   assert.deepEqual(p.hurt, { day: "2027-01-08", lost: 6, words: ["a", "c", "d", "e"] });
   assert.deepEqual([heartsLeft(p, 8, "2027-01-08"), heartsLeft(p, 3, "2027-01-08"), heartsLeft(p, 3, "2027-01-09"), heartsLeft({ ...p, hurt: null }, 3, "2027-01-08")], [2, 0, 3, 3]);
   assert.equal(loseHeart(p, "a", "2027-01-09").hurt.lost, 1);
+  assert.deepEqual(loseHeart(p, undefined, "2027-01-08").hurt, { ...p.hurt, lost: 7 }); // a fall
 });
 
 test("the last dream fills the last heart", () => {
