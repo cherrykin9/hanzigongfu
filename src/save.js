@@ -2,6 +2,7 @@
 import { GIFTS, GOLD_JIN, loadSave, defaultProgress } from "./game/rules.js";
 import { joinGoals } from "./game/goals.js";
 import { daysOf } from "./game/spelling.js";
+import { joinVillage } from "./game/village.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const keysOf = (...objects) => [...new Set(objects.flatMap((o) => Object.keys(o || {})))];
@@ -58,6 +59,7 @@ export function combine(base, mine, theirs) {
     out.totalStars = Math.max(0, out.totalStars - twice * GOLD_JIN);
   }
   Object.assign(out, joinGoals(old, mine, theirs, out));
+  Object.assign(out, joinVillage(old, mine, theirs, out));
   out.belt = mine.belt == null || theirs.belt == null ? mine.belt ?? theirs.belt : Math.max(mine.belt, theirs.belt);
 
   const day = (p, date) => (p?.history || []).find((h) => h.date === date);
