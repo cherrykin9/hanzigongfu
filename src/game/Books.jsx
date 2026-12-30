@@ -26,13 +26,13 @@ function pieces(line) {
   return out;
 }
 // shows: which characters have their pinyin showing. onTap makes the characters buttons.
-function Text({ zh, shows, onTap, tapped, size }) {
+export function Text({ zh, shows, onTap, tapped, size }) {
   return <div className="tale" lang="zh-CN" style={{ fontSize: size }}>{zh.split("|/|").map((l, i) => <p key={i}>{pieces(l).map((u, k) => {
     const at = `${i}-${k}`, inside = <><i style={shows(u.c) ? undefined : { visibility: "hidden" }}>{u.py}</i>{u.c}</>;
     return <span key={k} className="u">{u.before && <s>{u.before}</s>}{onTap ? <button className={"c" + (tapped?.at === at ? " tapped" : "")} onClick={(e) => onTap(u, at, e.currentTarget)}>{inside}</button> : <span className="c">{inside}</span>}{u.after && <s>{u.after}</s>}</span>;
   })}</p>)}</div>;
 }
-const Pinyin = ({ on, onClick }) => <button className={"btn small " + (on ? "gold" : "jade")} aria-pressed={on} onClick={onClick}><Zh t="拼 pīn|音 yīn" /><b>{on ? "Hide" : "Show"}</b></button>;
+export const Pinyin = ({ on, onClick }) => <button className={"btn small " + (on ? "gold" : "jade")} aria-pressed={on} onClick={onClick}><Zh t="拼 pīn|音 yīn" /><b>{on ? "Hide" : "Show"}</b></button>;
 
 function Shelf({ progress, onPick, onBack }) {
   const time = useTime(), art = useMemo(() => livingRoom(progress.room || {}, time, false), []), inP2 = WORDS.some((w) => isP2(w) && progress.words?.[w.id]), covers = useMemo(() => TALES.map((t) => cover(t.id)), []);

@@ -2,8 +2,8 @@ import { hero, FRIENDS } from "../../src/art/chars.js";
 import { farLayer, nearLayer, groundTile } from "../../src/art/scenes.js";
 import { petOf } from "../../src/art/pets.js";
 import { tree } from "../../src/art/village.js";
-import { STORIES } from "./stories.js";
-import { PICS, picture } from "./storyart.js";
+import { STORIES } from "../../src/told.js";
+import { PICS, picture } from "../../src/art/told.js";
 
 const $ = (s) => document.querySelector(s);
 const WHO = { sea: ["爷 yé|爷 ye", "Grandpa"], home: ["奶 nǎi|奶 nai", "Grandma"], bamboo: ["熊 xióng|猫 māo", "Panda"], cloud: ["白 bái|鸟 niǎo", "Crane"] };

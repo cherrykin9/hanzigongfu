@@ -1,8 +1,8 @@
 // The pictures of the friends' stories. Each is drawn from what he chose the day before: b = the second choice.
-import { INK, RED, path, line, flat, ell, oval, shape, use, cloud } from "../../src/art/kit.js";
-import { petOf } from "../../src/art/pets.js";
-import { hero, panda, crane, monkey } from "../../src/art/chars.js";
-import { bird, sun, face, umbrella } from "../../src/art/tales.js";
+import { INK, RED, path, line, flat, ell, oval, shape, use, cloud } from "./kit.js";
+import { petOf } from "./pets.js";
+import { hero, panda, crane, monkey } from "./chars.js";
+import { bird, sun, face, umbrella } from "./tales.js";
 
 const W = 560, H = 380;
 const at = (x, y, s, body, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${body}</g>`;

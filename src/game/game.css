@@ -10,7 +10,7 @@
 .zh rt { display: block; order: -1; font: 700 .5em/1.3 Andika, sans-serif; letter-spacing: .02em; padding: 0 .12em; }
 
 /* stage */
-.stage-wrap { position: fixed; inset: 0; overflow: hidden; background: #9bd0bf; touch-action: manipulation; z-index: 10; }
+.stage-wrap { position: fixed; inset: 0; overflow: hidden; overflow: clip; /* clip: focus or a script must not scroll it away */ background: #9bd0bf; touch-action: manipulation; z-index: 10; }
 .stage-wrap.tint { background: #17333f; }
 .explore .stage-wrap.tint, .words .stage-wrap.tint { background: #17333f8c; }
 .stage-wrap.tint .scene { opacity: .6; }
@@ -732,3 +732,6 @@ div.todo { display: flex; align-items: center; gap: 18px; text-align: left; box-
 .vl-stall { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; } .vl-stall button { position: relative; border: 4px solid var(--ink); border-radius: 18px; background: #fbe9c0; padding: 8px; } .vl-stall em { position: absolute; right: -10px; top: -14px; width: 44px; box-sizing: border-box; border-radius: 50%; background: var(--red); color: #fff; border: 3.5px solid var(--ink); font: 700 25px/36px Andika, sans-serif; text-align: center; }
 .vl-mine { display: inline-block; background: #bfe5c4; border-radius: 16px; padding: 6px 18px 8px; margin-bottom: 10px; } .vl-mine .zh { font-size: 28px; } .vl-mine b { margin-left: 12px; }
 @media (prefers-reduced-motion: reduce) { .vl-who .bang { animation: none; } }
+/* a friend's story */
+.tg .tg-pic { flex: none; width: 520px; border: 4px solid var(--ink); border-radius: 20px; overflow: hidden; } .tg .tg-pic svg { display: block; width: 100%; height: auto; } .stage > .tg { align-items: center; min-height: 440px; } .tg-side { flex: 1; min-width: 0; } .tg-side [role=status] > b { font-size: 19px; } .tg .tale p { margin: 0 0 4px; }
+.tg-tools { display: flex; gap: 12px; margin: 10px 0; } .tg-go { display: flex; flex-wrap: wrap; gap: 12px; } .tg-go .zh { font-size: 29px; } .tg-side .vl-mine { margin-bottom: 4px; } .vl-who .tale-mark { background: #fff; color: var(--ink); line-height: 30px; }

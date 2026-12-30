@@ -531,497 +531,173 @@ button{font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}bu
     shape("M-44 0 C-22 -60 -34 -150 -62 -240 L-22 -268 L0 -210 L30 -276 L66 -250 C36 -160 26 -70 52 0 Q0 -14 -44 0 Z", "#9A6240", flat("M10 0 C4 -90 20 -180 52 -252 L66 -250 C36 -160 26 -70 52 0 Z", "#6F4229", 0.7) + line("M-18 -40 Q-10 -110 -22 -170", "#C08A5E", 5), 4.5) + [[-140, -290, 104, "#4E9A5E"], [142, -300, 108, "#4E9A5E"], [-70, -390, 112, "#62B06C"], [78, -400, 116, "#62B06C"], [0, -310, 120, "#78C27C"]].map(([x, y, r, c]) => oval(x, y, r, r * 0.8, c, 4.5) + ell(x - r * 0.2, y - r * 0.26, r * 0.55, r * 0.3, "#FFF6DC", 0.16)).join("") + [[-160, -232], [-72, -250], [84, -250], [168, -234]].map(([x, y]) => line(`M${x} ${y} V${y + 26}`, INK, 3) + lamp(x, y + 18, 0.86)).join("") + shape("M-168 -52 H168 V-34 H-168 Z", "#D9B26A", "", 4) + [-138, 138].map((x) => shape(`M${x - 10} -34 H${x + 10} V0 H${x - 10} Z`, "#A87B3A", "", 4)).join("") + shape("M60 -86 L92 -96 L124 -86 V-56 L92 -64 L60 -56 Z", "#FFFDF4", line("M92 -96 V-64", INK, 3) + line("M68 -78 L86 -82 M98 -82 L116 -78", "#B79BE0", 3), 3.4)
   );
 
-  // design/v46/stories.js
+  // src/told.js
   var STORIES = {
-    sea: {
-      zh: "小 xiǎo|鱼 yú|看 kàn|海 hǎi",
-      en: "The fish who wanted to see the sea",
-      days: [
-        {
-          open: [],
-          lines: [
-            [
-              "河 hé|里 lǐ|有 yǒu|一 yì|条 tiáo|小 xiǎo|鱼 yú|。",
-              "There was a little fish in the river.",
-              "river"
-            ],
-            [
-              "它 tā|很 hěn|想 xiǎng|去 qù|看 kàn|大 dà|海 hǎi|。",
-              "It wanted very much to see the sea.",
-              "dream"
-            ],
-            [
-              "它 tā|可 kě|以 yǐ|怎 zěn|么 me|去 qù|？",
-              "How can it get there?",
-              "how"
-            ]
-          ],
-          choices: [
-            [
-              "跟 gēn|着 zhe|河 hé|水 shuǐ|走 zǒu|。",
-              "Follow the river.",
-              "对 duì|！|河 hé|水 shuǐ|会 huì|到 dào|大 dà|海 hǎi|。",
-              "Yes! The river goes to the sea.",
-              "follow"
-            ],
-            [
-              "坐 zuò|车 chē|去 qù|。",
-              "Go by car.",
-              "小 xiǎo|鱼 yú|坐 zuò|车 chē|？|真 zhēn|好 hǎo|笑 xiào|！",
-              "A fish in a car? How funny!",
-              "fishcar"
-            ]
-          ]
-        },
-        {
-          open: [
-            [
-              "小 xiǎo|鱼 yú|跟 gēn|着 zhe|河 hé|水 shuǐ|走 zǒu|。",
-              "The little fish followed the river.",
-              "swim"
-            ],
-            [
-              "车 chē|上 shang|没 méi|有 yǒu|水 shuǐ|，|小 xiǎo|鱼 yú|跳 tiào|回 huí|河 hé|里 lǐ|。",
-              "There was no water in the car, so the little fish jumped back into the river.",
-              "swim"
-            ]
-          ],
-          lines: [
-            [
-              "它 tā|游 yóu|了 le|一 yì|天 tiān|，|很 hěn|饿 è|。",
-              "It swam all day and got very hungry.",
-              "hungry"
-            ],
-            [
-              "一 yì|只 zhī|大 dà|鸟 niǎo|来 lái|了 le|，|大 dà|鸟 niǎo|也 yě|很 hěn|饿 è|！",
-              "A big bird came. The big bird was hungry too!",
-              "birdcomes"
-            ],
-            [
-              "小 xiǎo|鱼 yú|要 yào|怎 zěn|么 me|办 bàn|？",
-              "What should the little fish do?",
-              "birdcomes"
-            ]
-          ],
-          choices: [
-            [
-              "躲 duǒ|在 zài|石 shí|头 tou|下 xià|面 miàn|。",
-              "Hide under a stone.",
-              "大 dà|鸟 niǎo|没 méi|看 kàn|见 jiàn|它 tā|。",
-              "The big bird didn't see it.",
-              "hide"
-            ],
-            [
-              "和 hé|大 dà|鸟 niǎo|做 zuò|朋 péng|友 you|。",
-              "Make friends with the big bird.",
-              "“|你 nǐ|好 hǎo|！|我 wǒ|们 men|一 yì|起 qǐ|去 qù|看 kàn|海 hǎi|吧 ba|！|”",
-              `"Hello! Let's go and see the sea together!"`,
-              "friends"
-            ]
-          ]
-        },
-        {
-          open: [
-            [
-              "大 dà|鸟 niǎo|飞 fēi|走 zǒu|了 le|，|小 xiǎo|鱼 yú|又 yòu|出 chū|发 fā|了 le|。",
-              "The big bird flew away, and the little fish set off again.",
-              "onward"
-            ],
-            [
-              "大 dà|鸟 niǎo|在 zài|天 tiān|上 shàng|飞 fēi|，|小 xiǎo|鱼 yú|在 zài|水 shuǐ|里 lǐ|游 yóu|。",
-              "The big bird flew in the sky, and the little fish swam in the water.",
-              "onward"
-            ]
-          ],
-          lines: [
-            [
-              "河 hé|变 biàn|大 dà|了 le|，|水 shuǐ|也 yě|变 biàn|多 duō|了 le|。",
-              "The river got wider, and there was more and more water.",
-              "wide"
-            ],
-            [
-              "看 kàn|！|前 qián|面 miàn|就 jiù|是 shì|大 dà|海 hǎi|！",
-              "Look! There is the sea!",
-              "sea"
-            ],
-            [
-              "小 xiǎo|鱼 yú|说 shuō|：|“|大 dà|海 hǎi|真 zhēn|大 dà|！|我 wǒ|要 yào|回 huí|家 jiā|告 gào|诉 su|妈 mā|妈 ma|！|”",
-              'The little fish said, "The sea is so big! I must go home and tell Mum!"',
-              "tell"
-            ]
-          ],
-          choices: []
-        }
-      ]
-    },
-    home: {
-      zh: "一 yí|粒 lì|豆 dòu|子 zi",
-      en: "One little bean",
-      days: [
-        {
-          open: [],
-          lines: [
-            [
-              "我 wǒ|小 xiǎo|时 shí|候 hou|，|有 yǒu|一 yí|粒 lì|豆 dòu|子 zi|。",
-              "When I was little, I had one bean.",
-              "onebean"
-            ],
-            [
-              "我 wǒ|把 bǎ|它 tā|放 fàng|在 zài|土 tǔ|里 lǐ|。",
-              "I put it in the soil.",
-              "plantit"
-            ],
-            [
-              "等 děng|了 le|三 sān|天 tiān|，|它 tā|还 hái|没 méi|有 yǒu|长 zhǎng|出 chū|来 lái|。",
-              "I waited three days, but it did not come up.",
-              "wait"
-            ],
-            [
-              "我 wǒ|要 yào|怎 zěn|么 me|办 bàn|？",
-              "What should I do?",
-              "wait"
-            ]
-          ],
-          choices: [
-            [
-              "给 gěi|它 tā|喝 hē|水 shuǐ|。",
-              "Give it water.",
-              "豆 dòu|子 zi|喝 hē|了 le|水 shuǐ|，|真 zhēn|开 kāi|心 xīn|！",
-              "The bean drank the water. How happy it was!",
-              "water"
-            ],
-            [
-              "给 gěi|它 tā|穿 chuān|衣 yī|服 fu|。",
-              "Put clothes on it.",
-              "豆 dòu|子 zi|不 bù|穿 chuān|衣 yī|服 fu|！",
-              "Beans don't wear clothes!",
-              "beancoat"
-            ]
-          ]
-        },
-        {
-          open: [
-            [
-              "喝 hē|了 le|水 shuǐ|，|豆 dòu|子 zi|长 zhǎng|出 chū|了 le|叶 yè|子 zi|！",
-              "After its drink, the bean grew leaves!",
-              "sprout"
-            ],
-            [
-              "我 wǒ|拿 ná|走 zǒu|衣 yī|服 fu|，|给 gěi|它 tā|水 shuǐ|，|它 tā|长 zhǎng|出 chū|了 le|叶 yè|子 zi|！",
-              "I took the clothes away and gave it water, and it grew leaves!",
-              "sprout"
-            ]
-          ],
-          lines: [
-            [
-              "叶 yè|子 zi|一 yì|天 tiān|比 bǐ|一 yì|天 tiān|多 duō|。",
-              "Every day there were more leaves.",
-              "leaves"
-            ],
-            [
-              "有 yǒu|一 yì|天 tiān|，|一 yì|只 zhī|小 xiǎo|虫 chóng|来 lái|吃 chī|叶 yè|子 zi|。",
-              "One day, a little bug came to eat the leaves.",
-              "bugeats"
-            ],
-            [
-              "我 wǒ|要 yào|怎 zěn|么 me|办 bàn|？",
-              "What should I do?",
-              "bugeats"
-            ]
-          ],
-          choices: [
-            [
-              "把 bǎ|小 xiǎo|虫 chóng|放 fàng|到 dào|草 cǎo|地 dì|上 shang|。",
-              "Put the bug on the grass.",
-              "草 cǎo|地 dì|上 shang|有 yǒu|很 hěn|多 duō|草 cǎo|，|小 xiǎo|虫 chóng|很 hěn|喜 xǐ|欢 huan|！",
-              "There is a lot of grass there. The bug likes it!",
-              "bugmoves"
-            ],
-            [
-              "唱 chàng|歌 gē|给 gěi|小 xiǎo|虫 chóng|听 tīng|。",
-              "Sing to the bug.",
-              "小 xiǎo|虫 chóng|喜 xǐ|欢 huan|听 tīng|歌 gē|，|它 tā|不 bù|走 zǒu|了 le|！",
-              "The bug likes the song. Now it won't leave!",
-              "sing"
-            ]
-          ]
-        },
-        {
-          open: [
-            [
-              "小 xiǎo|虫 chóng|有 yǒu|草 cǎo|吃 chī|，|不 bù|吃 chī|叶 yè|子 zi|了 le|。",
-              "The bug had grass to eat, and left the leaves alone.",
-              "bugrests"
-            ],
-            [
-              "小 xiǎo|虫 chóng|听 tīng|着 zhe|歌 gē|，|睡 shuì|着 zháo|了 le|。",
-              "The bug listened to the song and fell asleep.",
-              "bugrests"
-            ]
-          ],
-          lines: [
-            [
-              "豆 dòu|子 zi|开 kāi|花 huā|了 le|，|又 yòu|长 zhǎng|出 chū|了 le|很 hěn|多 duō|豆 dòu|子 zi|。",
-              "The bean plant flowered, and grew lots more beans.",
-              "flowers"
-            ],
-            [
-              "我 wǒ|用 yòng|豆 dòu|子 zi|做 zuò|了 le|汤 tāng|，|请 qǐng|朋 péng|友 you|来 lái|喝 hē|。",
-              "I made soup with the beans and asked my friends to come and have some.",
-              "soup"
-            ],
-            [
-              "一 yí|粒 lì|豆 dòu|子 zi|，|大 dà|家 jiā|都 dōu|吃 chī|饱 bǎo|了 le|！",
-              "From one little bean, everyone had enough to eat!",
-              "full"
-            ]
-          ],
-          choices: []
-        }
-      ]
-    },
-    bamboo: {
-      zh: "竹 zhú|子 zi|不 bú|见 jiàn|了 le",
-      en: "The missing bamboo",
-      days: [
-        {
-          open: [],
-          lines: [
-            [
-              "早 zǎo|上 shang|起 qǐ|来 lai|，|我 wǒ|的 de|竹 zhú|子 zi|不 bú|见 jiàn|了 le|！",
-              "I got up in the morning, and my bamboo was gone!",
-              "gone"
-            ],
-            [
-              "地 dì|上 shang|有 yǒu|很 hěn|多 duō|竹 zhú|叶 yè|。",
-              "There were lots of bamboo leaves on the ground.",
-              "trail"
-            ],
-            [
-              "我 wǒ|要 yào|怎 zěn|么 me|找 zhǎo|？",
-              "How should I look for it?",
-              "trail"
-            ]
-          ],
-          choices: [
-            [
-              "跟 gēn|着 zhe|竹 zhú|叶 yè|走 zǒu|。",
-              "Follow the leaves.",
-              "好 hǎo|办 bàn|法 fǎ|！|我 wǒ|们 men|走 zǒu|！",
-              "Good idea! Let's go!",
-              "walk"
-            ],
-            [
-              "问 wèn|我 wǒ|的 de|床 chuáng|。",
-              "Ask my bed.",
-              "床 chuáng|不 bú|会 huì|说 shuō|话 huà|！",
-              "Beds can't talk!",
-              "askbed"
-            ]
-          ]
-        },
-        {
-          open: [
-            [
-              "我 wǒ|跟 gēn|着 zhe|竹 zhú|叶 yè|，|走 zǒu|到 dào|了 le|小 xiǎo|河 hé|边 biān|。",
-              "I followed the leaves to the little river.",
-              "brook"
-            ],
-            [
-              "床 chuáng|不 bù|说 shuō|话 huà|，|我 wǒ|就 jiù|跟 gēn|着 zhe|竹 zhú|叶 yè|走 zǒu|到 dào|了 le|河 hé|边 biān|。",
-              "The bed said nothing, so I followed the leaves to the river.",
-              "brook"
-            ]
-          ],
-          lines: [
-            [
-              "一 yì|只 zhī|小 xiǎo|猫 māo|坐 zuò|在 zài|那 nà|里 lǐ|哭 kū|。",
-              "A kitten sat there crying.",
-              "kitten"
-            ],
-            [
-              "“|我 wǒ|的 de|球 qiú|在 zài|河 hé|里 lǐ|，|你 nǐ|的 de|竹 zhú|子 zi|太 tài|短 duǎn|了 le|。|”",
-              '"My ball is in the river, and your bamboo is too short."',
-              "kitten"
-            ],
-            [
-              "我 wǒ|们 men|要 yào|怎 zěn|么 me|办 bàn|？",
-              "What should we do?",
-              "kitten"
-            ]
-          ],
-          choices: [
-            [
-              "找 zhǎo|一 yì|根 gēn|长 cháng|竹 zhú|子 zi|。",
-              "Find a long bamboo.",
-              "我 wǒ|知 zhī|道 dào|哪 nǎ|里 lǐ|有 yǒu|！",
-              "I know where there is one!",
-              "longone"
-            ],
-            [
-              "把 bǎ|河 hé|水 shuǐ|喝 hē|完 wán|。",
-              "Drink up the river.",
-              "我 wǒ|喝 hē|了 le|三 sān|口 kǒu|，|太 tài|饱 bǎo|了 le|！",
-              "I had three mouthfuls. I am too full!",
-              "drink"
-            ]
-          ]
-        },
-        {
-          open: [
-            [
-              "我 wǒ|们 men|用 yòng|长 cháng|竹 zhú|子 zi|，|拿 ná|到 dào|了 le|球 qiú|！",
-              "We used the long bamboo and got the ball!",
-              "reach"
-            ],
-            [
-              "河 hé|水 shuǐ|喝 hē|不 bu|完 wán|，|我 wǒ|们 men|用 yòng|长 cháng|竹 zhú|子 zi|拿 ná|到 dào|了 le|球 qiú|！",
-              "We couldn't drink it all, so we used a long bamboo and got the ball!",
-              "reach"
-            ]
-          ],
-          lines: [
-            [
-              "小 xiǎo|猫 māo|说 shuō|：|“|对 duì|不 bu|起 qǐ|，|我 wǒ|没 méi|有 yǒu|先 xiān|问 wèn|你 nǐ|。|”",
-              `The kitten said, "I am sorry. I didn't ask you first."`,
-              "sorry"
-            ],
-            [
-              "我 wǒ|说 shuō|：|“|下 xià|次 cì|先 xiān|问 wèn|我 wǒ|，|我 wǒ|一 yí|定 dìng|帮 bāng|你 nǐ|。|”",
-              'I said, "Ask me first next time, and I will always help you."',
-              "promise"
-            ],
-            [
-              "现 xiàn|在 zài|，|我 wǒ|们 men|天 tiān|天 tiān|一 yì|起 qǐ|玩 wán|球 qiú|！",
-              "Now we play ball together every day!",
-              "play"
-            ]
-          ],
-          choices: []
-        }
-      ]
-    },
-    cloud: {
-      zh: "怕 pà|高 gāo|的 de|小 xiǎo|鸟 niǎo",
-      en: "The bird who was afraid of heights",
-      days: [
-        {
-          open: [],
-          lines: [
-            [
-              "山 shān|上 shang|有 yǒu|一 yì|只 zhī|小 xiǎo|鸟 niǎo|。",
-              "There was a little bird on the mountain.",
-              "mountain"
-            ],
-            [
-              "大 dà|鸟 niǎo|都 dōu|会 huì|飞 fēi|，|它 tā|还 hái|不 bú|会 huì|，|因 yīn|为 wèi|它 tā|怕 pà|高 gāo|。",
-              "The big birds could all fly. It couldn't yet, because it was afraid of heights.",
-              "allfly"
-            ],
-            [
-              "它 tā|可 kě|以 yǐ|先 xiān|做 zuò|什 shén|么 me|？",
-              "What can it do first?",
-              "allfly"
-            ]
-          ],
-          choices: [
-            [
-              "从 cóng|小 xiǎo|石 shí|头 tou|上 shang|跳 tiào|下 xià|来 lai|。",
-              "Jump off a small stone.",
-              "一 yī|，|二 èr|，|三 sān|，|跳 tiào|！|它 tā|不 bú|怕 pà|！",
-              "One, two, three, jump! It isn't afraid!",
-              "hop"
-            ],
-            [
-              "坐 zuò|飞 fēi|机 jī|。",
-              "Take a plane.",
-              "小 xiǎo|鸟 niǎo|坐 zuò|飞 fēi|机 jī|？|飞 fēi|机 jī|也 yě|笑 xiào|了 le|！",
-              "A bird on a plane? Even the plane laughed!",
-              "plane"
-            ]
-          ]
-        },
-        {
-          open: [
-            [
-              "小 xiǎo|鸟 niǎo|每 měi|天 tiān|跳 tiào|，|一 yì|天 tiān|比 bǐ|一 yì|天 tiān|高 gāo|。",
-              "The little bird jumped every day, a little higher each day.",
-              "higher"
-            ],
-            [
-              "小 xiǎo|鸟 niǎo|下 xià|了 le|飞 fēi|机 jī|，|每 měi|天 tiān|从 cóng|石 shí|头 tou|上 shang|跳 tiào|下 xià|来 lai|。",
-              "The little bird got off the plane, and jumped off a stone every day.",
-              "higher"
-            ]
-          ],
-          lines: [
-            [
-              "有 yǒu|一 yì|天 tiān|，|风 fēng|很 hěn|大 dà|。",
-              "One day, the wind was strong.",
-              "windy"
-            ],
-            [
-              "小 xiǎo|兔 tù|的 de|雨 yǔ|伞 sǎn|飞 fēi|走 zǒu|了 le|，|小 xiǎo|兔 tù|哭 kū|了 le|。",
-              "Little Rabbit's umbrella blew away, and Little Rabbit cried.",
-              "windy"
-            ],
-            [
-              "小 xiǎo|鸟 niǎo|可 kě|以 yǐ|怎 zěn|么 me|帮 bāng|小 xiǎo|兔 tù|？",
-              "How can the little bird help Little Rabbit?",
-              "howhelp"
-            ]
-          ],
-          choices: [
-            [
-              "飞 fēi|上 shàng|去 qù|拿 ná|雨 yǔ|伞 sǎn|。",
-              "Fly up and get the umbrella.",
-              "小 xiǎo|鸟 niǎo|跳 tiào|起 qǐ|来 lai|，|飞 fēi|了 le|！",
-              "The little bird jumped up, and flew!",
-              "flyup"
-            ],
-            [
-              "叫 jiào|风 fēng|回 huí|来 lai|。",
-              "Call the wind back.",
-              "风 fēng|回 huí|来 lai|了 le|，|雨 yǔ|伞 sǎn|飞 fēi|得 de|更 gèng|高 gāo|了 le|！",
-              "The wind came back, and the umbrella flew even higher!",
-              "callwind"
-            ]
-          ]
-        },
-        {
-          open: [
-            [
-              "小 xiǎo|鸟 niǎo|飞 fēi|得 de|很 hěn|高 gāo|，|抓 zhuā|到 dào|了 le|雨 yǔ|伞 sǎn|！",
-              "The little bird flew very high and caught the umbrella!",
-              "catch"
-            ],
-            [
-              "小 xiǎo|鸟 niǎo|自 zì|己 jǐ|飞 fēi|上 shàng|去 qù|，|抓 zhuā|到 dào|了 le|雨 yǔ|伞 sǎn|！",
-              "The little bird flew up by itself and caught the umbrella!",
-              "catch"
-            ]
-          ],
-          lines: [
-            [
-              "小 xiǎo|兔 tù|大 dà|声 shēng|说 shuō|：|“|你 nǐ|会 huì|飞 fēi|了 le|！|”",
-              'Little Rabbit shouted, "You can fly!"',
-              "shout"
-            ],
-            [
-              "小 xiǎo|鸟 niǎo|笑 xiào|了 le|：|“|我 wǒ|想 xiǎng|帮 bāng|你 nǐ|，|就 jiù|忘 wàng|了 le|怕 pà|。|”",
-              'The little bird smiled. "I wanted to help you, so I forgot to be afraid."',
-              "forgot"
-            ],
-            [
-              "那 nà|只 zhī|小 xiǎo|鸟 niǎo|就 jiù|是 shì|我 wǒ|！",
-              "That little bird was me!",
-              "me"
-            ]
-          ],
-          choices: []
-        }
-      ]
-    }
+    sea: { zh: "小 xiǎo|鱼 yú|看 kàn|海 hǎi", en: "The fish who wanted to see the sea", days: [
+      {
+        open: [],
+        lines: [
+          ["河 hé|里 lǐ|有 yǒu|一 yì|条 tiáo|小 xiǎo|鱼 yú|。", "There was a little fish in the river.", "river"],
+          ["它 tā|很 hěn|想 xiǎng|去 qù|看 kàn|大 dà|海 hǎi|。", "It wanted very much to see the sea.", "dream"],
+          ["它 tā|可 kě|以 yǐ|怎 zěn|么 me|去 qù|？", "How can it get there?", "how"]
+        ],
+        choices: [
+          ["跟 gēn|着 zhe|河 hé|水 shuǐ|走 zǒu|。", "Follow the river.", "对 duì|！|河 hé|水 shuǐ|会 huì|到 dào|大 dà|海 hǎi|。", "Yes! The river goes to the sea.", "follow"],
+          ["坐 zuò|车 chē|去 qù|。", "Go by car.", "小 xiǎo|鱼 yú|坐 zuò|车 chē|？|真 zhēn|好 hǎo|笑 xiào|！", "A fish in a car? How funny!", "fishcar"]
+        ]
+      },
+      {
+        open: [
+          ["小 xiǎo|鱼 yú|跟 gēn|着 zhe|河 hé|水 shuǐ|走 zǒu|。", "The little fish followed the river.", "swim"],
+          ["车 chē|上 shang|没 méi|有 yǒu|水 shuǐ|，|小 xiǎo|鱼 yú|跳 tiào|回 huí|河 hé|里 lǐ|。", "There was no water in the car, so the little fish jumped back into the river.", "swim"]
+        ],
+        lines: [
+          ["它 tā|游 yóu|了 le|一 yì|天 tiān|，|很 hěn|饿 è|。", "It swam all day and got very hungry.", "hungry"],
+          ["一 yì|只 zhī|大 dà|鸟 niǎo|来 lái|了 le|，|大 dà|鸟 niǎo|也 yě|很 hěn|饿 è|！", "A big bird came. The big bird was hungry too!", "birdcomes"],
+          ["小 xiǎo|鱼 yú|要 yào|怎 zěn|么 me|办 bàn|？", "What should the little fish do?", "birdcomes"]
+        ],
+        choices: [
+          ["躲 duǒ|在 zài|石 shí|头 tou|下 xià|面 miàn|。", "Hide under a stone.", "大 dà|鸟 niǎo|没 méi|看 kàn|见 jiàn|它 tā|。", "The big bird didn't see it.", "hide"],
+          ["和 hé|大 dà|鸟 niǎo|做 zuò|朋 péng|友 you|。", "Make friends with the big bird.", "“|你 nǐ|好 hǎo|！|我 wǒ|们 men|一 yì|起 qǐ|去 qù|看 kàn|海 hǎi|吧 ba|！|”", `"Hello! Let's go and see the sea together!"`, "friends"]
+        ]
+      },
+      {
+        open: [
+          ["大 dà|鸟 niǎo|飞 fēi|走 zǒu|了 le|，|小 xiǎo|鱼 yú|又 yòu|出 chū|发 fā|了 le|。", "The big bird flew away, and the little fish set off again.", "onward"],
+          ["大 dà|鸟 niǎo|在 zài|天 tiān|上 shàng|飞 fēi|，|小 xiǎo|鱼 yú|在 zài|水 shuǐ|里 lǐ|游 yóu|。", "The big bird flew in the sky, and the little fish swam in the water.", "onward"]
+        ],
+        lines: [
+          ["河 hé|变 biàn|大 dà|了 le|，|水 shuǐ|也 yě|变 biàn|多 duō|了 le|。", "The river got wider, and there was more and more water.", "wide"],
+          ["看 kàn|！|前 qián|面 miàn|就 jiù|是 shì|大 dà|海 hǎi|！", "Look! There is the sea!", "sea"],
+          ["小 xiǎo|鱼 yú|说 shuō|：|“|大 dà|海 hǎi|真 zhēn|大 dà|！|我 wǒ|要 yào|回 huí|家 jiā|告 gào|诉 su|妈 mā|妈 ma|！|”", 'The little fish said, "The sea is so big! I must go home and tell Mum!"', "tell"]
+        ],
+        choices: []
+      }
+    ] },
+    home: { zh: "一 yí|粒 lì|豆 dòu|子 zi", en: "One little bean", days: [
+      {
+        open: [],
+        lines: [
+          ["我 wǒ|小 xiǎo|时 shí|候 hou|，|有 yǒu|一 yí|粒 lì|豆 dòu|子 zi|。", "When I was little, I had one bean.", "onebean"],
+          ["我 wǒ|把 bǎ|它 tā|放 fàng|在 zài|土 tǔ|里 lǐ|。", "I put it in the soil.", "plantit"],
+          ["等 děng|了 le|三 sān|天 tiān|，|它 tā|还 hái|没 méi|有 yǒu|长 zhǎng|出 chū|来 lái|。", "I waited three days, but it did not come up.", "wait"],
+          ["我 wǒ|要 yào|怎 zěn|么 me|办 bàn|？", "What should I do?", "wait"]
+        ],
+        choices: [
+          ["给 gěi|它 tā|喝 hē|水 shuǐ|。", "Give it water.", "豆 dòu|子 zi|喝 hē|了 le|水 shuǐ|，|真 zhēn|开 kāi|心 xīn|！", "The bean drank the water. How happy it was!", "water"],
+          ["给 gěi|它 tā|穿 chuān|衣 yī|服 fu|。", "Put clothes on it.", "豆 dòu|子 zi|不 bù|穿 chuān|衣 yī|服 fu|！", "Beans don't wear clothes!", "beancoat"]
+        ]
+      },
+      {
+        open: [
+          ["喝 hē|了 le|水 shuǐ|，|豆 dòu|子 zi|长 zhǎng|出 chū|了 le|叶 yè|子 zi|！", "After its drink, the bean grew leaves!", "sprout"],
+          ["我 wǒ|拿 ná|走 zǒu|衣 yī|服 fu|，|给 gěi|它 tā|水 shuǐ|，|它 tā|长 zhǎng|出 chū|了 le|叶 yè|子 zi|！", "I took the clothes away and gave it water, and it grew leaves!", "sprout"]
+        ],
+        lines: [
+          ["叶 yè|子 zi|一 yì|天 tiān|比 bǐ|一 yì|天 tiān|多 duō|。", "Every day there were more leaves.", "leaves"],
+          ["有 yǒu|一 yì|天 tiān|，|一 yì|只 zhī|小 xiǎo|虫 chóng|来 lái|吃 chī|叶 yè|子 zi|。", "One day, a little bug came to eat the leaves.", "bugeats"],
+          ["我 wǒ|要 yào|怎 zěn|么 me|办 bàn|？", "What should I do?", "bugeats"]
+        ],
+        choices: [
+          ["把 bǎ|小 xiǎo|虫 chóng|放 fàng|到 dào|草 cǎo|地 dì|上 shang|。", "Put the bug on the grass.", "草 cǎo|地 dì|上 shang|有 yǒu|很 hěn|多 duō|草 cǎo|，|小 xiǎo|虫 chóng|很 hěn|喜 xǐ|欢 huan|！", "There is a lot of grass there. The bug likes it!", "bugmoves"],
+          ["唱 chàng|歌 gē|给 gěi|小 xiǎo|虫 chóng|听 tīng|。", "Sing to the bug.", "小 xiǎo|虫 chóng|喜 xǐ|欢 huan|听 tīng|歌 gē|，|它 tā|不 bù|走 zǒu|了 le|！", "The bug likes the song. Now it won't leave!", "sing"]
+        ]
+      },
+      {
+        open: [
+          ["小 xiǎo|虫 chóng|有 yǒu|草 cǎo|吃 chī|，|不 bù|吃 chī|叶 yè|子 zi|了 le|。", "The bug had grass to eat, and left the leaves alone.", "bugrests"],
+          ["小 xiǎo|虫 chóng|听 tīng|着 zhe|歌 gē|，|睡 shuì|着 zháo|了 le|。", "The bug listened to the song and fell asleep.", "bugrests"]
+        ],
+        lines: [
+          ["豆 dòu|子 zi|开 kāi|花 huā|了 le|，|又 yòu|长 zhǎng|出 chū|了 le|很 hěn|多 duō|豆 dòu|子 zi|。", "The bean plant flowered, and grew lots more beans.", "flowers"],
+          ["我 wǒ|用 yòng|豆 dòu|子 zi|做 zuò|了 le|汤 tāng|，|请 qǐng|朋 péng|友 you|来 lái|喝 hē|。", "I made soup with the beans and asked my friends to come and have some.", "soup"],
+          ["一 yí|粒 lì|豆 dòu|子 zi|，|大 dà|家 jiā|都 dōu|吃 chī|饱 bǎo|了 le|！", "From one little bean, everyone had enough to eat!", "full"]
+        ],
+        choices: []
+      }
+    ] },
+    bamboo: { zh: "竹 zhú|子 zi|不 bú|见 jiàn|了 le", en: "The missing bamboo", days: [
+      {
+        open: [],
+        lines: [
+          ["早 zǎo|上 shang|起 qǐ|来 lai|，|我 wǒ|的 de|竹 zhú|子 zi|不 bú|见 jiàn|了 le|！", "I got up in the morning, and my bamboo was gone!", "gone"],
+          ["地 dì|上 shang|有 yǒu|很 hěn|多 duō|竹 zhú|叶 yè|。", "There were lots of bamboo leaves on the ground.", "trail"],
+          ["我 wǒ|要 yào|怎 zěn|么 me|找 zhǎo|？", "How should I look for it?", "trail"]
+        ],
+        choices: [
+          ["跟 gēn|着 zhe|竹 zhú|叶 yè|走 zǒu|。", "Follow the leaves.", "好 hǎo|办 bàn|法 fǎ|！|我 wǒ|们 men|走 zǒu|！", "Good idea! Let's go!", "walk"],
+          ["问 wèn|我 wǒ|的 de|床 chuáng|。", "Ask my bed.", "床 chuáng|不 bú|会 huì|说 shuō|话 huà|！", "Beds can't talk!", "askbed"]
+        ]
+      },
+      {
+        open: [
+          ["我 wǒ|跟 gēn|着 zhe|竹 zhú|叶 yè|，|走 zǒu|到 dào|了 le|小 xiǎo|河 hé|边 biān|。", "I followed the leaves to the little river.", "brook"],
+          ["床 chuáng|不 bù|说 shuō|话 huà|，|我 wǒ|就 jiù|跟 gēn|着 zhe|竹 zhú|叶 yè|走 zǒu|到 dào|了 le|河 hé|边 biān|。", "The bed said nothing, so I followed the leaves to the river.", "brook"]
+        ],
+        lines: [
+          ["一 yì|只 zhī|小 xiǎo|猫 māo|坐 zuò|在 zài|那 nà|里 lǐ|哭 kū|。", "A kitten sat there crying.", "kitten"],
+          ["“|我 wǒ|的 de|球 qiú|在 zài|河 hé|里 lǐ|，|你 nǐ|的 de|竹 zhú|子 zi|太 tài|短 duǎn|了 le|。|”", '"My ball is in the river, and your bamboo is too short."', "kitten"],
+          ["我 wǒ|们 men|要 yào|怎 zěn|么 me|办 bàn|？", "What should we do?", "kitten"]
+        ],
+        choices: [
+          ["找 zhǎo|一 yì|根 gēn|长 cháng|竹 zhú|子 zi|。", "Find a long bamboo.", "我 wǒ|知 zhī|道 dào|哪 nǎ|里 lǐ|有 yǒu|！", "I know where there is one!", "longone"],
+          ["把 bǎ|河 hé|水 shuǐ|喝 hē|完 wán|。", "Drink up the river.", "我 wǒ|喝 hē|了 le|三 sān|口 kǒu|，|太 tài|饱 bǎo|了 le|！", "I had three mouthfuls. I am too full!", "drink"]
+        ]
+      },
+      {
+        open: [
+          ["我 wǒ|们 men|用 yòng|长 cháng|竹 zhú|子 zi|，|拿 ná|到 dào|了 le|球 qiú|！", "We used the long bamboo and got the ball!", "reach"],
+          ["河 hé|水 shuǐ|喝 hē|不 bu|完 wán|，|我 wǒ|们 men|用 yòng|长 cháng|竹 zhú|子 zi|拿 ná|到 dào|了 le|球 qiú|！", "We couldn't drink it all, so we used a long bamboo and got the ball!", "reach"]
+        ],
+        lines: [
+          ["小 xiǎo|猫 māo|说 shuō|：|“|对 duì|不 bu|起 qǐ|，|我 wǒ|没 méi|有 yǒu|先 xiān|问 wèn|你 nǐ|。|”", `The kitten said, "I am sorry. I didn't ask you first."`, "sorry"],
+          ["我 wǒ|说 shuō|：|“|下 xià|次 cì|先 xiān|问 wèn|我 wǒ|，|我 wǒ|一 yí|定 dìng|帮 bāng|你 nǐ|。|”", 'I said, "Ask me first next time, and I will always help you."', "promise"],
+          ["现 xiàn|在 zài|，|我 wǒ|们 men|天 tiān|天 tiān|一 yì|起 qǐ|玩 wán|球 qiú|！", "Now we play ball together every day!", "play"]
+        ],
+        choices: []
+      }
+    ] },
+    cloud: { zh: "怕 pà|高 gāo|的 de|小 xiǎo|鸟 niǎo", en: "The bird who was afraid of heights", days: [
+      {
+        open: [],
+        lines: [
+          ["山 shān|上 shang|有 yǒu|一 yì|只 zhī|小 xiǎo|鸟 niǎo|。", "There was a little bird on the mountain.", "mountain"],
+          ["大 dà|鸟 niǎo|都 dōu|会 huì|飞 fēi|，|它 tā|还 hái|不 bú|会 huì|，|因 yīn|为 wèi|它 tā|怕 pà|高 gāo|。", "The big birds could all fly. It couldn't yet, because it was afraid of heights.", "allfly"],
+          ["它 tā|可 kě|以 yǐ|先 xiān|做 zuò|什 shén|么 me|？", "What can it do first?", "allfly"]
+        ],
+        choices: [
+          ["从 cóng|小 xiǎo|石 shí|头 tou|上 shang|跳 tiào|下 xià|来 lai|。", "Jump off a small stone.", "一 yī|，|二 èr|，|三 sān|，|跳 tiào|！|它 tā|不 bú|怕 pà|！", "One, two, three, jump! It isn't afraid!", "hop"],
+          ["坐 zuò|飞 fēi|机 jī|。", "Take a plane.", "小 xiǎo|鸟 niǎo|坐 zuò|飞 fēi|机 jī|？|飞 fēi|机 jī|也 yě|笑 xiào|了 le|！", "A bird on a plane? Even the plane laughed!", "plane"]
+        ]
+      },
+      {
+        open: [
+          ["小 xiǎo|鸟 niǎo|每 měi|天 tiān|跳 tiào|，|一 yì|天 tiān|比 bǐ|一 yì|天 tiān|高 gāo|。", "The little bird jumped every day, a little higher each day.", "higher"],
+          ["小 xiǎo|鸟 niǎo|下 xià|了 le|飞 fēi|机 jī|，|每 měi|天 tiān|从 cóng|石 shí|头 tou|上 shang|跳 tiào|下 xià|来 lai|。", "The little bird got off the plane, and jumped off a stone every day.", "higher"]
+        ],
+        lines: [
+          ["有 yǒu|一 yì|天 tiān|，|风 fēng|很 hěn|大 dà|。", "One day, the wind was strong.", "windy"],
+          ["小 xiǎo|兔 tù|的 de|雨 yǔ|伞 sǎn|飞 fēi|走 zǒu|了 le|，|小 xiǎo|兔 tù|哭 kū|了 le|。", "Little Rabbit's umbrella blew away, and Little Rabbit cried.", "windy"],
+          ["小 xiǎo|鸟 niǎo|可 kě|以 yǐ|怎 zěn|么 me|帮 bāng|小 xiǎo|兔 tù|？", "How can the little bird help Little Rabbit?", "howhelp"]
+        ],
+        choices: [
+          ["飞 fēi|上 shàng|去 qù|拿 ná|雨 yǔ|伞 sǎn|。", "Fly up and get the umbrella.", "小 xiǎo|鸟 niǎo|跳 tiào|起 qǐ|来 lai|，|飞 fēi|了 le|！", "The little bird jumped up, and flew!", "flyup"],
+          ["叫 jiào|风 fēng|回 huí|来 lai|。", "Call the wind back.", "风 fēng|回 huí|来 lai|了 le|，|雨 yǔ|伞 sǎn|飞 fēi|得 de|更 gèng|高 gāo|了 le|！", "The wind came back, and the umbrella flew even higher!", "callwind"]
+        ]
+      },
+      {
+        open: [
+          ["小 xiǎo|鸟 niǎo|飞 fēi|得 de|很 hěn|高 gāo|，|抓 zhuā|到 dào|了 le|雨 yǔ|伞 sǎn|！", "The little bird flew very high and caught the umbrella!", "catch"],
+          ["小 xiǎo|鸟 niǎo|自 zì|己 jǐ|飞 fēi|上 shàng|去 qù|，|抓 zhuā|到 dào|了 le|雨 yǔ|伞 sǎn|！", "The little bird flew up by itself and caught the umbrella!", "catch"]
+        ],
+        lines: [
+          ["小 xiǎo|兔 tù|大 dà|声 shēng|说 shuō|：|“|你 nǐ|会 huì|飞 fēi|了 le|！|”", 'Little Rabbit shouted, "You can fly!"', "shout"],
+          ["小 xiǎo|鸟 niǎo|笑 xiào|了 le|：|“|我 wǒ|想 xiǎng|帮 bāng|你 nǐ|，|就 jiù|忘 wàng|了 le|怕 pà|。|”", 'The little bird smiled. "I wanted to help you, so I forgot to be afraid."', "forgot"],
+          ["那 nà|只 zhī|小 xiǎo|鸟 niǎo|就 jiù|是 shì|我 wǒ|！", "That little bird was me!", "me"]
+        ],
+        choices: []
+      }
+    ] }
   };
 
   // src/art/tales.js
@@ -1034,7 +710,7 @@ button{font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}bu
   var bird2 = (x, y, s, mirror) => `<g transform="translate(${x} ${y}) scale(${mirror ? -s : s} ${s})">${path("M-44 4 L-84 -12 L-78 6 L-88 20 Z", "#2F7D9A", INK, 4)}${path("M-6 -10 C-26 -60 -58 -74 -80 -70 C-72 -40 -50 -8 -18 6 Z", "#8CC9D8", INK, 4)}${shape("M-52 6 C-34 -26 0 -34 22 -34 C46 -36 62 -18 58 2 C54 30 10 42 -18 32 C-34 28 -46 18 -52 6 Z", "#4FA8C6", flat("M58 2 C54 30 10 42 -18 32 C10 26 36 14 40 0 Z", CREAM), 4)}${path("M54 -14 L78 -6 L55 4 Z", "#F2B63D", INK, 3.4)}${oval(36, -14, 7, 8, "#fff", 2.6)}${ell(38, -13, 3.6, 4.6, INK)}${path("M2 -8 C-6 -62 -34 -86 -58 -88 C-56 -54 -40 -14 -14 6 Z", "#6FBAD0", INK, 4)}</g>`;
   var face2 = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${line("M-26 -8 Q-18 -20 -10 -8 M10 -8 Q18 -20 26 -8", INK, 5)}${path("M-16 8 Q0 18 16 8 Q10 28 0 28 Q-10 28 -16 8 Z", "#8E2B2B", INK, 3)}${ell(-34, 8, 9, 6, "#EE6F5E", 0.5)}${ell(34, 8, 9, 6, "#EE6F5E", 0.5)}</g>`, sun2 = (x, y, r) => Array.from({ length: 12 }, (_, i) => `<path transform="translate(${x} ${y}) rotate(${i * 30})" d="M-11 ${-r - 8} L0 ${-r - 32} L11 ${-r - 8} Z" fill="#F2A63B" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`).join("") + oval(x, y, r, r, "#FFD23F", 5) + face2(x, y, r / 46);
 
-  // design/v46/storyart.js
+  // src/art/told.js
   var W2 = 560, H = 380, at = (x, y, s, body2, turn2 = 0) => `<g transform="translate(${x} ${y}) rotate(${turn2}) scale(${s})">${body2}</g>`, turned = (x, y, s, body2) => `<g transform="translate(${x} ${y}) scale(${-s} ${s})">${body2}</g>`, stand = (art, x, feet, w, mirror) => use(art, x - w / 2, feet - w * 1.19, w, mirror), pet = (id2, mood = "idle") => petOf({ id: id2 }).draw(mood), tears = (x, y, s = 1) => [-1, 1].map((d) => at(x + d * 20 * s, y, s, path("M0 -12 C9 2 9 12 0 12 C-9 12 -9 2 0 -12 Z", "#BFE6F6", INK, 3))).join(""), mark = (t, x, y, size = 64) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Andika" font-weight="700" font-size="${size}" fill="${RED}" stroke="#fff" stroke-width="9" paint-order="stroke">${t}</text>`, note = (x, y, s = 1, c = "#7E57B8") => at(x, y, s, line("M8 0 V-40 Q20 -34 26 -22", INK, 9) + line("M8 0 V-40 Q20 -34 26 -22", c, 5) + oval(0, 2, 11, 8, c, 3)), heart = (x, y, s = 1) => at(x, y, s, path("M0 16 C-34 -8 -18 -30 0 -14 C18 -30 34 -8 0 16 Z", "#EF6A5B", INK, 4)), zzz = (x, y) => mark("z", x, y, 30) + mark("z", x + 22, y - 22, 40) + mark("z", x + 50, y - 50, 52), sky2 = (c = "#BFE3EC") => flat(`M0 0 H${W2} V${H} H0 Z`, c), hill = (y, c, bend = 40) => path(`M-10 ${y} Q280 ${y - bend * 2} 570 ${y} V400 H-10 Z`, c, INK, 4), grass = (y = 300) => sky2() + ell(486, 62, 32, 32, "#FFD23F") + cloud(96, 84, 0.6) + hill(y - 56, "#B5DDB0", 26) + hill(y, "#86C480", 8), tuft = (x, y, s = 1) => at(x, y, s, line("M-16 0 Q-18 -20 -26 -30 M0 0 V-40 M16 0 Q18 -20 26 -30", INK, 9) + line("M-16 0 Q-18 -20 -26 -30 M0 0 V-40 M16 0 Q18 -20 26 -30", "#4E9A52", 5)), thought = (x, y, rx, ry, dots, body2) => ell(x, y, rx + 3, ry + 3, INK) + dots.map(([a, b, r]) => ell(a, b, r + 3, r + 3, INK) + ell(a, b, r, r, "#fff")).join("") + ell(x, y, rx, ry, "#fff") + body2, fish = (x, y, s, { flip: flip2 = !0, turn: turn2 = 0, glad, eyes: eyes4 = 1 } = {}) => `<g transform="translate(${x} ${y}) rotate(${turn2}) scale(${flip2 ? -s : s} ${s})">${shape("M28 0 L62 -26 Q50 0 62 26 Z", "#D9702E", "", 4) + shape("M-52 0 Q-14 -40 34 0 Q-14 40 -52 0 Z", "#F2A03C", flat("M-52 0 Q-14 40 34 0 Q0 12 -52 0 Z", "#D9702E", 0.5), 4) + shape("M-8 -4 Q12 -14 16 4 Q6 14 -8 -4 Z", "#D9702E", "", 3)}` + (glad ? line("M-37 -6 Q-29 -16 -21 -6", INK, 4) : ell(-28, -7, 6.5 * eyes4, 6.5 * eyes4, INK) + ell(-30, -9, 2.2, 2.2, "#fff")) + (glad ? path("M-46 5 Q-36 16 -28 6 Z", "#8E2B2B", INK, 2.5) : line("M-44 7 Q-38 12 -30 9", INK, 3)) + "</g>", waves = (y, c = "#BFE6EE") => [[60, 30], [220, 18], [400, 34], [140, 106], [330, 128], [470, 92]].map(([x, d]) => line(`M${x} ${y + d} q14 -10 28 0 t28 0`, c, 4)).join(""), river = (y = 180) => path(`M-10 ${y} Q35 ${y - 12} 80 ${y} T170 ${y} T260 ${y} T350 ${y} T440 ${y} T530 ${y} T620 ${y} V400 H-10 Z`, "#4C9DBA", INK, 4) + flat(`M0 ${y + 84} Q280 ${y + 64} 560 ${y + 84} V400 H0 Z`, "#2F7594", 0.75) + waves(y), reeds = (x, b = 400) => [-14, 0, 14].map((d, i) => line(`M${x + d} ${b} Q${x + d * 2} ${b - 60} ${x + d * 2.6} ${b - 110 - i * 14}`, "#3F7F4A", 7)).join(""), bank = (c) => sky2(c) + hill(140, "#A8D8B0", 30) + hill(196, "#7CBB78", 14), drops = (x, y) => [[-60, -10, -30], [-30, -40, -10], [30, -44, 12], [62, -14, 32]].map(([a, b, r]) => at(x + a, y + b, 1, path("M0 -14 C10 0 9 10 0 10 C-9 10 -10 0 0 -14 Z", "#CFF0FA", INK, 3), r)).join(""), stone = (x, y, s) => at(x, y, s, shape("M-92 40 C-104 -10 -66 -52 -8 -54 C56 -56 98 -16 94 40 Z", "#8E9BA8", flat("M-92 40 C-40 26 40 40 94 6 V60 H-92 Z", "#66747F", 0.7) + ell(-36, -26, 26, 10, "#fff", 0.25), 5)), sea = () => sky2("#BDE6F0") + sun2(454, 80, 40) + cloud(110, 84, 0.7) + path("M-10 150 H570 V400 H-10 Z", "#3F8FC8", INK, 4) + flat("M0 250 Q280 230 560 250 V400 H0 Z", "#2B6FA6", 0.8) + waves(156, "#CFEAF6") + [[90, 176], [380, 200]].map(([x, y]) => path(`M${x} ${y} q26 -34 60 -12 q-22 -2 -20 16 Z`, "#EAF6FA", INK, 3)).join(""), car = (x, y, s, rider = "") => at(x, y, s, `${path("M-60 -52 L-36 -100 H44 L66 -52 Z", "#CDEBF3", INK, 5)}${rider}${shape("M-120 -8 C-122 -44 -100 -54 -62 -56 H70 C106 -54 124 -40 122 -8 Z", "#D8432F", flat("M-124 -26 H126 V0 H-124 Z", "#8E2A20", 0.5) + ell(108, -36, 11, 9, "#FFE28A"), 5)}${[-66, 68].map((d) => oval(d, -6, 25, 25, "#3D3743", 5) + ell(d, -6, 10, 10, "#D5E0E8")).join("")}`), girl = (o = {}) => hero({ outfit: "blossom", lashes: !0, brows: "soft", hairstyle: "buns", belt: "#E8BE4A", weapon: "none", headband: "white", pose: "idle", ...o }), soil = (y = 200) => sky2() + ell(486, 54, 30, 30, "#FFD23F") + cloud(100, 70, 0.6) + hill(y - 30, "#B5DDB0", 16) + path(`M-10 ${y} H570 V400 H-10 Z`, "#9A6440", INK, 4) + flat(`M0 ${y} H560 V${y + 20} H0 Z`, "#6FAF5E") + [[70, 60], [490, 74], [60, 140], [430, 150], [520, 134], [180, 160]].map(([x, d]) => oval(x, y + d, 13, 9, "#C79A6E", 3)).join(""), bean = (x, y, s, mood = "", wear = "") => at(x, y, s, shape("M-34 6 C-40 -28 -4 -42 20 -30 C46 -16 40 30 10 34 C-2 36 -4 22 -12 22 C-22 24 -32 18 -34 6 Z", "#A9CF62", flat("M40 -20 C44 30 10 40 -12 26 C20 20 30 0 26 -30 Z", "#6E9A38", 0.55), 4) + wear + (mood === "glad" ? line("M-14 -8 Q-8 -16 -2 -8 M10 -8 Q16 -16 22 -8", INK, 4) + path("M-6 2 Q4 14 14 2 Z", "#8E2B2B", INK, 2.5) : mood === "cross" ? ell(-8, -6, 4, 5, INK) + ell(16, -6, 4, 5, INK) + line("M-16 -18 L-4 -13 M26 -18 L12 -13", INK, 3.5) + line("M-3 10 Q4 4 11 10", INK, 3.5) : line("M-14 -7 Q-8 -1 -2 -7 M10 -7 Q16 -1 22 -7", INK, 4))), coat = path("M-38 4 Q2 22 42 0 L44 34 Q4 52 -34 32 Z", RED, INK, 4) + line("M4 14 V42", INK, 3) + ell(-4, 26, 3, 3, "#FFD23F") + ell(12, 26, 3, 3, "#FFD23F") + path("M-24 -26 Q0 -72 32 -28 Z", "#2C6FB8", INK, 4) + ell(4, -56, 8, 8, "#fff"), leaf = (x, y, s, turn2) => at(x, y, s, shape("M0 0 C16 -34 56 -36 78 -8 C54 18 20 18 0 0 Z", "#7CC26B", line("M4 -1 Q36 -14 70 -8", "#3F7F4A", 3), 4), turn2), plant = (x, y, n, more = "") => {
     let top = y - 34 - n * 40;
     return line(`M${x} ${y} Q${x - 10} ${(y + top) / 2} ${x} ${top}`, INK, 13) + line(`M${x} ${y} Q${x - 10} ${(y + top) / 2} ${x} ${top}`, "#5FA05A", 8) + Array.from({ length: n }, (_, i) => leaf(x - 2, y - 40 - i * 40, 0.95 - i * 0.07, -14) + `<g transform="translate(${2 * x - 4} 0) scale(-1 1)">${leaf(x - 2, y - 52 - i * 40, 0.95 - i * 0.07, -14)}</g>`).join("") + leaf(x, top + 4, 0.6, -70) + more;

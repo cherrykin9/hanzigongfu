@@ -9,6 +9,7 @@ import Boss from "./game/Boss.jsx";
 import Quest from "./game/Quest.jsx";
 import Village from "./game/Village.jsx";
 import { payErrand } from "./game/village.js";
+import { tellPart } from "./game/telling.js";
 import Friends from "./game/Friends.jsx";
 import Room from "./game/Room.jsx";
 import Story, { Storybook } from "./game/Story.jsx";
@@ -704,7 +705,7 @@ function Game({ onGold }) {
 
   if (screen === "village") {
     const enter = { home: () => { setInside(true); setScreen("house"); }, school: startLesson, shop: () => setScreen("shop"), tree: () => setScreen("stories"), friends: () => setScreen("friends") };
-    return <Village progress={progress} look={look} quest={asking} start={stroll} demonHere={next.here} speak={speak} onQuest={startQuest} onErrand={(i) => saveBonus((now, day) => payErrand(now, day, i))} onEnter={(id, at) => { setStroll(at); enter[id](); }} onBack={backToHome} />;
+    return <Village progress={progress} look={look} quest={asking} start={stroll} demonHere={next.here} speak={speak} onQuest={startQuest} onErrand={(i) => saveBonus((now, day) => payErrand(now, day, i))} onTold={(id, part, pick) => saveBonus((now, day) => tellPart(now, day, id, part, pick))} onEnter={(id, at) => { setStroll(at); enter[id](); }} onBack={backToHome} />;
   }
   if (screen === "belts") return <Belts belt={belt} speak={speak} onBack={backToHome} />;
   if (screen === "clue" && chest) return <Clue at={chest.at} speak={speak} onSeals={() => setScreen("seals")} onDone={backToHome} />;
