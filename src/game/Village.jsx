@@ -106,11 +106,12 @@ export default function Village({ progress, look, quest, start, demonHere, speak
   useEffect(() => {
     let last = performance.now(), frame, shown = "", close = null, petX = me.x - 100;
     const draw = (t) => {
+      if (!tap.current) return; // the village has just closed
       const ms = Math.min(40, t - last), { open, people, width } = now.current; last = t;
       let step = 0;
       if (!open) { if (me.keys) { me.goal = me.then = null; step = me.keys; } else if (me.goal !== null) step = Math.sign(me.goal - me.x); }
       const by = step * ms * SPEED;
-      if (me.goal !== null && !me.keys && Math.abs(me.goal - me.x) <= Math.abs(by) + 1) { me.x = me.goal; const { then } = me; me.goal = me.then = null; step = 0; then?.(); if (!tap.current) return; /* he went through a door */ }
+      if (me.goal !== null && !me.keys && Math.abs(me.goal - me.x) <= Math.abs(by) + 1) { me.x = me.goal; const { then } = me; me.goal = me.then = null; step = 0; then?.(); }
       else me.x = Math.min(width - 80, Math.max(80, me.x + by));
       if (step) me.dir = step;
       const up = me.jump ? (t - me.jump) / JUMP_MS : 1, y = up < 1 ? 4 * JUMP * Math.max(0, up) * (1 - Math.max(0, up)) : 0;
