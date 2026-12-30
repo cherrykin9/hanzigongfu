@@ -22,6 +22,7 @@ import Guide from "./Guide.jsx";
 import { fu } from "../art/newyear.js";
 import { MapDeco } from "./Festive.jsx";
 import { gate } from "../art/village.js";
+import { tellOn } from "./telling.js";
 import { ERRANDS, doneOn } from "./village.js";
 import { soundSettings, setSound } from "./sound.js";
 import { Zh, Art, Stage, Flame, Coin, Life, Speaker, FullScreen, useTime } from "./ui.jsx";
@@ -88,7 +89,7 @@ export default function MapHome({ progress, belt, look, speak, streak, boss, que
 
       {/* pictures only: the words are inside */}
       <div className="side" style={{ left: 20, top: 146 }}>
-        <button className="round" aria-label="Friends' village" onClick={onVillage}><Art svg={gateArt} />{(quest || doneOn(progress, today).length < ERRANDS) && <i className="bang">!</i>}</button>
+        <button className="round" aria-label="Friends' village" onClick={onVillage}><Art svg={gateArt} />{(quest || doneOn(progress, today).length < ERRANDS || tellOn(progress, today)) && <i className="bang">!</i>}</button>
         {newYear && <button className="round fu" aria-label="Chinese New Year" onClick={onNewYear}><Art svg={FU} />{newYear.task && <i className="bang">!</i>}</button>}
         <button className="round" aria-label="My house" onClick={onHouse}><Art svg={HOUSE} />{(!hearts || newBook(progress)) && <i className="bang" aria-label={hearts ? "A new story" : "Time to rest"}>!</i>}</button>
         {(chest || sealCount(progress) > 0) && <button className="round" aria-label="Treasure" onClick={onTreasure}><Art svg={boxArt} />{prizeWaits(progress) ? <i className="bang" aria-label="A prize to open">!</i> : chest?.isNew && <i className="bang" aria-label="A new clue">!</i>}</button>}

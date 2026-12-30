@@ -489,13 +489,13 @@ export function grandma({ sad } = {}) {
   );
 }
 
-export function panda() {
+export function panda({ bamboo = true } = {}) {
   const w = "#FFFDF4", k = "#3D3743", soft = "#5E5668";
   const stalk = `<g transform="rotate(14 50 200)">${path("M44 116 H55 V268 H44 Z", "#6FAF5C", INK, 2.6)}${line("M43 150 H56 M43 188 H56 M43 232 H56", "#3E7A45", 3)}${shape("M52 128 C66 104 84 104 94 108 C84 122 68 132 52 132 Z", "#8CC97A", line("M54 130 Q72 120 88 110", "#3E7A45", 2), 2.4)}${shape("M46 124 C34 98 18 96 8 98 C16 114 30 128 46 130 Z", "#6FAF5C", "", 2.4)}</g>`;
   return wrap(
     both(shape("M97 226 C78 238 74 262 80 280 C90 288 110 288 118 280 C122 262 122 244 120 228 Z", k, ell(97, 276, 12, 6, soft))) +
     shape("M88 152 C104 146 136 146 152 152 C172 176 180 214 172 238 C160 256 80 256 68 238 C60 214 68 176 88 152 Z", w, flat("M146 140 C164 180 162 220 140 262 H196 V140 Z", SH, 0.12) + flat("M60 140 H180 V178 Q120 206 60 178 Z", k)) +
-    stalk + both(shape("M98 153 C74 156 54 180 42 208 C40 224 58 232 72 224 C84 204 96 190 106 180 Z", k, line("M60 188 Q54 200 50 212", soft, 4))) +
+    (bamboo ? stalk : "") + both(shape("M98 153 C74 156 54 180 42 208 C40 224 58 232 72 224 C84 204 96 190 106 180 Z", k, line("M60 188 Q54 200 50 212", soft, 4))) +
     both(shape("M60 76 C40 66 40 34 64 32 C82 32 90 44 90 56 Z", k, ell(66, 52, 11, 11, soft))) +
     shape("M56 104 C54 64 86 46 120 46 C154 46 186 64 184 104 C183 140 154 160 120 160 C86 160 57 140 56 104 Z", w, flat("M188 60 C188 124 170 152 120 164 L200 172 Z", "#8C7CA8", 0.2)) +
     both(`<ellipse cx="94" cy="114" rx="18" ry="22" fill="${soft}" stroke="${INK}" stroke-width="2.4" transform="rotate(24 94 114)"/>`) + eyes("#8A5A3A") + cheeks() + path("M111 130 Q120 125 129 130 Q127 139 120 140 Q113 139 111 130 Z", INK, INK, 2) + line("M120 140 V145 M108 145 Q114 152 120 145 Q126 152 132 145") +

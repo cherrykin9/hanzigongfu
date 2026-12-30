@@ -43,7 +43,10 @@ context without the person needing to re-explain the project.
 - `src/game/village.js` (who lives there, errands) + `chats.js` + `Village.jsx` + `src/art/village.js`: 朋友村 (Friends' village), the top button down the left of the map (the sticker book is inside). A villager moves in when their place opens (`livesHere`).
   He walks (plain DOM moved each frame, no Phaser), talks (picks a reply: one fits, one is silly, neither is wrong) and goes into the house, school, shop and storybook; `stroll` in `App.jsx` remembers where he stood and what he carried.
   Two errands a day (`errandsOn`: deliver, shop, find), 20 Jin each on top of the daily limit, `progress.village` = { day, done }. What he must read has no pinyin on characters he has learned (`toRead`) until he gets it wrong or taps it. No hearts, no dots.
-  Whoever has today's quest asks that first; it ends on the map. Next step, not built: three-part stories told by the villagers (drawn in `design/v46/`). 村 is not in the MOE lists: a name only.
+  Whoever has today's quest asks that first; it ends on the map. 村 is not in the MOE lists: a name only.
+- `src/told.js` (words) + `src/game/telling.js` (rules) + `Telling.jsx` + `src/art/told.js` (a picture a line): the stories the friends tell in the village ("…" over who has one). Four stories of three parts, one part a day, one story at a time (`ORDER`).
+  What he picks at the end of a part starts the next one (`open`), and neither choice is wrong. `progress.told` = story id -> { part, day, picks }. 50 Jin once at the end of each, on top of the daily limit; no hearts, no dots. Finished ones are in the storybook ("Friends"), all three parts in one go.
+  Its pinyin was checked by eye: check it again after changing a line. The text to read is `design/v46/stories.txt`.
 - `src/game/hunt.js` (which place, clues) + `Chest.jsx` (clue, locks, seals) + `src/art/chest.js`: the weekly treasure chest. From Monday one hides in an open place;
   a Chinese clue on the map says where (`CLUES`, one per area: a new area needs one), and it is only there once the clue is read. In `world.js` it counts as one more foe.
   Each chest gives the next zodiac seal and 200 Jin on top of the daily limit; a missed week loses no seal. 蛇 and 猴 are not in the MOE lists: names only, never questions.

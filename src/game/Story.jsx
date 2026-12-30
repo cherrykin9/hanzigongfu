@@ -7,6 +7,11 @@ import { play } from "./sound.js";
 import { BOOK_DAY, STORY, kingWords, placeOf, righted, sceneOpen, teaches } from "./story.js";
 import { DEMONS, nameOf } from "./boss.js";
 import Teach from "./Teach.jsx";
+import Telling from "./Telling.jsx";
+import { ORDER, heard } from "./telling.js";
+import { STORIES } from "../told.js";
+import { picture } from "../art/told.js";
+import { VILLAGERS } from "./quests.js";
 import { CHAPTERS } from "./areas.js";
 import { useNumberKeys } from "./Question.jsx";
 import { Zh, Art, Stage, Back, Dots, Grid, Listen, Lock, Speaker, plainZh } from "./ui.jsx";
@@ -101,14 +106,16 @@ export default function Story({ scene, look, king, speak, onPick, onDone, onPare
   );
 }
 
-const BOOKS = [{ zh: "一 yī|年 nián|级 jí", en: "Primary 1", scenes: STORY.filter((s) => !s.fix && !s.teach) }, { ...CHAPTERS[2], scenes: STORY.filter((s) => s.fix) }, { ...CHAPTERS[3], scenes: STORY.filter((s) => s.teach) }];
+const BOOKS = [{ zh: "一 yī|年 nián|级 jí", en: "Primary 1", scenes: STORY.filter((s) => !s.fix && !s.teach) }, { ...CHAPTERS[2], scenes: STORY.filter((s) => s.fix) }, { ...CHAPTERS[3], scenes: STORY.filter((s) => s.teach) },
+  { zh: "朋 péng|友 you", en: "Friends", scenes: ORDER.map((at) => ({ at, zh: STORIES[at].zh, en: STORIES[at].en, told: true })) }]; // told: by a friend in the village, one part a day; here once it is finished
 export function Storybook({ progress, look, speak, onPick, onSeen, onBack }) {
   const [scene, setScene] = useState(null);
-  const isNew = (s) => !progress.story?.[s.at] && sceneOpen(s, progress), isOpen = (s) => sceneOpen(s, progress) || progress.story?.[s.at];
+  const isNew = (s) => !s.told && !progress.story?.[s.at] && sceneOpen(s, progress), isOpen = (s) => s.told ? progress.admin || heard(progress, s.at) : sceneOpen(s, progress) || progress.story?.[s.at];
   // start on the book with one he has not seen, or else the furthest he has opened
   const [page, setPage] = useState(() => { const fresh = BOOKS.findIndex((b) => b.scenes.some(isNew)); return fresh >= 0 ? fresh : Math.max(0, BOOKS.findLastIndex((b) => b.scenes.some(isOpen))); });
   const room = useMemo(() => dojoScene({ lanterns: false }), []);
-  const covers = useMemo(() => BOOKS[page].scenes.map((s) => storyPicture(s.at, 1, look, spell(progress.king)).replace('overflow="visible"', "")), [page]);
+  const covers = useMemo(() => BOOKS[page].scenes.map((s) => s.told ? picture(STORIES[s.at].days[0].lines[1][2]) : storyPicture(s.at, 1, look, spell(progress.king)).replace('overflow="visible"', "")), [page]);
+  if (scene?.told) return <Stage art={room}><div className="dim" /><Telling id={scene.at} progress={progress} speak={speak} onClose={() => setScene(null)} /></Stage>;
   if (scene) return <Story scene={scene} look={look} king={progress.king} speak={speak} onPick={onPick} onDone={() => { onSeen(scene.at); setScene(null); }} />;
   return (
     <Stage art={room}>
@@ -119,9 +126,9 @@ export function Storybook({ progress, look, speak, onPick, onSeen, onBack }) {
       </div>
       <div className={"case books" + (BOOKS[page].scenes.length > 6 ? " many" : "")} style={{ left: 60, top: 168, width: 1060 }}>
         {BOOKS[page].scenes.map((s, i) => (isOpen(s) ? (
-          <button key={s.at} onClick={() => setScene(s)}><Art svg={covers[i]} />{!progress.story?.[s.at] && <i>New!</i>}<Zh t={s.zh} /><b>{s.en}</b></button>
+          <button key={s.at} onClick={() => setScene(s)}><Art svg={covers[i]} />{isNew(s) && <i>New!</i>}<Zh t={s.zh} /><b>{s.en}</b></button>
         ) : (
-          <div key={s.at}><span><Lock /></span><Zh t="？" /><b>{s.at === "win" ? "Beat the Demon King" : s.at === "book" ? `Comes on ${new Date(BOOK_DAY + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "long" })}` : `Open ${placeOf(s).en}`}</b></div>
+          <div key={s.at}><span><Lock /></span><Zh t="？" /><b>{s.told ? `${VILLAGERS.find((v) => v.id === s.at).en} tells it in the village` : s.at === "win" ? "Beat the Demon King" : s.at === "book" ? `Comes on ${new Date(BOOK_DAY + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "long" })}` : `Open ${placeOf(s).en}`}</b></div>
         )))}
       </div>
     </Stage>

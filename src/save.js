@@ -2,6 +2,7 @@
 import { GIFTS, GOLD_JIN, loadSave, defaultProgress } from "./game/rules.js";
 import { joinGoals } from "./game/goals.js";
 import { daysOf } from "./game/spelling.js";
+import { joinTold } from "./game/telling.js";
 import { joinVillage } from "./game/village.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -60,6 +61,7 @@ export function combine(base, mine, theirs) {
   }
   Object.assign(out, joinGoals(old, mine, theirs, out));
   Object.assign(out, joinVillage(old, mine, theirs, out));
+  Object.assign(out, joinTold(old, mine, theirs, out));
   out.belt = mine.belt == null || theirs.belt == null ? mine.belt ?? theirs.belt : Math.max(mine.belt, theirs.belt);
 
   const day = (p, date) => (p?.history || []).find((h) => h.date === date);

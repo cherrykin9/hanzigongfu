@@ -1,0 +1,91 @@
+# The friends' stories, for the parent to read before they are drawn. Three parts, one a day.
+# "if A" / "if B": the line that follows what he chose the day before. "A" / "B": what he can choose, then what happens.
+
+== sea | 小鱼看海 | The fish who wanted to see the sea | told by Grandpa
+-- 1
+河里有一条小鱼。 | There was a little fish in the river.
+它很想去看大海。 | It wanted very much to see the sea.
+它可以怎么去？ | How can it get there?
+A 跟着河水走。 | Follow the river. | 对！河水会到大海。 | Yes! The river goes to the sea.
+B 坐车去。 | Go by car. | 小鱼坐车？真好笑！ | A fish in a car? How funny!
+-- 2
+if A 小鱼跟着河水走。 | The little fish followed the river.
+if B 车上没有水，小鱼跳回河里。 | There was no water in the car, so the little fish jumped back into the river.
+它游了一天，很饿。 | It swam all day and got very hungry.
+一只大鸟来了，大鸟也很饿！ | A big bird came. The big bird was hungry too!
+小鱼要怎么办？ | What should the little fish do?
+A 躲在石头下面。 | Hide under a stone. | 大鸟没看见它。 | The big bird didn't see it.
+B 和大鸟做朋友。 | Make friends with the big bird. | “你好！我们一起去看海吧！” | "Hello! Let's go and see the sea together!"
+-- 3
+if A 大鸟飞走了，小鱼又出发了。 | The big bird flew away, and the little fish set off again.
+if B 大鸟在天上飞，小鱼在水里游。 | The big bird flew in the sky, and the little fish swam in the water.
+河变大了，水也变多了。 | The river got wider, and there was more and more water.
+看！前面就是大海！ | Look! There is the sea!
+小鱼说：“大海真大！我要回家告诉妈妈！” | The little fish said, "The sea is so big! I must go home and tell Mum!"
+
+== home | 一粒豆子 | One little bean | told by Grandma
+-- 1
+我小时候，有一粒豆子。 | When I was little, I had one bean.
+我把它放在土里。 | I put it in the soil.
+等了三天，它还没有长出来。 | I waited three days, but it did not come up.
+我要怎么办？ | What should I do?
+A 给它喝水。 | Give it water. | 豆子喝了水，真开心！ | The bean drank the water. How happy it was!
+B 给它穿衣服。 | Put clothes on it. | 豆子不穿衣服！ | Beans don't wear clothes!
+-- 2
+if A 喝了水，豆子长出了叶子！ | After its drink, the bean grew leaves!
+if B 我拿走衣服，给它水，它长出了叶子！ | I took the clothes away and gave it water, and it grew leaves!
+叶子一天比一天多。 | Every day there were more leaves.
+有一天，一只小虫来吃叶子。 | One day, a little bug came to eat the leaves.
+我要怎么办？ | What should I do?
+A 把小虫放到草地上。 | Put the bug on the grass. | 草地上有很多草，小虫很喜欢！ | There is a lot of grass there. The bug likes it!
+B 唱歌给小虫听。 | Sing to the bug. | 小虫喜欢听歌，它不走了！ | The bug likes the song. Now it won't leave!
+-- 3
+if A 小虫有草吃，不吃叶子了。 | The bug had grass to eat, and left the leaves alone.
+if B 小虫听着歌，睡着了。 | The bug listened to the song and fell asleep.
+豆子开花了，又长出了很多豆子。 | The bean plant flowered, and grew lots more beans.
+我用豆子做了汤，请朋友来喝。 | I made soup with the beans and asked my friends to come and have some.
+一粒豆子，大家都吃饱了！ | From one little bean, everyone had enough to eat!
+
+== bamboo | 竹子不见了 | The missing bamboo | told by Panda
+-- 1
+早上起来，我的竹子不见了！ | I got up in the morning, and my bamboo was gone!
+地上有很多竹叶。 | There were lots of bamboo leaves on the ground.
+我要怎么找？ | How should I look for it?
+A 跟着竹叶走。 | Follow the leaves. | 好办法！我们走！ | Good idea! Let's go!
+B 问我的床。 | Ask my bed. | 床不会说话！ | Beds can't talk!
+-- 2
+if A 我跟着竹叶，走到了小河边。 | I followed the leaves to the little river.
+if B 床不说话，我就跟着竹叶走到了河边。 | The bed said nothing, so I followed the leaves to the river.
+一只小猫坐在那里哭。 | A kitten sat there crying.
+“我的球在河里，你的竹子太短了。” | "My ball is in the river, and your bamboo is too short."
+我们要怎么办？ | What should we do?
+A 找一根长竹子。 | Find a long bamboo. | 我知道哪里有！ | I know where there is one!
+B 把河水喝完。 | Drink up the river. | 我喝了三口，太饱了！ | I had three mouthfuls. I am too full!
+-- 3
+if A 我们用长竹子，拿到了球！ | We used the long bamboo and got the ball!
+if B 河水喝不完，我们用长竹子拿到了球！ | We couldn't drink it all, so we used a long bamboo and got the ball!
+小猫说：“对不起，我没有先问你。” | The kitten said, "I am sorry. I didn't ask you first."
+我说：“下次先问我，我一定帮你。” | I said, "Ask me first next time, and I will always help you."
+现在，我们天天一起玩球！ | Now we play ball together every day!
+
+== cloud | 怕高的小鸟 | The bird who was afraid of heights | told by Crane
+-- 1
+山上有一只小鸟。 | There was a little bird on the mountain.
+大鸟都会飞，它还不会，因为它怕高。 | The big birds could all fly. It couldn't yet, because it was afraid of heights.
+它可以先做什么？ | What can it do first?
+A 从小石头上跳下来。 | Jump off a small stone. | 一，二，三，跳！它不怕！ | One, two, three, jump! It isn't afraid!
+B 坐飞机。 | Take a plane. | 小鸟坐飞机？飞机也笑了！ | A bird on a plane? Even the plane laughed!
+-- 2
+if A 小鸟每天跳，一天比一天高。 | The little bird jumped every day, a little higher each day.
+if B 小鸟下了飞机，每天从石头上跳下来。 | The little bird got off the plane, and jumped off a stone every day.
+有一天，风很大。 | One day, the wind was strong.
+小兔的雨伞飞走了，小兔哭了。 | Little Rabbit's umbrella blew away, and Little Rabbit cried.
+小鸟可以怎么帮小兔？ | How can the little bird help Little Rabbit?
+A 飞上去拿雨伞。 | Fly up and get the umbrella. | 小鸟跳起来，飞了！ | The little bird jumped up, and flew!
+B 叫风回来。 | Call the wind back. | 风回来了，雨伞飞得更高了！ | The wind came back, and the umbrella flew even higher!
+-- 3
+if A 小鸟飞得很高，抓到了雨伞！ | The little bird flew very high and caught the umbrella!
+if B 小鸟自己飞上去，抓到了雨伞！ | The little bird flew up by itself and caught the umbrella!
+小兔大声说：“你会飞了！” | Little Rabbit shouted, "You can fly!"
+小鸟笑了：“我想帮你，就忘了怕。” | The little bird smiled. "I wanted to help you, so I forgot to be afraid."
+那只小鸟就是我！ | That little bird was me!
