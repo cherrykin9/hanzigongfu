@@ -711,3 +711,24 @@ div.todo { display: flex; align-items: center; gap: 18px; text-align: left; box-
 @media (max-width: 800px) { .cert { padding: 40px 30px 210px; } .cert .kid, .cert .master { width: 140px; } .cert .main { font-size: 36px; } }
 @media print { @page { size: A4 landscape; margin: 10mm; } .cert-page { background: none; padding: 0; min-height: 0; } .cert-page header { display: none; } .cert { min-height: 0; height: 186mm; max-width: none; break-inside: avoid; } }
 .gate-row { display: grid; grid-template-columns: 78px 1fr 66px; gap: 10px; align-items: center; min-height: 34px; font-size: 15px; } .pd .track .x { background: #f0a596; } .shaky { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .shaky span { background: #fdeae4; border-radius: 10px; padding: 3px 10px; font: 700 26px/1.3 "LXGW WenKai", serif; } .pd .cols + h3 { margin-top: 18px; } .pd p + .go { margin-top: 14px; }
+
+/* Friends' village */
+.vl-tap { inset: -900px; cursor: pointer; } .stage > .vl-road { left: 0; top: 0; width: 0; height: 0; will-change: transform; } .vl-road > * { position: absolute; will-change: transform; }
+.stage > .vl-hills { left: 0; top: 0; display: flex; width: 5600px; pointer-events: none; will-change: transform; } .vl-hills > .art { width: 2800px; flex: none; }
+.vl-ground { left: -900px; top: 686px; height: 170px; background-size: 1600px 170px; pointer-events: none; } .vl-earth { left: -900px; top: 850px; height: 900px; pointer-events: none; }
+.vl-road button { background: none; border: 0; padding: 0; color: inherit; } .vl-place > .art:first-child svg { width: 100%; height: auto; } .vl-fu { position: absolute; width: 52px; }
+.vl-bush { top: 634px; width: 124px; } .vl-who { top: 492px; width: 176px; height: 220px; } .vl-who .bang { position: absolute; z-index: 1; left: 60px; top: -58px; width: 56px; font-size: 40px; line-height: 50px; border-width: 4px; animation: tap .7s ease-in-out infinite alternate; }
+.vl-name { position: absolute; left: 50%; top: 222px; transform: translateX(-50%); background: var(--cream); border: 3px solid var(--ink); border-radius: 14px; padding: 2px 12px 5px; } .vl-name .zh { font-size: 23px; }
+.vl-kid, .vl-pet, .vl-carry { left: 0; pointer-events: none; } .vl-kid { top: 492px; width: 176px; height: 220px; } .vl-kid > .art { position: absolute; inset: 0; visibility: hidden; } .vl-pet { top: 700px; } .vl-carry { top: 424px; width: 68px; }
+.vl-weather { left: -900px; right: -900px; top: 0; height: 820px; pointer-events: none; }
+.vl-book .zh, .vl-today .zh { font-size: 24px; } .stage > .vl-job { max-width: 620px; text-align: left; padding: 8px 20px; } .vl-job .zh { font-size: 32px; } .vl-job b { display: block; font-size: 16px; }
+.stage > .vl-note { left: 290px; width: 600px; box-sizing: border-box; top: 240px; pointer-events: none; } .vl-note::after { display: none; } .vl-note .zh { font-size: 36px; } .vl-note b { display: block; font-size: 19px; }
+.stage > .vl-act { bottom: 40px; } .stage > .vl-won { left: 490px; top: 190px; width: 200px; z-index: 3; }
+.stage > .vl-card { left: 40px; width: 1100px; bottom: 34px; box-sizing: border-box; display: flex; gap: 26px; align-items: flex-end; padding: 26px 34px 28px; } .vl-card.wait .btn, .vl-card.wait .round { pointer-events: none; }
+.vl-face { flex: none; width: 250px; margin: -130px 0 -8px; } .vl-say { flex: 1; min-width: 0; } .vl-say p { margin: 10px 0; font-size: 19px; } .vl-say .row { justify-content: flex-start; gap: 18px; margin-top: 14px; } .vl-say .row .zh { font-size: 32px; } .vl-say .earned { justify-content: flex-start; margin: 10px 0; }
+.vl-tag { color: #8e2a20; margin-bottom: 6px; font-size: 20px; } .vl-tag .zh { font-size: 25px; vertical-align: middle; } .vl-line { display: flex; align-items: center; gap: 20px; } .vl-line .zh { font-size: 42px; } .vl-line div > b { display: block; font-size: 21px; } .vl-line .btn .zh { font-size: 26px; }
+.vl-card .vl-x { position: absolute; right: -16px; top: -22px; font: 700 38px/1 Andika, sans-serif; }
+.vl-label { display: inline-flex; align-items: center; gap: 18px; background: #fffdf4; border: 3.5px dashed #c9a25e; border-radius: 18px; padding: 8px 24px; margin-top: 10px; } .vl-label .zh { font-size: 42px; }
+.vl-stall { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; } .vl-stall button { position: relative; border: 4px solid var(--ink); border-radius: 18px; background: #fbe9c0; padding: 8px; } .vl-stall em { position: absolute; right: -10px; top: -14px; width: 44px; box-sizing: border-box; border-radius: 50%; background: var(--red); color: #fff; border: 3.5px solid var(--ink); font: 700 25px/36px Andika, sans-serif; text-align: center; }
+.vl-mine { display: inline-block; background: #bfe5c4; border-radius: 16px; padding: 6px 18px 8px; margin-bottom: 10px; } .vl-mine .zh { font-size: 28px; } .vl-mine b { margin-left: 12px; }
+@media (prefers-reduced-motion: reduce) { .vl-who .bang { animation: none; } }

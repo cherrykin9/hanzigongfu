@@ -1,0 +1,731 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Friends' village</title>
+<meta name="claude:search" content="A playable sample of a village in a children's kung-fu Chinese game. Tap to walk past a gate, house, school, market, shop and story tree, talk to villagers in Chinese, deliver a parcel, shop from a list and hear a story. Colourful cartoon drawing with day, sunset and night.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css">
+<style>
+:root{color-scheme:light;--ink:#43262b;--cream:#fff6dc;--gold:#e8be4a;--red:#d8432f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#17333f;color:var(--cream);font:700 16px/1.35 Andika,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{width:min(100%,calc((100vh - 170px)*1.44),1180px);min-width:min(100%,560px);margin:0 auto;padding:10px}
+h1{font-size:24px;margin:0 0 2px;line-height:1.1}main>p{margin:0 0 8px;font-weight:400}
+button{font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #7fd4f0;outline-offset:2px}
+#stage{position:relative;aspect-ratio:1180/820;overflow:hidden;border:4px solid var(--ink);border-radius:20px;user-select:none;-webkit-user-select:none;background:#4fa9a6}
+#inner{position:absolute;left:0;top:0;width:1180px;height:820px;transform-origin:0 0;color:var(--ink)}
+.layer{position:absolute;left:0;top:0;height:820px;pointer-events:none;will-change:transform}.layer svg{display:block;width:100%;height:100%}
+#far{width:2300px}#near{width:2800px}#world{pointer-events:auto;width:4300px}
+#ground div{position:absolute;top:686px;width:1602px;height:170px}#ground svg{overflow:hidden}
+.spot{position:absolute;padding:0;border:0;background:none}
+.who{position:absolute;top:492px;width:176px;height:220px;border:0;background:none;padding:0}.name{position:absolute;left:50%;top:222px;transform:translateX(-50%);background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:2px 12px 5px}.name .zh{font-size:22px}
+.mark{position:absolute;left:62px;top:-58px;width:52px;height:52px;border-radius:50%;background:var(--red);border:4px solid var(--ink);color:#fff;font:700 34px/42px Andika;animation:hop 1.1s infinite}.mark.tale{background:#fff;color:var(--ink);line-height:26px}
+@keyframes hop{50%{transform:translateY(-9px)}}
+#kid,#pet,#carry{position:absolute;left:0;pointer-events:none}#kid{top:492px;width:176px;height:220px}#pet{top:606px;width:84px;height:100px}#carry{top:420px;width:64px}#kid svg,#pet svg,#carry svg{display:block;width:100%;height:100%}
+.pill{position:absolute;background:var(--cream);border:3.5px solid var(--ink);border-radius:22px;padding:6px 18px;box-shadow:0 4px 0 #43262b55;display:flex;align-items:center;gap:8px;font-size:22px}
+#coin{width:30px;display:block}#job .zh{font-size:28px}#note{left:50%;top:96px;transform:translateX(-50%);white-space:nowrap}
+#talk{position:absolute;right:22px;bottom:34px;width:134px;height:134px;border-radius:50%;border:5px solid var(--ink);background:var(--red);color:var(--cream);box-shadow:0 7px 0 #6e1f1a,inset 0 0 0 4px var(--red),inset 0 0 0 6px var(--gold);font-size:20px;padding:0}#talk .zh{font-size:38px}#talk b{display:block}
+.zh{font-family:"LXGW WenKai","Kaiti SC",KaiTi,sans-serif;font-size:34px;line-height:1.1;display:inline-block}.zh ruby{display:inline-flex;flex-direction:column-reverse;align-items:center;vertical-align:bottom}.zh rt{font:700 .44em/1.15 Andika;padding:0 .12em}
+#dim{position:absolute;inset:0;background:#17333f99}
+#panel{position:absolute;left:40px;right:40px;bottom:34px;background:#fff9e8;border:5px solid var(--ink);border-radius:30px;box-shadow:0 8px 0 #43262b77,inset 0 0 0 4px #fff9e8,inset 0 0 0 6px var(--gold);padding:28px 34px;display:flex;gap:28px;align-items:flex-end;font-size:22px}
+.face{flex:none;width:260px;margin:-150px 0 -10px}.face svg{display:block;width:100%;height:325px}#panel.wide .face{width:210px;margin-top:-60px}#panel.wide .face svg{height:262px}
+.say{flex:1;min-width:0}.say p{margin:10px 0;font-size:20px}.tag{color:#8e2a20;margin-bottom:8px}.tag .zh{font-size:24px;vertical-align:middle}
+.line{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;align-items:center}.line .zh{font-size:42px}.line b{grid-column:1/3}
+.hear{width:58px;height:58px;border-radius:50%;border:4px solid var(--ink);background:#2e7f6b;color:#fff;font-size:28px;line-height:1}
+.go{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}.b{border:4px solid var(--ink);border-radius:20px;background:var(--red);color:var(--cream);padding:8px 24px 11px;box-shadow:0 5px 0 #6e1f1a;min-height:64px}.b .zh{font-size:32px}.b b{display:block;font-size:18px}.b b:empty{display:none}.b.pale{background:#fbe9c0;color:var(--ink);box-shadow:0 5px 0 #c9a25e}
+.x{position:absolute;right:-14px;top:-22px;width:60px;height:60px;border-radius:50%;border:4px solid var(--ink);background:var(--cream);font-size:36px;line-height:1}
+.label{display:inline-flex;align-items:center;gap:18px;background:#fffdf4;border:3.5px dashed #c9a25e;border-radius:18px;padding:10px 26px;margin-top:10px}.label svg{width:84px;display:block}.zh.big{font-size:56px}.list .zh{font-size:40px}
+.stall{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.stall button{position:relative;border:4px solid var(--ink);border-radius:18px;background:#fbe9c0;padding:6px}.stall svg{display:block;width:100%}.stall em{position:absolute;right:-9px;top:-13px;width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;border:3.5px solid var(--ink);font:700 24px/34px Andika}
+.won{color:#2e7f6b;font-size:34px!important}.mine{display:inline-block;background:#bfe5c4;border-radius:16px;padding:6px 18px;margin-bottom:10px}.mine .zh{font-size:28px}
+.page{display:grid;grid-template-columns:480px 1fr;gap:28px;align-items:center}.pic svg{display:block;width:100%;border:4px solid var(--ink);border-radius:20px}.page .line .zh{font-size:36px}.page .line{grid-template-columns:1fr auto}.page .go{flex-direction:column;align-items:flex-start}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row button{background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:7px 14px;min-height:44px}.row button[aria-pressed=true]{background:#ffd23f}.row span{flex:1}
+@media(max-width:560px){.row button{padding:5px 10px;font-size:14px}}@media(prefers-reduced-motion:reduce){.mark{animation:none}}
+</style></head><body><main><h1>Friends' village</h1><p>Tap the ground to walk, or tap a person or a building. A sample: nothing here is saved. On a phone, turn it sideways.</p>
+<div id="stage"><div id="inner"><div id="far" class="layer"></div><div id="near" class="layer"></div>
+<div id="world" class="layer"><div id="places"></div><div id="ground"></div><div id="people"></div><div id="pet"></div><div id="kid"></div><div id="carry" hidden></div></div>
+<div class="pill" style="left:20px;top:18px"><span id="coin"></span><span id="jin">0</span></div>
+<div class="pill" id="job" style="right:20px;top:18px" hidden><span>Give to</span><span class="zh">白鸟</span></div><div class="pill" id="note" role="status" hidden></div>
+<button id="talk" hidden><span class="zh"><ruby>说<rt>shuō</rt></ruby></span><b>Talk</b></button><div id="dim" hidden></div><div id="panel" role="dialog" hidden></div></div></div>
+<div class="row"><button data-jump="home">Talk</button><button data-jump="town">Deliver</button><button data-jump="market">Shop from a list</button><button data-jump="sea">Story</button><span></span><button data-time="day">Day</button><button data-time="sunset">Sunset</button><button data-time="night">Night</button></div>
+</main><script>(() => {
+  // src/art/kit.js
+  var INK = "#43262B", GOLD = "#E8BE4A", CREAM = "#FFF6DC", RED = "#D8432F", uid = 0, path = (d, fill = "none", stroke = INK, w = 3, extra = "") => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`, line = (d, c = INK, w = 3, o = 1) => path(d, "none", c, w, `opacity="${o}"`), flat = (d, c, o = 1) => `<path d="${d}" fill="${c}" opacity="${o}"/>`, ell = (x2, y, rx, ry, c, o = 1) => `<ellipse cx="${x2}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${o}"/>`, oval = (x2, y, rx, ry, c, w = 3) => `<ellipse cx="${x2}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" stroke="${INK}" stroke-width="${w}"/>`, shape = (d, fill, inside = "", w = 3, stroke = INK) => {
+    let id = "c" + ++uid;
+    return `<clipPath id="${id}"><path d="${d}"/></clipPath>${flat(d, fill)}<g clip-path="url(#${id})">${inside}</g>${path(d, "none", stroke, w)}`;
+  }, flip = (s, width = 240) => `<g transform="matrix(-1 0 0 1 ${width} 0)">${s}</g>`, both = (s) => s + flip(s), sample = (pts, n = 90) => {
+    let out = [], P = [pts[0], ...pts, pts.at(-1)];
+    for (let s = 0; s < pts.length - 1; s++) for (let j = 0; j < n / (pts.length - 1); j++) {
+      let t = j / (n / (pts.length - 1)), [a, b, c, d] = P.slice(s, s + 4);
+      out.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3)));
+    }
+    return [...out, pts.at(-1)];
+  };
+  function ribbon(pts, width, bands, { stroke = "#D79A4A", w = 2, taper = 0.55, wave = 0.3, phase = 0 } = {}) {
+    let c = sample(pts), n = c.length, edge = c.map(([x2, y], i) => {
+      let [x0, y0] = c[Math.max(i - 1, 0)], [x1, y1] = c[Math.min(i + 1, n - 1)], l = Math.hypot(x1 - x0, y1 - y0) || 1, t = i / (n - 1), h = width / 2 * Math.sin(Math.PI * Math.min(Math.max(t, 2e-3), 0.998)) ** taper * (1 + wave * Math.sin(t * 9 + phase));
+      return [x2, y, -(y1 - y0) / l * h, (x1 - x0) / l * h];
+    }), at = (k) => edge.map(([x2, y, a, b]) => `${(x2 + a * k).toFixed(1)} ${(y + b * k).toFixed(1)}`);
+    return bands.map(([a, b, col]) => path(`M${at(a).join("L")}L${at(b).reverse().join("L")}Z`, col, stroke, w)).join("");
+  }
+  var GOLD_BANDS = [[-1, 1, "#EFCB62"], [-0.62, 0.86, "#FBE9A6"], [-0.2, 0.62, "#FFF7D9"], [0.12, 0.42, "#F6D980"]], PINK_BANDS = [[-1, 1, "#F0AE9C"], [-0.6, 0.8, "#F8CDBB"], [-0.1, 0.5, "#FDE7DA"]];
+  function peak(x2, base, w, h, cols, lean = 0, stroke = "#F1DFA6") {
+    return cols.map((c, i) => {
+      let k = 1 - i * (0.86 / cols.length), half = w / 2 * k, top = base - h + i * h * 0.085, m = x2 + lean * (1 - i * 0.12);
+      return path(`M${x2 - half} ${base} C${x2 - half} ${base - h * 0.5 * k} ${m - half * 0.62} ${top} ${m} ${top} C${m + half * 0.62} ${top} ${x2 + half} ${base - h * 0.5 * k} ${x2 + half} ${base}Z`, c, stroke, 2);
+    }).join("");
+  }
+  var BLUE = ["#1F5E86", "#2F7D9A", "#4C9DA6", "#7FC0B0", "#B9DEBF"], TEAL = ["#2E7F86", "#4A9C97", "#74B7A4", "#A6D3B4"], FAR = ["#8CC7C0", "#A3D3C7", "#BDE0CE"];
+  function cloud(x2, y, s = 1, cols = ["#FFF8E3", "#FBE3B0", "#F3C98B"], stroke = "#D79A4A") {
+    let id = "c" + ++uid, rings = [[-62, 0, 26], [62, 2, 24], [-28, -16, 34], [30, -12, 32], [0, -4, 28]].map(([cx, cy, r]) => [1, 0.68, 0.36].map((k, i) => `<circle cx="${cx}" cy="${cy}" r="${r * k}" fill="${cols[i]}" stroke="${stroke}" stroke-width="2"/>`).join("")).join("");
+    return `<g transform="translate(${x2} ${y}) scale(${s})"><clipPath id="${id}"><rect x="-100" y="-70" width="200" height="82" rx="10"/></clipPath><g clip-path="url(#${id})">${rings}</g>${line("M-92 12 H92 M-60 20 H34 M54 20 H78", stroke, 3)}</g>`;
+  }
+
+  // src/art/chars.js
+  var SH = "#2B1238", wrap = (b, sh = 60) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" overflow="visible">${ell(120, 287, sh, 8, "#1B2B3A", 0.22)}${b}</svg>`, FACE = "M66 102 C64 66 90 50 120 50 C150 50 176 66 174 102 C173 134 148 157 120 157 C92 157 67 134 66 102 Z", face = (skin, shade = "#C4503A") => shape(FACE, skin, flat("M178 60 C178 120 166 150 120 162 L190 170 Z M178 60 C170 128 150 148 112 158 L180 164 Z", shade, 0.16) + ell(96, 72, 34, 16, "#fff", 0.18)), cheeks = (c = "#EE6F5E") => both(ell(83, 134, 11, 7, c, 0.42) + line("M79 132 l-2 5 M85 132 l-2 5", c, 2, 0.7)), eye = (iris) => ell(98, 118, 9, 12, INK) + ell(98, 122, 6.4, 7, iris) + ell(95, 113, 3.4, 4.2, "#fff") + ell(101, 124, 1.8, 2.2, "#fff", 0.9) + line("M88 110 Q97 102 108 108", INK, 3.4), eyes = (iris = "#8A4A2C") => eye(iris) + `<g transform="translate(44 0)">${eye(iris).replace("M88 110 Q97 102 108 108", "M88 108 Q99 102 108 110")}</g>`, brow = (a, c = INK) => both(flat(`M84 ${100 - a} Q98 ${93 - a / 3} 110 ${100 + a} L108 ${105 + a} Q97 99 85 ${104 - a} Z`, c)), grin = path("M106 136 Q120 143 134 135 Q133 152 120 152 Q107 152 106 136 Z", "#8E2B2B") + flat("M112 148 Q120 141 129 147 Q126 151 120 151 Q114 151 112 148 Z", "#F08A7C") + flat("M109 138 Q120 143 131 138 L130 141 Q120 145 110 141 Z", "#fff"), worry = path("M109 146 Q120 133 131 146 Q120 141 109 146 Z", "#8E2B2B"), smile = line("M108 137 Q120 149 132 137"), pout = line("M109 144 Q120 135 131 144"), fangs = both(path("M108 139 L111 147 L115 142 Z", "#fff", INK, 2)), boot = (c, trim) => shape("M86 260 L114 260 C115 270 116 278 114 286 L78 286 C64 286 64 273 75 271 C83 270 87 268 86 260 Z", c, flat("M60 281 H120 V290 H60 Z", CREAM) + flat("M80 262 H120 V268 H80 Z", trim)) + line("M66 281 H114", INK, 2), turn = (t, s) => t ? `<g transform="${t}">${s}</g>` : s, leg = (pants, shoe) => shape("M97 228 C82 242 80 256 87 264 L113 264 C119 254 120 244 120 230 Z", pants, flat("M108 228 L124 228 L118 268 L104 268 Z", SH, 0.2)) + shoe, legs = (pants, b = "#3B2A3E", trim = GOLD) => both(leg(pants, boot(b, trim))), collar = (c, under2) => path("M100 149 L122 178 L128 170 L112 148 Z", c, INK, 2.4) + path("M128 148 L142 150 C136 172 118 188 98 196 L92 188 C110 178 122 166 128 148 Z", c, INK, 2.4) + flat("M112 149 L128 149 L121 164 Z", under2), ROBE = "M92 151 C104 146 136 146 148 151 C158 176 162 208 172 238 Q146 250 120 246 Q94 250 68 238 C78 208 82 176 92 151 Z", LONG = "M92 151 C104 146 136 146 148 151 C158 180 164 222 172 262 Q146 274 120 270 Q94 274 68 262 C76 222 82 180 92 151 Z", robe = (d, c, inside = "") => shape(d, c, flat("M140 140 C150 190 156 220 160 280 L190 280 L180 140 Z", SH, 0.18) + line("M94 206 Q90 226 84 250 M146 206 Q150 226 154 250", SH, 3, 0.25) + inside), sash = (c) => shape("M83 197 Q120 212 157 197 L161 215 Q120 231 79 215 Z", c, flat("M78 211 Q120 226 162 211 L162 232 H78 Z", SH, 0.2), 3) + line("M88 204 Q120 216 152 204", "#fff", 2, 0.35), knot = (c) => shape("M100 216 C98 232 92 244 82 256 L98 262 C107 250 112 236 112 220 Z", c, "", 3) + shape("M108 218 C114 230 116 244 114 260 L130 256 C130 240 124 226 118 216 Z", c, flat("M118 214 L134 260 H122 Z", SH, 0.18), 3) + oval(109, 217, 9, 8, c), fist = (skin) => shape("M52 203 C44 207 42 219 49 225 C57 231 70 228 73 219 C75 210 70 203 62 202 Z", skin, ell(66, 224, 10, 5, "#C4503A", 0.25)) + line("M50 214 Q55 212 58 215 M52 220 Q57 218 60 221", INK, 2, 0.7), sleeve = (c, cuff) => shape("M98 153 C78 156 58 176 45 200 C52 211 68 215 80 210 C86 197 96 187 104 180 Z", c, flat("M40 214 C60 220 84 214 106 178 L96 176 C84 192 70 204 44 202 Z", SH, 0.16) + path("M42 197 C54 208 70 211 84 206 L80 218 L40 210 Z", cuff, INK, 2.4)), arm = (c, cuff, skin) => fist(skin) + sleeve(c, cuff);
+  var swirl = (x2, y, s, c) => `<g transform="translate(${x2} ${y}) scale(${s})">${line("M-14 6 C-20 -6 -4 -14 2 -4 C4 2 -4 4 -5 -1 M2 -4 C8 -14 22 -8 16 3 C12 8 6 4 9 0 M-16 9 H18", c, 3)}</g>`, step = ["translate(-6 -12) rotate(10 100 232)", "rotate(-6 100 232)", "rotate(-12 98 162)", "rotate(28 98 162)"], POSES = {
+    idle: [],
+    walkA: step,
+    walkB: [step[1], step[0], step[3], step[2]],
+    jump: ["translate(-4 -14) rotate(18 100 232)", "translate(-4 -14) rotate(18 100 232)", "rotate(86 98 162)", "rotate(86 98 162)"],
+    attack: ["translate(-10 0)", "translate(-8 0)", "rotate(62 98 162)", "rotate(-10 98 162)"],
+    mabu: ["", "", "rotate(20 98 162)", "rotate(-14 98 162)"],
+    gongbu: ["", "", "rotate(62 98 162)", "rotate(-10 98 162)"],
+    salute: [],
+    pubu: ["", "", "rotate(28 98 162)", "rotate(96 98 162)"],
+    xubu: ["", "", "rotate(64 98 162)", "rotate(96 98 162)"],
+    xiebu: ["", "", "rotate(104 98 162)", "rotate(34 98 162)"],
+    sit: ["translate(-2 -6) rotate(56 100 236)", "translate(-2 -6) rotate(56 100 236)", "rotate(-14 98 162)", "rotate(-14 98 162)"]
+    // on the floor, in the books only
+  };
+  var OUTFITS = { blue: ["#2C76B8"], red: ["#C23A34", "#E8A93A"], green: ["#3A9464"], gold: ["#E3A034"], black: ["#3D3850"], panda: ["#FFFDF4", RED, "#3D3743"], star: ["#34477F", "#EDB73C"], frog: ["#7CC85A", "#F08AA6"], carrot: ["#F0883A", "#5FAE4E"], newyear: ["#D2342F", "#F6C945", "#B3261F"], wushured: ["#D42A2A", "#F6C945"], wushu: ["#FBF8F1", "#D8A53A"], wushublue: ["#2D7FD0", "#DCEBF7"], wushublack: ["#2F2B3A", "#E3B048"], tiger: ["#F2A03C"], dragon: ["#17A091", "#F6C945"], ninja: ["#34303F"], general: ["#B5302A", "#F6C945"], blossom: ["#EE8FAE", "#FFF1D6"], fairy: ["#A98FE0", "#8FD3EE"], phoenix: ["#C62F2B", "#F6C945"], rabbit: ["#FDFBF6", "#F7A8BE"] }, HAIRS = { black: ["#2B2036", "#7C6A9C"], brown: ["#7A4A2C", "#C08A5A"], blue: ["#2D6FA8", "#8CC4E8"], silver: ["#B9BDCB", "#FFFFFF"], red: ["#B8322E", "#F58E6E"], green: ["#2F8A57", "#94D8A6"], purple: ["#6B45A8", "#C3A0EC"], pink: ["#E77FA8", "#FFD3E2"], rainbow: ["url(#rainbow)", "#FFFFFF", "#7446B0"] }, RAINBOW = `<defs><linearGradient id="rainbow" x1="0" x2="1" y1="0" y2="0.35">${["#E8433A", "#F2913A", "#FFD23F", "#4FB56A", "#3E8FD8", "#8A5CC8"].map((c, i) => `<stop offset="${i / 5}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`, HEADBANDS = { red: RED, white: "#F7F1E2", gold: "#EDB73C", purple: "#7E57B8", phoenix: "#E4672E", tiger: "#F2A03C", monkey: "#EDB73C", elephant: "#9DB3CC", lion: "#EDB73C", goat: "#D8432F" }, spot = (x2, y, s = 1) => ell(x2, y, 11 * s, 13 * s, "#F6C945") + ell(x2, y + s, 8 * s, 9.5 * s, "#2FA08E") + ell(x2, y + 2 * s, 5 * s, 6 * s, "#2B3F8F"), CAPES = {
+    peacock: ["#1F9A84", "#F6C945", [[52, 234], [80, 240], [188, 234], [160, 240], [120, 242], [66, 204], [174, 204]].map(([x2, y]) => spot(x2, y)).join("")],
+    red: ["#B8322E", "#E8BE4A"],
+    gold: ["#E6AC38", "#FFF0B8"],
+    dragon: ["#1F6F5C", GOLD],
+    shell: ["#8FBF7A"],
+    bee: ["#DDF3FA"],
+    feather: ["#FFFDF6", "#39435C", line("M52 214 q9 12 18 0 M78 218 q9 12 18 0 M146 218 q9 12 18 0 M172 214 q9 12 18 0 M60 186 q9 12 18 0 M164 186 q9 12 18 0", "#B9C6DA", 3) + line("M40 246 L36 260 M62 250 L60 266 M100 256 V270 M142 256 V270 M180 250 L182 266 M202 246 L206 260", "#39435C", 11)]
+  }, tigerHat = both(shape("M62 40 C46 34 38 14 50 4 C68 2 84 12 90 26 Z", "#F2A03C", flat("M62 32 C54 28 50 18 55 12 C66 12 74 18 78 26 Z", "#F9C9B6"))) + shape(
+    "M50 100 C40 46 74 6 121 6 C168 6 202 46 192 100 C172 84 148 77 121 77 C94 77 70 84 50 100 Z",
+    "#F2A03C",
+    line("M62 58 L80 62 M58 74 L74 75 M180 58 L162 62 M184 74 L168 75", "#8A4B2F", 6) + line("M52 96 Q80 72 121 72 Q162 72 190 96", "#FFF6DC", 9) + flat("M150 0 C178 30 184 70 176 104 H210 V0 Z", "#8A4B2F", 0.16)
+  ) + line("M107 18 H135 M110 29 H132 M107 41 H135 M121 18 V41", "#8E2420", 5) + both(oval(94, 55, 8.5, 9.5, "#fff", 2.6) + ell(95, 56, 4, 5, INK)) + shape("M113 53 Q121 49 129 53 Q127 62 121 62 Q115 62 113 53 Z", RED, "", 2.4), elephantHat = both(shape("M60 66 C34 34 4 40 8 74 C12 106 38 116 60 98 Z", "#9DB3CC", flat("M54 72 C36 52 18 54 20 76 C23 96 40 102 54 92 Z", "#F6BFC0"))) + shape("M50 100 C40 46 74 6 121 6 C168 6 202 46 192 100 C172 84 148 77 121 77 C94 77 70 84 50 100 Z", "#9DB3CC", flat("M150 0 C178 30 184 70 176 104 H210 V0 Z", "#4A5F85", 0.2) + line("M52 96 Q80 72 121 72 Q162 72 190 96", "#FFF6DC", 9) + ell(94, 24, 22, 8, "#fff", 0.3)) + both(oval(92, 50, 7, 8, "#fff", 2.6) + ell(93, 51, 3.6, 4.6, INK)) + line("M121 62 C121 40 123 28 136 22 C146 18 150 8 142 3", INK, 19) + line("M121 62 C121 40 123 28 136 22 C146 18 150 8 142 3", "#B4C7DC", 13) + line("M116 50 H127 M117 40 H128", "#6F86A8", 2.4), lionHat = both(shape("M66 34 C50 22 40 24 34 36 C40 52 56 58 72 54 Z", "#D8432F", flat("M62 40 C54 34 46 34 42 38 C48 46 58 48 66 46 Z", "#F9C9B6"))) + shape("M50 100 C40 46 74 6 121 6 C168 6 202 46 192 100 C172 84 148 77 121 77 C94 77 70 84 50 100 Z", "#D8432F", flat("M150 0 C178 30 184 70 176 104 H210 V0 Z", "#8E2420", 0.25) + line("M78 30 Q92 16 112 16 M164 30 Q150 16 130 16", GOLD, 5)) + [...Array(9)].map((_, i) => {
+    let t = (i - 4) / 4;
+    return oval(121 + t * 68, 82 + t * t * 14, 11, 10, "#FFF6DC", 2.6);
+  }).join("") + both(shape("M78 52 C78 40 88 34 98 36 C108 40 110 52 104 62 C94 66 82 62 78 52 Z", "#FFF6DC", ell(95, 52, 6.5, 8, INK) + ell(93, 49, 2.2, 2.6, "#fff"), 2.6) + line("M76 38 Q90 26 106 34", GOLD, 5)) + oval(121, 62, 11, 8, GOLD, 2.6) + shape("M121 -4 C112 6 110 18 121 26 C132 18 130 6 121 -4 Z", GOLD, "", 2.6) + oval(121, 34, 5, 5, "#5DBE93", 2.4), goatHat = both(shape("M58 62 C36 56 20 66 16 84 C34 94 54 92 68 80 Z", "#FFF6DC", flat("M56 70 C42 66 32 72 28 82 C40 86 52 84 62 78 Z", "#F5B9A6"))) + [[62, 78, 17], [180, 78, 17], [66, 54, 19], [176, 54, 19], [84, 32, 20], [158, 32, 20], [121, 24, 23]].map(([x2, y, k]) => oval(x2, y, k, k, "#FFFDF4", 2.8)).join("") + shape("M58 90 C54 46 82 24 121 24 C160 24 188 46 184 90 C164 78 146 74 121 74 C96 74 78 78 58 90 Z", "#FFFDF4", line("M80 62 a9 9 0 1 1 14 6 M112 48 a9 9 0 1 1 14 6 M146 62 a9 9 0 1 1 14 6", "#E3CFA6", 3.4)) + both(shape("M92 36 C84 8 58 -4 36 6 C16 16 18 42 38 44 C52 44 54 28 44 24 C56 18 68 28 72 46 Z", GOLD, line("M78 14 L70 26 M56 4 L56 17 M34 9 L42 19 M22 28 L34 29", "#A8641E", 3))) + both(shape("M121 82 C108 70 94 72 92 82 C94 92 108 94 121 84 Z", RED)) + oval(121, 83, 7, 7, GOLD, 2.6), wings = both(shape("M96 176 C62 140 14 136 4 166 C-2 192 40 212 92 200 Z", "#DDF3FA", line("M90 184 C62 164 34 158 16 168 M88 192 C64 186 42 186 26 190", "#8CC4DE", 3) + flat("M4 160 Q40 150 70 170 L60 150 Z", "#fff", 0.7), 3) + shape("M94 200 C62 200 34 220 38 244 C48 262 84 240 102 214 Z", "#C9EAF5", line("M90 208 C70 216 56 228 48 242", "#8CC4DE", 3), 3)), plume = both(shape("M106 60 C100 20 64 -10 4 -15 C-2 -15 -2 -10 3 -9 C50 0 78 26 84 66 Z", "#C23A34", line("M95 60 C86 24 56 -4 10 -12", "#F9B48A", 2.4) + line("M90 46 L76 52 M80 26 L66 34 M65 11 L53 20 M46 1 L38 9 M29 -7 L23 0", "#6E1F1C", 4), 2.8)), monkeyCrown = shape("M68 84 C66 66 78 60 86 66 C84 50 98 42 106 54 C108 40 116 34 121 28 C126 34 134 40 136 54 C144 42 158 50 156 66 C164 60 176 66 174 84 Q121 62 68 84 Z", GOLD, flat("M136 30 H180 V90 H140 Z", "#A8641E", 0.3) + line("M80 78 Q121 58 162 78", "#FFF0B8", 3)) + oval(121, 58, 9, 10, "#D8432F", 2.6) + ell(118, 54, 2.8, 3, "#fff", 0.8) + both(oval(88, 70, 4.5, 4.5, "#5DBE93", 2)), crest = path("M0 0 C-10 -8 -26 -8 -38 -22 C-24 -22 -18 -24 -12 -20 C-18 -30 -16 -38 -10 -46 C-8 -36 -4 -32 0 -34 C4 -32 8 -36 10 -46 C16 -38 18 -30 12 -20 C18 -24 24 -22 38 -22 C26 -8 10 -8 0 0 Z", GOLD, INK, 2.8) + line("M-24 -16 Q-12 -14 0 -6 Q12 -14 24 -16", "#FFF0B8", 2.4) + oval(0, -9, 7, 7, "#D8432F", 2.6), ARMOURS = { leather: ["#A5683C", "#6E4027", "#D9A066"], iron: ["#8FA3B5", "#51647A", "#D5E0E8"], gold: ["#F0C04A", "#A8641E", "#FFF0B4"] }, grip = (a, b, c = "#8E2420") => path(`M-5 ${a} H5 V${b} H-5 Z`, c, INK, 2.6), WEAPONS = {
+    brush: () => path("M-5 -86 H5 V62 H-5 Z", "#B8322E") + line("M-1 -74 V52", "#F08468", 2.2, 0.8) + path("M-7 56 H7 V70 H-7 Z", GOLD) + line("M0 70 Q-9 78 -3 88", RED, 4) + shape("M-15 -92 C-22 -112 -12 -130 5 -154 C8 -132 22 -112 15 -92 Z", "#FFF6DC", flat("M-26 -114 Q-12 -106 0 -114 Q12 -122 26 -112 V-160 H-26 Z", "#2B2036") + line("M-6 -118 C-6 -128 0 -136 3 -142", "#7C6A9C", 2.4)) + path("M-13 -96 H13 L9 -80 H-9 Z", GOLD),
+    rod: () => `<g transform="scale(-1 1)">${line("M0 66 C0 -20 4 -90 26 -142", INK, 9) + line("M0 66 C0 -20 4 -90 26 -142", "#B98254", 5) + path("M-5 -14 H6 V22 H-5 Z", "#2E7F72", INK, 2.6) + line("M26 -142 L48 -92", INK, 2)}
+    <g transform="translate(48 -94) rotate(10) scale(.95)">${shape("M0 0 C16 8 20 30 12 46 L20 62 L2 54 L-14 64 L-8 46 C-18 30 -14 8 0 0 Z", "#F08A5C", flat("M4 0 C22 10 20 40 8 50 H30 V0 Z", "#B9472E", 0.35) + line("M-8 26 q5 5 10 0 q5 5 10 0 M-7 36 q5 5 10 0 q4 4 7 0", "#B9472E", 2), 2.6)}${ell(-4, 14, 3, 3.6, INK)}</g></g>`,
+    candy: () => path("M-4 -112 H4 V66 H-4 Z", "#E3B878", INK, 2.6) + [-20, -52, -84, -116].map((y) => oval(0, y, 19, 18, "#D8322F") + ell(-6, y - 7, 5, 4, "#fff", 0.85) + line(`M8 ${y + 9} Q14 ${y + 3} 14 ${y - 4}`, "#F7A08C", 3)).join("") + path("M-3 -140 L0 -150 L3 -140 V-133 H-3 Z", "#E3B878", INK, 2.4) + path("M-8 2 H8 V14 H-8 Z", GOLD, INK, 2.6),
+    umbrella: () => path("M-4 -96 H4 V54 H-4 Z", "#B98254", INK, 2.6) + path("M-6 46 H6 V62 H-6 Z", GOLD, INK, 2.6) + shape("M0 -148 C38 -144 66 -120 74 -84 Q60 -94 48 -84 Q36 -94 24 -84 Q12 -94 0 -84 Q-12 -94 -24 -84 Q-36 -94 -48 -84 Q-60 -94 -74 -84 C-66 -120 -38 -144 0 -148 Z", "#E98A9C", flat("M10 -150 C40 -130 48 -100 48 -78 H80 V-150 Z", "#A83A56", 0.3) + line("M0 -146 C-14 -128 -24 -106 -24 -84 M0 -146 C14 -128 24 -106 24 -84 M0 -146 C-30 -134 -44 -108 -48 -84 M0 -146 C30 -134 44 -108 48 -84", "#A83A56", 2, 0.6) + petals(-34, -112, 7, "#FFF6F0", 0) + petals(8, -118, 8, "#FFF6F0", 0) + petals(44, -106, 6, "#FFF6F0", 0)) + path("M-4 -156 H4 V-145 H-4 Z", GOLD, INK, 2.4),
+    jade: () => shape("M-9 -24 L-8 -116 L0 -134 L8 -116 L9 -24 Z", "#A9EBCB", flat("M0 -136 H12 V-20 H0 Z", "#5DBE93", 0.8)) + line("M0 -112 V-34", "#fff", 2.4, 0.9) + path("M-26 -20 C-26 -34 -10 -34 0 -26 C10 -34 26 -34 26 -20 C16 -22 8 -14 0 -14 C-8 -14 -16 -22 -26 -20 Z", GOLD) + path("M-6 -14 H6 V16 H-6 Z", "#1F6F5C") + line("M-6 -6 L6 0 M-6 4 L6 10", GOLD, 2.4) + oval(0, 21, 8, 8, "#5DBE93", 2.8) + line("M0 29 Q-8 40 -4 54 M0 29 Q5 42 7 52", "#1F6F5C", 4),
+    sword: () => shape("M-8 -24 L-7 -112 L0 -128 L7 -112 L8 -24 Z", "#DCE8EE", flat("M0 -130 H12 V-20 H0 Z", "#8FA9BC", 0.7)) + line("M0 -108 V-34", "#fff", 2, 0.8) + path("M-20 -26 Q0 -34 20 -26 L17 -15 Q0 -21 -17 -15 Z", GOLD) + grip(-18, 16) + oval(0, 20, 7, 7, GOLD, 2.6) + line("M0 27 Q-8 38 -4 50 M0 27 Q4 40 6 48", RED, 4),
+    staff: () => path("M-6 -118 H6 V66 H-6 Z", "#A8532E") + line("M-2 -96 V44", "#E09A62", 2.4, 0.8) + path("M-8 -126 H8 V-100 H-8 Z M-8 48 H8 V74 H-8 Z", GOLD) + line("M-8 -112 H8 M-8 61 H8", INK, 2),
+    fan: () => {
+      let at = (deg, rad) => {
+        let a = (deg - 90) * Math.PI / 180;
+        return `${(Math.cos(a) * rad).toFixed(1)} ${(Math.sin(a) * rad).toFixed(1)}`;
+      }, spokes = [-60, -40, -20, 0, 20, 40, 60];
+      return shape(`M${at(-68, 24)} L${at(-68, 92)} A92 92 0 0 1 ${at(68, 92)} L${at(68, 24)} A24 24 0 0 0 ${at(-68, 24)} Z`, "#FFF3D2", ell(0, -58, 26, 26, "#E4573F") + ell(-22, -46, 34, 9, "#FFF3D2") + path(`M${at(-68, 88)} A88 88 0 0 1 ${at(68, 88)}`, "none", RED, 9)) + line(spokes.map((d) => `M${at(d, 0)} L${at(d, 90)}`).join(" "), "#8A5A3A", 2.2, 0.75) + line(`M0 0 L${at(-68, 92)} M0 0 L${at(68, 92)}`, INK, 5) + line(`M0 0 L${at(-68, 90)} M0 0 L${at(68, 90)}`, "#B8683A", 2.4) + oval(0, 0, 6, 6, GOLD, 2.4);
+    },
+    // sabre and guandao are turned round, so the curved cutting edge faces the enemy
+    sabre: () => `<g transform="scale(-1 1)">${shape("M-7 -22 C-8 -60 -12 -92 -24 -124 C6 -118 20 -86 17 -56 C16 -42 12 -32 9 -22 Z", "#DCE8EE", flat("M-24 -124 C6 -118 20 -86 17 -56 L9 -22 H3 C10 -60 4 -96 -24 -124 Z", "#8FA9BC", 0.75)) + line("M-4 -34 C-4 -66 -8 -88 -14 -106", "#fff", 2, 0.8) + oval(0, -20, 19, 6, GOLD) + grip(-15, 18, "#3A3547") + oval(0, 23, 7, 7, GOLD, 2.6) + shape("M-3 28 C-16 36 -18 52 -26 62 C-10 60 0 50 4 32 Z", RED, "", 2.4)}</g>`,
+    spear: () => path("M-5 -96 H5 V70 H-5 Z", "#8A5A3A") + line("M-1 -80 V56", "#C99A68", 2.2, 0.8) + path("M-7 58 H7 V74 H-7 Z", GOLD) + shape("M-6 -98 C-20 -90 -22 -74 -16 -62 L-9 -70 L-4 -58 L1 -70 L7 -58 L11 -71 L18 -64 C22 -78 18 -92 6 -98 Z", RED, line("M-8 -92 L-12 -72 M0 -94 V-72 M8 -92 L12 -74", "#8E2420", 2.2)) + path("M-7 -106 H7 V-94 H-7 Z", GOLD) + shape("M0 -148 C9 -134 13 -122 5 -106 H-5 C-13 -122 -9 -134 0 -148 Z", "#DCE8EE", flat("M0 -150 H16 V-104 H0 Z", "#8FA9BC", 0.7)),
+    hammer: () => path("M-5 -78 H5 V24 H-5 Z", "#8E2420") + path("M-7 18 H7 V32 H-7 Z", GOLD) + shape("M-27 -100 C-27 -122 -14 -130 0 -130 C14 -130 27 -122 27 -100 C27 -80 14 -70 0 -70 C-14 -70 -27 -80 -27 -100 Z", "#E0A23C", flat("M8 -132 C22 -110 18 -84 4 -66 H34 V-132 Z", "#A8641E", 0.45) + line("M-10 -132 Q-18 -100 -10 -68 M10 -132 Q18 -100 10 -68 M-30 -100 H30", "#A8641E", 3) + line("M-19 -106 Q-17 -118 -9 -122", "#FFF0B4", 4)) + path("M-11 -76 H11 V-64 H-11 Z", GOLD),
+    guandao: () => `<g transform="scale(-1 1)">${path("M-5 -72 H5 V70 H-5 Z", "#2E7F72") + line("M-1 -60 V56", "#7CC0A8", 2.2, 0.8) + path("M-7 58 H7 V74 H-7 Z", GOLD) + shape("M-7 -76 C-14 -98 -14 -122 4 -150 C6 -142 10 -138 16 -136 C32 -122 32 -92 9 -76 Z", "#DCE8EE", flat("M4 -152 L16 -138 C34 -120 34 -92 9 -74 L4 -78 C22 -96 22 -122 4 -150 Z", "#8FA9BC", 0.75)) + path("M-8 -100 L-22 -108 L-15 -90 Z", "#DCE8EE", INK, 2.6) + path("M-12 -80 Q0 -88 12 -80 L9 -66 H-9 Z", GOLD) + shape("M-5 -66 C-16 -58 -14 -44 -20 -36 C-6 -38 2 -48 3 -64 Z", RED, "", 2.4)}</g>`,
+    nunchaku: () => path("M-6 -62 H6 V14 H-6 Z", "#2E7F72") + path("M-7 -66 H7 V-54 H-7 Z M-7 4 H7 V16 H-7 Z", GOLD) + [[-3, -74], [-11, -82], [-21, -85], [-31, -81]].map(([x2, y]) => `<ellipse cx="${x2}" cy="${y}" rx="5" ry="4" fill="none" stroke="${INK}" stroke-width="3"/>`).join("") + `<g transform="translate(-37 -74) rotate(16)">${path("M-6 0 H6 V74 H-6 Z", "#2E7F72") + path("M-7 -2 H7 V10 H-7 Z M-7 64 H7 V76 H-7 Z", GOLD)}</g>`
+  }, silk = (c, dark) => shape("M-4 24 C-20 34 -14 50 -30 62 C-24 66 -18 64 -14 60 C-16 70 -20 76 -24 82 C-6 76 8 54 5 26 Z", c, flat("M0 26 C-6 44 -10 60 -22 80 L10 70 V24 Z", dark, 0.45) + line("M-3 32 C-12 44 -12 54 -22 62", "#fff", 2, 0.5), 2.6);
+  WEAPONS.swords = () => silk("#3E86C6", "#1F4E86") + WEAPONS.sword().replace(/M0 27[^"]*/, "M0 27 V28");
+  WEAPONS.sabres = () => `<g transform="scale(-1 1)">${shape("M-10 -20 C-12 -52 -14 -84 -24 -112 C8 -112 26 -82 22 -50 C20 -38 16 -28 11 -20 Z", "#DCE8EE", flat("M-24 -112 C8 -112 26 -82 22 -50 L11 -18 H4 C14 -56 6 -90 -24 -112 Z", "#8FA9BC", 0.75)) + line("M-5 -32 C-5 -60 -8 -80 -14 -98", "#fff", 2, 0.8) + oval(0, -19, 20, 6, GOLD) + grip(-14, 18, "#3A3547") + path("M9 -14 C24 -12 24 18 6 20", "none", INK, 7.5) + path("M9 -14 C24 -12 24 18 6 20", "none", GOLD, 3.6) + oval(0, 22, 6.5, 6.5, GOLD, 2.6)}</g>` + silk(RED, "#8E2420");
+  var bowArt = (pull = 0) => {
+    let s = 24 + pull;
+    return line(`M22 -72 L${s} 0 L22 72`, INK, 4) + line(`M22 -72 L${s} 0 L22 72`, "#FFF6DC", 1.8) + (pull > 3 ? path(`M${s} -3 H-26 V-11 L-54 0 L-26 11 V3 H${s} Z`, "#FFE48A", "#fff", 3) + path(`M${s + 4} 0 l-9 -9 h14 l9 9 l-9 9 h-14 Z`, "#FFC23C", "#fff", 2) : "") + shape("M28 -80 C17 -78 14 -70 9 -62 C-10 -46 -16 -26 -6 -9 V9 C-16 26 -10 46 9 62 C14 70 17 78 28 80 C26 72 22 66 18 58 C8 42 0 28 6 9 V-9 C0 -28 8 -42 18 -58 C22 -66 26 -72 28 -80 Z", "#A8532E", line("M14 -62 C-4 -44 -8 -28 -2 -12 M14 62 C-4 44 -8 28 -2 12", "#E09A62", 3)) + path("M-8 -13 H8 V13 H-8 Z", GOLD, INK, 2.6) + path("M8 -66 L20 -60 M8 66 L20 60", "none", RED, 5);
+  }, daggerArt = () => shape("M-9 -18 L-11 -42 L0 -74 L11 -42 L9 -18 Z", "#DCE8EE", flat("M0 -76 H14 V-14 H0 Z", "#8FA9BC", 0.7) + line("M-4 -26 L-5 -42", "#fff", 2, 0.8), 2.8) + path("M-12 -20 H12 V-12 H-12 Z", GOLD, INK, 2.4) + grip(-12, 10, "#3A3547") + shape("M-3 10 C-12 18 -6 28 -15 38 C-3 38 6 26 5 10 Z", RED, "", 2.2), daggers = (n = 3) => [[-34], [34], [0]].slice(3 - n).map(([d]) => `<g transform="rotate(${d})">${daggerArt()}</g>`).join(""), dartHead = () => path("M-6 4 H6 V-10 H-6 Z", GOLD, INK, 2.6) + shape("M-9 -10 L-12 -26 L0 -58 L12 -26 L9 -10 Z", "#DCE8EE", flat("M0 -60 H14 V-6 H0 Z", "#8FA9BC", 0.7), 2.8) + shape("M-4 2 C-20 0 -22 14 -32 16 C-22 26 -6 18 0 8 C6 18 22 26 32 16 C22 14 20 0 4 2 Z", RED, "", 2.4), rope = (d) => line(d, INK, 8.5) + line(d, "#C98A4B", 4.6) + `<path d="${d}" fill="none" stroke="#F3D3A0" stroke-width="2.4" stroke-dasharray="3 6"/>`, coil = () => rope("M0 0 C-30 10 -30 54 -4 56 C24 56 26 10 2 2 C-20 12 -18 44 0 44 C16 42 14 12 0 0");
+  WEAPONS.bow = () => bowArt();
+  WEAPONS.daggers = daggers;
+  WEAPONS.dart = (out) => (out ? "" : rope("M0 0 C10 -18 -6 -30 0 -52") + `<g transform="translate(0 -52)">${dartHead()}</g>`) + coil();
+  var PAIRS = ["swords", "sabres"], COLOURS = { red: ["#C8362F", "#F59A80", "#FFE3DA", "#E08A7C"], blue: ["#2C6FB8", "#8CC4F0", "#D5ECFF", "#6CA6DC"], green: ["#2F8A57", "#94D8A6", "#DDF7E2", "#70BE8C"], gold: ["#D9961F", "#FFE38A", "#FFF1B8", "#E8B63E"], purple: ["#7446B0", "#C3A0EC", "#EBDDFF", "#A784D8"], black: ["#3A3547", "#8E88A6", "#B9BBCB", "#5F6078"] }, BLADE = { "#DCE8EE": 2, "#8FA9BC": 3 }, DYES = {
+    bow: { "#A8532E": 0, "#E09A62": 1, [RED]: 0 },
+    daggers: { "#3A3547": 0, [RED]: 0, ...BLADE },
+    dart: { "#C98A4B": 0, "#F3D3A0": 1, [RED]: 0, ...BLADE },
+    staff: { "#A8532E": 0, "#E09A62": 1 },
+    sword: { "#8E2420": 0, [RED]: 0, ...BLADE },
+    swords: { "#8E2420": 0, "#3E86C6": 0, ...BLADE },
+    sabre: { "#3A3547": 0, [RED]: 0, ...BLADE },
+    sabres: { "#3A3547": 0, [RED]: 0, ...BLADE },
+    spear: { "#8A5A3A": 0, "#C99A68": 1, [RED]: 0, ...BLADE },
+    guandao: { "#2E7F72": 0, "#7CC0A8": 1, [RED]: 0, ...BLADE },
+    nunchaku: { "#2E7F72": 0 },
+    hammer: { "#8E2420": 0, "#E0A23C": 1, "#A8641E": 0 },
+    fan: { "#E4573F": 0, [RED]: 0 }
+  };
+  var dyed = (id, svg5, colour) => COLOURS[colour] && DYES[id] ? svg5.replace(/#[0-9A-F]{6}/gi, (c) => c in DYES[id] ? COLOURS[colour][DYES[id][c]] : c) : svg5;
+  var PANTS = "#35506E", BOOTS = "#3B2A3E", SHOE = "<!--shoe-->", bent = (x2) => shape(`M112 236 C86 230 ${60 + x2} 234 ${48 + x2} 247 C${43 + x2} 254 ${44 + x2} 262 ${46 + x2} 267 L${74 + x2} 267 C${76 + x2} 263 82 261 90 261 L122 264 L122 238 Z`, PANTS, flat(`M122 252 L84 252 C${74 + x2} 252 ${66 + x2} 258 ${64 + x2} 270 L130 272 Z`, SH, 0.2)) + `<g transform="translate(${-38 + x2} 0)">${SHOE}</g>`, straight = shape("M122 234 L96 232 C74 240 54 252 38 265 L66 271 C84 266 104 262 122 260 Z", PANTS, flat("M122 250 L88 252 C74 256 62 262 54 272 L122 270 Z", SH, 0.2)) + `<g transform="translate(-48 0)">${SHOE}</g>`, boots = (move) => `<g transform="${move}">${SHOE}</g>`, low = boots("translate(-68 0)") + shape("M126 244 L98 245 C72 250 44 256 20 263 L46 273 C76 273 104 271 126 269 Z", PANTS, flat("M126 258 C90 260 60 264 34 270 L46 275 L126 272 Z", SH, 0.2)), toe = boots("translate(-26 0) rotate(-24 70 284)") + shape("M122 232 L94 232 C76 240 64 250 58 262 L84 272 C92 262 106 256 122 254 Z", PANTS, flat("M122 246 C100 250 86 258 78 270 L84 274 L122 262 Z", SH, 0.2)), under = boots("translate(56 2) rotate(-34 70 284)") + shape("M132 236 C164 232 190 240 190 254 C188 264 176 270 160 270 L128 270 Z", PANTS, flat("M136 258 L186 258 L170 274 H128 Z", SH, 0.2)), over = boots("translate(-26 0)") + shape("M152 238 C120 226 70 232 52 246 C44 254 48 266 58 268 L88 268 C92 262 104 262 116 262 C134 262 154 258 160 250 C162 244 158 240 152 238 Z", PANTS, flat("M160 248 C130 254 90 250 66 266 L90 272 C96 262 130 266 160 256 Z", SH, 0.2) + line("M136 238 C112 234 84 238 68 246", "#fff", 2.4, 0.25)), STANCES = {
+    pubu: ["translate(18 24) rotate(6 120 240)", low + flip(bent(-2))],
+    xubu: ["translate(8 9)", toe + flip(bent(12))],
+    xiebu: ["translate(4 20)", under, over],
+    mabu: ["translate(0 13)", bent(0) + flip(bent(0))],
+    gongbu: ["translate(-6 11) rotate(-4 120 240)", flip(straight) + bent(-2)]
+  }, saluting = (c, cuff, skin) => {
+    let up = shape("M98 153 C78 156 58 174 55 193 C56 209 76 214 104 206 L106 184 C96 187 88 186 92 179 Z", c, flat("M52 200 C64 214 86 214 108 204 L108 196 C88 204 70 204 54 192 Z", SH, 0.16) + path("M94 182 C99 188 99 200 95 210 L108 208 L110 180 Z", cuff, INK, 2.4));
+    return up + flip(up) + shape("M126 172 C134 168 141 176 140 188 C140 200 134 208 126 207 C120 200 120 180 126 172 Z", skin) + shape("M106 182 C112 177 124 178 128 184 C132 192 130 202 124 205 C116 208 106 206 104 200 C102 194 102 186 106 182 Z", skin, line("M128 187 L119 188 M129 193 L119 194 M128 199 L119 200", INK, 2, 0.7));
+  }, HOLD = { idle: [0, -30], walkA: [-12, -38], walkB: [28, -30], jump: [86, -30], attack: [62, -78], sit: [-14, -30], mabu: [20, -24], gongbu: [62, -78], salute: [0, 0], pubu: [28, -90], xubu: [64, -60], xiebu: [104, 20] }, plate = ([c, trim, shine], kind) => {
+    let rows = {
+      leather: line("M84 168 L156 196 M156 168 L84 196", trim, 5) + [[120, 182], [98, 172], [142, 172]].map(([x2, y]) => oval(x2, y, 4.5, 4.5, GOLD, 2)).join(""),
+      iron: [166, 178, 190].map((y, i) => line(Array.from({ length: 9 }, (_, k) => `M${78 + k * 11 - i % 2 * 5} ${y - 6} q5.5 11 11 0`).join(" "), trim, 2.6)).join(""),
+      gold: [166, 178, 190].map((y, i) => line(Array.from({ length: 9 }, (_, k) => `M${78 + k * 11 - i % 2 * 5} ${y - 6} q5.5 11 11 0`).join(" "), "#CF8E2C", 2.2)).join("") + oval(120, 180, 15, 15, RED, 3) + swirl(121, 183, 0.62, "#FFF0B4")
+    }[kind];
+    return shape("M92 160 Q120 172 148 160 C152 174 156 188 159 201 Q120 214 81 201 C84 188 88 174 92 160 Z", c, rows + flat("M146 158 L164 158 V210 H150 Z", SH, 0.2) + line("M92 160 Q120 172 148 160", shine, 4)) + both(shape("M84 205 L112 212 L108 244 Q92 243 76 236 Z", c, line("M76 218 Q94 226 112 226 M74 230 Q92 238 110 238", trim, 3) + line("M84 208 L112 215", shine, 3)));
+  }, pad = ([c, trim, shine], kind) => shape("M100 150 C78 148 60 164 54 184 C64 194 80 194 92 186 C98 176 102 164 100 150 Z", c, line("M66 166 C76 176 88 178 98 174 M58 178 C68 187 82 188 94 182", trim, 3) + line("M92 153 C78 154 68 162 62 172", shine, 4, 0.9) + flat("M88 190 L104 150 L110 190 Z", SH, 0.16)) + (kind === "gold" ? path("M60 172 C50 166 46 156 48 146 C56 150 66 156 72 162 Z", c, INK, 2.6) : ""), SKINS = { light: "#FAD3AC", fair: "#FFE4C9", tan: "#E3AC7C", brown: "#B87A50" }, EYES = { brown: "#8A4A2C", black: "#4A3A44", blue: "#3E86C6", green: "#4E9A5B", violet: "#8A62C0" }, part = "#15101F", smooth = (c, shine) => shape("M61 122 C46 88 54 28 121 20 C188 28 196 88 179 122 C177 106 173 94 167 82 C152 90 135 87 125 70 C113 87 92 92 76 81 C69 92 63 106 61 122 Z", c, line("M74 62 C84 44 100 36 118 35 M136 36 C152 40 164 50 170 64", shine, 5, 0.75) + line("M125 70 C124 54 122 40 121 28", part, 2.4, 0.5)), plait = (c, shine) => both(shape("M58 116 C42 122 40 138 48 146 C36 153 37 170 48 176 C40 184 44 198 54 201 C66 197 70 184 62 176 C72 168 72 154 62 147 C74 138 72 122 58 116 Z", c, line("M44 144 Q54 150 64 146 M44 174 Q54 180 64 176", shine, 3)) + path("M46 197 H63 V207 H46 Z", RED, INK, 2.2) + shape("M48 207 C42 217 46 226 54 230 C62 226 66 217 61 207 Z", c, "", 2.4)), bun = (c, shine) => both(shape("M58 46 C40 40 36 18 52 8 C70 0 90 12 88 30 C86 46 72 52 58 46 Z", c, line("M50 28 C50 18 60 12 70 14 M62 38 C58 30 64 22 72 24", shine, 4, 0.8)) + path("M64 47 Q78 46 88 34", "none", RED, 7)), STYLES = {
+    tousled: { zh: "短 duǎn|发 fà", en: "Short", front: (c, shine) => shape("M61 122 C48 98 48 70 62 54 C56 50 54 44 54 38 C66 42 74 40 82 34 C92 20 108 14 124 18 C134 8 150 8 162 16 C158 20 158 24 160 28 C178 36 190 52 188 66 C194 68 198 74 198 80 C190 80 187 84 187 88 C187 102 184 112 178 122 C177 108 174 96 169 86 C164 90 157 88 153 78 C147 90 136 90 131 76 C124 92 106 94 99 78 C93 90 82 92 77 82 C69 92 63 106 61 122 Z", c, line("M76 58 C88 40 108 34 124 38 M134 34 C152 34 166 44 172 58 M68 74 C70 66 74 62 78 58", shine, 5, 0.75) + line("M100 78 C98 66 102 56 108 50 M131 76 C128 64 132 56 136 50 M153 78 C154 68 152 60 148 54", "#15101F", 2.4, 0.7)) },
+    spiky: { zh: "尖 jiān|尖 jiān|的 de", en: "Spiky", front: (c, shine) => shape("M61 122 C52 104 48 88 52 74 L34 70 L56 54 L44 34 L72 38 L74 12 L98 26 L116 0 L132 24 L160 8 L164 34 L194 30 L184 54 L206 68 L188 76 C191 92 186 108 178 122 C177 108 174 96 169 84 L156 92 L146 76 L132 92 L122 74 L106 92 L96 76 L82 92 L74 82 C68 94 63 106 61 122 Z", c, line("M72 58 L84 44 M100 46 L112 28 M132 44 L148 30 M160 54 L176 46", shine, 5, 0.75)) },
+    curly: { zh: "卷 juǎn|发 fà", en: "Curly", front: (c, shine) => shape("M61 122 C48 116 44 104 52 96 C40 88 42 70 54 66 C48 50 60 36 74 38 C78 22 98 16 108 24 C118 10 140 12 146 24 C160 16 178 28 176 42 C192 44 198 62 188 72 C200 80 198 98 187 102 C190 112 186 120 178 122 C178 108 175 100 170 92 C160 98 150 92 150 82 C142 92 128 90 125 80 C118 92 104 90 100 80 C94 92 80 92 76 84 C68 94 63 108 61 122 Z", c, line("M66 72 a10 10 0 1 1 14 6 M90 48 a10 10 0 1 1 14 6 M126 42 a10 10 0 1 1 14 6 M158 66 a10 10 0 1 1 14 6 M112 68 a7 7 0 1 1 10 4", shine, 3.6, 0.8)) },
+    neat: { zh: "分 fēn|头 tóu", en: "Side part", front: (c, shine) => shape("M61 118 C48 86 56 32 118 24 C182 22 196 80 179 118 C177 106 174 94 168 84 C138 88 104 78 88 54 C86 70 80 80 72 86 C66 96 63 106 61 118 Z", c, line("M100 46 C122 38 150 44 168 64 M68 66 C70 56 74 50 80 46", shine, 5, 0.75) + line("M88 54 C90 42 96 34 104 28", part, 2.6, 0.7)) },
+    plaits: { zh: "辫 biàn|子 zi", en: "Plaits", front: smooth, side: plait },
+    buns: { zh: "包 bāo|包 bāo|头 tóu", en: "Buns", front: smooth, top: bun },
+    ponytail: { zh: "马 mǎ|尾 wěi", en: "Ponytail", front: smooth, back: (c, shine) => shape("M150 34 C186 14 226 40 222 92 C220 132 206 150 214 178 C188 172 176 144 180 112 C184 84 172 62 150 54 Z", c, line("M176 42 C200 50 206 84 200 116 M194 128 C192 142 196 154 202 164", shine, 5, 0.7)) + oval(163, 38, 12, 12, RED, 2.8) },
+    long: { zh: "长 cháng|发 fà", en: "Long", front: smooth, back: (c, shine) => shape("M60 80 C34 120 40 178 52 216 Q86 230 120 222 Q154 230 188 216 C200 178 206 120 180 80 Z", c, line("M52 130 C48 160 54 184 60 206 M188 130 C192 160 186 184 180 206", shine, 5, 0.6)) }
+  }, CLIPS = {
+    flower: () => flower(168, 60, 9, "#F48FAF") + flower(182, 76, 5.4, "#fff"),
+    butterfly: () => `<g transform="translate(168 62) rotate(18)">${both0(shape("M0 0 C6 -18 26 -20 24 -6 C23 2 10 4 0 2 Z", "#6CC4EA", ell(15, -7, 4, 3.4, "#fff"), 2.4) + shape("M0 2 C10 4 20 8 15 15 C9 20 2 12 0 4 Z", "#B79BEA", "", 2.4))}${line("M0 -6 V10", INK, 4.4)}</g>`,
+    ribbon: () => `<g transform="translate(166 60) rotate(16)">${both0(shape("M0 0 C10 -16 28 -14 26 0 C28 14 10 16 0 0 Z", RED, line("M8 0 H18", "#8E2420", 2.4), 2.8))}${oval(0, 0, 6, 7, "#F08468", 2.6)}</g>`
+  }, both0 = (s) => s + `<g transform="scale(-1 1)">${s}</g>`, tie1 = (x2, y) => oval(x2, y, 9, 8, RED, 2.8), longHair = (c, shine) => STYLES.long.back(c, shine), NEW_STYLES = {
+    loops: { zh: "双 shuāng|环 huán", en: "Loops", front: smooth, top: (c, shine) => both(path("M84 34 C62 34 48 24 56 12 C66 2 92 6 90 28", "none", INK, 17) + path("M84 34 C62 34 48 24 56 12 C66 2 92 6 90 28", "none", c, 11) + line("M60 16 C66 9 76 10 82 14", shine, 3, 0.8) + tie1(86, 36)) },
+    pigtails: { zh: "双 shuāng|马 mǎ|尾 wěi", en: "Pigtails", front: smooth, back: (c, shine) => both(shape("M66 44 C32 26 12 60 18 98 C20 124 32 138 26 160 C48 154 58 132 54 106 C52 84 56 72 74 62 Z", c, line("M46 50 C32 62 30 84 34 106 M44 118 C46 130 42 140 38 148", shine, 5, 0.7))), side: () => both(tie1(63, 54)) },
+    halfup: { zh: "公 gōng|主 zhǔ|头 tóu", en: "Half up", front: smooth, back: longHair, top: (c, shine) => shape("M104 28 C92 18 102 4 121 4 C140 4 150 18 138 28 Z", c, line("M108 18 C110 12 116 10 122 10", shine, 4, 0.8)) + `<g transform="translate(121 30)">${both0(shape("M0 0 C10 -12 30 -12 28 0 C28 12 10 12 0 0 Z", "#F48FAF", line("M8 0 H18", "#C4587C", 2.4), 2.8))}${oval(0, 0, 6, 6, "#FFD95A", 2.6)}</g>` },
+    braid: { zh: "长 cháng|辫 biàn|子 zi", en: "Side braid", front: smooth, side: (c, shine) => shape("M60 112 C44 118 42 134 52 142 C40 150 42 166 54 172 C44 180 46 196 58 200 C48 208 52 222 62 226 C76 220 78 206 68 199 C80 192 80 176 68 171 C80 162 78 146 66 141 C76 132 74 118 60 112 Z", c, line("M48 140 Q58 147 68 140 M50 170 Q60 177 70 170 M54 199 Q62 205 70 198", shine, 3)) + path("M54 224 H72 V233 H54 Z", RED, INK, 2.4) + shape("M56 233 C50 243 54 252 63 256 C72 252 76 243 70 233 Z", c, "", 2.4) + flower(54, 104, 6, "#fff") },
+    topknot: { zh: "发 fà|髻 jì", en: "Topknot", front: (c, shine) => shape("M61 116 C46 84 58 24 121 20 C184 24 196 84 179 116 C178 100 172 84 160 74 C138 62 104 62 82 74 C70 84 63 100 61 116 Z", c, line("M78 60 C86 44 100 36 114 34 M128 34 C146 36 158 46 166 60", shine, 5, 0.75) + line("M96 66 L106 28 M121 62 V26 M146 66 L136 28", part, 2.2, 0.4)), top: (c, shine) => shape("M102 30 C86 18 98 2 121 2 C144 2 156 18 140 30 Z", c, line("M104 20 C104 12 112 8 121 8", shine, 4.4, 0.8)) + path("M102 25 H140 V35 H102 Z", RED, INK, 2.8) },
+    bowl: { zh: "锅 guō|盖 gài|头 tóu", en: "Bowl cut", front: (c, shine) => shape("M58 116 C42 60 66 16 121 16 C176 16 198 60 182 116 L170 114 L168 90 Q121 100 74 90 L70 114 Z", c, line("M72 58 C82 40 100 32 120 32", shine, 6, 0.75) + line("M90 78 V94 M106 80 V98 M121 80 V98 M136 80 V98 M152 78 V94", part, 2.2, 0.45)) },
+    bob: { zh: "短 duǎn|直 zhí|发 fà", en: "Bob", front: (c, shine) => shape("M54 150 C38 84 54 18 121 16 C188 18 204 84 188 150 C180 156 172 154 168 148 C176 124 172 104 166 88 Q121 98 76 88 C70 104 66 124 74 148 C70 154 62 156 54 150 Z", c, line("M70 60 C80 42 98 32 118 32 M60 120 Q60 134 64 144", shine, 5, 0.75) + line("M98 76 V94 M121 78 V96 M144 76 V94", part, 2.2, 0.45)) },
+    undercut: { zh: "酷 kù|头 tóu", en: "Cool cut", front: (c, shine) => both(shape("M62 112 C52 84 60 54 84 44 L100 72 C78 78 68 92 66 112 Z", c, flat("M40 30 H110 V120 H40 Z", "#fff", 0.22) + line("M60 80 L78 72 M60 92 L72 86", part, 2, 0.35))) + shape("M70 74 C60 46 82 10 126 6 C160 2 190 18 196 44 C184 36 176 38 170 44 C178 52 180 62 176 74 C160 52 128 58 104 72 C92 80 78 82 70 74 Z", c, line("M84 56 C94 34 116 22 142 22 M112 56 C128 40 150 34 168 38", shine, 5, 0.75)) }
+  };
+  Object.assign(STYLES, NEW_STYLES);
+  var suit = (trim) => flat("M92 152 C86 190 80 220 72 240 L84 243 C92 214 98 184 104 152 Z", "#fff", 0.35) + flat("M138 150 C144 190 150 222 154 244 L162 242 C158 210 152 180 146 150 Z", "#fff", 0.22) + line("M120 160 V250", INK, 2.4) + [180, 192, 230].map((y) => line(`M108 ${y} H132`, INK, 6) + line(`M108 ${y} H132`, trim, 3.2) + oval(120, y, 3.6, 3.6, trim, 2)).join("") + swirl(92, 226, 0.8, trim) + swirl(150, 226, 0.8, trim), low1 = (c, sole, more = "") => path("M87 256 H113 V272 H87 Z", "#FBF8F1", INK, 3) + shape("M85 267 Q100 273 115 266 C117 274 117 280 115 286 L78 286 C61 286 60 273 73 271 C80 270 83 269 85 267 Z", c, more + flat("M56 281 H120 V290 H56 Z", sole)) + line("M65 281 H115", INK, 2), SHOES = {
+    white: () => low1("#FBFBF8", "#D9803A", line("M88 283 L96 268 M97 283 L105 268", "#D42A2A", 4)),
+    red: () => low1("#D42A2A", "#FFF6DC", line("M88 283 L96 268 M97 283 L105 268", "#fff", 4)),
+    tiger: () => path("M87 256 H113 V270 H87 Z", "#FBF8F1", INK, 3) + shape("M74 266 L73 257 L82 262 Z", "#F2A03C", "", 2.4) + shape("M84 263 Q100 269 116 263 C118 274 118 280 116 287 L74 287 C54 287 54 266 70 264 C78 263 80 264 84 263 Z", "#F2A03C", line("M98 266 L95 275 M106 266 L104 275", "#8A4B2F", 4) + flat("M54 282 H120 V292 H54 Z", "#D8432F") + ell(64, 279, 8, 5, "#FFF6DC")) + ell(68, 272, 2.8, 3.4, INK) + ell(80, 272, 2.8, 3.4, INK) + ell(61, 277, 2.6, 2, INK),
+    cloud: () => shape("M85 250 L115 250 C116 268 117 276 115 286 L76 286 C58 288 54 270 64 264 C66 272 72 271 77 270 C84 268 86 262 85 250 Z", "#FDFBF4", flat("M54 280 H120 V292 H54 Z", "#2C6FB8") + flat("M80 246 H120 V256 H80 Z", "#6CC4EA") + swirl(99, 270, 0.62, "#2C6FB8")) + line("M66 280 H115", INK, 2),
+    sandals: (skin) => shape("M88 258 H113 C113 268 116 274 114 281 L76 281 C62 281 62 272 73 270 C82 269 88 266 88 258 Z", skin, "") + line("M74 270 L86 281 M88 267 L76 281 M89 262 Q100 268 113 262", INK, 5.4) + line("M74 270 L86 281 M88 267 L76 281 M89 262 Q100 268 113 262", "#D9A54A", 2.8) + shape("M64 279 H116 V287 H68 C63 287 62 282 64 279 Z", "#E3B65A", line("M72 279 V288 M82 279 V288 M92 279 V288 M102 279 V288 M110 279 V288", "#A8742E", 2.2), 2.6)
+  }, flower = (x2, y, r, c) => [0, 72, 144, 216, 288].map((d) => `<g transform="rotate(${d} ${x2} ${y})">${oval(x2, y - r, r * 0.72, r * 0.85, c, 1.8)}</g>`).join("") + oval(x2, y, r * 0.55, r * 0.55, "#FFD95A", 1.8);
+  Object.assign(SHOES, {
+    flower: () => low1("#EE8FAE", "#FFF6DC", "") + flower(82, 275, 4, "#fff"),
+    rabbit: () => path("M87 256 H113 V270 H87 Z", "#FBF8F1", INK, 3) + shape("M80 266 C84 254 96 254 97 260 C97 266 90 268 84 270 Z", "#FDFBF6", ell(89, 262, 4, 2.4, "#F7A8BE"), 2.4) + shape("M84 265 Q100 270 116 264 C118 274 118 280 116 287 L74 287 C54 287 54 267 70 265 C78 264 80 265 84 265 Z", "#FDFBF6", flat("M54 282 H120 V292 H54 Z", "#F7A8BE")) + ell(68, 273, 2.4, 3, INK) + ell(79, 273, 2.4, 3, INK) + ell(73, 278, 2.2, 1.6, "#E4688C")
+  });
+  var TIES = {
+    long: (c) => shape("M100 216 C94 236 92 252 74 280 L94 287 C108 262 112 240 113 220 Z", c, line("M84 270 L100 277", "#fff", 3, 0.6)) + shape("M107 218 C116 236 122 254 120 284 L141 280 C142 252 132 230 119 214 Z", c, flat("M122 214 L146 286 H132 Z", SH, 0.18) + line("M119 272 L142 268", "#fff", 3, 0.6)) + oval(109, 217, 10, 9, c),
+    bow: (c) => shape("M104 218 C98 230 94 240 88 250 L103 254 C108 244 111 234 112 220 Z M107 218 C114 230 116 240 116 254 L131 250 C130 236 124 226 116 216 Z", c, "") + shape("M110 217 C92 198 70 202 70 216 C70 232 94 234 110 217 Z", c, line("M80 216 Q92 212 104 217", SH, 2.4, 0.4)) + shape("M110 217 C126 198 150 200 150 215 C150 232 126 234 110 217 Z", c, line("M140 215 Q128 212 116 217", SH, 2.4, 0.4)) + oval(110, 217, 8, 9, c),
+    tassel: (c) => line("M109 217 V240", INK, 6) + line("M109 217 V240", c, 3) + `<circle cx="109" cy="236" r="9" fill="none" stroke="${INK}" stroke-width="10"/><circle cx="109" cy="236" r="9" fill="none" stroke="#7CC8A4" stroke-width="5"/>` + shape("M103 250 H115 C119 264 121 274 122 284 H96 C97 274 99 264 103 250 Z", c, line("M104 260 L101 286 M109 256 V286 M114 260 L117 286", SH, 2, 0.4)) + path("M102 246 H116 V254 H102 Z", GOLD, INK, 2.4) + oval(109, 217, 9, 8, c)
+  }, scales = (c, rows) => rows.map(([y, x1, x2]) => {
+    let d = "";
+    for (let x3 = x1; x3 < x2; x3 += 11) d += `M${x3} ${y} q5.5 9 11 0`;
+    return line(d, c, 2.6);
+  }).join(""), LAME = ["#E2AE3E", "#8E5A1E", "#FFF3C4"], DRESS = "M92 151 C104 146 136 146 148 151 C156 180 170 224 186 264 Q152 279 120 275 Q88 279 54 264 C70 224 84 180 92 151 Z", folds = (c) => line("M98 214 C92 236 84 254 76 272 M112 214 C110 238 106 258 104 276 M128 214 C130 238 134 258 136 276 M142 214 C148 236 156 254 164 272", c, 2.6, 0.6), below = (c) => flat("M40 210 H200 V290 H40 Z", c), hem = (c, w = 6, up = 0) => line(`M50 ${262 - up} Q88 ${276 - up} 120 ${272 - up} Q152 ${276 - up} 190 ${262 - up}`, c, w), plume1 = (d) => `<g transform="rotate(${d} 150 226)">${shape("M150 226 C176 214 204 214 226 226 C204 240 176 238 150 226 Z", "#F08A3C", line("M154 226 H214", "#FFE48A", 3)) + ell(212, 226, 8, 6.5, "#FFD23F") + ell(213, 226, 4, 3.6, "#2FA08E")}</g>`, GARB = {
+    blossom: { dress: !0, pants: "#FFF1F4", back: "", skirt: below("#FFDCE6") + folds("#E58AA6") + hem("#EE8FAE") + [[76, 250], [100, 258], [142, 260], [166, 248], [152, 236], [88, 234]].map(([x2, y], i) => flower(x2, y, 4.4, i % 2 ? "#fff" : "#F48FAF")).join(""), sleeve: flower(72, 186, 5.4, "#fff") },
+    fairy: { dress: !0, pants: "#EDE6FF", back: "", skirt: below("#C9B8F2") + flat("M40 236 Q120 252 200 236 V290 H40 Z", "#A9D8F2") + flat("M40 254 Q120 268 200 254 V290 H40 Z", "#DDF3FA") + folds("#7E6BC0") + [[82, 240], [160, 240], [104, 258], [140, 262], [68, 258], [174, 256]].map(([x2, y]) => path(`M${x2} ${y - 5} l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6 Z`, "#FFF6B8", "#FFF6B8", 1)).join(""), sleeve: line("M52 190 C62 200 72 204 88 204", "#DDF3FA", 5) },
+    phoenix: { dress: !0, pants: "#7E1F1C", back: plume1(38) + plume1(-22) + plume1(8), skirt: folds("#7E1F1C") + hem("#F6C945", 9) + [[80, 246], [104, 254], [138, 254], [162, 246]].map(([x2, y]) => shape(`M${x2} ${y - 14} C${x2 + 11} ${y - 4} ${x2 + 9} ${y + 8} ${x2} ${y + 9} C${x2 - 9} ${y + 8} ${x2 - 11} ${y - 4} ${x2} ${y - 14} Z`, "#F6C945", ell(x2, y, 4, 5, "#E4672E"), 2)).join(""), sleeve: line("M58 176 q8 10 18 6 M70 166 q8 10 18 6", "#F6C945", 3.4) },
+    rabbit: { pants: "#F4E9E6", back: oval(168, 236, 17, 16, "#fff") + line("M160 232 q6 -6 12 -2 M164 242 q6 2 11 -3", "#E3D3CF", 3), ears: both(shape("M84 26 C62 10 38 20 30 48 C24 70 32 86 42 86 C54 84 54 60 70 50 Z", "#FDFBF6", shape("M70 32 C54 28 42 42 40 60 C40 70 44 72 47 66 C50 54 58 46 68 42 Z", "#F7A8BE", "", 0, "none"))), skirt: ell(120, 238, 24, 34, "#FFE3EA") + line("M86 226 q4 -5 8 0 M150 226 q4 -5 8 0", "#E3D3CF", 3), sleeve: "" },
+    tiger: {
+      pants: "#DB8A2C",
+      back: shape("M146 232 C176 250 196 244 200 222 C203 204 222 202 226 216 C230 250 196 276 146 254 Z", "#F2A03C", line("M166 236 L160 260 M184 238 L184 264 M196 228 L212 246 M199 214 L226 224", "#8A4B2F", 6)),
+      skirt: ell(120, 236, 24, 34, "#FFF6DC") + line("M72 214 L92 220 M68 228 L88 233 M168 214 L148 220 M172 228 L152 233 M90 180 L104 186 M150 180 L136 186", "#8A4B2F", 6),
+      sleeve: line("M66 176 L78 190 M78 166 L90 180 M56 188 L66 200", "#8A4B2F", 6)
+    },
+    dragon: {
+      pants: "#0E6F66",
+      back: shape("M150 226 L160 214 L166 230 L180 220 L182 236 L198 228 L196 242 L212 240 L204 252 Z", GOLD, "") + shape("M146 228 C176 246 200 250 226 226 C230 258 188 282 146 256 Z", "#17A091", scales("#8FE0CC", [[242, 150, 200], [252, 156, 196]])),
+      skirt: flat("M100 206 H140 L146 252 H94 Z", "#F6D36A") + line("M96 222 H144 M95 230 H146 M94 238 H146", "#C98A2E", 3) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + scales("#8FE0CC", [[182, 84, 104], [182, 137, 156], [190, 80, 104], [190, 137, 160], [220, 70, 94], [220, 147, 172], [230, 66, 92], [230, 148, 176]]),
+      sleeve: scales("#8FE0CC", [[168, 70, 96], [178, 60, 92], [188, 52, 84]])
+    },
+    ninja: { pants: "#24212F", mask: !0, back: "", skirt: line("M94 160 L150 200 M146 160 L90 200", "#6E6A86", 6) + flat("M100 206 H140 L146 252 H94 Z", "#24212F") + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + `<g transform="translate(120 237)">${path("M0 -9 L3 -3 L9 0 L3 3 L0 9 L-3 3 L-9 0 L-3 -3 Z", "#C9D3DE", INK, 1.6)}</g>`, sleeve: line("M52 188 L74 204 M60 178 L84 196 M50 198 L62 208", "#6E6A86", 5) },
+    general: {
+      pants: "#6E211C",
+      back: "",
+      skirt: flat("M100 206 H140 L146 252 H94 Z", "#7E211C") + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, "#FFE48A"),
+      pads: LAME,
+      front: both(shape("M82 204 L108 211 L104 247 Q86 246 68 238 Z", LAME[0], line("M76 217 Q92 225 108 224 M72 228 Q90 237 106 236 M90 208 L83 244 M99 211 L95 246", LAME[1], 2.6) + line("M82 207 L108 214", LAME[2], 3)))
+    }
+  }, mask = (c) => shape("M66 126 Q120 112 174 126 C172 148 146 159 120 159 C94 159 68 148 66 126 Z", c, line("M72 134 Q120 122 168 134 M86 148 Q120 138 154 148", "#fff", 2.4, 0.22)), dress = (svg5, pants, shoe) => svg5.replaceAll(SHOE, shoe).replaceAll(PANTS, pants || PANTS), lids = (skin) => both(flat("M84 100 H112 V116 Q98 111 84 118 Z", skin) + line("M86 118 Q98 110 109 117", INK, 4)), SHAPES = {
+    round: (iris) => eyes(iris),
+    sparkle: (iris) => both(ell(98, 118, 11, 14, INK) + ell(98, 122, 8.4, 9, iris) + ell(94, 112, 4.6, 5.4, "#fff") + ell(102, 125, 2.8, 3.2, "#fff") + ell(94, 125, 1.6, 1.8, "#fff") + line("M86 108 Q97 98 110 106", INK, 3.4)),
+    sharp: (iris, skin) => eyes(iris) + both(flat("M82 98 H112 V114 L84 107 Z", skin) + line("M82 105 L110 114", INK, 5) + line("M83 106 L77 101", INK, 4)),
+    sleepy: (iris, skin) => eyes(iris) + lids(skin)
+  }, EYE_SHAPES = Object.keys(SHAPES), BROWS = { soft: (c) => both(line("M86 101 Q97 94 109 99", c, 3.6)), thick: (c) => both(flat("M80 98 Q96 84 112 97 L111 107 Q97 96 82 106 Z", c)), calm: (c) => brow(-3, c) }, BROW_IDS = ["hero", ...Object.keys(BROWS)], MARKS = {
+    freckles: () => both([[78, 130], [86, 127], [84, 135], [92, 132]].map(([x2, y]) => ell(x2, y, 1.9, 1.7, "#B5643C", 0.85)).join("")),
+    dimples: () => both(line("M99 137 Q95 142 99 147", "#A8483A", 2.8, 0.9)),
+    tooth: () => path("M117.5 140 H124.5 V146.5 H117.5 Z", "#6E1F22", "none", 0),
+    plaster: () => `<g transform="translate(1.5 5) rotate(-24 152 134) translate(38 33.5) scale(.75)">${shape("M140 128 H164 Q168 134 164 140 H140 Q136 134 140 128 Z", "#F3C48E", flat("M147 126 H157 V142 H147 Z", "#FBE3C0"), 2.4)}${[[150, 132], [154, 132], [150, 136], [154, 136]].map(([x2, y]) => ell(x2, y, 0.9, 0.9, "#B5643C")).join("")}</g>`,
+    star: () => star(88, 134, 0.75, "#FFD23F", 1)
+  }, FRAMES = { black: "#3D3850", red: "#D42A2A", blue: "#2C6FB8", gold: "#D9961F" }, GLASSES = { round: "M80 119 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0", square: "M81 105 H113 Q117 105 116 110 L114 129 Q113 134 108 134 H88 Q83 134 82 129 L79 110 Q78 105 81 105 Z", star: "M98 97 L104 110 L118 112 L108 122 L111 137 L98 130 L85 137 L88 122 L78 112 L92 110 Z" }, GLASS_SHAPES = Object.keys(GLASSES), spectacles = (kind, c) => both(path(GLASSES[kind], "#FFFFFF33", c, 3.4) + line("M80 116 L68 112", c, 3.4)) + line("M116 116 Q120 112 124 116", c, 3.4);
+  function hero({ belt = "#FFD23F", pose = "idle", outfit = "blue", hair: hairId = "black", headband = "red", weapon, armour, cape, sad, asleep, hairstyle = "tousled", eyeShape = "round", brows = "hero", marks: marks2 = [], frame: frame2 = "black", clip, shoes, tie, skin: skinId = "light", eyes: eyeId = "brown", lashes, glasses, swing, trail = "", held: moving, kick, colour } = {}) {
+    let [ll, rl, la, ra] = kick !== void 0 ? [`translate(${-34 * kick} ${-22 * kick}) rotate(${98 * kick} 100 232)`, ...POSES.attack.slice(1)] : swing ? ["", "", `rotate(${swing[0]} 98 162)`, swing.length > 2 ? `rotate(${swing[2]} 98 162)` : POSES[pose][3]] : POSES[pose], skin = SKINS[skinId], style = STYLES[hairstyle], garb = GARB[outfit], hat = ["tiger", "elephant", "lion", "monkey", "goat"].includes(headband), [blue, scarf = RED, sleeves = blue] = OUTFITS[outfit], [hair, hairShine, browC = hairId === "silver" ? "#6F7488" : hair] = HAIRS[hairId], band = HEADBANDS[headband], metal = ARMOURS[armour], REDS = [[-1, 1, scarf], [-0.1, 0.6, scarf === RED ? "#F08468" : "#F9D488"]], [turned, lean] = swing || HOLD[pose], held = WEAPONS[weapon] ? `<g transform="translate(58 217) rotate(${lean - turned})">${dyed(weapon, moving || WEAPONS[weapon](), colour)}</g>` : "", second = PAIRS.includes(weapon) ? `<g transform="translate(58 217) rotate(${swing?.length > 2 ? swing[3] - swing[2] : -30})">${dyed(weapon, WEAPONS[weapon](), colour)}</g>` : "", silky = outfit.startsWith("wushu"), badge = outfit === "star" ? star(72, 188, 0.85, "#FFE48A", 0) + star(88, 170, 0.5, "#FFE48A", 0) : outfit === "carrot" ? shape("M66 176 C54 168 48 152 52 140 C64 142 70 150 74 158 C74 146 82 136 92 134 C94 148 90 164 80 176 Z", "#5FAE4E", line("M70 172 L60 150 M76 170 L84 146", "#2F7A4C", 2.4), 2.6) : outfit === "frog" ? oval(76, 164, 10, 10, "#7CC85A", 2.6) + ell(75, 163, 6.5, 6.5, "#fff") + ell(75, 164, 3.4, 4, INK) : garb?.sleeve || "", shoulder = metal ? pad(metal, armour) : garb?.pads ? pad(garb.pads, "gold") : "", stance = STANCES[pose], body2 = dress((stance ? `<g transform="${stance[0]}">` : "") + (pose === "salute" && WEAPONS[weapon] ? `<g transform="translate(148 178) rotate(58)">${dyed(weapon, WEAPONS[weapon](), colour)}</g>` : "") + (pose === "salute" && second ? `<g transform="translate(92 178) rotate(-58) scale(-1 1)">${dyed(weapon, WEAPONS[weapon](), colour)}</g>` : "") + (cape === "bee" ? wings : cape === "shell" ? shell("#4F8656", "#8FBF7A", "#C5DE9C", 90, 80) : CAPES[cape] ? shape("M92 150 C64 176 44 220 34 262 Q56 274 78 264 Q100 278 122 266 Q146 278 166 264 Q188 272 206 260 C196 216 176 176 148 150 Z", CAPES[cape][0], line("M34 256 Q56 268 78 258 Q100 272 122 260 Q146 272 166 258 Q188 266 206 254", CAPES[cape][1], 5) + (CAPES[cape][2] || "") + line("M74 190 Q60 226 56 262 M166 190 Q180 226 184 262", SH, 3, 0.3)) : "") + (garb?.back || "") + (headband === "monkey" ? plume : "") + (style.back?.(hair, hairShine) || "") + (silky ? "" : ribbon([[140, 156], [172, 150], [190, 176], [214, 178], [236, 152]], 30, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 }) + ribbon([[140, 160], [166, 172], [180, 200], [204, 206], [226, 196]], 20, REDS, { stroke: INK, w: 2.4, taper: 0.4, wave: 0.2 })) + (stance ? `</g>${stance[1]}<g transform="${stance[0]}">` : turn(ll, leg(PANTS, SHOE)) + flip(turn(rl, leg(PANTS, SHOE)))) + robe(garb?.dress ? ["pubu", "xiebu", "sit"].includes(pose) ? LONG : DRESS : ROBE, blue, (garb?.dress ? "" : line("M66 231 Q94 243 120 239 Q146 243 174 231", silky ? scarf : GOLD, 4)) + (silky ? suit(scarf) : garb ? garb.skirt : flat("M100 206 H140 L146 252 H94 Z", CREAM) + line("M100 206 L94 252 M140 206 L146 252", INK, 2.4) + swirl(121, 238, 0.95, sleeves)) + (outfit === "star" ? [[82, 225], [160, 223], [102, 184], [139, 188]].map(([x2, y]) => star(x2, y, 0.75, "#FFE48A", 0)).join("") : outfit === "newyear" ? [[86, 222], [156, 222], [91, 192], [149, 192]].map(([x2, y]) => `<circle cx="${x2}" cy="${y}" r="7" fill="none" stroke="#F6C945" stroke-width="2.6"/>` + ell(x2, y, 2.6, 2.6, "#F6C945")).join("") : outfit === "carrot" ? line("M80 222 h12 M150 228 h12 M86 236 h10 M96 186 h11 M136 190 h11", "#B9561E", 3.4) : outfit === "frog" ? [[80, 226, 6], [160, 226, 6], [90, 190, 4.5], [150, 190, 4.5], [88, 210, 3.5]].map(([x2, y, k]) => ell(x2, y, k, k, "#4E9A44")).join("") : "")) + (stance?.[2] ? `</g>${stance[2]}<g transform="${stance[0]}">` : "") + (silky ? "" : collar(CREAM, "#E4573F")) + (metal ? plate(metal, armour) : garb?.front || "") + sash(belt) + (TIES[tie] || knot)(belt) + (pose === "salute" ? saluting(sleeves, silky ? scarf : CREAM, skin) + badge + both(shoulder) : turn(la, held + arm(sleeves, silky ? scarf : CREAM, skin) + badge + shoulder) + flip(turn(ra, second + arm(sleeves, silky ? scarf : CREAM, skin) + badge + shoulder))) + (silky ? path("M94 147 Q120 162 146 147 L148 160 Q120 176 92 160 Z", scarf) + line("M120 158 V170", INK, 2.4) : path("M88 150 Q120 170 152 150 L154 160 Q120 182 86 160 Z", scarf) + line("M94 157 Q120 172 146 157", scarf === RED ? "#F9A98A" : "#FCE3A8", 2.4)) + both(oval(66, 114, 10, 12, skin)) + face(skin) + shape("M64 86 Q120 68 176 86 L176 101 Q120 83 64 101 Z", band, line("M64 96 Q120 78 176 96", "#fff", 2.4, 0.45), 2.6) + style.front(hair, hairShine) + (style.side?.(hair, hairShine) || "") + (style.top && !hat ? style.top(hair, hairShine) : "") + (hat ? "" : (garb?.ears || "") + (CLIPS[clip]?.() || "")) + (headband === "tiger" ? tigerHat : headband === "elephant" ? elephantHat : headband === "lion" ? lionHat : headband === "goat" ? goatHat : headband === "monkey" ? monkeyCrown : headband === "phoenix" ? `<g transform="translate(121 96)">${crest}</g>` : oval(121, 87, 7.5, 7.5, GOLD, 2.6) + ell(119, 85, 2.4, 2.4, "#fff", 0.8)) + (BROWS[brows]?.(browC) ?? brow(4, browC)) + (asleep ? both(line("M86 116 Q98 126 110 116", INK, 4)) : SHAPES[eyeShape](EYES[eyeId], skin)) + (lashes && !asleep ? both(line("M89 110 L80 106 M91 106 L84 99", INK, 3)) : "") + cheeks() + (garb?.mask ? mask(blue) : asleep ? smile : sad ? worry : grin) + marks2.filter((m) => !garb?.mask || m === "freckles").map((m) => m === "tooth" && (asleep || sad) ? "" : MARKS[m]()).join("") + (glasses ? spectacles(glasses === !0 ? "round" : glasses, FRAMES[frame2]) : ""), silky ? blue : garb?.pants, SHOES[shoes]?.(skin) ?? boot(silky ? "#F4EFE6" : BOOTS, GOLD)).replace(/^/, hairId === "rainbow" ? RAINBOW : "");
+    return stance ? wrap(body2 + trail + "</g>", 92) : wrap(pose === "sit" ? `<g transform="translate(0 26)">${body2}</g>` : body2);
+  }
+  var happy = both(line("M88 120 Q98 108 109 120", INK, 4)), laugh = path("M108 139 Q120 148 132 139 Q129 152 120 152 Q111 152 108 139 Z", "#8E2B2B", INK, 2.4);
+  function grandma({ sad } = {}) {
+    let skin = "#F9D2AE", hair = "#D3CDD6", g = "#A79FB0", plum = "#A34A6B";
+    return wrap(
+      legs("#5B4A6B") + robe(LONG, plum, line("M66 254 Q94 266 120 262 Q146 266 174 254", GOLD, 5) + [[88, 232], [156, 226], [80, 250], [164, 246]].map(([x2, y]) => ell(x2, y, 4, 4, "#F6C1CF")).join("")) + collar(CREAM, "#F3B9A0") + // apron with a pocket
+      shape("M94 196 Q120 206 146 196 C150 216 154 236 156 252 Q120 264 84 252 C86 236 90 216 94 196 Z", CREAM, flat("M136 190 L170 190 V262 H148 Z", SH, 0.1) + line("M86 246 Q120 258 154 246", "#E89A84", 4), 2.6) + path("M104 220 Q120 226 136 220 V238 Q120 246 104 238 Z", "#F6D9B0", INK, 2.2) + sash("#D9803A") + both(arm(plum, CREAM, skin)) + oval(120, 26, 24, 20, hair) + line("M104 24 Q120 12 136 24 M106 34 Q120 24 134 34", g, 3) + line("M88 22 L152 34", INK, 7) + line("M89 22 L151 34", "#E0A23C", 4) + ell(89, 22, 6, 6, RED) + both(oval(66, 114, 10, 13, skin)) + both(oval(64, 130, 4.5, 4.5, "#6FB79A", 2.2)) + face(skin) + shape("M62 108 C54 62 86 38 120 38 C154 38 186 62 178 108 C172 84 150 70 120 66 C90 70 68 84 62 108 Z", hair, line("M80 70 Q98 50 116 52 M160 70 Q142 50 124 52", g, 4)) + (sad ? eyes() : happy) + both('<circle cx="98" cy="117" r="17" fill="#fff" fill-opacity=".25" stroke="#8A5A3A" stroke-width="3.2"/>') + line("M115 116 Q120 112 125 116", "#8A5A3A", 3.2) + cheeks() + (sad ? worry : laugh)
+    );
+  }
+  function panda() {
+    let w = "#FFFDF4", k = "#3D3743", soft = "#5E5668", stalk = `<g transform="rotate(14 50 200)">${path("M44 116 H55 V268 H44 Z", "#6FAF5C", INK, 2.6)}${line("M43 150 H56 M43 188 H56 M43 232 H56", "#3E7A45", 3)}${shape("M52 128 C66 104 84 104 94 108 C84 122 68 132 52 132 Z", "#8CC97A", line("M54 130 Q72 120 88 110", "#3E7A45", 2), 2.4)}${shape("M46 124 C34 98 18 96 8 98 C16 114 30 128 46 130 Z", "#6FAF5C", "", 2.4)}</g>`;
+    return wrap(
+      both(shape("M97 226 C78 238 74 262 80 280 C90 288 110 288 118 280 C122 262 122 244 120 228 Z", k, ell(97, 276, 12, 6, soft))) + shape("M88 152 C104 146 136 146 152 152 C172 176 180 214 172 238 C160 256 80 256 68 238 C60 214 68 176 88 152 Z", w, flat("M146 140 C164 180 162 220 140 262 H196 V140 Z", SH, 0.12) + flat("M60 140 H180 V178 Q120 206 60 178 Z", k)) + stalk + both(shape("M98 153 C74 156 54 180 42 208 C40 224 58 232 72 224 C84 204 96 190 106 180 Z", k, line("M60 188 Q54 200 50 212", soft, 4))) + both(shape("M60 76 C40 66 40 34 64 32 C82 32 90 44 90 56 Z", k, ell(66, 52, 11, 11, soft))) + shape("M56 104 C54 64 86 46 120 46 C154 46 186 64 184 104 C183 140 154 160 120 160 C86 160 57 140 56 104 Z", w, flat("M188 60 C188 124 170 152 120 164 L200 172 Z", "#8C7CA8", 0.2)) + both(`<ellipse cx="94" cy="114" rx="18" ry="22" fill="${soft}" stroke="${INK}" stroke-width="2.4" transform="rotate(24 94 114)"/>`) + eyes("#8A5A3A") + cheeks() + path("M111 130 Q120 125 129 130 Q127 139 120 140 Q113 139 111 130 Z", INK, INK, 2) + line("M120 140 V145 M108 145 Q114 152 120 145 Q126 152 132 145") + shape("M74 160 Q120 184 166 160 C164 176 142 186 130 188 L122 212 L110 188 C98 184 76 176 74 160 Z", RED, line("M84 170 Q120 188 156 170", "#F9A98A", 2.4)),
+      64
+    );
+  }
+  function fisherman() {
+    let skin = "#EDB98C", w = "#FBF7EC", g = "#CFC8BC", blue = "#3E7FA6", straw = "#EBC272", fish2 = `<g transform="translate(214 150)">${shape("M0 0 C16 8 20 30 12 46 L20 62 L2 54 L-14 64 L-8 46 C-18 30 -14 8 0 0 Z", "#F08A5C", flat("M4 0 C22 10 20 40 8 50 H30 V0 Z", "#B9472E", 0.35) + line("M-8 26 q5 5 10 0 q5 5 10 0 M-7 36 q5 5 10 0 q4 4 7 0", "#B9472E", 2), 2.6)}${ell(-4, 14, 3, 3.6, INK)}</g>`;
+    return wrap(
+      line("M192 280 C196 190 200 96 214 10", INK, 8) + line("M192 280 C196 190 200 96 214 10", "#B98254", 4) + line("M214 10 V150", INK, 1.8) + fish2 + legs("#6B5648", "#A8743F", straw) + robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", CREAM, 4) + swirl(121, 236, 0.9, "#A9D6E4")) + collar(w, skin) + sash("#D9803A") + knot("#D9803A") + both(arm(blue, w, skin)) + both(oval(66, 114, 10, 13, skin)) + both(shape("M72 96 C58 100 58 124 68 136 C74 126 78 112 80 98 Z", w, "", 2.6)) + face(skin) + happy + both(shape("M110 104 C98 96 86 98 78 106 C88 104 98 106 110 110 Z", w, "", 2.2)) + cheeks() + shape("M74 134 C90 142 104 140 120 146 C136 140 150 142 166 134 C166 158 148 180 120 184 C92 180 74 158 74 134 Z", w, line("M98 156 Q104 168 112 174 M142 156 Q136 168 128 174", g, 3)) + shape("M120 134 C108 128 92 132 82 144 C96 148 110 148 120 140 C130 148 144 148 158 144 C148 132 132 128 120 134 Z", w, "", 2.4) + path("M112 148 Q120 156 128 148 Q126 158 120 158 Q114 158 112 148 Z", "#8E2B2B", INK, 2.2) + shape("M26 88 C56 74 84 30 116 6 Q120 2 124 6 C156 30 184 74 214 88 C190 106 150 100 120 100 C90 100 50 106 26 88 Z", straw, flat("M126 0 C150 40 160 80 150 108 H222 V80 Z", "#A8703A", 0.28) + line("M120 6 C104 40 84 74 60 98 M120 6 C114 44 106 76 98 102 M120 6 C126 44 134 76 142 102 M120 6 C136 40 156 74 180 98", "#B98236", 2.4, 0.8) + line("M34 88 Q120 104 206 88", "#B98236", 3)),
+      62
+    );
+  }
+  function crane() {
+    let w = "#FFFDF6", k = "#39435C", teal = "#2E8F8A";
+    return wrap(
+      both(line("M104 236 V278 M104 278 L88 284 M104 278 L104 286 M104 278 L118 284", INK, 8) + line("M104 236 V278 M104 278 L88 284 M104 278 L104 286 M104 278 L118 284", "#E89A4A", 4)) + both(shape("M150 214 C178 214 204 226 218 250 C200 250 188 250 178 246 C182 254 180 260 176 264 C160 256 148 244 142 230 Z", k, line("M158 222 Q184 228 200 242 M152 230 Q164 244 174 254", "#7F8DB4", 3))) + shape("M92 150 C104 146 136 146 148 150 C174 172 184 214 166 236 C150 254 90 254 74 236 C56 214 66 172 92 150 Z", w, flat("M146 146 C170 186 164 226 134 256 H200 V146 Z", "#5A78A8", 0.18) + line("M100 214 q8 8 16 0 M124 214 q8 8 16 0 M112 230 q8 8 16 0", "#B9C6DA", 3)) + both(shape("M98 156 C70 160 44 178 24 208 C34 214 44 212 50 208 C48 220 52 226 58 226 C64 224 68 220 70 214 C72 222 78 224 84 220 C94 204 102 188 106 176 Z", w, flat("M16 200 L60 188 L92 212 L80 236 H16 Z", k) + line("M88 170 Q66 184 52 200 M94 182 Q82 196 74 210", "#B9C6DA", 3))) + face(w, "#5A78A8") + shape("M66 88 C70 58 92 46 120 46 C148 46 170 58 174 88 C158 72 142 74 120 88 C98 74 82 72 66 88 Z", RED, line("M84 66 Q100 54 118 54", "#F9A98A", 5)) + shape("M110 50 C100 36 104 22 116 12 C114 26 122 28 126 16 C134 28 134 40 130 50 Z", k, line("M118 46 Q114 34 118 26", "#7F8DB4", 2.6), 2.6) + eyes(teal) + cheeks() + shape("M104 132 Q120 122 136 132 C132 150 126 164 120 172 C114 164 108 150 104 132 Z", "#F2B04E", flat("M122 120 H140 V176 H120 Z", "#B9702A", 0.3) + line("M106 138 Q120 146 134 138", INK, 2.6), 2.8) + shape("M80 160 Q100 172 112 172 L120 180 L128 172 Q140 172 160 160 C162 176 146 188 130 190 L136 214 L118 206 L104 216 L108 190 C94 188 78 176 80 160 Z", teal, line("M88 170 Q104 180 114 180 M152 170 Q138 180 126 180", "#9AD8C8", 2.6)),
+      56
+    );
+  }
+  var STAR = "M0 -12 L3.4 -4 L12 -3.4 L5.4 2.4 L7.6 11 L0 6.2 L-7.6 11 L-5.4 2.4 L-12 -3.4 L-3.4 -4 Z", star = (x2, y, s, c = "#FFD95A", w = 2.4) => `<g transform="translate(${x2} ${y}) scale(${s})">${path(STAR, c, w ? INK : "none", w / s)}</g>`, hexes = [[120, 150], [84, 168], [156, 168], [66, 208], [174, 208], [84, 248], [156, 248]].map(([x2, y]) => `M${x2 - 14} ${y - 8} L${x2} ${y - 17} L${x2 + 14} ${y - 8} V${y + 8} L${x2} ${y + 17} L${x2 - 14} ${y + 8} Z`).join(" "), shell = (rim, top, dark, rx = 82, ry = 76) => oval(120, 206, rx, ry, rim) + shape(`M${120 - rx + 11} 206 A${rx - 11} ${ry - 11} 0 1 1 ${120 + rx - 11} 206 A${rx - 11} ${ry - 11} 0 1 1 ${120 - rx + 11} 206 Z`, top, path(hexes, dark, INK, 2.2) + flat("M150 120 C186 160 186 250 140 290 H220 V120 Z", SH, 0.16), 2.6), petals = (x2, y, r, c, w = 2) => [0, 72, 144, 216, 288].map((d) => `<g transform="rotate(${d} ${x2} ${y})">${oval(x2, y - r, r * 0.72, r * 0.85, c, w)}</g>`).join("") + oval(x2, y, r * 0.55, r * 0.55, "#FFD95A", w);
+  function tortoise() {
+    let g = "#8FBF7A", d = "#4F8656", belly = "#F6E7B4", stone = "#9AA9A6";
+    return wrap(
+      shell("#6F827F", stone, "#C3CDC8") + ell(58, 158, 12, 6, "#6FAF5C") + ell(180, 252, 13, 6, "#6FAF5C") + line("M46 160 q6 -8 12 -2 M174 250 q6 -8 14 0", "#3E7A45", 2.4) + both(shape("M84 236 C66 244 60 264 66 282 C76 290 104 290 110 281 C114 262 110 246 104 236 Z", g, line("M76 284 V277 M87 286 V279 M98 285 V278", d, 3))) + shape("M90 154 C104 146 136 146 150 154 C166 178 172 214 164 238 C152 256 88 256 76 238 C68 214 74 178 90 154 Z", belly, line("M74 192 H166 M72 216 H168 M78 238 H162", "#D3B878", 3) + flat("M144 146 C160 180 160 220 138 260 H190 V146 Z", SH, 0.12)) + both(shape("M98 158 C74 160 54 180 44 206 C42 222 60 230 72 222 C82 204 96 192 106 182 Z", g, line("M64 186 q7 2 8 9 M54 202 q7 2 9 8", d, 3))) + // mallet, for his stone work
+      `<g transform="translate(54 214) rotate(-16)">${path("M-5 -58 H5 V26 H-5 Z", "#B98254", INK, 2.6) + shape("M-26 -86 H26 V-54 H-26 Z", stone, flat("M8 -90 H30 V-50 H8 Z", SH, 0.18) + line("M-18 -78 H-4", "#fff", 3, 0.7))}</g>` + oval(54, 214, 12, 11, g, 2.8) + shape("M58 106 C56 68 86 48 120 48 C154 48 184 68 182 106 C181 142 152 160 120 160 C88 160 59 142 58 106 Z", g, flat("M182 60 C184 124 166 150 118 162 L196 172 Z", SH, 0.14) + ell(120, 148, 44, 22, "#BBDC9E") + ell(96, 66, 30, 10, "#fff", 0.25) + line("M152 66 q8 4 9 12 M140 58 q9 3 10 10 M66 96 q6 -4 10 1", d, 3)) + both(shape("M110 98 C99 88 84 90 74 102 C86 98 98 102 110 106 Z", "#FBF7EC", "", 2.4)) + happy + cheeks() + both(ell(113, 131, 2.4, 3, INK)) + laugh + shape("M80 158 Q120 182 160 158 C162 172 142 184 130 185 L138 208 L119 200 L104 210 L110 185 C96 182 78 172 80 158 Z", "#D9803A", line("M88 168 Q120 184 152 168", "#F9C79A", 2.4)),
+      70
+    );
+  }
+  function monkey() {
+    let f = "#A9693C", d = "#7A4626", skin = "#F8D3AE";
+    return wrap(
+      line("M164 246 C206 262 226 232 214 206 C206 188 184 194 190 210", INK, 15) + line("M164 246 C206 262 226 232 214 206 C206 188 184 194 190 210", f, 9) + both(shape("M97 226 C82 240 78 262 84 282 C92 289 112 289 117 281 C121 262 121 244 120 228 Z", f, ell(99, 284, 14, 7, skin))) + robe(ROBE, "#E4A13A", line("M66 231 Q94 243 120 239 Q146 243 174 231", "#C23A34", 5)) + shape("M102 152 C112 158 128 158 138 152 C146 170 146 188 142 202 H98 C94 188 94 170 102 152 Z", skin, "", 2.4) + sash("#C23A34") + knot("#C23A34") + both(shape("M98 153 C78 156 58 176 45 200 C42 218 60 226 71 218 C82 200 96 187 104 180 Z", f, line("M62 184 q6 4 8 10", d, 3) + ell(56, 212, 13, 10, skin))) + // a peach
+      `<g transform="translate(46 206)">${shape("M0 -30 C-10 -40 -34 -34 -34 -12 C-34 8 -14 16 0 20 C14 16 30 8 30 -12 C30 -34 10 -40 0 -30 Z", "#F9B7A4", ell(-16, -4, 18, 20, "#F07F78", 0.75) + line("M0 -30 Q10 -14 2 6", "#C4503A", 2.6), 2.8) + shape("M0 -32 C6 -50 24 -52 34 -46 C28 -34 14 -28 0 -32 Z", "#6FAF5C", line("M4 -34 Q18 -40 28 -44", "#3E7A45", 2), 2.4)}</g>` + oval(50, 224, 13, 9, f, 2.6) + both(oval(58, 108, 21, 23, f) + ell(58, 109, 12, 14, "#F2B79A")) + shape("M62 102 C60 66 88 44 106 44 C108 34 116 26 124 24 C122 32 126 36 134 32 C134 38 134 42 136 45 C160 50 180 70 178 102 C177 138 150 160 120 160 C90 160 63 138 62 102 Z", f, flat("M178 60 C182 124 164 150 118 162 L196 172 Z", SH, 0.16) + ell(92, 62, 24, 9, "#fff", 0.18)) + shape("M120 86 C110 74 78 78 76 108 C75 124 84 128 82 138 C86 152 104 157 120 157 C136 157 154 152 158 138 C156 128 165 124 164 108 C162 78 130 74 120 86 Z", skin, ell(120, 146, 36, 18, "#FCE4CB"), 2.6) + brow(-3, d) + eyes("#8A4A2C") + cheeks() + both(ell(115, 131, 2, 2.6, INK)) + path("M102 138 Q120 146 138 138 Q136 156 120 156 Q104 156 102 138 Z", "#8E2B2B", INK, 2.4) + flat("M110 152 Q120 145 130 152 Q126 155 120 155 Q114 155 110 152 Z", "#F08A7C") + both(ell(66, 130, 4, 4, "#EDB73C")),
+      62
+    );
+  }
+  function sister({ pot: carries = !0 } = {}) {
+    let skin = "#FBD6B4", hair = "#5A3426", pink = "#E98A9C", leaf = "#5DA673", plait2 = both(shape("M66 122 C52 128 50 142 58 150 C46 156 46 172 57 178 C48 186 52 200 62 204 C74 200 78 186 70 178 C80 170 80 156 70 150 C80 142 78 128 66 122 Z", hair, line("M54 148 Q64 154 72 150 M54 176 Q64 182 72 178", "#A8694C", 3)) + path("M54 200 H71 V210 H54 Z", RED, INK, 2.2) + shape("M56 210 C50 220 54 228 62 232 C70 228 74 220 69 210 Z", hair, "", 2.4)), pot2 = `<g transform="translate(186 218)">${line("M-10 -12 C-16 -30 -18 -38 -16 -46 M2 -12 V-58 M12 -12 C18 -26 24 -32 26 -38", INK, 6) + line("M-10 -12 C-16 -30 -18 -38 -16 -46 M2 -12 V-58 M12 -12 C18 -26 24 -32 26 -38", leaf, 3)}${petals(-18, -48, 9, "#F6B23C")}${petals(28, -42, 9, "#E4573F")}${petals(3, -64, 11, "#FFF6F0")}${shape("M-22 -14 H26 L20 24 H-16 Z", "#C9713F", flat("M10 -16 H30 V28 H8 Z", SH, 0.16), 2.8)}${path("M-26 -18 H30 V-6 H-26 Z", "#DD8A52", INK, 2.6)}</g>` + oval(166, 226, 11, 10, skin, 2.8);
+    return wrap(
+      shape("M56 108 C48 60 82 28 120 28 C158 28 192 60 184 108 C182 132 170 144 160 150 H80 C70 144 58 132 56 108 Z", hair) + legs("#FFF3E4", "#B8574F", CREAM) + robe(LONG, pink, line("M66 254 Q94 266 120 262 Q146 266 174 254", CREAM, 5) + [[86, 238], [158, 234], [104, 250], [142, 250]].map(([x2, y]) => petals(x2, y, 4.6, "#FFF6F0", 0)).join("")) + collar(CREAM, "#F6C9B8") + sash(leaf) + knot(leaf) + both(arm(pink, CREAM, skin)) + both(oval(66, 114, 10, 12, skin)) + face(skin) + plait2 + shape("M61 116 C52 66 84 36 120 36 C156 36 188 66 179 116 C172 104 168 92 166 80 C150 92 134 90 124 74 C112 92 90 96 76 84 C74 96 68 106 61 116 Z", hair, line("M78 62 Q94 46 114 46 M130 46 Q150 50 160 64", "#A8694C", 5)) + petals(166, 52, 11, "#F6A6B4") + petals(184, 68, 7, "#FFF6F0") + eyes("#6A7A3A") + cheeks() + laugh + (carries ? pot2 : "")
+    );
+  }
+  function deer() {
+    let c = "#CF8F55", d = "#96592E", w = "#FFF6E4", night = "#34477F";
+    return wrap(
+      '<g transform="translate(5.4 12.9) scale(.955)">' + // antlers and all inside the picture
+      both(line("M92 60 C80 40 82 20 66 4 M84 38 C70 36 58 32 50 22 M82 22 C88 14 92 10 92 0", INK, 11) + line("M92 60 C80 40 82 20 66 4 M84 38 C70 36 58 32 50 22 M82 22 C88 14 92 10 92 0", "#A8703A", 6)) + both(shape("M96 228 C84 242 82 258 86 270 H112 C118 256 120 244 120 230 Z", c, "") + shape("M85 268 H113 L116 286 H80 Z", "#5A3A2E", line("M98 274 V288", INK, 2.4))) + // night cloak with stars
+      shape("M92 150 C60 172 44 214 38 254 Q60 266 80 256 Q100 268 120 258 Q140 268 160 256 Q180 266 202 254 C196 214 180 172 148 150 Z", night, line("M38 248 Q60 260 80 250 Q100 262 120 252 Q140 262 160 250 Q180 260 202 248", GOLD, 5)) + shape("M92 152 C104 146 136 146 148 152 C166 176 172 212 164 236 C152 252 88 252 76 236 C68 212 74 176 92 152 Z", c, ell(120, 212, 30, 42, w) + flat("M146 146 C162 180 162 220 138 256 H190 V146 Z", SH, 0.14)) + both(shape("M98 153 C74 156 54 182 46 210 C50 222 64 224 72 216 C84 198 98 188 106 180 Z", night, "") + star(70, 188, 0.7, "#FFE48A", 0) + shape("M47 206 C40 220 48 230 58 230 C68 230 74 222 72 214 C62 218 54 214 47 206 Z", "#5A3A2E", "", 2.6)) + both(shape("M68 92 C48 74 28 76 18 88 C26 106 48 116 70 112 Z", c, flat("M60 96 C48 86 36 86 28 91 C36 101 50 106 62 105 Z", "#F6C9B0"))) + shape("M64 102 C62 66 88 48 120 48 C152 48 178 66 176 102 C175 138 150 160 120 160 C90 160 65 138 64 102 Z", c, both(shape("M58 128 C76 116 98 126 112 138 L120 170 H58 Z", w, "", 0, "none")) + [[104, 64], [120, 58], [136, 64], [112, 76], [129, 76]].map(([x2, y]) => ell(x2, y, 4, 3.4, w)).join("") + flat("M178 60 C180 124 162 150 118 162 L196 172 Z", SH, 0.12)) + eyes("#4A62A8") + cheeks() + path("M110 130 Q120 125 130 130 Q128 140 120 141 Q112 140 110 130 Z", INK, INK, 2) + line("M120 141 V145 M108 145 Q114 152 120 145 Q126 152 132 145") + both(line("M92 82 q8 -5 14 -1", d, 3)) + star(66, 3, 1.05) + star(50, 20, 0.8) + star(174, 3, 1.05) + star(190, 20, 0.8) + star(92, -2, 0.7) + star(148, -2, 0.7) + shape("M82 156 Q120 180 158 156 L160 170 Q120 194 80 170 Z", GOLD, line("M90 166 Q120 182 150 166", "#FFF0B8", 2.4), 2.8) + star(120, 184, 1.3, "#FFF0B8", 2.6) + "</g>",
+      62
+    );
+  }
+  function postman() {
+    let skin = "#F0C096", hair = "#3A2A38", g = "#3E8E6A", dark = "#256049", bag2 = "#B9743C", letter = (x2, y, a, k = 1) => `<g transform="translate(${x2} ${y}) rotate(${a}) scale(${k})">${path("M-29 -20 H29 V20 H-29 Z", "#FFFDF4", INK, 2.8) + line("M-28 -19 L0 5 L28 -19", INK, 2.4) + oval(0, 5, 6.5, 6.5, RED, 2.2)}</g>`;
+    return wrap(
+      legs("#46536B", "#3B2A3E", CREAM) + robe(ROBE, g, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 4)) + collar(CREAM, "#F3B9A0") + sash("#8A4B2F") + line("M88 158 L164 214", INK, 12) + line("M88 158 L164 214", bag2, 7) + both(arm(g, CREAM, skin)) + letter(164, 198, 14, 0.7) + letter(182, 200, -10, 0.7) + shape("M138 206 H204 L200 254 C190 260 152 260 142 254 Z", bag2, flat("M180 200 H210 V262 H184 Z", SH, 0.18)) + shape("M136 202 H206 V218 Q171 240 136 218 Z", "#D08C50", "", 2.8) + oval(171, 226, 5, 5, GOLD, 2.4) + letter(40, 196, -14) + oval(58, 216, 12, 10, skin, 2.8) + both(oval(66, 114, 10, 13, skin)) + face(skin) + both(shape("M62 122 C54 104 56 86 64 76 L84 82 C80 96 74 104 70 124 Z", hair, "", 2.6)) + brow(0, hair) + eyes("#5A4632") + cheeks() + both(shape("M120 134 C112 128 100 130 93 140 C104 143 114 142 120 138 Z", hair, "", 2)) + path("M110 143 Q120 150 130 143 Q127 154 120 154 Q113 154 110 143 Z", "#8E2B2B", INK, 2.2) + shape("M52 80 C40 46 74 20 120 20 C166 20 200 46 188 80 Q120 56 52 80 Z", g, flat("M150 14 C176 36 184 60 180 84 H206 V14 Z", SH, 0.16) + line("M72 48 Q92 32 114 30", "#fff", 5, 0.35)) + shape("M54 78 Q120 54 186 78 L182 95 Q120 72 58 95 Z", dark, line("M56 84 Q120 60 184 84", GOLD, 2.6)) + shape("M70 91 Q120 72 170 91 C160 103 140 98 120 98 C100 98 80 103 70 91 Z", "#2E3444", line("M84 91 Q120 79 154 91", "#8893AC", 2.6), 2.8) + oval(120, 50, 15, 14, GOLD) + `<g transform="translate(120 50) scale(.3)">${path("M-29 -20 H29 V20 H-29 Z", "#FFFDF4", INK, 6) + line("M-28 -19 L0 5 L28 -19", INK, 6)}</g>`,
+      62
+    );
+  }
+  function elephant() {
+    let c = "#9DB3CC", d = "#6F86A8", pink = "#F6BFC0", vest = "#D9803A", pole = (x2, top, k) => path(`M${x2 - 6} ${top} H${x2 + 6} V66 H${x2 - 6} Z`, k, INK, 2.6) + line([0, 1, 2, 3].map((i) => `M${x2 - 7} ${top + 34 + i * 58} H${x2 + 7}`).join(" "), "#3E7A45", 3);
+    return wrap(
+      // bamboo for the bridge
+      `<g transform="translate(196 216) rotate(5)">${pole(-12, -196, "#6FAF5C") + pole(12, -186, "#8CC97A") + pole(0, -206, "#7DBB69")}</g>` + both(shape("M97 226 C78 238 74 262 78 282 C88 289 112 289 118 281 C122 262 122 244 120 228 Z", c, line("M84 284 q6 -9 12 0 M97 285 q6 -9 12 0", "#FFF6E4", 5))) + shape("M88 152 C104 146 136 146 152 152 C172 176 178 212 170 236 C158 254 82 254 70 236 C62 212 68 176 88 152 Z", c, ell(120, 214, 32, 42, "#C9D7E6") + flat("M146 140 C164 180 162 220 140 262 H196 V140 Z", SH, 0.12)) + both(shape("M96 150 C82 156 72 184 66 226 Q82 238 98 236 C96 208 100 178 112 154 Z", vest, line("M69 222 Q84 232 98 230", CREAM, 3.4))) + sash("#8E2420") + both(shape("M98 153 C74 156 54 180 42 206 C40 224 58 232 72 224 C84 204 96 190 106 180 Z", c, line("M44 214 q5 -7 10 0 M55 219 q5 -7 10 0", "#FFF6E4", 4))) + `<g transform="translate(196 216) rotate(5)">${path("M-20 -6 H20 V6 H-20 Z", "#B98254", INK, 2.6)}</g>` + oval(192, 220, 15, 12, c, 2.8) + both(shape("M72 78 C40 38 -2 50 4 96 C8 138 46 152 74 130 Z", c, flat("M66 86 C44 60 16 66 18 96 C21 124 46 134 66 120 Z", pink))) + shape("M58 104 C56 64 86 44 120 44 C154 44 184 64 182 104 C181 142 152 160 120 160 C88 160 59 142 58 104 Z", c, flat("M182 60 C184 124 166 150 118 162 L196 172 Z", SH, 0.14)) + shape("M61 84 Q120 62 179 84 L181 100 Q120 78 59 100 Z", RED, line("M66 90 Q120 70 174 90", "#F9A98A", 2.4)) + eyes("#4A5F9A") + cheeks() + both(shape("M101 140 C96 148 95 156 98 162 C104 160 108 152 110 143 Z", "#FFFDF4", "", 2.4)) + line("M120 128 C120 156 120 172 104 180 C90 186 80 178 84 166", INK, 27) + line("M120 128 C120 156 120 172 104 180 C90 186 80 178 84 166", c, 21) + ell(120, 122, 12, 9, c) + line("M112 142 H127 M112 153 H127 M110 163 Q118 168 124 170", d, 2.6) + ell(84, 166, 6, 4, pink),
+      68
+    );
+  }
+  function frog() {
+    let g = "#86D05A", d = "#4E9A44", belly = "#F4F7C5", blue = "#3E8FC4", pink = "#F39AB4", lotus2 = shape("M0 6 C-22 6 -34 -4 -36 -16 C-24 -18 -14 -14 -8 -6 Z M0 6 C22 6 34 -4 36 -16 C24 -18 14 -14 8 -6 Z", pink, "", 2.4) + shape("M0 8 C-18 4 -24 -12 -20 -26 C-8 -22 0 -12 2 2 Z M0 8 C18 4 24 -12 20 -26 C8 -22 0 -12 -2 2 Z", "#F9BCCB", "", 2.4) + shape("M0 8 C-13 -2 -13 -22 0 -36 C13 -22 13 -2 0 8 Z", "#FDDCE4", "", 2.4), pad2 = `<g transform="translate(34 200) rotate(-14)">${line("M4 8 L16 60", INK, 8) + line("M4 8 L16 60", d, 4) + shape("M0 0 L34 6 A34 32 0 1 1 24 -23 Z", "#4FA66A", line("M0 0 L-26 -14 M0 0 L-28 10 M0 0 L-10 26 M0 0 L16 24 M0 0 L-8 -28 M0 0 L12 -26", "#2F7A4C", 2.6), 2.8)}</g>`;
+    return wrap(
+      both(shape("M97 226 C74 236 64 258 72 270 C60 274 52 282 58 286 H112 C120 266 122 244 120 228 Z", g, line("M70 286 L76 276 M84 287 L88 277", d, 3))) + robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", "#D6F0F6", 4) + swirl(121, 236, 0.9, "#BFE6F2")) + collar(CREAM, belly) + sash(pink) + knot(pink) + pad2 + both(shape("M52 203 C40 205 36 219 42 227 C52 232 70 230 74 219 C75 210 70 203 62 202 Z", g) + sleeve(blue, CREAM)) + both(oval(80, 62, 27, 27, g)) + shape("M44 114 C42 80 76 62 120 62 C164 62 198 80 196 114 C194 146 158 161 120 161 C82 161 46 146 44 114 Z", g, flat("M190 66 C192 130 170 152 118 163 L200 176 Z", SH, 0.12) + ell(120, 152, 62, 24, belly) + ell(84, 90, 26, 7, "#fff", 0.25) + [[62, 104, 5], [70, 94, 3.4], [178, 104, 5], [170, 94, 3.4]].map(([x2, y, k]) => ell(x2, y, k, k, d)).join("")) + both(oval(80, 60, 18, 19, "#FFFDF4", 2.6)) + [80, 160].map((x2) => ell(x2 + (x2 < 120 ? 2 : -2), 62, 10.5, 13, INK) + ell(x2 + (x2 < 120 ? 2 : -2), 66, 7, 7.5, "#C98A2C") + ell(x2 - 2, 56, 4, 5, "#fff") + ell(x2 + 4, 68, 2, 2.4, "#fff", 0.9)).join("") + both(ell(66, 124, 12, 8, "#F0776A", 0.62) + ell(113, 104, 2.2, 3, INK)) + shape("M80 120 Q120 138 160 120 Q152 150 120 150 Q88 150 80 120 Z", "#8E2B2B", ell(120, 148, 22, 10, "#F08A7C"), 2.8) + `<g transform="translate(120 60)">${lotus2}</g>`,
+      68
+    );
+  }
+  function peacock() {
+    let blue = "#2F78C4", deep = "#23508F";
+    return wrap(
+      ((angles, k, cols) => angles.map((a, i) => {
+        let t = a * Math.PI / 180, len = k / Math.hypot(Math.sin(t) / 116, Math.cos(t) / 186);
+        return `<g transform="translate(120 194) rotate(${a})">${shape(`M-5 0 C-9 ${-len * 0.5} -23 ${-len * 0.74} -21 ${-len * 0.87} C-19 ${-len - 3} 19 ${-len - 3} 21 ${-len * 0.87} C23 ${-len * 0.74} 9 ${-len * 0.5} 5 0 Z`, cols[i], line(`M0 0 V${-len * 0.7}`, "#fff", 2, 0.55), 2.6)}${spot(0, -len * 0.84, 0.92)}</g>`;
+      }).join(""))([-88, -64, -40, -17, 17, 40, 64, 88], 1, ["#E4573F", "#F08A3C", "#F2C23E", "#8CC95A", "#4AA8D8", "#5C7FD8", "#8A66C8", "#D870A8"]) + both(line("M104 236 V278 M104 278 L88 284 M104 278 L104 286 M104 278 L118 284", INK, 8) + line("M104 236 V278 M104 278 L88 284 M104 278 L104 286 M104 278 L118 284", "#E89A4A", 4)) + shape("M92 150 C104 146 136 146 148 150 C174 172 180 212 164 236 C150 252 90 252 76 236 C60 212 66 172 92 150 Z", blue, flat("M146 146 C170 186 164 226 134 256 H200 V146 Z", SH, 0.18) + line("M100 200 q10 9 20 0 q10 9 20 0 M92 216 q9 9 18 0 q10 9 20 0 q9 9 18 0 M102 232 q9 8 18 0 q9 8 18 0", "#8CC8EE", 3)) + both(shape("M98 156 C72 160 50 180 38 210 C46 216 54 214 60 210 C60 220 66 224 74 220 C78 224 84 222 88 214 C98 200 104 188 108 176 Z", deep, line("M88 170 Q68 184 56 200 M96 182 Q84 196 78 210", "#7FB4EA", 3))) + line("M120 48 V20 M112 50 L100 26 M128 50 L140 26", INK, 4) + [[120, 16], [98, 23], [142, 23]].map(([x2, y]) => oval(x2, y, 7, 7, "#F6C945", 2.4) + ell(x2, y, 3, 3, "#2FA08E")).join("") + face(blue, deep) + both(shape("M116 116 C114 96 100 90 90 93 C76 97 70 112 76 126 C82 138 98 140 108 134 C114 130 117 124 116 116 Z", "#FFFDF6", "", 2.2)) + eyes("#2E8F8A") + cheeks() + shape("M106 132 Q120 124 134 132 C131 146 126 156 120 162 C114 156 109 146 106 132 Z", "#F2B04E", flat("M122 120 H140 V170 H120 Z", "#B9702A", 0.3) + line("M108 138 Q120 145 132 138", INK, 2.4), 2.6) + shape("M82 158 Q120 182 158 158 L160 172 Q120 196 80 172 Z", GOLD, line("M90 168 Q120 184 150 168", "#FFF0B8", 2.4), 2.8) + oval(120, 184, 9, 9, "#E4573F", 2.6) + ell(117, 181, 2.6, 2.6, "#fff", 0.8),
+      56
+    );
+  }
+  function auntie() {
+    let skin = "#F7CBA2", hair = "#4A2E3A", c = "#C2476E", apron = "#FFF6DC";
+    return wrap(
+      `<g transform="translate(38 206) rotate(-12) scale(.86)">${WEAPONS.candy()}</g>` + legs("#5B4A6E", "#3B2A3E", GOLD) + robe(LONG, c, line("M66 254 Q94 266 120 262 Q146 266 174 254", GOLD, 5)) + collar(apron, "#F3B9A0") + shape("M92 176 Q120 186 148 176 C154 204 158 230 162 252 Q120 264 78 252 C82 230 86 204 92 176 Z", apron, line("M79 248 Q120 260 161 248", "#E98A9C", 4) + '<text x="120" y="244" text-anchor="middle" font-size="26" font-weight="700" fill="#C2476E" font-family="LXGW WenKai, serif">糖</text>') + sash("#E98A9C") + both(arm(c, apron, skin)) + shape("M154 212 H222 L214 236 Q188 246 162 236 Z", "#C99C54", line("M162 220 H214 M168 230 H208", "#8A5A2E", 2.6)) + [[168, 206], [188, 202], [208, 206]].map(([x2, y]) => oval(x2, y, 11, 10, "#FFFDF4", 2.6) + ell(x2, y - 3, 3, 3, RED)).join("") + oval(184, 226, 11, 9, skin, 2.6) + oval(120, 24, 27, 23, hair) + line("M104 18 Q118 8 134 16", "#8A5A6A", 4) + line("M84 20 L158 32", GOLD, 6) + oval(160, 32, 6, 6, RED, 2.4) + both(oval(66, 114, 10, 13, skin)) + face(skin) + shape("M62 122 C50 66 82 36 120 36 C158 36 190 66 178 122 C172 104 168 92 158 80 C142 86 126 80 118 68 C106 84 88 90 78 90 C72 98 66 108 62 122 Z", hair, line("M76 64 Q92 46 114 46 M134 48 Q154 54 164 68", "#8A5A6A", 5)) + eyes("#7A4A2C") + cheeks() + smile + path("M112 141 Q120 147 128 141 Q126 151 120 151 Q114 151 112 141 Z", "#8E2B2B", INK, 2) + both(oval(64, 134, 5, 6, GOLD, 2.2))
+    );
+  }
+  function mouse() {
+    let c = "#A9A3B4", d = "#7D7690", pink = "#F6BFC0", blue = "#4C8FB4";
+    return wrap(
+      line("M156 244 C196 262 224 240 212 212 C206 198 222 190 230 198", INK, 11) + line("M156 244 C196 262 224 240 212 212 C206 198 222 190 230 198", pink, 6) + both(shape("M97 226 C80 238 78 258 72 272 C62 276 60 286 72 287 H112 C120 266 122 244 120 228 Z", c, line("M74 286 l3 -8 M86 287 l3 -8", d, 3))) + robe(ROBE, blue, line("M66 231 Q94 243 120 239 Q146 243 174 231", CREAM, 4)) + collar(CREAM, "#fff") + sash("#E8A93A") + both(oval(62, 56, 38, 38, c) + oval(60, 58, 25, 25, pink, 2.4)) + shape("M62 108 C62 70 88 50 120 50 C152 50 178 70 178 108 C176 134 148 160 120 162 C92 160 64 134 62 108 Z", c, flat("M178 60 C180 124 162 150 118 162 L196 172 Z", SH, 0.13) + ell(120, 146, 38, 24, "#EFEAF2")) + eyes("#5A3A4A") + cheeks() + oval(120, 130, 7, 5.5, "#E4738A", 2.4) + line("M120 136 V142 M107 141 Q114 149 120 142 Q126 149 133 141") + path("M114 145 H126 V154 H114 Z M120 145 V154", "#fff", INK, 2) + line("M80 132 L52 126 M80 140 L52 144 M160 132 L188 126 M160 140 L188 144", INK, 2.2) + shape("M52 82 Q120 34 188 82 L212 88 Q120 54 28 88 Z", "#E3B878", line("M50 84 Q120 50 190 84", "#A87650", 2.4)) + shape("M78 66 C84 34 102 20 120 20 C138 20 156 34 162 66 Q120 48 78 66 Z", "#EBC88E", line("M96 32 L90 58 M112 24 L110 52 M130 24 L132 52 M146 34 L152 58", "#A87650", 2.4)) + // the carrot he pulled
+      `<g transform="translate(118 214) rotate(-24)">${shape("M52 -6 C66 -34 92 -40 104 -32 C98 -18 84 -8 66 0 C84 0 102 10 106 24 C90 30 66 22 52 4 Z", "#5FAE4E", line("M56 -4 L94 -26 M58 2 L94 20", "#2F7A4C", 2.6))}${shape("M58 0 C56 30 20 38 -14 30 C-40 24 -56 8 -84 2 C-56 -8 -40 -26 -14 -32 C20 -38 56 -30 58 0 Z", "#F0883A", flat("M-84 2 Q-20 22 58 6 V40 H-84 Z", SH, 0.14) + line("M-34 -12 h14 M-14 12 h16 M10 -18 h13 M26 10 h13", "#B9561E", 3.4))}</g>` + both(shape("M98 153 C74 156 56 180 50 200 C56 214 72 216 84 208 C92 196 100 186 106 178 Z", blue, line("M54 200 Q66 212 82 206", CREAM, 5)) + oval(70, 212, 12, 10, c, 2.8)),
+      64
+    );
+  }
+  function bee() {
+    let y = "#F7C93E", k = "#4A3038", stripes = line("M66 178 Q120 196 174 178 M62 206 Q120 226 178 206 M68 234 Q120 252 172 234", k, 13);
+    return wrap(
+      wings + both(line("M104 246 V276 M104 280 H92", INK, 9)) + both(oval(97, 281, 13, 7, k, 2.6)) + shape("M120 148 C158 148 180 178 178 208 C176 238 150 256 120 268 C90 256 64 238 62 208 C60 178 82 148 120 148 Z", y, stripes + flat("M146 146 C176 180 170 230 120 270 H190 V146 Z", SH, 0.14)) + both(line("M104 52 C98 32 88 22 74 18", INK, 5) + oval(72, 17, 9, 9, k, 2.6) + ell(69, 14, 2.6, 2.6, "#fff", 0.8)) + shape("M58 104 C56 66 86 44 120 44 C154 44 184 66 182 104 C181 140 152 160 120 160 C88 160 59 140 58 104 Z", y, flat("M182 60 C184 124 166 150 118 162 L196 172 Z", SH, 0.12) + ell(94, 66, 28, 12, "#fff", 0.35)) + eyes("#6A3E2A") + cheeks() + path("M104 134 Q120 144 136 134 Q134 153 120 153 Q106 153 104 134 Z", "#8E2B2B") + ell(120, 149, 8, 4, "#F08A7C") + [[92, 54], [108, 46], [126, 44], [144, 50], [158, 60]].map(([x2, z], i) => `<g transform="translate(${x2} ${z})">${[0, 72, 144, 216, 288].map((a) => `<g transform="rotate(${a})">${oval(0, -7, 5, 6, ["#F39AB4", "#fff", "#E4573F"][i % 3], 1.8)}</g>`).join("")}${ell(0, 0, 4, 4, GOLD)}</g>`).join("") + // a jar of honey
+      shape("M88 196 C76 208 76 236 88 246 H152 C164 236 164 208 152 196 Z", "#E8A33A", flat("M136 190 H170 V250 H136 Z", SH, 0.16) + line("M88 208 C84 218 84 228 90 236", "#FFE9A8", 5)) + '<text x="120" y="235" text-anchor="middle" font-size="36" font-weight="700" fill="#6E3A1E" font-family="LXGW WenKai, serif">蜜</text>' + shape("M84 188 H156 V200 Q146 214 138 202 Q128 212 120 202 Q108 216 100 202 Q90 208 84 200 Z", "#FFDF6B", "", 2.8) + both(shape("M72 178 C58 186 56 206 70 218 C78 226 92 224 92 214 C84 206 80 194 84 184 Z", y, "", 2.8)),
+      56
+    );
+  }
+  function lion() {
+    let c = "#F2B84B", mane = "#C9682C", red = "#C23A34", curls = (n, R, r, k) => [...Array(n)].map((_, i) => {
+      let a = i / n * Math.PI * 2;
+      return oval(120 + Math.cos(a) * R * 1.06, 102 + Math.sin(a) * R, r, r, k);
+    }).join("");
+    return wrap(
+      line("M160 240 C204 250 214 214 204 186", INK, 13) + line("M160 240 C204 250 214 214 204 186", c, 8) + oval(203, 180, 15, 17, mane) + both(shape("M97 226 C78 238 76 262 74 272 C64 276 62 286 74 287 H114 C120 266 122 244 120 228 Z", c, line("M78 286 l3 -8 M90 287 l3 -8", mane, 3))) + robe(ROBE, red, line("M66 231 Q94 243 120 239 Q146 243 174 231", GOLD, 5)) + sash(GOLD) + both(shape("M52 203 C40 205 36 219 42 227 C52 232 70 230 74 219 C75 210 70 203 62 202 Z", c) + sleeve(red, GOLD)) + curls(13, 66, 21, mane) + ell(120, 102, 66, 62, mane) + curls(11, 54, 15, "#E08A3C") + ell(120, 102, 54, 50, "#E08A3C") + both(oval(76, 50, 17, 17, c) + ell(77, 52, 9, 9, "#F9C9B6")) + shape("M70 104 C68 72 92 54 120 54 C148 54 172 72 170 104 C169 136 146 158 120 158 C94 158 71 136 70 104 Z", c, flat("M172 60 C174 124 160 150 118 160 L186 172 Z", SH, 0.12) + ell(120, 142, 30, 20, "#FFF1CF")) + eyes("#8A4A2C") + cheeks() + brow(2, "#8A4B2F") + path("M110 128 Q120 123 130 128 Q127 137 120 138 Q113 137 110 128 Z", "#7A3A2C", INK, 2) + line("M120 138 V143") + path("M106 143 Q120 150 134 143 Q131 156 120 156 Q109 156 106 143 Z", "#8E2B2B", INK, 2.4) + shape("M112 62 C116 54 124 54 128 62 C126 72 114 72 112 62 Z", mane, "", 0, "none") + // his drum
+      line("M92 164 Q120 196 150 164", "#6E1F1C", 6) + oval(120, 226, 40, 25, "#8E2420") + oval(120, 217, 40, 22, "#FFF1CF") + oval(120, 217, 12, 7, RED, 2) + [[86, 234], [104, 244], [136, 244], [154, 234]].map(([x2, z]) => ell(x2, z, 3.4, 3.4, GOLD)).join("") + both(line("M60 214 L104 206", INK, 9) + line("M60 214 L104 206", "#E3B878", 4.5) + oval(104, 206, 7, 7, RED, 2.6)),
+      70
+    );
+  }
+  var FRIENDS = { market: auntie, island: mouse, street: bee, gold: lion, home: grandma, bamboo: panda, sea: fisherman, cloud: crane, school: tortoise, forest: monkey, garden: sister, star: deer, town: postman, bridge: elephant, pond: frog, rainbow: peacock };
+
+  // src/art/scenes.js
+  var defs = '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FA9A6"/><stop offset=".55" stop-color="#9BD0BF"/><stop offset="1" stop-color="#F8E6B0"/></linearGradient><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE9C0" stop-opacity="0"/><stop offset=".55" stop-color="#FBE9C0" stop-opacity=".75"/><stop offset="1" stop-color="#FBE9C0" stop-opacity="0"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8E6B0" stop-opacity="0"/><stop offset=".85" stop-color="#F8E6B0"/></linearGradient></defs>', svg = (body2, w = 1180, h = 820) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" overflow="visible">${defs}${body2}</svg>`, sky = (x2 = -900, w = 3e3) => `<rect x="${x2}" y="-900" width="${w}" height="901" fill="#4FA9A6"/><rect x="${x2}" width="${w}" height="820" fill="url(#sky)"/><rect x="${x2}" y="819" width="${w}" height="900" fill="#F8E6B0"/>` + Array.from({ length: Math.round(w / 20) }, (_, i) => ell(x2 + i * 197 % w, i * 89 % 420, 1.6, 1.6, "#FFF3C4", 0.6)).join(""), mist = (y, h, x2 = -900, w = 3e3) => `<rect x="${x2}" y="${y}" width="${w}" height="${h}" fill="url(#mist)"/>`, roof = (x2, y, w, h, c) => {
+    let k = w / 2;
+    return shape(`M${x2 - k - 10} ${y - 10} C${x2 - k + 4} ${y - 2} ${x2 - k * 0.55} ${y - h * 0.4} ${x2 - k * 0.34} ${y - h} L${x2 + k * 0.34} ${y - h} C${x2 + k * 0.55} ${y - h * 0.4} ${x2 + k - 4} ${y - 2} ${x2 + k + 10} ${y - 10} C${x2 + k + 8} ${y + 2} ${x2 + k} ${y + 7} ${x2 + k - 10} ${y + 7} L${x2 - k + 10} ${y + 7} C${x2 - k} ${y + 7} ${x2 - k - 8} ${y + 2} ${x2 - k - 10} ${y - 10} Z`, c, [-0.4, -0.2, 0, 0.2, 0.4].map((t) => line(`M${x2 + t * w * 0.6} ${y - h} Q${x2 + t * w * 0.75} ${y - h * 0.4} ${x2 + t * w * 1.2} ${y + 8}`, INK, 2, 0.35)).join("")) + line(`M${x2 - k * 0.36} ${y - h} H${x2 + k * 0.36}`, GOLD, 5);
+  }, house = (x2, y, w, c, wall = "#FFF0CF") => path(`M${x2 - w * 0.36} ${y} V${y - w * 0.42} H${x2 + w * 0.36} V${y} Z`, wall) + path(`M${x2 - w * 0.11} ${y} V${y - w * 0.27} Q${x2} ${y - w * 0.36} ${x2 + w * 0.11} ${y - w * 0.27} V${y} Z`, "#9A4B34", INK, 2.4) + ell(x2 - w * 0.23, y - w * 0.2, w * 0.055, w * 0.055, "#F2B64C") + ell(x2 + w * 0.23, y - w * 0.2, w * 0.055, w * 0.055, "#F2B64C") + roof(x2, y - w * 0.42, w, w * 0.34, c), pagoda = (x2, y, w, n, c, wall) => {
+    let o = "", yy = y;
+    for (let i = 0; i < n; i++) {
+      let k = w * (1 - i * 0.17);
+      o += path(`M${x2 - k * 0.32} ${yy} V${yy - 40} H${x2 + k * 0.32} V${yy} Z`, wall) + path(`M${x2 - 8} ${yy - 4} V${yy - 24} Q${x2} ${yy - 32} ${x2 + 8} ${yy - 24} V${yy - 4} Z`, "#7CF0C4", INK, 2), yy -= 40;
+    }
+    let o2 = "";
+    yy = y;
+    for (let i = 0; i < n; i++)
+      yy -= 40, o2 += roof(x2, yy, w * (1 - i * 0.17), 20, c);
+    return o + o2 + line(`M${x2} ${yy - 20} V${yy - 44}`, INK, 5) + oval(x2, yy - 44, 5, 5, GOLD, 2);
+  }, bamboo = (x2, y, h, lean = 0, s = 1) => {
+    let top = x2 + lean, o = path(`M${x2 - 6 * s} ${y} Q${(x2 + top) / 2 - 7 * s} ${y - h / 2} ${top - 4 * s} ${y - h} L${top + 4 * s} ${y - h} Q${(x2 + top) / 2 + 6 * s} ${y - h / 2} ${x2 + 7 * s} ${y} Z`, "#5FA45A", INK, 2.4);
+    for (let i = 1; i < h / (38 * s); i++) {
+      let t = i * 38 * s / h, px = x2 + lean * t * t;
+      o += line(`M${px - 7 * s} ${y - h * t} H${px + 7 * s}`, "#2C6650", 3 * s);
+    }
+    let leaf = (a, k) => {
+      let ly = y - h * k;
+      return `<g transform="translate(${x2 + lean * k * k} ${ly}) rotate(${a}) scale(${s})">${path("M0 0 C12 -11 34 -11 48 0 C34 7 12 8 0 0 Z", a % 2 ? "#7DBE6A" : "#4E9A5E", INK, 2)}</g>`;
+    };
+    return o + [[-25, 0.98], [20, 0.97], [205, 0.98], [165, 0.95], [31, 0.75], [190, 0.72], [-12, 0.55]].map(([a, k]) => leaf(a, k)).join("");
+  }, lotus = (x2, y, s, c = "#F2A09A") => `<g transform="translate(${x2} ${y}) scale(${s})">${[-62, 62, -34, 34, 0].map((a, i) => `<g transform="rotate(${a})">${path("M0 0 C-17 -16 -13 -38 0 -50 C13 -38 17 -16 0 0 Z", i < 2 ? "#E07F7C" : i < 4 ? c : "#FCD3C8", INK, 2.6)}</g>`).join("")}${path("M-34 2 Q0 14 34 2 Q22 -8 0 -6 Q-22 -8 -34 2 Z", "#5FA45A", INK, 2.6)}</g>`;
+  var farPeaks = (from, to) => {
+    let o = "";
+    for (let x2 = from, i = 0; x2 < to; x2 += 235, i++) o += peak(x2, 860, 235 + i % 3 * 18, 560 + i * 67 % 150, FAR, i % 2 ? 9 : -8);
+    return o;
+  }, wavy = (x0, x1, y, amp, width, bands, o) => ribbon(Array.from({ length: Math.round((x1 - x0) / 210) }, (_, i) => [x0 + i * 210, y + (i % 2 ? amp : -amp) * (0.6 + i * 37 % 10 / 14)]), width, bands, { taper: 0.12, ...o });
+  var FAR_SIZE = [2300, 820], NEAR_SIZE = [2800, 820], GROUND_SIZE = [1600, 170], farLayer = () => svg(sky(0, 2300) + farPeaks(60, 2400) + wavy(-120, 2500, 215, 45, 100, GOLD_BANDS) + wavy(-160, 2500, 405, 34, 60, PINK_BANDS, { stroke: "#D98A78" }) + mist(380, 260, 0, 2300), ...FAR_SIZE);
+  var spread = (n, gap, draw) => Array.from({ length: n }, (_, i) => draw(60 + i * gap, i)).join("");
+  function nearLayer(type) {
+    let hills2 = spread(7, 430, (x2, i) => peak(x2 + 170, 780, 200 + i % 2 * 25, 300 + i * 53 % 90, i % 2 ? TEAL : BLUE, i % 2 ? -8 : 8)), extra = {
+      home: () => spread(5, 580, (x2, i) => house(x2 + 130, 706, 250, ["#4B8E8B", "#D9803A", RED][i % 3]) + bamboo(x2 + 330, 720, 360 + i % 2 * 90, i % 2 ? -18 : 22, 1.1)),
+      bamboo: () => spread(12, 235, (x2, i) => bamboo(x2, 720, 420 + i * 71 % 190, i % 2 ? -26 : 32, 1.2 + i % 3 * 0.18)),
+      flower: () => spread(9, 310, (x2, i) => lotus(x2 + 60, 700, 2.3 + i % 3 * 0.5, i % 2 ? "#F2A09A" : "#F6C1A6")),
+      cloud: () => spread(6, 470, (x2, i) => peak(x2, 780, 230, 520 - i % 2 * 90, i % 2 ? BLUE : TEAL)) + spread(14, 205, (x2, i) => cloud(x2, 690 - i % 3 * 95, 1.15 + i % 2 * 0.35))
+    }[type]();
+    return svg(hills2 + mist(520, 200, 0, 2800) + `<g opacity=".85">${extra}</g>`, ...NEAR_SIZE);
+  }
+  var groundTile = () => svg(shape("M-20 14 H1620 V190 H-20 Z", "#6FAF68", flat("M-20 56 Q200 40 420 60 Q700 82 980 56 Q1300 34 1620 56 V190 H-20 Z", "#A06C50") + flat("M-20 92 Q400 72 800 98 Q1200 116 1620 92 V190 H-20 Z", "#7E4F3E") + line("M-20 22 H1620", "#B9DE8E", 5) + line("M-20 56 Q200 40 420 60 Q700 82 980 56 Q1300 34 1620 56", INK, 3, 0.6), 4), ...GROUND_SIZE);
+  var coinArt = () => svg(`<circle cx="22" cy="22" r="19" fill="${GOLD}" stroke="${INK}" stroke-width="3.4"/><rect x="15.5" y="15.5" width="13" height="13" rx="2" fill="#FFF6DC" stroke="${INK}" stroke-width="2.8"/>`, 44, 44);
+
+  // src/art/time.js
+  var LOOKS = {
+    sunset: { by: [1, 0.8, 0.74], add: [0, 0, 6], keep: { "#4FA9A6": "#6B4E92", "#9BD0BF": "#F08E72", "#F8E6B0": "#FFD58A", "#8CC7C0": "#C97E8E", "#A3D3C7": "#DE9A92", "#BDE0CE": "#EFB79C", "#F2B64C": "#FFCF5C" } },
+    night: { by: [0.36, 0.42, 0.62], add: [8, 10, 34], keep: { "#4FA9A6": "#10173F", "#9BD0BF": "#26356F", "#F8E6B0": "#4A5A96", "#8CC7C0": "#2A3870", "#A3D3C7": "#34447F", "#BDE0CE": "#40528F", "#F2B64C": "#FFD86B", "#FFF3C4": "#FFF3C4", "#7CF0C4": "#7CF0C4" } }
+  }, hex = (n) => Math.min(255, Math.round(n)).toString(16).padStart(2, "0");
+  function atTime(art, time2) {
+    if (!LOOKS[time2]) return art;
+    let { by, add, keep } = LOOKS[time2];
+    return art.replace(/#[0-9a-f]{6}\b/gi, (c) => keep[c.toUpperCase()] || "#" + [1, 3, 5].map((at, i) => hex(parseInt(c.slice(at, at + 2), 16) * by[i] + add[i])).join(""));
+  }
+
+  // src/art/pets.js
+  var SH2 = "#2B1238", W = "#FFFDF4", HEAD = "M42 134 C40 88 76 64 120 64 C164 64 200 88 198 134 C197 178 162 198 120 198 C78 198 43 178 42 134 Z", BODY = "M88 182 C72 208 64 240 68 264 C72 282 92 285 120 285 C148 285 168 282 172 264 C176 240 168 208 152 182 Z", head = (c, inside = "") => shape(HEAD, c, flat("M150 58 C188 96 188 160 128 202 H210 V58 Z", SH2, 0.09) + inside + ell(92, 84, 34, 12, "#fff", 0.22)), body = (c, belly, inside = "") => shape(BODY, c, flat("M148 180 C162 214 164 250 150 290 H190 V180 Z", SH2, 0.12) + (belly ? ell(120, 246, 32, 44, belly) : "") + inside), paws = (c, toe2 = INK) => both(shape("M80 268 C80 256 112 256 112 270 C114 284 106 287 95 287 C84 287 78 282 80 268 Z", c, "", 3) + line("M91 279 V285 M101 279 V285", toe2, 2.4, 0.75)), eye2 = (iris) => ell(86, 138, 13, 16.5, INK) + ell(86, 143, 9.5, 10, iris) + ell(81, 131, 5, 6, "#fff") + ell(90, 147, 2.6, 3, "#fff", 0.9), eyes2 = (iris, mood) => mood === "happy" ? both(line("M72 143 Q86 125 100 143", INK, 5)) : mood === "asleep" ? both(line("M72 138 Q86 152 100 138", INK, 5)) : eye2(iris) + `<g transform="translate(68 0)">${eye2(iris)}</g>`, cheeks2 = (c = "#EE6F5E") => both(ell(62, 163, 12, 7.5, c, 0.42)), mouth = (mood) => mood === "happy" ? path("M104 163 Q120 170 136 163 Q135 184 120 184 Q105 184 104 163 Z", "#8E2B2B") + flat("M110 178 Q120 170 130 178 Q126 183 120 183 Q114 183 110 178 Z", "#F08A7C") : line("M120 157 V163 M104 162 Q111 171 120 163 Q129 171 136 162"), nose = (c) => path("M111 149 Q120 145 129 149 Q127 158 120 159 Q113 158 111 149 Z", c, INK, 2), whiskers = both(line("M52 150 L28 145 M52 160 L29 163", INK, 2.4, 0.6)), tag = shape("M78 192 Q120 216 162 192 L165 203 Q120 230 75 203 Z", RED, line("M86 200 Q120 218 154 200", "#F9A98A", 2.2), 2.8) + oval(120, 222, 17, 17, GOLD, 2.8) + `<text x="120" y="223" font-size="23" fill="${INK}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-family="'LXGW WenKai','Kaiti SC',KaiTi,sans-serif">友</text>`, wrap2 = (b, mood) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" overflow="visible">${ell(120, 288, mood === "happy" ? 48 : 60, 7, "#1B2B3A", 0.22)}<g${mood === "happy" ? ' transform="translate(0 -14)"' : ""}>${b}</g></svg>`;
+  function dragon(mood) {
+    let g = "#62BE97", d = "#2E8068", mane = "#E4673E";
+    return wrap2(
+      shape("M160 270 C200 276 222 246 206 216 C200 204 188 206 188 216 C192 232 180 244 158 242 Z", g, line("M172 262 q10 -4 14 -14 M190 256 q8 -6 8 -16", d, 3, 0.6)) + shape("M196 220 C186 204 192 186 206 176 C206 188 214 190 222 184 C224 200 218 216 206 224 Z", mane, line("M202 212 Q202 198 208 190", "#F9B48A", 3)) + both(shape("M50 118 C30 108 18 90 18 70 C28 76 34 76 38 72 C38 88 48 96 62 98 Z", mane, line("M30 84 Q38 100 54 108", "#F9B48A", 3))) + both(shape("M84 74 C78 54 66 44 54 40 C62 34 70 34 76 38 C74 26 78 16 86 10 C88 26 96 44 102 66 Z", GOLD, flat("M92 10 C92 40 100 56 106 70 H90 Z", "#A8641E", 0.35))) + body(g, "#FBF0C8", line("M92 232 H148 M90 246 H150 M92 260 H148", "#D9B870", 3)) + paws(g) + tag + head(g, ell(120, 172, 46, 28, "#8FD8B6") + line("M54 116 q8 7 16 0 M170 116 q8 7 16 0 M150 92 q7 6 14 0", d, 3, 0.55)) + shape("M98 72 C92 50 104 38 116 28 C116 42 124 46 132 34 C144 46 148 58 142 72 C132 66 126 80 120 88 C114 80 108 66 98 72 Z", mane, line("M112 66 Q110 52 116 44 M130 64 Q132 56 130 50", "#F9B48A", 3)) + eyes2("#C2611F", mood) + cheeks2() + both(ell(111, 152, 3, 4, INK)) + mouth(mood) + both(line("M66 170 C46 176 34 170 22 180", INK, 7) + line("M66 170 C46 176 34 170 22 180", GOLD, 3.6)),
+      mood
+    );
+  }
+  function tiger(mood) {
+    let o = "#F2A03C", s = "#7A402A";
+    return wrap2(
+      shape("M160 272 C196 278 212 252 202 224 C196 210 212 206 218 218 C234 252 208 294 160 288 Z", o, line("M182 268 L188 290 M200 252 L218 262 M202 232 L222 228", s, 6)) + both(shape("M56 104 C36 88 38 58 60 54 C80 50 96 62 98 78 Z", o, ell(66, 74, 15, 15, "#F9C9B6"))) + body(o, W, line("M66 226 H84 M64 244 H82 M156 226 H176 M158 244 H176", s, 6)) + paws(o) + tag + head(o, both(ell(98, 176, 32, 25, W) + ell(80, 104, 13, 8, W) + line("M38 136 L58 139 M40 156 L56 155", s, 6)) + line("M120 66 V96 M100 70 Q104 84 112 90 M140 70 Q136 84 128 90", s, 6)) + eyes2("#8A5A1E", mood) + cheeks2() + nose("#C4503A") + mouth(mood) + (mood === "happy" ? both(path("M108 166 L111 173 L115 168 Z", "#fff", INK, 1.6)) : "") + whiskers,
+      mood
+    );
+  }
+  function rabbit(mood) {
+    let w = W, p = "#F6B9B4";
+    return wrap2(
+      oval(172, 262, 17, 16, w) + shape("M74 86 C56 54 58 14 78 6 C98 2 108 40 106 76 Z", w, flat("M82 80 C70 54 70 26 80 20 C92 22 96 52 96 76 Z", p)) + shape("M136 76 C138 44 150 14 172 14 C188 18 206 40 208 62 C196 62 186 54 180 46 C180 62 176 76 168 88 Z", w, flat("M150 78 C150 54 158 34 172 30 C172 50 168 68 160 82 Z", p) + flat("M172 14 C188 18 206 40 208 62 C196 62 186 54 180 46 Z", "#EADDD8")) + line("M180 46 C178 38 176 32 172 28", INK, 2.6) + body(w, "", ell(120, 262, 30, 20, "#F3E4DC", 0.6)) + paws(w) + tag + head(w, ell(120, 200, 70, 14, "#F3D9D4", 0.5)) + eyes2("#B5435A", mood) + cheeks2("#F08A9A") + path("M112 150 Q120 146 128 150 Q126 157 120 158 Q114 157 112 150 Z", "#EE8FA0", INK, 2) + mouth(mood) + (mood === "happy" ? path("M114 165 H126 V172 H114 Z", "#fff", INK, 1.8) : ""),
+      mood
+    );
+  }
+  function dog(mood) {
+    let c = "#DF9A52", d = "#A8622E";
+    return wrap2(
+      shape("M160 258 C186 264 206 246 204 222 C202 204 180 202 178 218 C178 226 188 226 190 222 C192 236 178 240 162 236 Z", c, flat("M176 268 C202 258 214 226 196 208 H220 V270 Z", W, 0.9)) + both(shape("M50 112 C40 82 44 52 54 38 C74 46 92 58 100 74 Z", c, flat("M58 96 C52 78 54 62 58 54 C70 62 80 70 86 78 Z", "#F6C9A8"))) + body(c, W) + paws(W) + tag + head(c, both(shape("M34 158 C52 142 72 160 90 160 C104 156 112 142 120 140 V206 H40 Z", W, "", 0, "none") + ell(88, 108, 11, 7.5, W)) + flat("M116 62 H124 L122 118 H118 Z", W, 0.8)) + eyes2("#7A4A2C", mood) + cheeks2() + nose(INK) + mouth(mood) + (mood === "happy" ? shape("M112 176 H128 V190 C128 200 112 200 112 190 Z", "#F08A7C", line("M120 178 V190", "#C4503A", 2), 2.4) : ""),
+      mood
+    );
+  }
+  function cat(mood) {
+    let o = "#EE9A45", k = "#4A3F4C";
+    return wrap2(
+      shape("M160 274 C200 280 214 250 204 218 C200 200 216 192 222 208 C238 256 210 296 160 288 Z", W, flat("M196 224 C200 196 214 188 230 200 V236 H200 Z", k) + flat("M186 290 C204 282 212 268 212 254 L232 262 L206 298 Z", o)) + shape("M48 118 C40 86 44 52 52 40 C72 50 92 62 100 76 Z", o, flat("M56 98 C52 80 54 64 57 56 C70 64 80 72 86 80 Z", "#F9C9B6")) + flip(shape("M48 118 C40 86 44 52 52 40 C72 50 92 62 100 76 Z", k, flat("M56 98 C52 80 54 64 57 56 C70 64 80 72 86 80 Z", "#F9C9B6"))) + body(W, "", flat("M60 230 C80 222 92 244 84 262 L60 270 Z", o)) + paws(W) + tag + head(W, flat("M30 50 H112 C108 92 94 112 70 112 C54 112 44 126 34 138 Z", o) + flat("M134 50 H210 V146 C200 122 188 112 172 112 C148 110 136 88 134 50 Z", k)) + eyes2("#3E8E6E", mood) + cheeks2() + nose("#EE8F88") + mouth(mood) + whiskers,
+      mood
+    );
+  }
+  function bird(mood) {
+    let r = "#E8623C", y = "#F6C552", wing = shape("M80 206 C54 204 38 220 32 244 C42 246 48 244 52 240 C52 252 58 258 66 258 C78 250 88 232 90 214 Z", "#D04A2E", line("M76 216 Q58 222 48 236 M80 228 Q70 236 64 248", y, 3.4));
+    return wrap2(
+      [[24, "#D04A2E"], [48, y], [70, "#2E8F8A"]].map(([a, c]) => `<g transform="rotate(${a} 146 258)">${shape("M136 258 C130 226 134 190 148 168 C162 190 162 228 156 258 Z", c, line("M147 252 V194", CREAM, 3) + ell(148, 190, 6, 9, CREAM))}</g>`).join("") + both(line("M100 278 L88 287 M100 278 V287 M100 278 L112 287", INK, 8) + line("M100 278 L88 287 M100 278 V287 M100 278 L112 287", "#F0A03C", 4)) + body(r, "#FBE3A6", line("M108 240 q6 7 12 0 q6 7 12 0 M102 256 q9 7 18 0 q9 7 18 0", "#E0A23C", 3)) + (mood === "happy" ? both(`<g transform="rotate(62 84 212)">${wing}</g>`) : both(wing)) + tag + shape("M120 76 C96 62 88 44 92 26 C102 36 108 38 110 34 C108 20 114 8 124 2 C126 16 132 30 134 34 C140 34 146 28 150 20 C158 42 146 64 120 76 Z", y, line("M120 66 Q112 46 122 22 M112 60 Q102 50 100 42 M130 60 Q142 48 144 40", "#C2611F", 3)) + head(r, both(ell(84, 142, 36, 34, "#FBE3A6")) + ell(120, 186, 40, 22, "#FBE3A6")) + eyes2("#7A3A1E", mood) + cheeks2() + (mood === "happy" ? path("M102 158 Q120 144 138 158 Q132 184 120 188 Q108 184 102 158 Z", "#8E2B2B") + path("M102 158 Q120 142 138 158 Q120 168 102 158 Z", "#F6B23C") + flat("M111 178 Q120 170 129 178 Q124 185 120 186 Q116 185 111 178 Z", "#F08A7C") : path("M103 157 Q120 143 137 157 Q130 172 120 177 Q110 172 103 157 Z", "#F6B23C") + line("M105 159 Q120 166 135 159", INK, 2.6)),
+      mood
+    );
+  }
+  var petOf = ({ id }) => PETS.find((p) => p.id === id), PETS = [
+    { id: "dragon", zh: "小 xiǎo|龙 lóng", en: "Little dragon", draw: dragon },
+    { id: "tiger", zh: "小 xiǎo|虎 hǔ", en: "Tiger cub", draw: tiger },
+    { id: "rabbit", zh: "小 xiǎo|兔 tù", en: "Rabbit", draw: rabbit },
+    { id: "dog", zh: "小 xiǎo|狗 gǒu", en: "Puppy", draw: dog },
+    { id: "cat", zh: "小 xiǎo|猫 māo", en: "Kitten", draw: cat },
+    { id: "bird", zh: "小 xiǎo|鸟 niǎo", en: "Phoenix chick", draw: bird }
+  ];
+
+  // src/art/food.js
+  var ART = {
+    fish: shape("M-52 0 Q-14 -40 34 0 Q-14 40 -52 0 Z", "#6FB6D8", "", 4) + shape("M30 0 L62 -26 V26 Z", "#4C93B8", "", 4) + ell(-30, -6, 5, 5, INK) + line("M-8 -18 Q2 0 -8 18"),
+    egg: shape("M0 -44 C28 -44 40 14 34 26 C26 46 -26 46 -34 26 C-40 14 -28 -44 0 -44 Z", "#F6D9B4", "", 4) + ell(-12, -14, 7, 11, "#fff"),
+    melon: shape("M-56 -18 A56 56 0 0 0 56 -18 Z", "#3F9A5C", "", 4) + shape("M-43 -18 A43 43 0 0 0 43 -18 Z", "#E8574A") + [[-20, -4], [0, 6], [20, -4]].map(([x2, y]) => ell(x2, y, 3.4, 5.5, INK)).join(""),
+    rice: shape("M-40 -4 C-44 -30 -16 -44 0 -42 C16 -44 44 -30 40 -4 Z", "#FFFDF4", line("M-20 -20 l6 4 M-2 -30 l6 4 M14 -18 l6 -4 M-4 -14 l6 3", "#C9BFA8"), 4) + shape("M-52 -4 H52 C52 24 30 42 0 42 C-30 42 -52 24 -52 -4 Z", "#D8432F", line("M-36 12 Q0 26 36 12", "#F6C9A0", 4), 4),
+    greens: shape("M-2 -6 C-44 -4 -56 -40 -30 -48 C-14 -56 0 -40 -2 -6 Z", "#4FA765", "", 4) + shape("M2 -6 C44 -4 56 -40 30 -48 C14 -56 0 -40 2 -6 Z", "#63BE79", "", 4) + shape("M-16 -10 H16 C22 14 18 44 0 46 C-18 44 -22 14 -16 -10 Z", "#EAF6DC", line("M-6 2 V34 M6 2 V34", "#A9CF9A"), 4),
+    meat: path("M16 14 L42 34 M42 34 m-2 8 a7 7 0 1 0 6 -8 a7 7 0 1 0 -4 -6", "none", INK, 17, 'stroke-linecap="round"') + path("M16 14 L42 34 M42 34 m-2 8 a7 7 0 1 0 6 -8 a7 7 0 1 0 -4 -6", "none", "#FFF6DC", 9, 'stroke-linecap="round"') + shape("M-50 -14 C-50 -44 -14 -52 8 -34 C28 -18 34 6 22 18 C10 30 -14 28 -30 18 C-44 10 -50 0 -50 -14 Z", "#C4703D", ell(-22, -20, 14, 8, "#EBA66C"), 4),
+    biscuit: shape("M-40 0 A40 40 0 1 1 40 0 A40 40 0 1 1 -40 0 Z", "#E3B06A", [[-16, -14], [12, -20], [20, 8], [-6, 6], [-20, 16], [6, 24]].map(([x2, y]) => ell(x2, y, 5, 5, "#7A4A2C")).join(""), 4),
+    milk: shape("M-24 -22 L-14 -36 V-46 H14 V-36 L24 -22 V44 H-24 Z", "#FFFDF4", "", 4) + shape("M-24 -4 H24 V26 H-24 Z", "#6FB6D8", ell(0, 11, 9, 9, "#fff"))
+  }, foodArt = (id) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -60 140 120">${ART[id]}</svg>`;
+
+  // src/art/chest.js
+  var both2 = (s) => s + `<g transform="scale(-1 1)">${s}</g>`, svg2 = (box2, body2) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box2}" overflow="visible">${body2}</svg>`, box = shape("M-88 -8 H88 L82 74 Q0 86 -82 74 Z", "#A65A34", flat("M-90 44 H90 V90 H-90 Z", "#8A4528", 0.7) + flat("M-62 -10 H-40 V84 H-62 Z M40 -10 H62 V84 H40 Z", GOLD) + line("M-90 20 H-62 M-40 20 H40 M62 20 H90 M-90 48 H-62 M-40 48 H40 M62 48 H90", "#7A3A22", 2.5), 4), lidShut = shape("M-94 -6 C-94 -62 -56 -76 0 -76 C56 -76 94 -62 94 -6 Q0 6 -94 -6 Z", "#C0683A", flat("M-96 -6 C-90 -36 -60 -44 0 -44 C60 -44 90 -36 96 -6 Z", "#A65A34") + flat("M-66 -80 H-42 V6 H-66 Z M42 -80 H66 V6 H42 Z", GOLD), 4), lidOpen = shape("M-90 -40 C-98 -96 -60 -128 0 -128 C60 -128 98 -96 90 -40 Q0 -26 -90 -40 Z", "#6E3520", flat("M-78 -44 C-82 -88 -54 -112 0 -112 C54 -112 82 -88 78 -44 Q0 -30 -78 -44 Z", "#4F2418") + flat("M-62 -130 H-44 V-30 H-62 Z M44 -130 H62 V-30 H44 Z", "#C99A35"), 4);
+  var leaves = () => shape("M-120 12 C-136 -26 -104 -52 -78 -44 C-72 -84 -26 -98 -4 -72 C20 -104 74 -84 76 -46 C108 -52 134 -20 118 12 Q0 22 -120 12 Z", "#4F9A5C", flat("M-124 20 C-90 -20 -40 2 -10 -16 C30 -34 70 4 124 -14 V24 Z", "#3A7F4E") + line("M-84 -22 q10 -12 20 0 M-14 -46 q10 -12 20 0 M52 -28 q10 -12 20 0", "#8CCB7E", 4), 4) + [[-60, -10], [28, -24], [84, -4]].map(([x2, y]) => ell(x2, y, 6, 6, "#F0AE9C")).join(""), bush = () => svg2("-130 -110 260 130", leaves());
+  var eyes3 = (x2 = 15, y = -2, r = 5) => both2(ell(x2, y, r, r * 1.15, INK) + ell(x2 + 1.5, y - 2, r * 0.35, r * 0.35, "#fff")), blush = (y = 11, x2 = 24) => both2(ell(x2, y, 6, 4, "#F08A7A", 0.6)), smile2 = (y) => line(`M-7 ${y} Q-3.5 ${y + 5} 0 ${y} Q3.5 ${y + 5} 7 ${y}`, INK, 2.6), nose2 = (y, c = INK) => ell(0, y, 4.5, 3.2, c), head2 = (c, inside = "", w = 34, h = 31) => shape(`M0 ${-h} C${w * 0.75} ${-h} ${w} ${-h * 0.5} ${w} 2 C${w} ${h * 0.75} ${w * 0.55} ${h} 0 ${h} C${-w * 0.55} ${h} ${-w} ${h * 0.75} ${-w} 2 C${-w} ${-h * 0.5} ${-w * 0.75} ${-h} 0 ${-h} Z`, c, inside), ear = (d, c, inner) => both2(shape(d, c, inner)), FACES = {
+    rat: ear("M22 -40 A15 15 0 1 1 21 -39 Z", "#A7A3B8", ell(29, -26, 9, 9, "#F3B8B0")) + head2("#B9B5C8", ell(0, 20, 19, 15, "#F1EDF4")) + eyes3() + blush() + nose2(10, "#E07A7A") + smile2(15) + both2(line("M16 14 L34 10 M16 18 L34 20", INK, 1.8)),
+    ox: both2(path("M18 -26 C24 -46 40 -44 42 -32 C38 -36 32 -32 30 -20 Z", CREAM)) + ear("M30 -16 C44 -22 50 -10 46 -2 C38 0 32 -4 30 -10 Z", "#8A5530", ell(41, -10, 5, 4, "#F0AE9C")) + head2("#A5683C", flat("M-13 -34 H13 L6 -4 H-6 Z", "#F6E3C2")) + eyes3(15, -4) + shape("M0 6 C18 4 26 12 24 21 C22 32 -22 32 -24 21 C-26 12 -18 4 0 6 Z", "#F3C9B0") + both2(ell(9, 17, 3, 4, INK)) + line("M-6 25 Q0 28 6 25", INK, 2.4),
+    tiger: ear("M14 -24 C16 -42 36 -40 34 -18 Z", "#F2A03C", ell(26, -27, 6, 6, "#FFF0CF")) + head2("#F2A03C", ell(0, 22, 22, 16, "#FFF6E0") + line("M0 -32 V-18 M-9 -31 V-22 M9 -31 V-22", INK, 4) + both2(line("M36 0 H26 M36 9 H27", INK, 4))) + line("M-6 -14 H6 M-4 -14 V-14", INK, 3) + eyes3(15, 0) + nose2(10) + smile2(15) + blush(14, 25),
+    rabbit: ear("M8 -24 C2 -60 24 -66 24 -40 C24 -32 22 -26 20 -20 Z", "#FFFDF4", flat("M12 -26 C8 -52 20 -56 19 -38 L17 -24 Z", "#F6B9B0")) + head2("#FFFDF4") + eyes3(14, 0) + blush() + nose2(9, "#E98A86") + smile2(14),
+    dragon: both2(path("M12 -26 C12 -42 20 -40 20 -54 C28 -46 26 -40 24 -36 C32 -40 36 -38 38 -46 C42 -32 32 -26 24 -20 Z", GOLD)) + both2(shape("M28 -8 C44 -18 50 -6 44 0 C52 4 46 16 34 14 Z", "#E4672E")) + head2("#3E9A74", ell(0, 24, 24, 15, "#BFE3B0") + flat("M-9 -34 L0 -14 L9 -34 Z", "#E8BE4A")) + eyes3(15, -3) + both2(ell(8, 10, 2.6, 3, INK) + line("M20 12 C34 8 36 24 48 18", "#C9892B", 3)) + smile2(17) + blush(9, 25),
+    snake: shape("M-40 34 C-52 14 -20 10 0 16 C24 10 52 16 40 34 C20 44 -20 44 -40 34 Z", "#6FAF4A", line("M-30 30 Q0 20 30 30", "#CFE59A", 5)) + `<g transform="translate(0 -12)">${head2("#86C75A", ell(0, 20, 22, 13, "#E4F2B4") + flat("M0 -34 L10 -22 L0 -10 L-10 -22 Z", "#4F8F3A"), 31, 27)}${eyes3(14, -2)}${both2(ell(5, 9, 1.8, 2, INK))}${line("M-9 14 Q0 20 9 14", INK, 2.6)}${line("M0 18 V26 M0 26 L-4 31 M0 26 L4 31", "#D8432F", 3)}${blush(8, 22)}</g>`,
+    horse: ear("M12 -26 C10 -46 26 -46 26 -20 Z", "#B8703F", ell(19, -32, 4, 7, "#F0C9A0")) + head2("#C98148", flat("M-7 -34 H7 L5 4 H-5 Z", CREAM), 30, 33) + shape("M-16 -30 C-14 -48 12 -48 16 -32 C8 -34 8 -20 2 -18 C0 -26 -8 -20 -12 -14 C-14 -20 -14 -26 -16 -30 Z", "#5A3222") + eyes3(15, -2) + shape("M0 8 C16 8 24 16 20 25 C16 35 -16 35 -20 25 C-24 16 -16 8 0 8 Z", "#EBC19A") + both2(ell(8, 18, 2.6, 3.4, INK)) + line("M-6 26 Q0 30 6 26", INK, 2.4),
+    goat: both2(path("M20 -20 C34 -44 54 -26 44 -10 C42 -2 34 -4 36 -10 C42 -18 36 -26 28 -14 Z", "#D9A94E")) + both2(shape("M26 2 C40 0 46 10 40 16 C34 18 28 14 26 8 Z", "#F3DDBE")) + head2("#F8E8CC", "", 28, 30) + path("M-24 -14 C-34 -24 -22 -36 -14 -32 C-10 -44 10 -44 14 -32 C22 -36 34 -24 24 -14 C18 -8 10 -12 8 -16 C2 -8 -4 -10 -8 -16 C-12 -10 -20 -8 -24 -14 Z", "#FFFDF6") + eyes3(13, 0) + nose2(12, "#D98A80") + smile2(17) + blush(11, 20),
+    monkey: ear("M30 -14 A13 13 0 1 1 30 10 Z", "#9A6238", ell(37, -2, 7, 7, "#F3CFA6")) + head2("#A86E40", ell(-11, -4, 15, 15, "#F6D9B2") + ell(11, -4, 15, 15, "#F6D9B2") + ell(0, 14, 23, 17, "#F6D9B2")) + eyes3(11, -3) + both2(ell(3, 8, 1.6, 2, INK)) + line("M-11 15 Q0 25 11 15", INK, 2.8) + blush(12, 21),
+    rooster: path("M-16 -26 C-22 -44 -8 -46 -6 -38 C-4 -54 10 -52 8 -38 C16 -46 24 -38 16 -24 Z", "#D8432F") + head2("#FFF6E0", flat("M-36 14 C-10 30 10 30 36 14 V40 H-36 Z", "#F0C9A0")) + eyes3(16, -4) + shape("M-10 4 Q0 -4 10 4 Q6 16 0 18 Q-6 16 -10 4 Z", "#F0A52E", line("M-9 6 H9", INK, 2)) + shape("M-1 17 C-12 20 -10 34 -4 34 C0 34 0 30 0 27 C0 30 2 34 5 34 C11 34 12 20 1 17 Z", "#D8432F") + blush(8, 25),
+    dog: head2("#EFC98C", ell(0, 20, 20, 16, "#FFF6E0") + ell(17, -5, 12, 14, "#C98A4C")) + ear("M22 -26 C44 -32 48 -4 38 8 C28 8 26 -8 18 -20 Z", "#A5683C", "") + eyes3(15, -3) + nose2(9) + smile2(14) + path("M-5 18 H5 V24 Q0 30 -5 24 Z", "#F08A7A", INK, 2.2) + blush(12, 25),
+    pig: ear("M12 -26 C18 -44 40 -40 34 -14 Z", "#EFA3A0", flat("M18 -26 C22 -36 34 -34 30 -18 Z", "#D9807E")) + head2("#F7BDB6") + eyes3(17, -4) + oval(0, 11, 14, 10, "#EFA09A") + both2(ell(5, 11, 2.6, 4, INK)) + line("M-7 25 Q0 29 7 25", INK, 2.6) + blush(10, 26)
+  };
+
+  // src/art/boss.js
+  var lantern = (lit, heart = !1) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -36 60 78" overflow="visible">${lit ? ell(0, 0, 34, 34, "#FFD977", 0.4) : ""}${line("M0 -34 V-22", INK, 3)}${shape("M-22 0 C-22 -14 -13 -21 0 -21 C13 -21 22 -14 22 0 C22 14 13 21 0 21 C-13 21 -22 14 -22 0 Z", lit ? "#E8452F" : "#C9BFD6", lit ? ell(0, 2, 11, 14, "#FFD25A") + line("M-10 -20 Q-16 0 -10 20 M10 -20 Q16 0 10 20", "#8E2420", 2) : line("M-10 -20 Q-16 0 -10 20 M10 -20 Q16 0 10 20", "#8B7FA0", 2))}${path("M-11 -23 H11 V-17 H-11 Z M-11 17 H11 V23 H-11 Z", lit ? GOLD : "#A79DB8", INK, 2.4)}${line("M0 23 V38", lit ? "#C98639" : "#8B7FA0", 3)}${heart ? `<g transform="translate(6 -40) scale(.62)">${path("M19 31C4 21 3 13 5 8C8 1 16 2 19 9C22 2 30 1 33 8C35 13 34 21 19 31Z", "#D8432F", INK, 4)}</g>` : ""}</svg>`;
+  var dragon2 = ribbon([[62, 146], [104, 158], [122, 132], [88, 112], [66, 90], [92, 66], [122, 74]], 26, [[-1, 1, "#C98639"], [-0.7, 0.8, GOLD], [-0.1, 0.55, "#FBE9A6"]], { stroke: INK, w: 2.4, taper: 0.45, wave: 0.12 }) + ["M98 158 L92 172 M92 172 l-9 1 M92 172 l-3 8 M92 172 l5 7", "M114 118 L132 116 M132 116 l7 -6 M132 116 l9 2 M132 116 l5 8", "M72 104 L56 108 M56 108 l-8 -5 M56 108 l-8 4 M56 108 l-3 8"].map((d) => line(d, INK, 8) + line(d, GOLD, 4)).join("") + path("M66 146 C56 138 46 142 40 134 C40 146 44 152 52 154 C46 158 42 164 44 172 C52 164 62 164 70 156 Z", "#D8432F", INK, 2.4) + path("M124 80 C108 86 94 78 82 84 C88 74 94 72 98 68 C88 66 82 58 74 58 C86 50 98 52 106 52 C102 44 98 40 98 32 C110 36 120 44 128 52 Z", "#D8432F", INK, 2.4) + shape("M112 62 C116 50 130 46 142 52 C152 52 160 58 160 66 C158 74 148 74 142 74 C136 86 118 86 112 76 Z", GOLD, line("M144 66 Q152 68 160 65", INK, 2.4), 2.8) + ell(134, 61, 3.4, 3.8, INK) + line("M120 52 Q114 38 104 34 M130 49 Q130 36 122 28", "#C98639", 5) + line("M156 58 Q170 54 172 44 M154 70 Q168 78 176 72", "#D8432F", 3), ITEM = {
+    dragon: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 6 220 190">${shape("M84 20 Q120 40 156 20 C176 66 200 116 222 172 Q198 188 176 174 Q148 192 120 176 Q92 192 64 174 Q42 188 18 172 C40 116 64 66 84 20 Z", "#1F6F5C", line("M20 164 Q42 180 64 166 Q92 184 120 168 Q148 184 176 166 Q198 180 220 164", GOLD, 6) + line("M70 60 Q50 110 40 172 M170 60 Q190 110 200 172", "#124A3D", 3, 0.6), 4)}${dragon2}${path("M82 14 Q120 34 158 14 L160 28 Q120 50 80 28 Z", GOLD, INK, 3.4)}</svg>`,
+    phoenix: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 6 220 190">${ribbon([[186, 118], [208, 136], [204, 166], [222, 186]], 22, [[-1, 1, "#E4672E"], [-0.1, 0.6, "#F6A96C"]], { stroke: INK, w: 3, wave: 0.1 })}${ribbon([[182, 122], [190, 146], [182, 172], [192, 192]], 20, [[-1, 1, "#C94F22"], [-0.1, 0.6, "#F08A50"]], { stroke: INK, w: 3, wave: 0.1 })}${shape("M28 104 Q110 72 192 104 L192 136 Q110 104 28 136 Z", "#E4672E", line("M28 126 Q110 94 192 126", GOLD, 5), 4)}<g transform="translate(110 120) scale(1.9)">${crest}</g></svg>`,
+    jade: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -140 220 200"><g transform="rotate(38) translate(-10 34)">${WEAPONS.jade()}</g></svg>`
+  };
+
+  // src/art/house.js
+  var put = (svg5, x2, y, w, h) => svg5.replace("<svg ", `<svg x="${x2}" y="${y}" width="${w}" height="${h}" `);
+  var rug = ell(560, 742, 330, 52, "#8E2420") + ell(560, 742, 306, 43, "#D9803A") + ell(560, 742, 282, 35, "#C23A34") + ell(560, 742, 120, 14, GOLD, 0.5);
+
+  // src/art/village.js
+  var svg3 = (x2, y, w, h, body2) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x2} ${y} ${w} ${h}" overflow="visible">${body2}</svg>`, text = (t, x2, y, size, c = "#FFF6DC") => `<text x="${x2}" y="${y}" font-size="${size}" font-family="'LXGW WenKai','Kaiti SC',KaiTi,serif" font-weight="700" fill="${c}" text-anchor="middle">${t}</text>`, LIT = "<!--lit-->", board = (t, x2, y, w, h = 48) => LIT + shape(`M${x2 - w / 2} ${y} H${x2 + w / 2} V${y + h} H${x2 - w / 2} Z`, "#8E2A20", line(`M${x2 - w / 2 + 6} ${y + 6} H${x2 + w / 2 - 6} V${y + h - 6} H${x2 - w / 2 + 6} Z`, GOLD, 2.4), 4) + text(t, x2, y + h * 0.74, h * 0.7) + LIT, lamp = (x2, y, s = 1) => LIT + put(lantern(!0), x2 - 30 * s, y, 60 * s, 78 * s) + LIT, pot = (x2, c) => shape(`M${x2 - 22} -34 H${x2 + 22} L${x2 + 15} 0 H${x2 - 15} Z`, "#C96F45", flat(`M${x2 + 4} -34 H${x2 + 22} L${x2 + 15} 0 H${x2 + 2} Z`, "#A6522F", 0.6), 3.4) + [[-16, -52], [14, -56], [0, -70]].map(([dx, y]) => line(`M${x2} -34 Q${x2 + dx * 0.4} ${y + 12} ${x2 + dx} ${y}`, "#3F7F4A", 4) + oval(x2 + dx, y, 11, 11, c, 2.8) + ell(x2 + dx, y, 4, 4, "#FFE9A0")).join(""), gate = () => svg3(
+    -190,
+    -330,
+    380,
+    330,
+    [-128, 128].map((x2) => shape(`M${x2 - 17} 0 V-236 H${x2 + 17} V0 Z`, "#C23A2B", flat(`M${x2 + 3} 0 V-236 H${x2 + 17} V0 Z`, "#8E2A20", 0.7), 4) + shape(`M${x2 - 27} 0 V-24 H${x2 + 27} V0 Z`, "#B9B0A2", "", 4)).join("") + shape("M-168 -204 H168 V-182 H-168 Z", "#C23A2B", "", 4) + `<g transform="translate(0 -118)">${shape("M-186 -122 C-150 -128 -120 -150 -104 -186 H104 C120 -150 150 -128 186 -122 C178 -106 160 -104 150 -106 H-150 C-160 -104 -178 -106 -186 -122 Z", "#3E8C88", [-70, -35, 0, 35, 70].map((x2) => line(`M${x2} -186 L${x2 * 1.5} -104`, "#2B6B70", 5)).join(""), 4)}</g>` + board("朋友村", 0, -222, 176, 62) + lamp(-78, -182, 0.9) + lamp(78, -182, 0.9)
+  ), home = () => svg3(-210, -330, 420, 330, house(0, 0, 400, "#3F7FB0") + board("我的家", 0, -170, 132, 42) + pot(-168, "#F2A09A") + pot(168, "#FFD23F")), school = () => svg3(-240, -430, 480, 430, `<g transform="scale(2.1)">${pagoda(0, 0, 220, 3, "#D9803A", "#FFF0CF")}</g>` + board("学校", 0, -134, 112, 44) + shape("M-30 0 V-60 Q0 -88 30 -60 V0 Z", "#9A4B34", line("M0 -74 V0", INK, 3), 4) + lamp(-122, -78) + lamp(122, -78)), shop = () => svg3(-230, -350, 460, 350, house(0, 0, 430, RED) + shape("M-160 -150 H160 L182 -104 H-182 Z", "#FFF6DC", [-150, -90, -30, 30, 90, 150].map((x2) => flat(`M${x2 - 15} -150 H${x2 + 15} L${x2 * 1.14 + 17} -104 H${x2 * 1.14 - 17} Z`, "#E8604A")).join(""), 4) + board("商店", 0, -206, 116, 48) + lamp(-150, -104) + lamp(150, -104) + pot(-186, "#B79BE0")), market = () => svg3(
+    -230,
+    -270,
+    460,
+    270,
+    [-186, 186].map((x2) => shape(`M${x2 - 8} 0 V-210 H${x2 + 8} V0 Z`, "#B9793F", "", 3.6)).join("") + [["fish", -110], ["melon", 6], ["milk", 112]].map(([id, x2]) => put(foodArt(id), x2 - 46, -146, 92, 79)).join("") + [["egg", -52], ["egg", -28], ["rice", 66]].map(([id, x2]) => put(foodArt(id), x2 - 28, -120, 56, 48)).join("") + shape("M-206 -84 H206 V-62 H190 V0 H-190 V-62 H-206 Z", "#C98A4B", flat("M-206 -66 H206 V-58 H-206 Z", "#7A4A24", 0.4) + [-120, -40, 40, 120].map((x2) => line(`M${x2} -58 V0`, "#8E5A2C", 3)).join(""), 4) + shape("M-196 -246 H196 L224 -186 Q196 -164 168 -186 Q140 -164 112 -186 Q84 -164 56 -186 Q28 -164 0 -186 Q-28 -164 -56 -186 Q-84 -164 -112 -186 Q-140 -164 -168 -186 Q-196 -164 -224 -186 Z", "#FFF6DC", [-168, -56, 56, 168].map((x2) => flat(`M${x2 * 0.875 - 24} -250 H${x2 * 0.875 + 24} L${x2 + 28} -160 H${x2 - 28} Z`, "#4FA57A")).join(""), 4) + board("市场", 0, -48, 96, 38)
+  ), tree = () => svg3(
+    -250,
+    -520,
+    500,
+    520,
+    shape("M-44 0 C-22 -60 -34 -150 -62 -240 L-22 -268 L0 -210 L30 -276 L66 -250 C36 -160 26 -70 52 0 Q0 -14 -44 0 Z", "#9A6240", flat("M10 0 C4 -90 20 -180 52 -252 L66 -250 C36 -160 26 -70 52 0 Z", "#6F4229", 0.7) + line("M-18 -40 Q-10 -110 -22 -170", "#C08A5E", 5), 4.5) + [[-140, -290, 104, "#4E9A5E"], [142, -300, 108, "#4E9A5E"], [-70, -390, 112, "#62B06C"], [78, -400, 116, "#62B06C"], [0, -310, 120, "#78C27C"]].map(([x2, y, r, c]) => oval(x2, y, r, r * 0.8, c, 4.5) + ell(x2 - r * 0.2, y - r * 0.26, r * 0.55, r * 0.3, "#FFF6DC", 0.16)).join("") + [[-160, -232], [-72, -250], [84, -250], [168, -234]].map(([x2, y]) => line(`M${x2} ${y} V${y + 26}`, INK, 3) + lamp(x2, y + 18, 0.86)).join("") + shape("M-168 -52 H168 V-34 H-168 Z", "#D9B26A", "", 4) + [-138, 138].map((x2) => shape(`M${x2 - 10} -34 H${x2 + 10} V0 H${x2 - 10} Z`, "#A87B3A", "", 4)).join("") + shape("M60 -86 L92 -96 L124 -86 V-56 L92 -64 L60 -56 Z", "#FFFDF4", line("M92 -96 V-64", INK, 3) + line("M68 -78 L86 -82 M98 -82 L116 -78", "#B79BE0", 3), 3.4)
+  ), parcel = () => svg3(-50, -50, 100, 100, shape("M-38 -24 H38 V34 H-38 Z", "#E0A865", flat("M-9 -24 H9 V34 H-9 Z", "#D8432F") + flat("M-38 0 H38 V12 H-38 Z", "#D8432F"), 4) + path("M0 -24 C-34 -52 -30 -14 0 -24 C34 -52 30 -14 0 -24 Z", "#F0705A", INK, 4));
+
+  // design/v46/village.js
+  var svg4 = (x2, y, w, h, body2) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x2} ${y} ${w} ${h}" overflow="visible">${body2}</svg>`, text2 = (t, x2, y, size, c) => `<text x="${x2}" y="${y}" font-size="${size}" font-family="'LXGW WenKai','Kaiti SC',KaiTi,serif" font-weight="700" fill="${c}" text-anchor="middle">${t}</text>`, fish = (x2, y, s, c, dark, flip2) => `<g transform="translate(${x2} ${y}) scale(${flip2 ? -s : s} ${s})">${shape("M-52 0 Q-14 -40 34 0 Q-14 40 -52 0 Z", c, flat("M-52 0 Q-14 40 34 0 Q0 12 -52 0 Z", dark, 0.6), 4) + shape("M28 0 L62 -26 Q50 0 62 26 Z", dark, "", 4) + ell(-28, -7, 6.5, 6.5, INK) + ell(-30, -9, 2.2, 2.2, "#fff") + line("M-44 7 Q-38 12 -30 9", INK, 3)}</g>`, reeds = (x2) => [-14, 0, 14].map((d, i) => line(`M${x2 + d} 330 Q${x2 + d * 2} 270 ${x2 + d * 2.6} ${220 - i * 14}`, "#3F7F4A", 7)).join(""), hills = flat("M0 150 Q90 50 190 130 Q300 30 420 120 Q500 70 560 130 V200 H0 Z", "#7FC0B0") + flat("M0 176 Q150 110 300 170 Q450 120 560 170 V220 H0 Z", "#5FA45A"), river = flat("M0 190 H560 V400 H0 Z", "#4C9DBA") + flat("M0 262 H560 V400 H0 Z", "#2F7594") + [[60, 224], [220, 212], [380, 230], [480, 214], [140, 300], [330, 320]].map(([x2, y]) => line(`M${x2} ${y} q14 -10 28 0 t28 0`, "#BFE6EE", 4)).join(""), dream = `<g transform="translate(400 92)">${ell(0, 0, 128, 76, "#fff")}${ell(-96, 74, 16, 12, "#fff")}${ell(-124, 100, 9, 7, "#fff")}${flat("M-96 6 Q-60 -14 -24 6 T48 6 T100 4 Q94 46 40 60 Q-50 66 -84 40 Z", "#3F8FC8")}${ell(54, -30, 17, 17, "#FFC94A")}${fish(-4, 28, 0.5, "#8A9FD0", "#5F75AE")}</g>`, paper = (body2) => svg4(0, 0, 560, 380, `<clipPath id="pg"><rect width="560" height="380" rx="20"/></clipPath><g clip-path="url(#pg)">${flat("M0 0 H560 V400 H0 Z", "#BFE3DC")}${body2}</g>`), PAGES = [
+    () => paper(hills + river + reeds(60) + reeds(500) + fish(280, 278, 1.5, "#F2A03C", "#D9702E")),
+    () => paper(hills + river + reeds(500) + dream + fish(180, 280, 1.5, "#F2A03C", "#D9702E", !0)),
+    () => paper(hills + river + reeds(60) + fish(150, 290, 1.3, "#F2A03C", "#D9702E", !0) + shape("M330 226 H460 V262 H330 Z", "#D9B26A", "", 4) + text2("大海", 395, 254, 28, INK) + shape("M460 214 L500 244 L460 274 Z", "#D9B26A", "", 4) + shape("M384 262 H400 V360 H384 Z", "#A87B3A", "", 4))
+  ];
+
+  // design/v46/page.js
+  var $ = (s) => document.querySelector(s), W2 = 4300, FEET = 700, NEAR = 130, look = { outfit: "wushured", weapon: "staff", belt: "#4FA57A" }, zh = (t) => `<span class="zh" lang="zh-CN">${t.split("|").map((p) => {
+    let [c, r] = p.split(" ");
+    return r ? `<ruby>${c}<rt>${r}</rt></ruby>` : c;
+  }).join("")}</span>`, plain = (t) => t.split("|").map((p) => p.split(" ")[0]).join(""), say = (t) => {
+    try {
+      speechSynthesis.cancel();
+      let u = new SpeechSynthesisUtterance(plain(t));
+      u.lang = "zh-CN", u.rate = 0.8, speechSynthesis.speak(u);
+    } catch {
+    }
+  }, PLACES = [[gate, 330, 380, 330], [home, 790, 420, 330, "his house"], [school, 1760, 480, 430, "School"], [market, 2290, 460, 270], [shop, 2920, 460, 350, "the shop"], [tree, 3560, 500, 520]], BUSHES = [90, 560, 1120, 1460, 2030, 2620, 3240, 4130], PEOPLE = {
+    home: { x: 1080, zh: "奶 nǎi|奶 nai", en: "Grandma", says: ["早 zǎo|！|你 nǐ|今 jīn|天 tiān|真 zhēn|好 hǎo|看 kàn|！", "Good morning! You look so nice today!"], replies: [
+      ["谢 xiè|谢 xie|奶 nǎi|奶 nai|！", "Thank you, Grandma!", "不 bú|用 yòng|谢 xiè|！|去 qù|玩 wán|吧 ba|！", "You are welcome! Go and play!"],
+      ["我 wǒ|是 shì|西 xī|瓜 guā|。", "I am a watermelon.", "西 xī|瓜 guā|？|我 wǒ|要 yào|吃 chī|！", "A watermelon? I want to eat it!"]
+    ] },
+    bamboo: { x: 1390, zh: "熊 xióng|猫 māo", en: "Panda", says: ["你 nǐ|喜 xǐ|欢 huān|吃 chī|什 shén|么 me|？", "What do you like to eat?"], replies: [
+      ["我 wǒ|喜 xǐ|欢 huān|吃 chī|面 miàn|包 bāo|。", "I like to eat bread.", "我 wǒ|喜 xǐ|欢 huān|吃 chī|竹 zhú|子 zi|！", "I like to eat bamboo!"],
+      ["我 wǒ|在 zài|学 xué|校 xiào|。", "I am at school.", "学 xué|校 xiào|？|不 bù|能 néng|吃 chī|！", "School? You can't eat that!"]
+    ] },
+    market: { x: 2550, zh: "阿 ā|姨 yí", en: "Auntie", mark: "!" },
+    town: { x: 3190, zh: "叔 shū|叔 shu", en: "Uncle Postman", mark: "!" },
+    sea: { x: 3760, zh: "爷 yé|爷 ye", en: "Grandpa", mark: "…" },
+    cloud: { x: 4020, zh: "白 bái|鸟 niǎo", en: "Crane", says: ["天 tiān|上 shàng|真 zhēn|好 hǎo|玩 wán|！", "It is so much fun up in the sky!"], replies: [
+      ["我 wǒ|也 yě|想 xiǎng|飞 fēi|！", "I want to fly too!", "好 hǎo|！|我 wǒ|们 men|一 yì|起 qǐ|飞 fēi|！", "Good! Let's fly together!"],
+      ["这 zhè|是 shì|我 wǒ|的 de|鞋 xié|子 zi|。", "These are my shoes.", "我 wǒ|不 bù|穿 chuān|鞋 xié|子 zi|！", "I don't wear shoes!"]
+    ] }
+  }, LIST = { egg: 3, melon: 1, fish: 1 }, STALL = ["egg", "fish", "milk", "melon", "rice", "biscuit"], STORY = [
+    ["河 hé|里 lǐ|有 yǒu|一 yì|条 tiáo|小 xiǎo|鱼 yú|。", "There was a little fish in the river."],
+    ["它 tā|很 hěn|想 xiǎng|去 qù|看 kàn|大 dà|海 hǎi|。", "It wanted very much to see the sea."],
+    ["它 tā|可 kě|以 yǐ|怎 zěn|么 me|去 qù|？", "How can it get there?"]
+  ], x = 480, goal = null, meet = null, dir = 1, jin = 0, time = "day", carrying = !1, done = {}, open = !1, bag = {}, keys = 0, frame = "", petX = 380, timer, still = matchMedia("(prefers-reduced-motion: reduce)").matches, kid = Object.fromEntries(["idle", "walkA", "walkB"].map((p) => [p, hero({ ...look, pose: p })]));
+  $("#coin").innerHTML = coinArt();
+  $("#people").innerHTML = Object.entries(PEOPLE).map(([id, p]) => `<button class="who" data-id="${id}" style="left:${p.x - 88}px" aria-label="Talk to ${p.en}">${FRIENDS[id]()}<i class="mark"></i><span class="name">${zh(p.zh)}</span></button>`).join("");
+  $("#kid").innerHTML = kid.idle;
+  $("#pet").innerHTML = petOf({ id: "cat", size: 2 }).draw("idle");
+  $("#carry").innerHTML = parcel();
+  function paint() {
+    let t = (s) => atTime(s, time);
+    $("#far").innerHTML = t(farLayer()), $("#near").innerHTML = t(nearLayer("home")), $("#ground").innerHTML = [0, 1, 2].map((i) => `<div style="left:${i * 1600 - 100}px">${t(groundTile())}</div>`).join(""), $("#places").innerHTML = PLACES.map(([art, px, w, h, to], i) => `<${to ? "button" : "div"} class="spot" ${to ? `data-to="${i}" aria-label="Go to ${to}"` : ""} style="left:${px - w / 2}px;top:${FEET - h}px;width:${w}px;height:${h}px">${t(art())}</${to ? "button" : "div"}>`).join("") + BUSHES.map((b) => `<div class="spot" style="left:${b - 70}px;top:${FEET - 66}px;width:140px;height:70px">${t(bush())}</div>`).join(""), document.querySelectorAll("[data-time]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.time === time));
+  }
+  function marks() {
+    document.querySelectorAll(".who").forEach((b) => {
+      let id = b.dataset.id, m = done[id] || carrying && id === "town" ? "" : PEOPLE[id].mark || "";
+      b.querySelector(".mark").textContent = m, b.querySelector(".mark").className = "mark" + (m === "…" ? " tale" : ""), b.querySelector(".mark").hidden = !m;
+    }), $("#jin").textContent = jin, $("#carry").hidden = !carrying, $("#job").hidden = !carrying;
+  }
+  var pay = (n) => {
+    jin += n, marks();
+  };
+  function panel(who, body2, wide) {
+    open = !0, keys = 0, goal = null, $("#panel").className = wide ? "wide" : "", $("#panel").hidden = $("#dim").hidden = !1, $("#panel").innerHTML = (who ? `<div class="face">${FRIENDS[who]()}</div>` : "") + `<div class="say">${who ? `<div class="tag">${zh(PEOPLE[who].zh)} <b>${PEOPLE[who].en}</b></div>` : ""}${body2}</div><button class="x" data-do="shut" aria-label="Close">×</button>`;
+  }
+  var words = ([z, en]) => `<div class="line">${zh(z)}<button class="hear" data-say="${z}" aria-label="Listen">♪</button><b>${en}</b></div>`, btn = (what, z, en, more = "") => `<button class="b ${more}" data-do="${what}">${zh(z)}<b>${en}</b></button>`, shut = () => {
+    open = !1, $("#panel").hidden = $("#dim").hidden = !0;
+  }, bye = btn("shut", "再 zài|见 jiàn|！", "Bye!");
+  function talk(id) {
+    let p = PEOPLE[id];
+    if (carrying && id !== "town")
+      return id === "cloud" ? (carrying = !1, done.town = !0, pay(20), panel(id, words(["给 gěi|我 wǒ|的 de|？|谢 xiè|谢 xie|你 nǐ|！", "For me? Thank you!"]) + `<p class="won">+20 Jin</p><div class="go">${bye}</div>`)) : panel(id, words(["这 zhè|不 bú|是 shì|我 wǒ|的 de|。", "This is not mine."]) + `<p>Read the name again. It costs nothing to ask.</p><div class="go">${btn("shut", "好 hǎo", "OK")}</div>`);
+    if (carrying) return chat(id, ["快 kuài|去 qù|吧 ba|！", "Off you go!"]);
+    if (id === "town") return done.town ? chat(id, ["谢 xiè|谢 xie|你 nǐ|帮 bāng|我 wǒ|！", "Thank you for helping me!"]) : panel(id, words(["请 qǐng|你 nǐ|帮 bāng|我 wǒ|，|好 hǎo|吗 ma|？", "Will you help me, please?"]) + `<div class="label"><div>${parcel()}</div><div>${zh("给 gěi|：")}<span class="zh big">白鸟</span></div></div><p>Read the name and find who it is for.</p><div class="go">${btn("carry", "好 hǎo|！", "Yes!")}${btn("shut", "等 děng|一 yí|下 xià", "Later", "pale")}</div>`);
+    if (id === "market") return done.market ? chat(id, ["谢 xiè|谢 xie|你 nǐ|！", "Thank you!"]) : buy();
+    if (id === "sea") return done.sea ? chat(id, ["明 míng|天 tiān|再 zài|来 lái|！", "Come again tomorrow for part two!"]) : panel(id, words(["你 nǐ|想 xiǎng|听 tīng|故 gù|事 shi|吗 ma|？", "Do you want to hear a story?"]) + `<div class="go">${btn("story0", "想 xiǎng|！", "Yes!")}${btn("shut", "等 děng|一 yí|下 xià", "Later", "pale")}</div>`);
+    let order = [0, 1].sort(() => Math.random() - 0.5);
+    panel(id, words(p.says) + `<p>What do you say?</p><div class="go">${order.map((i) => btn(`reply:${id}:${i}`, p.replies[i][0], "", "pale")).join("")}</div>`);
+  }
+  var chat = (id, line2) => panel(id, words(line2) + `<div class="go">${bye}</div>`);
+  function buy(note2 = "") {
+    panel("market", `<div class="label list">${zh("三 sān|个 gè|鸡 jī|蛋 dàn|，|一 yí|个 gè|西 xī|瓜 guā|，|一 yì|条 tiáo|鱼 yú|。")}</div><p>${note2 || "Read the list and tap what to buy. Tap again for more."}</p>
+    <div class="stall">${STALL.map((f) => `<button data-do="put:${f}" aria-label="${f}">${foodArt(f)}${bag[f] ? `<em>${bag[f]}</em>` : ""}</button>`).join("")}</div><div class="go">${btn("pay", "买 mǎi|好 hǎo|了 le", "Done")}${btn("empty", "再 zài|来 lái", "Start again", "pale")}</div>`, !0);
+  }
+  function story(i) {
+    let last2 = i === 2;
+    panel(null, `<div class="page"><div class="pic">${PAGES[i]()}</div><div><div class="tag">${zh("小 xiǎo|鱼 yú|看 kàn|海 hǎi")} <b>The fish who wanted to see the sea</b></div><p>Part 1 of 3</p>${words(STORY[i])}
+    <div class="go">${last2 ? btn("end:0", "跟 gēn|着 zhe|河 hé|水 shuǐ|走 zǒu|。", "", "pale") + btn("end:1", "坐 zuò|车 chē|去 qù|。", "", "pale") : btn(`story${i + 1}`, "下 xià|一 yí|页 yè", "Next page")}</div></div></div>`, !0);
+  }
+  function act(what) {
+    let [name, a, b] = what.split(":");
+    if (name === "shut") shut();
+    else if (name === "carry")
+      carrying = !0, shut(), marks();
+    else if (name === "reply") {
+      let r = PEOPLE[a].replies[b];
+      panel(a, `<div class="mine">${zh(r[0])} <b>${r[1]}</b></div>` + words([r[2], r[3]]) + `<div class="go">${bye}</div>`), say(r[2]);
+    } else name === "put" ? (bag[a] = (bag[a] || 0) + 1, buy()) : name === "empty" ? (bag = {}, buy()) : name === "pay" ? Object.keys({ ...bag, ...LIST }).every((k) => (bag[k] || 0) === (LIST[k] || 0)) ? (done.market = !0, bag = {}, pay(20), panel("market", words(["你 nǐ|真 zhēn|会 huì|买 mǎi|东 dōng|西 xi|！", "You are so good at shopping!"]) + `<p class="won">+20 Jin</p><div class="go">${bye}</div>`)) : buy("Not quite. Read the numbers again!") : name.startsWith("story") ? story(+name.at(-1)) : name === "end" && (done.sea = !0, marks(), panel("sea", words(a === "0" ? ["对 duì|！|河 hé|水 shuǐ|会 huì|到 dào|大 dà|海 hǎi|。", "Yes! The river goes to the sea."] : ["小 xiǎo|鱼 yú|坐 zuò|车 chē|？|真 zhēn|好 hǎo|笑 xiào|！", "A fish on a bus? How funny!"]) + `<p>Part two is tomorrow. What he picks changes how the story goes.</p><div class="go">${bye}</div>`));
+  }
+  function near() {
+    let [id, p] = Object.entries(PEOPLE).reduce((a, b) => Math.abs(b[1].x - x) < Math.abs(a[1].x - x) ? b : a);
+    return Math.abs(p.x - x) < NEAR ? id : null;
+  }
+  function go(to, then) {
+    goal = Math.min(W2 - 80, Math.max(80, to)), meet = then || null;
+  }
+  var goTo = (id) => go(PEOPLE[id].x + (x < PEOPLE[id].x ? -112 : 112), () => {
+    dir = x < PEOPLE[id].x ? 1 : -1, talk(id);
+  });
+  function door(i) {
+    let [, px, , , to] = PLACES[i];
+    go(px, () => note(`Here he goes into ${to}.`));
+  }
+  function note(t) {
+    $("#note").textContent = t, $("#note").hidden = !1, clearTimeout(timer), timer = setTimeout(() => $("#note").hidden = !0, 2600);
+  }
+  var cam = () => Math.min(W2 - 1180, Math.max(0, x - 520));
+  function place(now) {
+    let c = cam(), moving = frame !== "idle";
+    $("#world").style.transform = `translateX(${-c}px)`, $("#far").style.transform = `translateX(${-c * 0.26}px)`, $("#near").style.transform = `translateX(${-c * 0.5}px)`, $("#kid").style.transform = `translateX(${x - 88}px) scaleX(${dir > 0 ? -1 : 1})`, $("#pet").style.transform = `translate(${petX - 42}px, ${moving && !still ? -Math.abs(Math.sin(now / 90)) * 7 : 0}px)`, $("#carry").style.transform = `translateX(${x - 32}px)`;
+    let id = open ? null : near();
+    $("#talk").hidden = !id;
+  }
+  var last = 0;
+  function tick(now) {
+    let ms = Math.min(40, now - last);
+    last = now;
+    let step2 = 0;
+    open || (keys ? (goal = meet = null, step2 = keys) : goal !== null && (step2 = Math.sign(goal - x)));
+    let by = step2 * ms * 0.42;
+    if (goal !== null && !keys && Math.abs(goal - x) <= Math.abs(by) + 1) {
+      x = goal, goal = null, step2 = 0;
+      let f2 = meet;
+      meet = null, f2?.();
+    } else x = Math.min(W2 - 80, Math.max(80, x + by));
+    step2 && (dir = step2);
+    let f = step2 ? ["walkA", "idle", "walkB", "idle"][Math.floor(now / 110) % 4] : "idle";
+    f !== frame && (frame = f, $("#kid").innerHTML = kid[f]);
+    let want = x - dir * 118;
+    petX += (want - petX) * Math.min(1, ms / 260), place(now), requestAnimationFrame(tick);
+  }
+  $("#stage").addEventListener("click", (e) => {
+    let at = (s) => e.target.closest(s), hear = at("[data-say]"), does = at("[data-do]"), who = at(".who"), to = at("[data-to]");
+    if (hear) return say(hear.dataset.say);
+    if (does) return act(does.dataset.do);
+    if (open) return;
+    if (at("#talk")) return talk(near());
+    if (who) return goTo(who.dataset.id);
+    if (to) return door(+to.dataset.to);
+    let r = $("#stage").getBoundingClientRect();
+    go((e.clientX - r.left) / r.width * 1180 + cam());
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") return shut();
+    open || ((e.key === "ArrowRight" || e.key === "ArrowLeft") && (keys = e.key === "ArrowRight" ? 1 : -1, e.preventDefault()), (e.key === " " || e.key === "Enter") && document.activeElement?.tagName !== "BUTTON" && near() && (e.preventDefault(), talk(near())));
+  });
+  addEventListener("keyup", (e) => {
+    e.key.startsWith("Arrow") && (keys = 0);
+  });
+  addEventListener("blur", () => keys = 0);
+  document.querySelectorAll("[data-time]").forEach((b) => b.onclick = () => {
+    time = b.dataset.time, paint();
+  });
+  document.querySelectorAll("[data-jump]").forEach((b) => b.onclick = () => {
+    let id = b.dataset.jump;
+    carrying = !1, bag = {}, delete done[id], marks(), shut(), x = PEOPLE[id].x - 112, petX = x - 118, dir = 1, goal = null, talk(id), $("#stage").scrollIntoView({ block: "nearest" });
+  });
+  var fit = () => {
+    $("#inner").style.transform = `scale(${$("#stage").clientWidth / 1180})`;
+  };
+  new ResizeObserver(fit).observe($("#stage"));
+  fit();
+  paint();
+  marks();
+  requestAnimationFrame(tick);
+})();
+</script></body></html>

@@ -40,6 +40,10 @@ context without the person needing to re-explain the project.
 - `src/game/quests.js` — villagers (`VILLAGERS`, one per map place) and what they ask: find, bring, chase or order (three sentences; pays more, `questPay`). One a day,
   from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
+- `src/game/village.js` (who lives there, errands) + `chats.js` + `Village.jsx` + `src/art/village.js`: 朋友村 (Friends' village), the top button down the left of the map (the sticker book is inside). A villager moves in when their place opens (`livesHere`).
+  He walks (plain DOM moved each frame, no Phaser), talks (picks a reply: one fits, one is silly, neither is wrong) and goes into the house, school, shop and storybook; `stroll` in `App.jsx` remembers where he stood and what he carried.
+  Two errands a day (`errandsOn`: deliver, shop, find), 20 Jin each on top of the daily limit, `progress.village` = { day, done }. What he must read has no pinyin on characters he has learned (`toRead`) until he gets it wrong or taps it. No hearts, no dots.
+  Whoever has today's quest asks that first; it ends on the map. Next step, not built: three-part stories told by the villagers (drawn in `design/v46/`). 村 is not in the MOE lists: a name only.
 - `src/game/hunt.js` (which place, clues) + `Chest.jsx` (clue, locks, seals) + `src/art/chest.js`: the weekly treasure chest. From Monday one hides in an open place;
   a Chinese clue on the map says where (`CLUES`, one per area: a new area needs one), and it is only there once the clue is read. In `world.js` it counts as one more foe.
   Each chest gives the next zodiac seal and 200 Jin on top of the daily limit; a missed week loses no seal. 蛇 and 猴 are not in the MOE lists: names only, never questions.
