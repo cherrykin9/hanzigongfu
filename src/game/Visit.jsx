@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FRIENDS, hero } from "../art/chars.js";
 import { foodArt } from "../art/food.js";
 import { FURNITURE, PLACE, SPOTS, livingRoom } from "../art/furniture.js";
-import { HOMES, fruit, hiding } from "../art/homes.js";
+import { HOMES, fruit, hiding, peanut } from "../art/homes.js";
 import { HITS, PET_THINGS, petRoom } from "../art/petroom.js";
 import { WEAR, treatArt, wearArt } from "../art/petwear.js";
 import { petOf } from "../art/pets.js";
@@ -22,7 +22,8 @@ import { FINDS, GIFTS, NOTES, SAY, SNACKS, hidings, leftToday, offer, yum } from
 import { Art, Back, Dots, Plus, Speaker, Stage, Zh, plainZh, useTime } from "./ui.jsx";
 
 const giftArt = (id) => (id === "flower" ? wearArt(WEAR.find((w) => w.id === id)) : treatArt(id));
-const snackArt = (k) => (k === "fruit" ? fruit() : k === "bun" || k === "cake" ? treatArt(k) : foodArt(k));
+const OUTSIDE = ["cloud", "bridge", "pond"]; // their rooms follow the clock as the sky does
+const snackArt = (k) => (k === "fruit" ? fruit() : k === "peanut" ? peanut() : ["bun", "cake", "bread", "sweet"].includes(k) ? treatArt(k) : foodArt(k));
 const Sign = ({ zh, en }) => <div className="sign now" style={{ left: 96, top: 10 }}><Zh t={zh} /><b>{en}</b></div>;
 const Hear = ({ onClick, label = "Listen" }) => <button className="round hv-hear" aria-label={label} onClick={onClick}><Speaker /></button>;
 const Says = ({ line, x, y, progress }) => <div className="talk said" role="status" style={{ left: x, top: y }}><Zh t={toRead(line[0], progress)} /><b>{line[1]}</b></div>;
@@ -50,7 +51,7 @@ export function FriendVisit({ id, progress, look, speak, onDone, onBack }) {
   const say = (line) => speak(plainZh(line)), now = round[n], hider = step === "hide" && found && now;
   const art = useMemo(() => ({ friend: FRIENDS[id](), kid: hero({ ...look, weapon: "none" }), food: snackArt(SNACKS[id][0]) }), [id, JSON.stringify(look)]);
   const pet = useMemo(() => look.pet && petOf(look.pet).draw(found || step === "eat" || step === "bye" ? "happy" : "idle"), [look.pet?.id, found, step]);
-  const room = useMemo(() => (id === "cloud" ? atTime(HOMES[id].room(), time) : HOMES[id].room(time)), [id, time]);
+  const room = useMemo(() => (OUTSIDE.includes(id) ? atTime(HOMES[id].room(), time) : HOMES[id].room(time)), [id, time]);
   const inside = useMemo(() => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 820" width="1180" height="820" overflow="visible">${HOMES[id].things.map((t) => `<g transform="translate(${t.x} ${t.y})">${t.back}${t === hider ? hiding(art.friend, t) : ""}${t.front}</g>`).join("")}</svg>`, [id, hider, art]);
   useEffect(() => { say(SAY.welcome[0]); }, []);
   const seek = () => { const next = hidings(id); play("tap"); setNamed(null); setRound(next); setN(0); setFound(false); setMissed(0); setStep("hide"); say(next[0].clue); };

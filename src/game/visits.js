@@ -10,7 +10,8 @@ import { hash } from "./village.js";
 
 export const HOME_JIN = 30, FINDS = 3; // the Jin is on top of the daily limit
 export const SNACKS = { home: ["bun", "包 bāo|子 zi", "a steamed bun"], bamboo: ["melon", "西 xī|瓜 guā", "watermelon"], sea: ["fish", "鱼 yú", "fish"], cloud: ["rice", "米 mǐ|饭 fàn", "rice"],
-  school: ["greens", "青 qīng|菜 cài", "green vegetables"], forest: ["fruit", "果 guǒ|子 zi", "fruit"], garden: ["cake", "蛋 dàn|糕 gāo", "cake"], star: ["milk", "牛 niú|奶 nǎi", "milk"] };
+  school: ["greens", "青 qīng|菜 cài", "green vegetables"], forest: ["fruit", "果 guǒ|子 zi", "fruit"], garden: ["cake", "蛋 dàn|糕 gāo", "cake"], star: ["milk", "牛 niú|奶 nǎi", "milk"],
+  town: ["bread", "面 miàn|包 bāo", "bread"], bridge: ["peanut", "花 huā|生 shēng", "peanuts"], pond: ["biscuit", "饼 bǐng|干 gān", "biscuits"], rainbow: ["sweet", "糖 táng|果 guǒ", "sweets"] };
 const EAT = "吃 chī", DRINK = "喝 hē", verb = (id) => (SNACKS[id][0] === "milk" ? DRINK : EAT);
 export const GIFTS = [{ id: "cake", zh: "蛋 dàn|糕 gāo", en: "Cake" }, { id: "sweet", zh: "糖 táng", en: "Sweets" }, { id: "flower", zh: "红 hóng|花 huā", en: "Red flower" }];
 // Their place in this list is saved, so only add at the end.

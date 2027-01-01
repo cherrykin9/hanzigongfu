@@ -141,7 +141,8 @@ export function hiding(friend, { peek: [x, y, w], low }) {
   const head = (w * 164) / 240;
   return art("0 0 240 164", y, head) + art("0 164 240 136", y + head, -y - head + 6);
 }
-// ---- Book 2A, drawn but not in the game yet: move them into HOMES, with a snack each in SNACKS, once the parent has said yes.
+
+// ---- Book 2A
 const tyre = (x) => oval(x, -56, 50, 50, "none", 11) + `<circle cx="${x}" cy="-56" r="42" fill="none" stroke="#C9D2DA" stroke-width="5"/>` + line(Array.from({ length: 6 }, (_, i) => { const a = (i * Math.PI) / 6, c = Math.cos(a) * 40, s = Math.sin(a) * 40; return `M${(x - c).toFixed(1)} ${(-56 - s).toFixed(1)} L${(x + c).toFixed(1)} ${(-56 + s).toFixed(1)}`; }).join(" "), "#8E9BA8", 2.4) + oval(x, -56, 7, 7, GOLD, 3);
 const tube = (d, c = "#3E8E6A") => path(d, "none", INK, 15) + path(d, "none", c, 8);
 const bicycle = () => shadow(150) + tyre(-88) + tyre(88) + tube("M-88 -56 L-44 -128 L46 -128 L0 -56 Z M-52 -144 L0 -56 M88 -56 L40 -158") + tube("M40 -158 Q52 -176 76 -166", "#8E9BA8") + path("M-82 -146 Q-54 -162 -24 -146 Q-40 -134 -56 -136 Q-72 -134 -82 -146 Z", "#8A5A3A", INK, 4) + oval(0, -56, 14, 14, GOLD, 4) + box(68, -150, 66, 46, "#D9A05C", line("M68 -134 H134 M68 -118 H134 M90 -150 V-104 M112 -150 V-104", DARK, 3, 0.6), 6) + box(-128, -130, 62, 22, "#B9743C", "", 6);
@@ -179,7 +180,7 @@ const doll = () => shadow(104) + [-1, 1].map((d) => `<g transform="scale(${d} 1)
   + shape("M-70 -126 C-70 -164 -38 -180 0 -180 C38 -180 70 -164 70 -126 C70 -90 36 -78 0 -78 C-36 -78 -70 -90 -70 -126 Z", "#FBE0C4", "", 5) + shape("M-72 -116 C-84 -168 -42 -192 0 -192 C42 -192 84 -168 72 -116 C64 -134 58 -146 50 -152 L36 -140 L22 -154 L6 -140 L-10 -154 L-24 -140 L-38 -154 L-50 -144 C-60 -136 -66 -128 -72 -116 Z", "#E07B3A", "", 4.6)
   + [-26, 26].map((x) => ell(x, -124, 8, 10, INK) + ell(x - 3, -128, 3, 4, "#fff")).join("") + ell(-44, -102, 10, 7, "#F0776A", 0.6) + ell(44, -102, 10, 7, "#F0776A", 0.6) + path("M-12 -108 Q0 -104 12 -108 Q10 -94 0 -94 Q-10 -94 -12 -108 Z", "#C2473A", INK, 3) + path("M0 -72 L-24 -84 V-60 Z M0 -72 L24 -84 V-60 Z", "#4C9DC4", INK, 4) + oval(0, -72, 6, 6, "#4C9DC4", 4);
 export const peanut = () => svg("-70 -60 140 120", [[-16, 8, -28], [22, -8, 24]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${shape("M0 -42 C22 -42 26 -20 17 -6 C12 2 12 6 18 14 C28 32 16 46 0 46 C-16 46 -28 32 -18 14 C-12 6 -12 2 -17 -6 C-26 -20 -22 -42 0 -42 Z", "#E3B06A", line("M-8 -34 V-10 M6 -34 V-8 M-8 14 V38 M7 14 V40 M-14 -22 H14 M-16 26 H16", "#A8743C", 3, 0.6), 4.6)}</g>`).join(""));
-export const HOMES_2A = {
+Object.assign(HOMES, {
   town: {
     room: (time = "day") => view(wall("#DCEBDD", "#8DBB9C", "#D3A56C", "#9A6C3A") + window_(time, [590, 246, 104]) + board(130, 130, 260, 170, "#B9743C") + `<rect x="146" y="146" width="228" height="138" fill="#BFE0E6" stroke="${INK}" stroke-width="3"/>` + path("M166 232 C160 190 210 168 244 184 C268 158 330 168 346 206 C356 246 316 268 276 258 C236 276 176 270 166 232 Z", "#8CC98A", INK, 3) + path("M190 232 Q226 200 262 226 T330 206", "none", RED, 5, 'stroke-dasharray="9 9"') + oval(330, 204, 8, 8, RED, 3) + shelf(800, 250, at(850, 250, box(-36, -50, 72, 50, CARD, line("M0 -50 V0", RED, 7), 4)) + at(930, 250, box(-30, -72, 60, 72, "#E8C692", line("M0 -72 V0 M-30 -36 H30", "#3E8FC4", 7), 4)) + at(1002, 250, box(-28, -38, 56, 38, "#F29AB0", line("M0 -38 V0", CREAM, 7), 4)))),
     things: [thing("bicycle", 184, 694, 0.94, [-142, -180, 284, 180], [-78, -268, 180], "自 zì|行 xíng|车 chē", "Bicycle", "自 zì|行 xíng|车 chē|后 hòu|面 miàn", "I am behind the bicycle.", bicycle()),
@@ -208,4 +209,4 @@ export const HOMES_2A = {
       thing("balloons", 800, 690, 0.92, [-138, -272, 276, 272], [-92, -246, 184], "气 qì|球 qiú", "Balloons", "气 qì|球 qiú|后 hòu|面 miàn", "I am behind the balloons.", balloons()),
       thing("doll", 1046, 690, 0.94, [-108, -194, 216, 194], [-92, -302, 184], "布 bù|娃 wá|娃 wa", "Rag doll", "布 bù|娃 wá|娃 wa|后 hòu|面 miàn", "I am behind the rag doll.", doll())],
   },
-};
+});
