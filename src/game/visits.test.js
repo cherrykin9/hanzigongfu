@@ -13,7 +13,7 @@ test("a friend's home opens after a day of help", () => {
   assert.ok(!canVisit(make(), "home"));
   const p = make({ helped: { [D]: "home" } });
   assert.ok(canVisit(p, "home") && !canVisit(p, "sea") && canVisit(make({ admin: true }), "sea"));
-  assert.ok(!canVisit(make({ helped: { [D]: "town" } }), "town")); // no home drawn yet
+  assert.ok(!canVisit(make({ helped: { [D]: "market" } }), "market")); // no home drawn yet
 });
 test("three different places to hide, and what is said is from his lists", () => {
   for (const id in HOMES) { assert.equal(new Set(hidings(id)).size, 3); assert.ok(SNACKS[id]); }
