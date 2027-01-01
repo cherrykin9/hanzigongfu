@@ -1,6 +1,6 @@
 import { FRIENDS, hero } from "../../src/art/chars.js";
 import { foodArt } from "../../src/art/food.js";
-import { HOMES, UNDER } from "../../src/art/homes.js";
+import { HOMES, hiding } from "../../src/art/homes.js";
 import { groundTile, wideSky } from "../../src/art/scenes.js";
 import { petOf } from "../../src/art/pets.js";
 import { treatArt } from "../../src/art/petwear.js";
@@ -18,15 +18,14 @@ const ROUNDS = 3, kid = () => hero({ outfit: "wushured", belt: "#4FA57A", weapon
 let step = "choose", who = "home", named, n, order, found, missed, ate;
 
 const at = (svg, x, y, w, cls = "") => `<div class="at ${cls}" style="left:${x}px;top:${y}px;width:${w}px">${svg}</div>`;
-const into = (svg, [x, y, w]) => svg.replace("<svg ", `<svg x="${x}" y="${y}" width="${w}" height="${w * 1.25}" `);
 const talk = (line, x, y, all) => `<div class="tk" style="left:${x}px;top:${y}px" role="status">${zh(line[0], all)}<b>${line[1]}</b></div>`;
 const btn = (go, z, en, cls = "") => `<button class="b ${cls}" data-go="${go}">${zh(z)}<b>${en}</b></button>`;
 const back = (to) => `<button class="bk" data-go="${to}" aria-label="Back">‹</button>`;
 function inside(hider) { // the room, with the friend at the thing where it was found
   const { room, things } = HOMES[who], f = things.find((t) => t.id === named);
-  return `<div class="bg">${room()}</div><svg class="bg" viewBox="0 0 1180 820" width="1180" height="820">${things.map((t) => { const here = t === hider ? into(FRIENDS[who](), t.peek) : "", on = UNDER.includes(t.id); return `<g transform="translate(${t.x} ${t.y})">${t.back || ""}${on ? "" : here}${t.front}${on ? here : ""}</g>`; }).join("")}</svg>`
+  return `<div class="bg">${room()}</div><svg class="bg" viewBox="0 0 1180 820" width="1180" height="820">${things.map((t) => { return `<g transform="translate(${t.x} ${t.y})">${t.back}${t === hider ? hiding(FRIENDS[who](), t) : ""}${t.front}</g>`; }).join("")}</svg>`
     + things.map((t) => `<button class="hot" data-thing="${t.id}" aria-label="${t.en}" style="left:${t.x + t.hit[0]}px;top:${t.y + t.hit[1]}px;width:${t.hit[2]}px;height:${t.hit[3]}px"></button>`).join("")
-    + at(kid(), 268, 612, 150) + at(pet(found || step === "eat" || step === "bye" ? "happy" : "idle"), 404, 712, 84)
+    + at(kid(), 232, 586, 176) + at(pet(found || step === "eat" || step === "bye" ? "happy" : "idle"), 392, 706, 90)
     + (f ? `<div class="tk nm" style="left:${Math.min(1060, Math.max(150, f.x))}px;top:${Math.max(104, f.y + f.hit[1] - 96)}px">${zh(f.zh)}<b>${f.en}</b></div>` : "");
 }
 const sign = () => `<div class="sg" style="left:96px">${zh(`${WHO[who][0]}|的 de|家 jiā`)}<b>${WHO[who][1]}'s home</b></div>`;
