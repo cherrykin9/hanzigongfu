@@ -1,4 +1,4 @@
-// node design/v48/build.mjs — visiting another player's house, to try before it is built
+// node design/v48/build.mjs — visiting another player's house, and the friends' homes, to try before they are built
 import { buildSync } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 const at = (f) => new URL(f, import.meta.url);
@@ -29,3 +29,11 @@ writeFileSync(at("visit.html"), `<!DOCTYPE html><html lang="en"><head><meta char
 <div id="stage"><div id="inner"></div></div>
 <div class="row">${[["choose", "1 Choose a house"], ["visit", "2 The visit"], ["petroom", "3 The pet's room"], ["gift", "4 Leave a present"], ["home", "5 Someone visited him"]].map(([k, t]) => `<button data-step="${k}">${t}</button>`).join("")}</div>
 </main><script>${js}</script></body></html>`);
+
+const js2 = buildSync({ entryPoints: [at("friends.js").pathname], bundle: true, write: false, format: "iife", charset: "utf8", minifySyntax: true }).outputFiles[0].text.replaceAll("</script", "<\\/script");
+writeFileSync(at("friends.html"), readFileSync(at("visit.html"), "utf8").replace(/<script>[\s\S]*<\/script>/, () => `<script>${js2}</script>`).replace("<title>Visiting a family house</title>", "<title>Visiting the friends</title>").replace(/content="A playable[^"]*"/, 'content="A playable sample for a children\'s Chinese character game: the child visits the homes of Grandma, Panda, Grandpa and Crane, plays hide and seek by reading where the friend is, and has a snack."')
+  .replace(/<h1>[\s\S]*?<\/p>/, "<h1>Visiting the friends</h1><p>Tap a friend, look around, then play hide and seek: read where they are and tap it. Nothing is saved. On a phone, turn it sideways.</p>")
+  .replace(/<div class="row">[\s\S]*?<\/div>/, `<div class="row">${[["choose", "1 Choose a friend"], ["hello", "2 Look around"], ["hide", "3 Hide and seek"], ["eat", "4 A snack"], ["home", "5 A friend visits him"]].map(([k, t]) => `<button data-step="${k}">${t}</button>`).join("")}</div>`)
+  .replace("</style>", `.fr{position:absolute;top:220px;width:266px;height:500px;box-sizing:border-box;background:#fff9e8;border:5px solid var(--ink);border-radius:30px;padding:24px 16px 14px;text-align:center;color:var(--ink);box-shadow:0 8px 0 #43262b77}.fr svg{width:100%;height:auto;overflow:visible}.fr>div{height:322px}.fr .zh{font-size:44px}.fr strong{display:block;font-size:22px}
+.clue{position:absolute;left:270px;top:18px;width:640px;box-sizing:border-box;background:#fff9e8;border:5px solid var(--ink);border-radius:28px;padding:12px 84px 16px;text-align:center}.clue .zh{font-size:50px}.clue b{display:block;font-size:19px}.clue .hear{position:absolute;right:20px;top:36px}.clue.yes{background:#bfe5c4}.again{margin-top:4px}.again .zh{font-size:36px}.dots{display:flex;justify-content:center;gap:10px;margin-top:8px}.dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);background:#fff}.dots .on{background:#4fa57a}
+.food{position:absolute;left:470px;top:610px;width:170px;background:#fff9e8;border:4px solid var(--ink);border-radius:26px;padding:10px}.food svg{width:100%}.food.gone{display:none}.jin{position:absolute;left:490px;top:150px;background:#ffd23f;border:5px solid var(--ink);border-radius:28px;padding:10px 34px 14px;font-size:48px;font-weight:700}svg.bg{pointer-events:none}</style>`));
