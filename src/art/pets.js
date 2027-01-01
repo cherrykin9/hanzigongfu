@@ -1,6 +1,7 @@
 // The pet that hatches from Crane's egg: 240x300, sitting, bottom at y=286. mood: "idle", "happy" or "asleep".
 // Never mirror one: the 友 on its tag would read backwards. The <!--back--> marks are where its clothes go (petwear.js).
 import { INK, GOLD, CREAM, RED, path, line, flat, ell, oval, shape, flip, both } from "./kit.js";
+import { dress } from "./petwear.js";
 
 const SH = "#2B1238", W = "#FFFDF4";
 const HEAD = "M42 134 C40 88 76 64 120 64 C164 64 200 88 198 134 C197 178 162 198 120 198 C78 198 43 178 42 134 Z";
@@ -84,7 +85,8 @@ function bird(mood) {
 
 // how much bigger each size is than the last one hatched
 export const PET_SCALE = [1, 1.25, 1.5];
-export const petOf = ({ id }) => PETS.find((p) => p.id === id);
+// worn: slot -> id, what it has on (petwear.js)
+export const petOf = ({ id, worn }) => { const pet = PETS.find((p) => p.id === id); return worn ? { ...pet, draw: (mood) => dress(pet.draw(mood), worn) } : pet; };
 
 export const PETS = [
   { id: "dragon", zh: "小 xiǎo|龙 lóng", en: "Little dragon", draw: dragon },

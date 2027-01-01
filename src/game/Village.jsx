@@ -24,8 +24,8 @@ import { Zh, Art, Stage, Back, Coin, Dots, Listen, Plus, plainZh, useTime } from
 const ART = { gate, home, school, market, shop, tree }, DOOR = { home: "My house", school: "School", market: "The market", shop: "The shop", tree: "Storybook", gate: "Back to the map" };
 const FEET = 700, SPEED = 0.46, NEAR = 130, BESIDE = 112, JUMP_MS = 620, JUMP = 150, POSES = ["idle", "walkA", "walkB", "jump"];
 const nameOf = (id) => VILLAGERS.find((v) => v.id === id);
-const atNight = (art, time) => art.split(LIT).map((part, i) => (i % 2 ? part : atTime(part, time))).join("");
-const uri = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+export const atNight = (art, time) => art.split(LIT).map((part, i) => (i % 2 ? part : atTime(part, time))).join("");
+export const uri = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 const THANKS = ["谢 xiè|谢 xie|你 nǐ|！|你 nǐ|真 zhēn|好 hǎo|！", "Thank you! You are so kind!"], NOT_MINE = ["这 zhè|不 bú|是 shì|我 wǒ|的 de|。", "This is not mine."];
 const ASKS = {
   deliver: ["请 qǐng|你 nǐ|帮 bāng|我 wǒ|，|好 hǎo|吗 ma|？", "Will you help me, please?", "Read the name and take it there."],
@@ -84,7 +84,8 @@ export default function Village({ progress, look, quest, start, demonHere, speak
     if (id === "gate") return onBack();
     if (id !== "market") return onEnter(id, { x: me.x, job });
     if (errand?.kind === "shop" && !job.has) return show({ stall: true });
-    tell("这 zhè|是 shì|市 shì|场 chǎng|。", "This is the market. Come here when a friend gives you a shopping list.");
+    if (look.pet) return onEnter(id, { x: me.x, job });
+    tell("这 zhè|是 shì|市 shì|场 chǎng|。", "This is the market. Once you have a pet, you can buy things for it here.");
   }
   function look_in(place, side) {
     if (errand?.kind !== "find" || job.has) return;

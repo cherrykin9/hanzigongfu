@@ -71,6 +71,9 @@ context without the person needing to re-explain the project.
   are named "pet-bed" and so on in the same `unlocked.room` and `progress.room`. Tidy up (收拾房间): the pet says where three things go, in Chinese only; just the place words he has learned (上 and 下 always).
   `ASKS` says which places clash and are never shown together; 左 and 右 only with the table, as the pet faces him. 30 Jin the first time a day (`progress.tidied` = day), on top of the daily limit.
   Bath: rub the part it names; no Jin. A new pet needs its ears and tail in `partsOf`. No hearts, no dots, and the pet is never dirty or sad because he stayed away.
+- `src/game/petstall.js` (rules) + `PetStall.jsx` + `src/art/petwear.js`: the pet stall at the village market: clothes (`WEAR`), treats (`TREATS`, paid each time) and the things for its room. He buys by choosing the name, so every name must be in the MOE lists (`npm test` checks). A friend's shopping list comes first.
+  `progress.pet.worn` = slot -> id, owned in `unlocked.wear`. Always draw his pet from `petOn(progress)` (`look.pet` is that), then `petOf(...).draw` has its clothes on; only the bath draws it without. A new pet needs the `<!--back-->`, `<!--body-->`, `<!--neck-->` and `<!--head-->` marks (the helpers in `pets.js` put them in).
+  With something to wear, "Its clothes" on the pet's page opens the same screen as a wardrobe. Looks only. Samples: `design/v47/`.
 - `RedPacket.jsx` over the map: the red packet of the day (`GIFTS`, `giftOn` in `rules.js`, `progress.gift` = { day, n }), on top of the daily limit. Missed days lose nothing.
 - The map's buttons down the left are pictures only (the parent asked); their words are inside and in the `aria-label`.
 - `House.jsx` + `src/art/house.js`: his house (all he has earned, wardrobe, pet, bed) and `Rest`: he sleeps, dreams of up to four

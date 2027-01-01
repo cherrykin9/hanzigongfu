@@ -7,6 +7,7 @@ import { sayOf } from "../words.js";
 import { todayStr } from "../dates.js";
 import { PET_GROWS } from "./rules.js";
 import { nameFrom } from "./boss.js";
+import { petOn } from "./petstall.js";
 import { CALLS, MEALS, mealOf, mealsOn, tricksOf } from "./petplay.js";
 import { fanfare, play } from "./sound.js";
 import { useNumberKeys } from "./Question.jsx";
@@ -39,8 +40,8 @@ function Eat({ pet, meals, speak, onFeed, onHappy }) {
   );
 }
 
-export default function Pet({ progress, growth: { size, more }, grew, speak, onRoom, onFeed, onName, onDone, onParent }) {
-  const { pet } = progress, { zh, en, draw } = petOf(pet), kind = en.toLowerCase(), name = nameFrom(progress.petName) || { zh, en };
+export default function Pet({ progress, growth: { size, more }, grew, speak, onRoom, onClothes, onFeed, onName, onDone, onParent }) {
+  const { pet } = progress, { zh, en, draw } = petOf(petOn(progress)), kind = en.toLowerCase(), name = nameFrom(progress.petName) || { zh, en };
   const art = useMemo(() => ({ room: dojoScene({ lanterns: false }), rays: raysArt(), idle: draw("idle"), happy: draw("happy"), asleep: draw("asleep") }), [pet.id]);
   const meals = mealsOn(progress, todayStr()), [tab, setTab] = useState(meals < MEALS ? "eat" : "tricks");
   const [mood, setMood] = useState(grew ? { look: "hop" } : null); // what it is doing: { look, food, says }
@@ -60,7 +61,8 @@ export default function Pet({ progress, growth: { size, more }, grew, speak, onR
       {mood?.food && <><Art svg={foodArt(mood.food.id)} style={{ left: 300 + width / 2, top: 560, width: 110 }} /><div className="loves" style={{ left: 130, top: top + 10 }} aria-hidden="true"><Heart on /><Heart on /><Heart on /></div></>}
       {mood?.look === "sings" && <div className="loves notes" style={{ left: 120, top: top + 10 }} aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></div>}
       {mood?.look === "sleeps" && <div className="loves notes" style={{ left: 330, top: top + 10 }} aria-hidden="true"><i>z</i><i>z</i><i>Z</i></div>}
-      {!grew && <button className="btn gold" style={{ left: 176, top: 690 }} onClick={onRoom}><Zh t="它 tā|的 de|房 fáng|间 jiān" /><b>Its room</b></button>}
+      {!grew && <button className="btn gold" style={{ left: onClothes ? 70 : 176, top: 690 }} onClick={onRoom}><Zh t="它 tā|的 de|房 fáng|间 jiān" /><b>Its room</b></button>}
+      {!grew && onClothes && <button className="btn gold" style={{ left: 320, top: 690 }} onClick={onClothes}><Zh t="它 tā|的 de|衣 yī|服 fu" /><b>Its clothes</b></button>}
       <div className="case pet-card" style={{ left: 590, top: 110, width: 530 }}>
         {!grew && <div className="pages" role="tablist">{TABS.map(([id, z, e]) => <button key={id} role="tab" aria-selected={id === tab} className={"tab" + (id === tab ? " on" : "")} onClick={() => open(id)}><Zh t={z} /><b>{e}</b></button>)}</div>}
         {(grew || tab === "size") && <>
