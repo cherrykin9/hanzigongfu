@@ -6,6 +6,7 @@ import { combine } from "../save.js";
 import { GOLD_JIN, defaultProgress, fightWord, reviewWord } from "./rules.js";
 import { GOALS_JIN, allDone, goalsOn, joinGoals, listOf, markGoal } from "./goals.js";
 import { GUIDE, waysOf } from "./guide.js";
+import { picOf } from "./pics.js";
 
 const D = "2027-01-04", words = (n, level = 2) => Object.fromEntries(WORDS.slice(0, n).map((w) => [w.id, { level, dueDate: D }]));
 const make = (extra) => ({ ...defaultProgress(), words: words(120), ...extra });
@@ -56,6 +57,10 @@ test("the same character mastered on two devices pays once", () => {
   const base = make({ words: { [id]: { level: 3, dueDate: D } }, totalStars: 10 }), on = fightWord(base, id, true, D);
   assert.equal(combine(base, on, fightWord(base, id, true, D)).totalStars, 10 + GOLD_JIN);
   assert.equal(combine(base, on, base).totalStars, 10 + GOLD_JIN);
+});
+
+test("every way to earn and every step in the guide has a picture", () => {
+  for (const name of [...waysOf(make(), D, {}).map((w) => w.id), ...GUIDE.flatMap((g) => (g.steps || []).map((s) => s[0]))]) assert.match(picOf(name, { look: {} }), /^<svg/, name);
 });
 
 test("the guide's Chinese is from his lists", () => {

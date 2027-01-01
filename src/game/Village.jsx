@@ -9,7 +9,7 @@ import { petOf, PET_SCALE } from "../art/pets.js";
 import { thingIcon } from "../art/petroom.js";
 import { groundTile, nearLayer, wideSky } from "../art/scenes.js";
 import { atTime } from "../art/time.js";
-import { LIT, basket, gate, home, market, parcel, school, shop, tree } from "../art/village.js";
+import { LIT, basket, family, gate, home, market, parcel, school, shop, tree } from "../art/village.js";
 import { todayStr } from "../dates.js";
 import { isNewYear } from "./newyear.js";
 import { Sky } from "./Sky.jsx";
@@ -18,10 +18,11 @@ import { tellOn } from "./telling.js";
 import Telling from "./Telling.jsx";
 import { BUILDINGS, ERRANDS, ERRAND_JIN, GOODS, LOST, boughtAll, chatOn, doneOn, errandsOn, listZh, streetOf, toRead } from "./village.js";
 import { VILLAGERS } from "./quests.js";
+import { canVisit, hasHome } from "./visits.js";
 import { weatherOn } from "./weather.js";
 import { Zh, Art, Stage, Back, Coin, Dots, Listen, Plus, plainZh, useTime } from "./ui.jsx";
 
-const ART = { gate, home, school, market, shop, tree }, DOOR = { home: "My house", school: "School", market: "The market", shop: "The shop", tree: "Storybook", gate: "Back to the map" };
+const ART = { gate, home, family, school, market, shop, tree }, DOOR = { home: "My house", family: "Family house", school: "School", market: "The market", shop: "The shop", tree: "Storybook", gate: "Back to the map" };
 const FEET = 700, SPEED = 0.46, NEAR = 130, BESIDE = 112, JUMP_MS = 620, JUMP = 150, POSES = ["idle", "walkA", "walkB", "jump"];
 const nameOf = (id) => VILLAGERS.find((v) => v.id === id);
 export const atNight = (art, time) => art.split(LIT).map((part, i) => (i % 2 ? part : atTime(part, time))).join("");
@@ -37,9 +38,9 @@ const targetOf = (e) => (e.kind === "deliver" ? `给 gěi|：|${nameOf(e.to).zh}
 const TELLS = [["你 nǐ|想 xiǎng|听 tīng|故 gù|事 shi|吗 ma|？", "Do you want to hear a story?"], ["故 gù|事 shi|还 hái|没 méi|有 yǒu|说 shuō|完 wán|，|你 nǐ|想 xiǎng|听 tīng|吗 ma|？", "The story isn't finished. Do you want to hear more?"]];
 
 // start: { x, job } from when he went into a building, so he comes back out with what he was carrying. onEnter: which building, and that
-export default function Village({ progress, look, quest, start, demonHere, speak, onQuest, onErrand, onTold, onEnter, onBack }) {
+export default function Village({ progress, look, quest, start, demonHere, hasFamily, speak, onQuest, onErrand, onTold, onEnter, onVisit, onBack }) {
   const today = todayStr(), time = useTime(), festive = isNewYear(today), weather = weatherOn(today, { id: "village", type: "home" });
-  const { places, people, width } = useMemo(() => streetOf(progress), [progress.words, progress.admin]);
+  const { places, people, width } = useMemo(() => streetOf(progress, hasFamily), [progress.words, progress.admin, hasFamily]);
   const errands = useMemo(() => errandsOn(today, progress), [today, people]), done = doneOn(progress, today), tale = tellOn(progress, today);
   const [job, setJob] = useState(start?.job || null); // the errand he has taken: { i, has: he is carrying it }
   const [open, setOpen] = useState(null); // what is on the card
@@ -185,7 +186,7 @@ export default function Village({ progress, look, quest, start, demonHere, speak
       {note && <div className="talk vl-note" role="status"><Zh t={note[0]} /><b>{note[1]}</b></div>}
       {near && !open && <button className="act red vl-act" onClick={tapped(() => talkTo(near))}><Zh t="说 shuō" /><b>Talk</b></button>}
       {won > 0 && <Plus n={won} className="float vl-won" />}
-      {open && <><div className="dim" onClick={() => setOpen(null)} />{open.telling ? <Telling id={open.telling.id} parts={[open.telling.part]} before={open.telling.before} progress={progress} speak={speak} onPart={(part, pick) => onTold(open.telling.id, part, pick)} onClose={() => setOpen(null)} /> : <Card key={JSON.stringify([open.id, open.ask, !!open.stall])} {...{ open, errands, job, bag, setBag, say, take, pay, progress, faces, help }} target={target} onReply={(at) => { setOpen({ ...open, reply: at }); say(open.chat[at + 2]); }} onTell={() => setOpen({ telling: open.tale })} onClose={() => setOpen(null)} />}</>}
+      {open && <><div className="dim" onClick={() => setOpen(null)} />{open.telling ? <Telling id={open.telling.id} parts={[open.telling.part]} before={open.telling.before} progress={progress} speak={speak} onPart={(part, pick) => onTold(open.telling.id, part, pick)} onClose={() => setOpen(null)} /> : <Card key={JSON.stringify([open.id, open.ask, !!open.stall])} {...{ open, errands, job, bag, setBag, say, take, pay, progress, faces, help }} target={target} onVisit={() => onVisit(open.id, { x: me.x, job })} onReply={(at) => { setOpen({ ...open, reply: at }); say(open.chat[at + 2]); }} onTell={() => setOpen({ telling: open.tale })} onClose={() => setOpen(null)} />}</>}
     </Stage>
   );
 }
@@ -193,7 +194,7 @@ export default function Village({ progress, look, quest, start, demonHere, speak
 const Line = ({ zh, en, say }) => <div className="vl-line"><div><Zh t={zh} /><b>{en}</b></div><Listen onClick={() => say(zh)} /></div>;
 const Bye = ({ onClose }) => <div className="row"><button className="btn" autoFocus onClick={onClose}><Zh t="再 zài|见 jiàn|！" /><b>Bye!</b></button></div>;
 
-function Card({ open, errands, job, bag, setBag, say, take, pay, progress, faces, help, target, onReply, onTell, onClose }) {
+function Card({ open, errands, job, bag, setBag, say, take, pay, progress, faces, help, target, onReply, onVisit, onTell, onClose }) {
   const { id, chat, reply, order, ask, line, hint, paid, stall, wrong, tale } = open, who = id && nameOf(id), errand = errands[ask];
   const [now, setNow] = useState(false);
   useEffect(() => { const t = setTimeout(() => setNow(true), 350); return () => clearTimeout(t); }, []); // the tap that brought him here must not press a button
@@ -211,11 +212,11 @@ function Card({ open, errands, job, bag, setBag, say, take, pay, progress, faces
   else if (tale) body = <><Line zh={TELLS[+(tale.part > 0)][0]} en={TELLS[+(tale.part > 0)][1]} say={say} /><div className="row"><button className="btn" onClick={onTell}><Zh t="想 xiǎng|！" /><b>Yes!</b></button><button className="btn gold" onClick={onClose}><Zh t="等 děng|一 yí|下 xià" /><b>Later</b></button></div></>;
   else if (line) body = <><Line zh={line[0]} en={line[1]} say={say} />{hint && <p>{hint}</p>}{paid > 0 && <div className="earned"><Coin /> +{paid} Jin</div>}<Bye onClose={onClose} /></>;
   else if (reply) body = <><div className="vl-mine"><Zh t={chat[reply]} /><b>{chat[reply + 1]}</b></div><Line zh={chat[reply + 2]} en={chat[reply + 3]} say={say} /><Bye onClose={onClose} /></>;
-  else body = <><Line zh={chat[0]} en={chat[1]} say={say} /><p>What do you say?</p><div className="row">{order.map((at) => <button key={at} className="btn gold" onClick={() => onReply(at)}><Zh t={chat[at]} /></button>)}</div></>;
+  else body = <><Line zh={chat[0]} en={chat[1]} say={say} /><p>What do you say?{hasHome(id) && !canVisit(progress, id) && ` Help ${who.en} for a day to be asked home.`}</p><div className="row">{order.map((at) => <button key={at} className="btn gold" onClick={() => onReply(at)}><Zh t={chat[at]} /></button>)}</div></>;
   return (
     <div className={"case vl-card" + (now ? "" : " wait")} role="dialog" aria-modal="true" aria-label={who ? who.en : "The market"}>
       {who && <Art svg={faces[id]} className="vl-face" />}
-      <div className="vl-say"><div className="vl-tag"><Zh t={who ? who.zh : "市 shì|场 chǎng"} /> <b>{who ? who.en : "Market"}</b></div>{body}</div>
+      <div className="vl-say"><div className="vl-tag"><Zh t={who ? who.zh : "市 shì|场 chǎng"} /> <b>{who ? who.en : "Market"}</b>{who && canVisit(progress, id) && <button className="btn small jade vl-visit" onClick={onVisit}><Zh t="去 qù|你 nǐ|家 jiā" /><b>Visit</b></button>}</div>{body}</div>
       <button className="round vl-x" aria-label="Close" onClick={onClose}>×</button>
     </div>
   );

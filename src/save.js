@@ -37,6 +37,7 @@ export function combine(base, mine, theirs) {
   if (mine.players || theirs.players) out.players = each("players");
   out.written = each("written", (a, b) => (a > b ? a : b));
   out.story = each("story", (a, b) => (a > b ? a : b));
+  for (const k of ["left", "greeted"]) if (mine[k] || theirs[k]) out[k] = each(k, (a, b) => ((a.day || a) > (b.day || b) ? a : b)); // the later day
   out.bossHistory = { ...theirs.bossHistory, ...mine.bossHistory };
   out.chests = { ...theirs.chests, ...mine.chests };
   if (mine.newyear || theirs.newyear) out.newyear = { ...theirs.newyear, ...mine.newyear };

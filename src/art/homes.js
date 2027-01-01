@@ -48,20 +48,20 @@ const DOOR = (x, c) => thing("door", x, 626, 0.9, [-96, -336, 192, 350], [-150, 
 const view = (body) => svg("0 0 1180 820", body);
 export const HOMES = {
   home: {
-    room: () => view(wall("#F6DDB0", "#D98F6A", "#C98F54", "#8A5A3A") + window_("day", [560, 250, 100]) + shelf(770, 250, bowl(820, 250, "#4C9DC4") + bowl(900, 250, RED) + jar(976, 250, "#7DB8A4")) + fishUp(1086, 220, "#E98A7C")),
+    room: (time = "day") => view(wall("#F6DDB0", "#D98F6A", "#C98F54", "#8A5A3A") + window_(time, [560, 250, 100]) + shelf(770, 250, bowl(820, 250, "#4C9DC4") + bowl(900, 250, RED) + jar(976, 250, "#7DB8A4")) + fishUp(1086, 220, "#E98A7C")),
     things: [DOOR(190, "#B8503C"), thing("table", 530, 690, 1, [-170, -190, 340, 190], [-76, -136, 152], "圆 yuán|桌 zhuō", "Round table", "桌 zhuō|子 zi|下 xià|面 miàn", "I am under the table.", table(at(0, -146, at(0, 146, steamer), 0.62))),
       thing("chair", 800, 680, 0.66, [-90, -262, 180, 262], [-88, -280, 176], "椅 yǐ|子 zi", "Chair", "椅 yǐ|子 zi|后 hòu|面 miàn", "I am behind the chair.", chair()),
       thing("box", 1030, 690, 0.8, [-114, -198, 228, 198], [-84, -216, 168], "木 mù|箱 xiāng|子 zi", "Wooden box", "木 mù|箱 xiāng|子 zi|里 lǐ", "I am in the wooden box.", chestFront("#B97A45"), chestBack("#D99A5C"))],
   },
   bamboo: {
-    room: () => view(wall("#DDEBC0", "#A9CF8A", "#D9B26A", "#A87B3A") + Array.from({ length: 38 }, (_, i) => line(`M${-880 + i * 78} -900 V500`, "#BFD79C", 5, 0.8)).join("") + window_("day", [800, 246, 104]) + board(430, 170, 190, 130, "#7DB85A") + `<rect x="446" y="186" width="158" height="98" fill="${CREAM}" stroke="${INK}" stroke-width="3"/>` + at(525, 284, [-30, 0, 30].map((x, i) => stalk(x, 66 + i * 8, 9)).join("") + blade(0, -60, -1) + blade(30, -70, 1), 0.95)),
+    room: (time = "day") => view(wall("#DDEBC0", "#A9CF8A", "#D9B26A", "#A87B3A") + Array.from({ length: 38 }, (_, i) => line(`M${-880 + i * 78} -900 V500`, "#BFD79C", 5, 0.8)).join("") + window_(time, [800, 246, 104]) + board(430, 170, 190, 130, "#7DB85A") + `<rect x="446" y="186" width="158" height="98" fill="${CREAM}" stroke="${INK}" stroke-width="3"/>` + at(525, 284, [-30, 0, 30].map((x, i) => stalk(x, 66 + i * 8, 9)).join("") + blade(0, -60, -1) + blade(30, -70, 1), 0.95)),
     things: [thing("bamboo", 170, 680, 0.95, [-110, -380, 220, 380], [-92, -266, 184], "竹 zhú|子 zi", "Bamboo", "竹 zhú|子 zi|后 hòu|面 miàn", "I am behind the bamboo.", bamboo()),
       thing("bed", 530, 690, 1, [-166, -200, 332, 200], [-76, -136, 152], "竹 zhú|床 chuáng", "Bamboo bed", "竹 zhú|床 chuáng|下 xià|面 miàn", "I am under the bamboo bed.", bambooBed()),
       thing("stone", 812, 684, 0.84, [-126, -158, 252, 158], [-88, -244, 176], "大 dà|石 shí|头 tou", "Big stone", "大 dà|石 shí|头 tou|后 hòu|面 miàn", "I am behind the big stone.", stone()),
       thing("box", 1040, 690, 0.8, [-114, -198, 228, 198], [-84, -216, 168], "绿 lǜ|箱 xiāng|子 zi", "Green box", "绿 lǜ|箱 xiāng|子 zi|里 lǐ", "I am in the green box.", chestFront("#6DAA5E"), chestBack("#8CC98A"))],
   },
   sea: {
-    room: () => view(wall("#BFE0E6", "#6FB0C4", "#D9B98A", "#A8845A") + Array.from({ length: 12 }, (_, i) => line(`M-900 ${-300 + i * 68} H2100`, "#A3CDD6", 4, 0.8)).join("") + window_("day", [520, 244, 104]) + line("M760 150 H1120", INK, 7) + line("M760 150 H1120", LIGHT, 3) + [800, 890, 980, 1070].map((x, i) => fishUp(x, 212, ["#F2A63B", "#E98A7C", "#7DB8D4", "#F2A63B"][i])).join("")),
+    room: (time = "day") => view(wall("#BFE0E6", "#6FB0C4", "#D9B98A", "#A8845A") + Array.from({ length: 12 }, (_, i) => line(`M-900 ${-300 + i * 68} H2100`, "#A3CDD6", 4, 0.8)).join("") + window_(time, [520, 244, 104]) + line("M760 150 H1120", INK, 7) + line("M760 150 H1120", LIGHT, 3) + [800, 890, 980, 1070].map((x, i) => fishUp(x, 212, ["#F2A63B", "#E98A7C", "#7DB8D4", "#F2A63B"][i])).join("")),
     things: [DOOR(170, "#3F7FB0"), thing("boat", 520, 700, 0.9, [-208, -130, 416, 130], [-88, -222, 176], "小 xiǎo|船 chuán", "Little boat", "小 xiǎo|船 chuán|里 lǐ", "I am in the little boat.", boat(), boatBack()),
       thing("barrel", 806, 676, 0.84, [-80, -170, 160, 170], [-78, -234, 156], "木 mù|桶 tǒng", "Barrel", "木 mù|桶 tǒng|里 lǐ", "I am in the barrel.", barrel(), barrelBack()),
       thing("umbrella", 1040, 690, 0.94, [-130, -200, 250, 200], [-122, -274, 176], "红 hóng|伞 sǎn", "Red umbrella", "红 hóng|伞 sǎn|后 hòu|面 miàn", "I am behind the red umbrella.", umbrella())],

@@ -1,5 +1,6 @@
 // His house: what he has earned, somewhere to change clothes, and a bed. After a lost fight, sleep brings his hearts back.
 import { newBook } from "./books.js";
+import { callerOn } from "./visits.js";
 import { useEffect, useMemo, useState } from "react";
 import { hero, FRIENDS, WEAPONS, canDye, weaponArt } from "../art/chars.js";
 import { itemSvg } from "../art/scenes.js";
@@ -95,7 +96,7 @@ export function House({ progress, look, tired, onRest, onWear, onKeep, onWearLoo
         {sign(690, 30, "奖 jiǎng|牌 pái", "Medals", onMedals)}
         {sign(806, 600, "武 wǔ|器 qì", "Weapons", () => open("weapon"))}
         {sign(966, 636, "衣 yī|服 fu", "Clothes", () => open("outfit"))}
-        <button className="btn gold" style={{ right: 24, top: 716 }} onClick={onRoom}>{newBook(progress) && <i className="bang" aria-label="A new story">!</i>}<Zh t="客 kè|厅 tīng" /><b>Living room</b></button>
+        <button className="btn gold" style={{ right: 24, top: 716 }} onClick={onRoom}>{(newBook(progress) || callerOn(progress, todayStr())) && <i className="bang" aria-label={newBook(progress) ? "A new story" : "A visitor"}>!</i>}<Zh t="客 kè|厅 tīng" /><b>Living room</b></button>
       </>}
       {tab !== null && <Closet {...{ progress, look, tab, onWear, onKeep, onWearLook }} onTab={setTab} onClose={() => setTab(null)} />}
     </Stage>
