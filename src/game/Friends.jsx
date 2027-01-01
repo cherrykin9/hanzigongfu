@@ -4,7 +4,8 @@ import { hero, FRIENDS, WEAPONS } from "../art/chars.js";
 import { dojoScene, itemSvg } from "../art/scenes.js";
 import { CHAPTERS, areaState } from "./areas.js";
 import { WORDS } from "../words.js";
-import { VILLAGERS, areaOf, bookOf } from "./quests.js";
+import { todayStr } from "../dates.js";
+import { VILLAGERS, areaOf, askersOn, bookOf } from "./quests.js";
 import { GIFT_AT, PRESENTS, helpedCount, owns } from "./rules.js";
 import { Zh, Art, Stage, Back, Dots, Sticker } from "./ui.jsx";
 
@@ -15,6 +16,7 @@ export default function Friends({ progress, look, quest, onHelp, onStories, onWe
   // start on the book of whoever asks today, or else the furthest one with an open place
   const [page, setPage] = useState(() => (quest ? bookOf(quest.villager.id) : Math.max(...VILLAGERS.filter((v) => areaState(WORDS, progress, areaOf(v.id)).open).map((v) => bookOf(v.id)))));
   const villagers = VILLAGERS.filter((v) => bookOf(v.id) === page);
+  const askers = askersOn(todayStr(), progress);
   const art = useMemo(() => villagers.map((v) => FRIENDS[v.id]()), [page]);
   const gifts = useMemo(() => villagers.map((v) => presentArt(PRESENTS.find((p) => p.friend === v.id), look)), [page, JSON.stringify(look)]);
   return (
@@ -29,20 +31,20 @@ export default function Friends({ progress, look, quest, onHelp, onStories, onWe
         <div className="friends">
           {villagers.map((v, i) => {
             const times = helpedCount(progress, v.id), more = GIFT_AT - times, present = PRESENTS.find((p) => p.friend === v.id);
-            const mine = owns(progress, present.slot, present.id), on = mine && look[present.slot] === present.id, asks = quest?.villager.id === v.id;
+            const mine = owns(progress, present.slot, present.id), on = mine && look[present.slot] === present.id, asks = askers.includes(v) && (more > 0 || quest?.villager.id === v.id); // whoever is done keeps "Put it on"
             return (
               <div key={v.id} className={"friend" + (times ? "" : " none")}>
                 <Sticker svg={art[i]} size={150} />
                 {times ? <Zh t={v.zh} /> : <Zh t="？" />}<b>{times ? v.en : areaOf(v.id).en}</b>
                 <Dots done={Math.min(times, GIFT_AT)} total={GIFT_AT} />
                 <div className={"present" + (mine ? "" : " wait")}><Art svg={gifts[i]} /><div><b>{present.en}</b><small>{mine ? "From " + v.en : `Help ${more} more time${more === 1 ? "" : "s"}`}</small></div></div>
-                {asks ? <button className="btn" onClick={onHelp}><b>Help now!</b></button>
+                {asks ? <button className="btn" onClick={() => onHelp(v.id)}><b>Help today</b></button>
                   : mine ? <button className="btn jade" disabled={on} onClick={() => onWear(present.slot, present.id)}><b>{on ? "✓ Wearing" : "Put it on"}</b></button> : null}
               </div>
             );
           })}
         </div>
-        <p className="tip">{quest ? <>Someone needs help today. Look for the <i>!</i></> : "One friend needs help each day. Come back tomorrow!"}</p>
+        <p className="tip">{quest ? "Choose one friend to help today. Help the same friend again tomorrow!" : "You can help one friend each day. Come back tomorrow!"}</p>
       </div>
     </Stage>
   );

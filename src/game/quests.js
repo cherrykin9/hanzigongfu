@@ -34,14 +34,18 @@ export const KINDS = {
 export const areaOf = (id) => CHAPTERS.flatMap((c) => c.areas).find((a) => a.id === id);
 export const bookOf = (id) => CHAPTERS.findIndex((c) => c.areas.some((a) => a.id === id));
 
-// Who asks today and for what, or nothing once he has helped or before he knows a few characters.
-export function questOn(today, progress) {
-  if (progress.helped?.[today] || Object.keys(progress.words || {}).length < 3) return null;
-  const open = VILLAGERS.filter((v) => areaState(WORDS, progress, areaOf(v.id)).open);
-  // whoever has given a present rests until the others have too
-  const owing = open.filter((v) => helpedCount(progress, v.id) < GIFT_AT), asking = owing.length ? owing : open;
-  const n = daysBetween("2026-01-01", today);
-  const turn = n % asking.length, round = Math.floor(n / asking.length);
-  // one step on each round, so a villager does not always ask for the same thing
-  return { villager: asking[turn], kind: Object.keys(KINDS)[(turn + round) % Object.keys(KINDS).length] };
+// Who he may help today: nobody once he has helped or before he knows a few characters. Whoever has given a present rests until the others have too.
+export function askersOn(today, progress) {
+  if (progress.helped?.[today] || Object.keys(progress.words || {}).length < 3) return [];
+  const open = VILLAGERS.filter((v) => areaState(WORDS, progress, areaOf(v.id)).open), owing = open.filter((v) => helpedCount(progress, v.id) < GIFT_AT);
+  return owing.length ? owing : open;
+}
+// The quest of the day: the friend he chose, or else the earliest who still owes a present; once all have given one they take turns.
+export function questOn(today, progress, chosen) {
+  const asking = askersOn(today, progress);
+  if (!asking.length) return null;
+  const n = daysBetween("2026-01-01", today), owing = helpedCount(progress, asking[0].id) < GIFT_AT, kinds = Object.keys(KINDS);
+  const villager = asking.find((v) => v.id === chosen) || asking[owing ? 0 : n % asking.length];
+  // the same kind whoever he chooses, so nobody pays more
+  return { villager, kind: kinds[(owing ? n : n + Math.floor(n / asking.length)) % kinds.length] };
 }

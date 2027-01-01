@@ -642,7 +642,7 @@ function Game({ onGold }) {
   const growth = progress.pet && petGrowth(progress), grew = screen === "home" && growth?.size > progress.pet?.size;
   if (grew || screen === "pet") return <Pet key={`${grew}`} progress={progress} onFeed={() => saveProgress(feed(latest(), todayStr()), false)} onName={() => setScreen("petname")} onRoom={() => setScreen("petroom")} onClothes={SHELVES.wear.some((w) => ownsIt(progress, w)) && (() => setScreen("petclothes"))} growth={growth} grew={grew} speak={speak} onDone={() => (grew ? saveProgress({ ...latest(), pet: { ...progress.pet, size: growth.size } }) : backOut())} onParent={() => setScreen("parentGate")} />;
 
-  const asking = questOn(todayStr(), progress), startQuest = () => { setQuest(asking); goFight("quest"); };
+  const asking = questOn(todayStr(), progress), helpWith = (what) => { setQuest(what); goFight("quest"); }, startQuest = () => helpWith(asking);
   const chest = chestOn(todayStr(), progress);
   function openTreasure() {
     if (chest?.isNew) saveProgress({ ...latest(), hunt: { week: chest.week, at: chest.at } }); // it stays there, even if a new place opens
@@ -783,7 +783,7 @@ function Game({ onGold }) {
   if (screen === "petroom") return <PetRoom progress={progress} look={look} speak={speak} onSave={saveProgress} onTidied={saveTidy} onBack={() => setScreen("pet")} />;
   if (screen === "petstall" || screen === "petclothes") return <PetStall wardrobe={screen === "petclothes"} progress={progress} speak={speak} onSave={saveProgress} onBack={screen === "petstall" ? outside : () => setScreen("pet")} />;
   if (screen === "petname") return <NameIt progress={progress} pet={petOn(progress)} speak={speak} onName={(petName) => { saveProgress({ ...latest(), petName }); setScreen("pet"); }} onBack={() => setScreen("pet")} />;
-  if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={startQuest} onStories={() => setScreen("stories")} onWear={onWear} onBack={backOut} />;
+  if (screen === "friends") return <Friends progress={progress} look={look} quest={asking} onHelp={(id) => helpWith(questOn(todayStr(), progress, id))} onStories={() => setScreen("stories")} onWear={onWear} onBack={backOut} />;
   if (screen === "stories") return <Storybook progress={progress} look={look} speak={speak} onPick={hatch} onSeen={seen} onBack={() => (stroll === null || inside ? setScreen("friends") : outside())} />;
   if (screen === "quest") {
     return <Quest quest={quest} progress={progress} look={look} speak={speak} chiLeft={chiLeft(progress, todayStr())} onAnswer={handleFightAnswer} onEarn={saveAdventure} onHints={saveHints} onDone={saveQuest} onWear={(slot, id) => saveProgress(wear(latest(), slot, id), false)} {...losing} onExit={backToHome} />;
