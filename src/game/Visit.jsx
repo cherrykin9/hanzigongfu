@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FRIENDS, hero } from "../art/chars.js";
 import { foodArt } from "../art/food.js";
 import { FURNITURE, PLACE, SPOTS, livingRoom } from "../art/furniture.js";
-import { HOMES, hiding } from "../art/homes.js";
+import { HOMES, fruit, hiding } from "../art/homes.js";
 import { HITS, PET_THINGS, petRoom } from "../art/petroom.js";
 import { WEAR, treatArt, wearArt } from "../art/petwear.js";
 import { petOf } from "../art/pets.js";
@@ -18,10 +18,11 @@ import { beltOf } from "./rules.js";
 import { fanfare, play } from "./sound.js";
 import { toRead } from "./village.js";
 import { atNight, uri } from "./Village.jsx";
-import { FINDS, GIFTS, NOTES, SAY, SNACKS, hidings, leftToday, offer } from "./visits.js";
+import { FINDS, GIFTS, NOTES, SAY, SNACKS, hidings, leftToday, offer, yum } from "./visits.js";
 import { Art, Back, Dots, Plus, Speaker, Stage, Zh, plainZh, useTime } from "./ui.jsx";
 
 const giftArt = (id) => (id === "flower" ? wearArt(WEAR.find((w) => w.id === id)) : treatArt(id));
+const snackArt = (k) => (k === "fruit" ? fruit() : k === "bun" || k === "cake" ? treatArt(k) : foodArt(k));
 const Sign = ({ zh, en }) => <div className="sign now" style={{ left: 96, top: 10 }}><Zh t={zh} /><b>{en}</b></div>;
 const Hear = ({ onClick, label = "Listen" }) => <button className="round hv-hear" aria-label={label} onClick={onClick}><Speaker /></button>;
 const Says = ({ line, x, y, progress }) => <div className="talk said" role="status" style={{ left: x, top: y }}><Zh t={toRead(line[0], progress)} /><b>{line[1]}</b></div>;
@@ -47,7 +48,7 @@ export function FriendVisit({ id, progress, look, speak, onDone, onBack }) {
   const [round, setRound] = useState([]), [n, setN] = useState(0), [found, setFound] = useState(false), [missed, setMissed] = useState(0), [ate, setAte] = useState(false), [paid, setPaid] = useState(0);
   const things = useMemo(() => HOMES[id].things.map((t) => ({ key: t.id, zh: t.zh, en: t.en, box: [t.x + t.hit[0], t.y + t.hit[1], t.hit[2], t.hit[3]] })), [id]), [named, name, setNamed] = useNamed(things, speak);
   const say = (line) => speak(plainZh(line)), now = round[n], hider = step === "hide" && found && now;
-  const art = useMemo(() => ({ friend: FRIENDS[id](), kid: hero({ ...look, weapon: "none" }), food: SNACKS[id][0] === "bun" ? treatArt("bun") : foodArt(SNACKS[id][0]) }), [id, JSON.stringify(look)]);
+  const art = useMemo(() => ({ friend: FRIENDS[id](), kid: hero({ ...look, weapon: "none" }), food: snackArt(SNACKS[id][0]) }), [id, JSON.stringify(look)]);
   const pet = useMemo(() => look.pet && petOf(look.pet).draw(found || step === "eat" || step === "bye" ? "happy" : "idle"), [look.pet?.id, found, step]);
   const room = useMemo(() => (id === "cloud" ? atTime(HOMES[id].room(), time) : HOMES[id].room(time)), [id, time]);
   const inside = useMemo(() => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 820" width="1180" height="820" overflow="visible">${HOMES[id].things.map((t) => `<g transform="translate(${t.x} ${t.y})">${t.back}${t === hider ? hiding(art.friend, t) : ""}${t.front}</g>`).join("")}</svg>`, [id, hider, art]);
@@ -79,8 +80,8 @@ export function FriendVisit({ id, progress, look, speak, onDone, onBack }) {
         <Dots done={n + found} total={FINDS} /><Hear onClick={() => say(found ? SAY.found[0] : now.clue)} />
       </div> : <Sign zh={`${who.zh}|的 de|家 jiā`} en={`${who.en}'s home`} />}
       {step === "hello" && !named && <Says line={SAY.welcome} x={715} y={440} progress={progress} />}
-      {step === "eat" && !named && <Says line={ate ? SAY.yum : offer(id)} x={ate ? 322 : 715} y={ate ? 462 : 440} progress={progress} />}
-      {step === "eat" && !ate && <button className="case hv-food" aria-label={`Eat ${SNACKS[id][2]}`} onClick={() => { play("right"); setNamed(null); setAte(true); say(SAY.yum[0]); }}><Art svg={art.food} /></button>}
+      {step === "eat" && !named && <Says line={ate ? yum(id) : offer(id)} x={ate ? 322 : 715} y={ate ? 462 : 440} progress={progress} />}
+      {step === "eat" && !ate && <button className="case hv-food" aria-label={`Have ${SNACKS[id][2]}`} onClick={() => { play("right"); setNamed(null); setAte(true); say(yum(id)[0]); }}><Art svg={art.food} /></button>}
       {step === "bye" && !named && <Says line={SAY.again} x={715} y={440} progress={progress} />}
       {step === "bye" && paid > 0 && <Plus n={paid} className="float hv-paid" />}
       <div className="hv-go">

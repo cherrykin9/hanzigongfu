@@ -5,7 +5,7 @@ import { combine } from "../save.js";
 import { addDays } from "../dates.js";
 import { WORDS } from "../words.js";
 import { defaultProgress } from "./rules.js";
-import { GIFTS, HOME_JIN, NOTES, SAY, SNACKS, callerOn, canVisit, greet, hidings, leave, offer, payHome, presentFor } from "./visits.js";
+import { GIFTS, HOME_JIN, NOTES, SAY, SNACKS, callerOn, canVisit, greet, hidings, leave, offer, payHome, presentFor, yum } from "./visits.js";
 
 const D = "2027-01-05", make = (extra) => ({ ...defaultProgress(), ...extra });
 
@@ -13,12 +13,12 @@ test("a friend's home opens after a day of help", () => {
   assert.ok(!canVisit(make(), "home"));
   const p = make({ helped: { [D]: "home" } });
   assert.ok(canVisit(p, "home") && !canVisit(p, "sea") && canVisit(make({ admin: true }), "sea"));
-  assert.ok(!canVisit(make({ helped: { [D]: "school" } }), "school")); // no home drawn yet
+  assert.ok(!canVisit(make({ helped: { [D]: "town" } }), "town")); // no home drawn yet
 });
 test("three different places to hide, and what is said is from his lists", () => {
   for (const id in HOMES) { assert.equal(new Set(hidings(id)).size, 3); assert.ok(SNACKS[id]); }
   const known = new Set(WORDS.map((w) => w.hanzi));
-  const all = [...Object.values(SAY), ...NOTES].map((l) => l[0]).concat(GIFTS.map((g) => g.zh), Object.keys(HOMES).map((id) => offer(id)[0]), Object.values(HOMES).flatMap((h) => h.things.flatMap((t) => [t.zh, t.clue])));
+  const all = [...Object.values(SAY), ...NOTES].map((l) => l[0]).concat(GIFTS.map((g) => g.zh), Object.keys(HOMES).flatMap((id) => [offer(id)[0], yum(id)[0]]), Object.values(HOMES).flatMap((h) => h.things.flatMap((t) => [t.zh, t.clue])));
   for (const line of all) for (const p of line.split("|")) if (/[一-鿿]/.test(p)) { assert.ok(known.has(p[0]), line); assert.match(p, /^. \S+$/, line); }
 });
 test("only the first visit of a day pays", () => {

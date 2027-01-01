@@ -9,7 +9,9 @@ import { helpedCount } from "./rules.js";
 import { hash } from "./village.js";
 
 export const HOME_JIN = 30, FINDS = 3; // the Jin is on top of the daily limit
-export const SNACKS = { home: ["bun", "包 bāo|子 zi", "a steamed bun"], bamboo: ["melon", "西 xī|瓜 guā", "watermelon"], sea: ["fish", "鱼 yú", "fish"], cloud: ["rice", "米 mǐ|饭 fàn", "rice"] };
+export const SNACKS = { home: ["bun", "包 bāo|子 zi", "a steamed bun"], bamboo: ["melon", "西 xī|瓜 guā", "watermelon"], sea: ["fish", "鱼 yú", "fish"], cloud: ["rice", "米 mǐ|饭 fàn", "rice"],
+  school: ["greens", "青 qīng|菜 cài", "green vegetables"], forest: ["fruit", "果 guǒ|子 zi", "fruit"], garden: ["cake", "蛋 dàn|糕 gāo", "cake"], star: ["milk", "牛 niú|奶 nǎi", "milk"] };
+const EAT = "吃 chī", DRINK = "喝 hē", verb = (id) => (SNACKS[id][0] === "milk" ? DRINK : EAT);
 export const GIFTS = [{ id: "cake", zh: "蛋 dàn|糕 gāo", en: "Cake" }, { id: "sweet", zh: "糖 táng", en: "Sweets" }, { id: "flower", zh: "红 hóng|花 huā", en: "Red flower" }];
 // Their place in this list is saved, so only add at the end.
 export const NOTES = [["你 nǐ|的 de|家 jiā|真 zhēn|好 hǎo|看 kàn|！", "Your home looks so nice!"], ["我 wǒ|喜 xǐ|欢 huan|你 nǐ|的 de|房 fáng|间 jiān|！", "I like your room!"], ["你 nǐ|的 de|小 xiǎo|动 dòng|物 wù|真 zhēn|可 kě|爱 ài|！", "Your pet is so cute!"],
@@ -17,9 +19,10 @@ export const NOTES = [["你 nǐ|的 de|家 jiā|真 zhēn|好 hǎo|看 kàn|！"
 const PET_NOTE = 2;
 export const SAY = {
   welcome: ["欢 huān|迎 yíng|！|请 qǐng|进 jìn|！", "Welcome! Come in!"], found: ["你 nǐ|找 zhǎo|到 dào|我 wǒ|了 le|！", "You found me!"], not: ["我 wǒ|不 bú|在 zài|这 zhè|里 lǐ|。", "Not here. Read the clue again!"],
-  yum: ["真 zhēn|好 hǎo|吃 chī|！", "Yummy!"], again: ["下 xià|次 cì|再 zài|来 lái|！", "Come again!"], thanks: ["谢 xiè|谢 xie|你 nǐ|！", "Thank you!"],
+  again: ["下 xià|次 cì|再 zài|来 lái|！", "Come again!"], thanks: ["谢 xiè|谢 xie|你 nǐ|！", "Thank you!"],
 };
-export const offer = (id) => [`请 qǐng|吃 chī|${SNACKS[id][1]}|！`, `Please have ${SNACKS[id][2]}!`];
+export const yum = (id) => [`真 zhēn|好 hǎo|${verb(id)}|！`, "Yummy!"];
+export const offer = (id) => [`请 qǐng|${verb(id)}|${SNACKS[id][1]}|！`, `Please have ${SNACKS[id][2]}!`];
 
 // ---- a friend's home: open once he has helped them for a day
 export const hasHome = (id) => id in HOMES;
