@@ -9,7 +9,7 @@ import { weatherOn } from "./weather.js";
 
 export const ERRANDS = 2, ERRAND_JIN = 20; // the Jin is on top of the daily limit
 // days next to each other must give different answers, so the bits are mixed well at the end
-const hash = (s) => { let n = 2166136261; for (const c of s) n = Math.imul(n ^ c.charCodeAt(0), 16777619); n = Math.imul(n ^ (n >>> 16), 0x85ebca6b); n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35); return (n ^ (n >>> 16)) >>> 0; };
+export const hash = (s) => { let n = 2166136261; for (const c of s) n = Math.imul(n ^ c.charCodeAt(0), 16777619); n = Math.imul(n ^ (n >>> 16), 0x85ebca6b); n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35); return (n ^ (n >>> 16)) >>> 0; };
 
 // Friends live here once their place on the map is open.
 export const livesHere = (progress) => VILLAGERS.filter((v) => areaState(WORDS, progress, areaOf(v.id)).open);
@@ -18,13 +18,15 @@ export const livesHere = (progress) => VILLAGERS.filter((v) => areaState(WORDS, 
 export const BUILDINGS = {
   gate: { w: 380, h: 330, door: [200, 170] }, home: { w: 420, h: 330, door: [124, 140], zh: "你 nǐ|的 de|家 jiā" }, school: { w: 480, h: 430, door: [110, 120], zh: "学 xué|校 xiào" },
   market: { w: 460, h: 270, door: [412, 150], zh: "市 shì|场 chǎng" }, shop: { w: 460, h: 350, door: [124, 140], zh: "商 shāng|店 diàn" }, tree: { w: 500, h: 520, door: [260, 130], zh: "大 dà|树 shù" },
+  family: { w: 420, h: 330, door: [124, 140] }, // only with two or more players, and nothing is ever lost there
 };
-const ROAD = [["gate"], ["home", "home", "bamboo", "forest"], ["school", "cloud", "school", "garden"], ["market", "market", "star", "town"], ["shop", "street", "bridge", "gold"], ["tree", "sea", "pond", "rainbow", "island"]];
+const ROAD = [["gate"], ["home", "home", "bamboo", "forest"], ["family"], ["school", "cloud", "school", "garden"], ["market", "market", "star", "town"], ["shop", "street", "bridge", "gold"], ["tree", "sea", "pond", "rainbow", "island"]];
 const BUSH = 130, PERSON = 250;
-export function streetOf(progress) {
+export function streetOf(progress, family = false) {
   const here = livesHere(progress).map((v) => v.id), places = [], people = [];
   let x = 140;
   for (const [id, ...who] of ROAD) {
+    if (id === "family" && !family) continue;
     const { w } = BUILDINGS[id], bush = id === "gate" ? 0 : BUSH;
     places.push({ id, x: x + bush + w / 2, left: x + bush / 2, right: x + bush * 1.5 + w });
     x += w + bush * 2 + 30;
@@ -50,7 +52,7 @@ export function errandsOn(today, progress) {
     const kind = kinds[(first + i) % kinds.length], from = givers[i % givers.length];
     if (kind === "deliver") return { kind, from, to: pick(here.filter((id) => id !== from), "to" + today) };
     if (kind === "find") {
-      const place = pick(Object.keys(BUILDINGS).slice(1), "place" + today), side = pick(["left", "right"], "side" + today), thing = pick(Object.keys(LOST), "thing" + today);
+      const place = pick(Object.keys(BUILDINGS).filter((b) => BUILDINGS[b].zh), "place" + today), side = pick(["left", "right"], "side" + today), thing = pick(Object.keys(LOST), "thing" + today);
       return { kind, from, to: from, thing, place, side, clue: `${LOST[thing]}|在 zài|${BUILDINGS[place].zh}|${side === "left" ? "左 zuǒ" : "右 yòu"}|边 biān|。` };
     }
     const goods = Object.keys(GOODS).sort((a, b) => hash(today + a) - hash(today + b)).slice(0, 3);

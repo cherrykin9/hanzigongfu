@@ -21,6 +21,12 @@ test("friends move in as he learns, and everyone has a place of their own on the
     assert.ok(spots.at(-1)[1] < width);
   }
 });
+test("the family house is there only with other players, and nothing is lost near it", () => {
+  const p = knows(200), ids = (family) => streetOf(p, family).places.map((b) => b.id);
+  assert.deepEqual(ids(true).filter((id) => id !== "family"), ids(false));
+  assert.ok(ids(true).includes("family") && !ids(false).includes("family"));
+  for (let d = 0; d < 90; d++) for (const e of errandsOn(addDays(D, d), p)) assert.notEqual(e.place, "family");
+});
 test("two different errands a day, asked by people who live there and never for themselves", () => {
   for (const n of [0, 60, 200, WORDS.length]) for (let d = 0, kinds = new Set(); d < 60; d++) {
     const p = knows(n), here = livesHere(p).map((v) => v.id), [a, b] = errandsOn(addDays(D, d), p);

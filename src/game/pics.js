@@ -11,7 +11,7 @@ import { lantern, medal } from "../art/boss.js";
 import { cover } from "../art/tales.js";
 import { stone } from "../art/workshop.js";
 import { gate, micArt } from "../art/gates.js";
-import { gate as villageGate, tree as villageTree } from "../art/village.js";
+import { family, gate as villageGate, tree as villageTree } from "../art/village.js";
 import { fu } from "../art/newyear.js";
 
 const face = (svg) => svg.replace('viewBox="0 0 240 300"', 'viewBox="22 0 196 196"').replace('overflow="visible"', "");
@@ -33,7 +33,7 @@ export function picOf(name, { look, friend = "home", pet = look.pet } = {}) {
     jin: coinArt, belt: () => beltArt(look.belt), dots: () => dots, gold: () => grid(true), learn: () => grid(false),
     hearts: () => svg(60, 60, path("M30 54C-14 28 5 -4 30 15C55 -4 74 28 30 54Z", "#D8432F", INK, 4)), two: () => hearts(2), three: () => hearts(3), house: () => svg(190, 150, house(95, 140, 170, "#D8432F")),
     armour: () => face(hero({ ...look, armour: "leather" })), shop: () => itemSvg("sword", WEAPONS.sword()), lantern: () => lantern(true, true), medal, chest: () => chest({ locks: 0 }), goals: () => chest({ locks: 0 }), more: () => chest({ locks: 0 }), hidden: hiddenChest,
-    gift: () => packetArt("today"), seal: () => seal("tiger"), aloud: () => micArt("#D8432F"), gate: () => gate("now"), village: villageGate, told: () => villageTree(), newyear: fu,
+    gift: () => packetArt("today"), seal: () => seal("tiger"), aloud: () => micArt("#D8432F"), gate: () => gate("now"), village: villageGate, visit: family, told: () => villageTree(), newyear: fu,
   };
   return PICS[name]();
 }

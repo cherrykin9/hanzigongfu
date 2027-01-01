@@ -8,9 +8,10 @@ import { CHEST_CHI } from "./hunt.js";
 import { CATCH_JIN, naughty } from "./naughty.js";
 import { TIDY_JIN } from "./petroom.js";
 import { mealsOn } from "./petplay.js";
-import { questPay } from "./quests.js";
+import { VILLAGERS, questPay } from "./quests.js";
 import { DOTS, FIGHT_JIN, GIFTS, GIFT_AT, GOLD_JIN } from "./rules.js";
 import { TOLD_JIN, tellOn } from "./telling.js";
+import { HOME_JIN, canVisit } from "./visits.js";
 import { ERRANDS, ERRAND_JIN, doneOn } from "./village.js";
 import { PIN_JIN, ready } from "./workshop.js";
 
@@ -45,6 +46,7 @@ export function waysOf(progress, today, { quest, chest, cityOpen }) {
     { id: "gold", en: "Master a character", jin: GOLD_JIN, go: "school" },
     { id: "help", en: "Help a friend", jin: `${questPay("find")} to ${questPay("order")}`, done: !!progress.helped?.[today], go: quest && "help" },
     { id: "village", en: "Errands in the village", jin: `${ERRAND_JIN} each`, done: doneOn(progress, today).length >= ERRANDS, go: "village" },
+    { id: "visit", en: "Visit a friend's home", jin: `${HOME_JIN} a day`, done: progress.visited === today, go: VILLAGERS.some((v) => canVisit(progress, v.id)) && "village" },
     { id: "told", en: "Hear a friend's story", jin: TOLD_JIN, go: tellOn(progress, today) && "village" },
     { id: "gift", en: "Daily red packet", jin: `${GIFTS[0]} to ${GIFTS.at(-1)}`, done: progress.gift?.day === today },
     { id: "chest", en: "Weekly chest", jin: CHEST_CHI, done: met && !chest && Object.keys(progress.words).length >= 3, go: chest && "chest" },
