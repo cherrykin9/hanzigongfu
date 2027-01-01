@@ -1,6 +1,6 @@
 import { FRIENDS, hero } from "../../src/art/chars.js";
 import { foodArt } from "../../src/art/food.js";
-import { HOMES_1B as HOMES, fruit, hiding } from "../../src/art/homes.js";
+import { HOMES, fruit, hiding } from "../../src/art/homes.js";
 import { groundTile, wideSky } from "../../src/art/scenes.js";
 import { petOf } from "../../src/art/pets.js";
 import { treatArt } from "../../src/art/petwear.js";

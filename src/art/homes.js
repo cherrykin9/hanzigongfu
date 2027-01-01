@@ -75,7 +75,7 @@ export const HOMES = {
       thing("stone", 1050, 690, 0.84, [-126, -158, 252, 158], [-88, -244, 176], "大 dà|石 shí|头 tou", "Big stone", "大 dà|石 shí|头 tou|后 hòu|面 miàn", "I am behind the big stone.", stone("#B7A6D6", "#8F7DB5"))],
   },
 };
-// Book 1B, drawn but not in the game yet: move them into HOMES, with a snack each in SNACKS, once the parent has said yes.
+// ---- Book 1B
 const slab = (x, y, w, h, c) => box(x, y, w, h, c, flat(`M${x} ${y + h - 12} H${x + w} V${y + h + 4} H${x} Z`, SH, 0.16) + line(`M${x + w * 0.2} ${y + 12} h${w * 0.18} M${x + w * 0.62} ${y + h * 0.5} h${w * 0.14}`, SH, 4, 0.2), 14);
 const stoneTable = () => shadow(150) + slab(-124, -112, 52, 112, "#9AA3AE") + slab(72, -112, 52, 112, "#9AA3AE") + slab(-166, -148, 332, 38, "#B4BCC4");
 const openBook = () => shadow(120) + shape("M-122 -168 Q-60 -192 0 -164 Q60 -192 122 -168 V-6 Q60 -26 0 0 Q-60 -26 -122 -6 Z", "#8E2A20", "", 5) + shape("M-112 -172 Q-58 -192 0 -166 Q58 -192 112 -172 V-20 Q58 -38 0 -12 Q-58 -38 -112 -20 Z", "#FFFDF4", line("M0 -166 V-12", INK, 4) + [-132, -106, -80, -54].map((y) => line(`M-94 ${y - 6} Q-58 ${y - 18} -18 ${y} M94 ${y - 6} Q58 ${y - 18} 18 ${y}`, "#B9A98E", 5)).join(""), 4);
@@ -104,7 +104,7 @@ const grassBack = () => [[-96, 96], [-60, 124], [-22, 140], [18, 132], [58, 126]
 const grass = () => shadow(130) + [[-116, 78], [-82, 108], [-48, 90], [-14, 112], [20, 92], [54, 114], [88, 92], [116, 74]].map(([x, h], i) => tuft(x, h, i % 2 ? "#5FB08A" : "#4E9C7E")).join("");
 const blocks = (c) => Array.from({ length: 17 }, (_, r) => line(`M-900 ${-850 + r * 84} H2100`, c, 4, 0.6) + Array.from({ length: 22 }, (_, i) => line(`M${-880 + i * 140 + (r % 2) * 70} ${-850 + r * 84} v${r === 16 ? 6 : 84}`, c, 4, 0.6)).join("")).join("");
 export const fruit = () => svg("-70 -60 140 120", path("M0 -26 Q2 -46 16 -54", "none", INK, 6) + path("M4 -36 Q26 -56 50 -42 Q30 -22 4 -36 Z", "#6DAA5E", INK, 3.4) + shape("M0 -28 C-20 -40 -52 -30 -50 6 C-48 40 -22 54 0 46 C22 54 48 40 50 6 C52 -30 20 -40 0 -28 Z", "#E8553C", flat("M12 -40 C40 0 30 40 0 54 H60 V-40 Z", SH, 0.13) + ell(-24, -8, 9, 13, "#fff", 0.5), 4.6));
-export const HOMES_1B = {
+Object.assign(HOMES, {
   school: {
     room: (time = "day") => view(wall("#D5DADD", "#A3ADB6", "#C9B48F", "#9A835C") + blocks("#B4BDC4") + flat("M-900 500 H2100 V626 H-900 Z", "#A3ADB6") + line("M-900 500 H2100 M-900 626 H2100", INK, 4) + window_(time, [640, 246, 104]) + shelf(860, 250, ["#D8432F", "#4C9DC4", "#6DAA5E", "#E8BE4A", "#8C79C9", "#D8432F"].map((c, i) => box(880 + i * 32, 178 + (i % 3) * 8, 26, 72 - (i % 3) * 8, c, "", 4)).join(""))),
     things: [thing("gate", 196, 634, 0.95, [-116, -330, 232, 336], [-206, -222, 180], "石 shí|门 mén", "Stone door", "石 shí|门 mén|后 hòu|面 miàn", "I am behind the stone door.", slab(-112, -330, 224, 50, "#8E9BA8") + slab(-112, -284, 40, 284, "#9AA3AE") + slab(72, -284, 40, 284, "#9AA3AE") + slab(-74, -286, 148, 288, "#B9C1C8") + oval(46, -140, 12, 12, GOLD, 4) + `<text x="-8" y="-170" text-anchor="middle" font-size="62" font-family="'LXGW WenKai',KaiTi,serif" fill="#5E6872">石</text>`),
@@ -133,7 +133,7 @@ export const HOMES_1B = {
       thing("moon", 812, 690, 0.94, [-132, -154, 264, 154], [-88, -236, 176], "月 yuè|亮 liang", "Moon", "月 yuè|亮 liang|后 hòu|面 miàn", "I am behind the moon.", moon()),
       thing("star", 1052, 694, 0.86, [-122, -226, 244, 226], [-88, -292, 176], "大 dà|星 xīng|星 xing", "Big star", "大 dà|星 xīng|星 xing|后 hòu|面 miàn", "I am behind the big star.", bigStar())],
   },
-};
+});
 // the friend at a thing: crouching when it is under it (the head as it is, the body pressed together)
 export function hiding(friend, { peek: [x, y, w], low }) {
   const art = (view, top, h, how = "") => `<svg x="${x}" y="${top}" width="${w}" height="${h}" viewBox="${view}" overflow="hidden" preserveAspectRatio="none"${how}>${friend.replace("<svg ", '<svg width="240" height="300" ')}</svg>`;
