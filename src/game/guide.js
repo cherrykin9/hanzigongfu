@@ -31,7 +31,7 @@ export const GUIDE = [
     steps: [["king", "妖 yāo|怪 guài|来 lái|了 le", "A demon comes every two weeks, from Friday to Sunday"], ["lantern", "上 shàng|学 xué|，|点 diǎn|灯 dēng", "Each day at School lights a lantern. Five give you one more heart there"], ["medal", "打 dǎ|妖 yāo|怪 guài", `Beat the demon: a medal and ${WIN_CHI} Jin`]],
     rows: [["hero", "没 méi|打 dǎ|完 wán|？|再 zài|来 lái", "Try again before it leaves. It stays as tired as you left it."]] },
   { id: "more", zh: "宝 bǎo|箱 xiāng|和 hé|朋 péng|友 you", tab: "Chests and friends", en: "Chests, friends and your pet",
-    steps: [["chest", "找 zhǎo|宝 bǎo|箱 xiāng", "A chest hides every week. The clue says where"], ["village", "帮 bāng|朋 péng|友 you", `Friends in the village need you. Helping one ${GIFT_AT} days gives a present`], ["pet", "小 xiǎo|动 dòng|物 wù", "Feed your pet three times a day. It grows as you master characters"]],
+    steps: [["chest", "找 zhǎo|宝 bǎo|箱 xiāng", "A chest hides every week. The clue says where"], ["village", "帮 bāng|朋 péng|友 you", `Friends in the village need you. Helping one ${GIFT_AT} days gives a present`], ["pet", "小 xiǎo|动 dòng|物 wù", "Feed your pet three times a day. Buy things for it at the village market"]],
     rows: [["seal", "十 shí|二 èr|个 gè|宝 bǎo|箱 xiāng", "Every chest gives you a seal. Find all twelve for a big prize!"], ["shop", "买 mǎi|东 dōng|西 xi", "Clothes, shoes and weapons are in the shop. Tap a weapon to see its move. Furniture is in your house.", "shop"], ["hero", "我 wǒ|的 de|新 xīn|样 yàng|子 zi", "In your house, My look changes your face and hair for free. The wardrobe has three hangers to save whole looks."]] },
 ];
 

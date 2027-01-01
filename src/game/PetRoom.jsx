@@ -1,6 +1,7 @@
 // The pet's room: buy things for it, tidy up by reading where each thing goes, and wash the pet.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { hero } from "../art/chars.js";
+import { petOn } from "./petstall.js";
 import { petOf } from "../art/pets.js";
 import { HITS, PET_THINGS, PLACES, bath, brush, onStage, partsOf, petRoom, thingArt, thingIcon, tidyRoom } from "../art/petroom.js";
 import { ASKS, PARTS, ROUND, askFor, bathRound, tidyRound } from "./petroom.js";
@@ -105,7 +106,7 @@ function Bath({ pet, speak, onBack }) {
 }
 
 export default function PetRoom({ progress, look, speak, onSave, onTidied, onBack }) {
-  const pet = petOf(progress.pet), time = useTime(), [doing, setDoing] = useState("room"), [picked, setPicked] = useState(null), [said, setSaid] = useState(null);
+  const pet = petOf(petOn(progress)), time = useTime(), [doing, setDoing] = useState("room"), [picked, setPicked] = useState(null), [said, setSaid] = useState(null);
   const out = progress.room || {}, [spot, setSpot] = useState(() => (time !== "night" && out["pet-climb"] && Math.random() < 0.5 ? "climb" : "bed")), slept = useRef(time === "night");
   const pic = useMemo(() => ({ idle: pet.draw("idle"), happy: pet.draw("happy"), asleep: pet.draw("asleep") }), []), kid = useMemo(() => hero({ ...look, weapon: "none" }), []);
   const on = spot !== "bed" && !out["pet-" + spot] ? "bed" : spot; // what it was on may have been put away
@@ -121,7 +122,7 @@ export default function PetRoom({ progress, look, speak, onSave, onTidied, onBac
     setSaid(f || {});
   }
   if (doing === "tidy") return <Tidy {...{ progress, pet, speak, onTidied }} onBack={back} />;
-  if (doing === "bath") return <Bath {...{ pet, speak }} onBack={back} />;
+  if (doing === "bath") return <Bath pet={petOf({ id: pet.id })} speak={speak} onBack={back} />;
   if (doing === "buy") return (
     <Stage art={art}>
       <div className="dim" onClick={back} />

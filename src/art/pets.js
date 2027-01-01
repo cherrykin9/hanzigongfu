@@ -1,12 +1,13 @@
 // The pet that hatches from Crane's egg: 240x300, sitting, bottom at y=286. mood: "idle", "happy" or "asleep".
-// Never mirror one: the 友 on its tag would read backwards.
+// Never mirror one: the 友 on its tag would read backwards. The <!--back--> marks are where its clothes go (petwear.js).
 import { INK, GOLD, CREAM, RED, path, line, flat, ell, oval, shape, flip, both } from "./kit.js";
+import { dress } from "./petwear.js";
 
 const SH = "#2B1238", W = "#FFFDF4";
 const HEAD = "M42 134 C40 88 76 64 120 64 C164 64 200 88 198 134 C197 178 162 198 120 198 C78 198 43 178 42 134 Z";
 const BODY = "M88 182 C72 208 64 240 68 264 C72 282 92 285 120 285 C148 285 168 282 172 264 C176 240 168 208 152 182 Z";
 const head = (c, inside = "") => shape(HEAD, c, flat("M150 58 C188 96 188 160 128 202 H210 V58 Z", SH, 0.09) + inside + ell(92, 84, 34, 12, "#fff", 0.22));
-const body = (c, belly, inside = "") => shape(BODY, c, flat("M148 180 C162 214 164 250 150 290 H190 V180 Z", SH, 0.12) + (belly ? ell(120, 246, 32, 44, belly) : "") + inside);
+const body = (c, belly, inside = "") => shape(BODY, c, flat("M148 180 C162 214 164 250 150 290 H190 V180 Z", SH, 0.12) + (belly ? ell(120, 246, 32, 44, belly) : "") + inside) + "<!--body-->";
 const paws = (c, toe = INK) => both(shape("M80 268 C80 256 112 256 112 270 C114 284 106 287 95 287 C84 287 78 282 80 268 Z", c, "", 3) + line("M91 279 V285 M101 279 V285", toe, 2.4, 0.75));
 const eye = (iris) => ell(86, 138, 13, 16.5, INK) + ell(86, 143, 9.5, 10, iris) + ell(81, 131, 5, 6, "#fff") + ell(90, 147, 2.6, 3, "#fff", 0.9);
 const eyes = (iris, mood) => (mood === "happy" ? both(line("M72 143 Q86 125 100 143", INK, 5)) : mood === "asleep" ? both(line("M72 138 Q86 152 100 138", INK, 5)) : eye(iris) + `<g transform="translate(68 0)">${eye(iris)}</g>`);
@@ -18,8 +19,8 @@ const mouth = (mood) => mood === "happy"
 const nose = (c) => path("M111 149 Q120 145 129 149 Q127 158 120 159 Q113 158 111 149 Z", c, INK, 2);
 const whiskers = both(line("M52 150 L28 145 M52 160 L29 163", INK, 2.4, 0.6));
 // the 友 from the egg, on a red cord
-const tag = shape("M78 192 Q120 216 162 192 L165 203 Q120 230 75 203 Z", RED, line("M86 200 Q120 218 154 200", "#F9A98A", 2.2), 2.8) + oval(120, 222, 17, 17, GOLD, 2.8) + `<text x="120" y="223" font-size="23" fill="${INK}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-family="'LXGW WenKai','Kaiti SC',KaiTi,sans-serif">友</text>`;
-const wrap = (b, mood) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" overflow="visible">${ell(120, 288, mood === "happy" ? 48 : 60, 7, "#1B2B3A", 0.22)}<g${mood === "happy" ? ' transform="translate(0 -14)"' : ""}>${b}</g></svg>`;
+const tag = shape("M78 192 Q120 216 162 192 L165 203 Q120 230 75 203 Z", RED, line("M86 200 Q120 218 154 200", "#F9A98A", 2.2), 2.8) + "<!--neck-->" + oval(120, 222, 17, 17, GOLD, 2.8) + `<text x="120" y="223" font-size="23" fill="${INK}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-family="'LXGW WenKai','Kaiti SC',KaiTi,sans-serif">友</text>`;
+const wrap = (b, mood) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" overflow="visible">${ell(120, 288, mood === "happy" ? 48 : 60, 7, "#1B2B3A", 0.22)}<g${mood === "happy" ? ' transform="translate(0 -14)"' : ""}><!--back-->${b}<!--head--></g></svg>`;
 
 function dragon(mood) {
   const g = "#62BE97", d = "#2E8068", mane = "#E4673E";
@@ -84,7 +85,8 @@ function bird(mood) {
 
 // how much bigger each size is than the last one hatched
 export const PET_SCALE = [1, 1.25, 1.5];
-export const petOf = ({ id }) => PETS.find((p) => p.id === id);
+// worn: slot -> id, what it has on (petwear.js)
+export const petOf = ({ id, worn }) => { const pet = PETS.find((p) => p.id === id); return worn ? { ...pet, draw: (mood) => dress(pet.draw(mood), worn) } : pet; };
 
 export const PETS = [
   { id: "dragon", zh: "小 xiǎo|龙 lóng", en: "Little dragon", draw: dragon },
