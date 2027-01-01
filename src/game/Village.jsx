@@ -164,9 +164,9 @@ export default function Village({ progress, look, quest, start, demonHere, speak
       <div className="vl-tap" ref={tap} onClick={onTap} />
       <div className="vl-road" ref={road}>
         <i className="vl-earth" style={{ width: width + 1800, background: art.earth }} /><i className="vl-ground" style={{ width: width + 1800, backgroundImage: art.ground }} />
-        {places.map(({ id, x, left, right }) => { const { w, h } = BUILDINGS[id]; return [
-          <button key={id} className="vl-place" style={{ left: x - w / 2, top: FEET - h, width: w, height: h }} aria-label={DOOR[id]} onClick={tapped(() => go(x, () => enter(id)))}><Art svg={art.places[id]} />
-            {festive && id !== "tree" && id !== "market" && <Art svg={fu()} className="vl-fu" style={{ left: id === "gate" ? w / 2 - 26 : w / 2 - 88, bottom: id === "gate" ? 120 : 66 }} />}</button>,
+        {places.map(({ id, x, left, right }) => { const { w, door: [dw, dh] } = BUILDINGS[id]; return [
+          <button key={id} className="vl-place" style={{ left: x - dw / 2, top: FEET - dh, width: dw, height: dh }} aria-label={DOOR[id]} onClick={tapped(() => go(x, () => enter(id)))}><span className="vl-front" style={{ left: (dw - w) / 2, width: w }}><Art svg={art.places[id]} />
+            {festive && id !== "tree" && id !== "market" && <Art svg={fu()} className="vl-fu" style={{ left: id === "gate" ? w / 2 - 26 : w / 2 - 88, bottom: id === "gate" ? 120 : 66 }} />}</span></button>,
           ...(id === "gate" ? [] : [["left", left], ["right", right]]).map(([side, at]) => <button key={id + side} className="vl-bush" style={{ left: at - 62 }} tabIndex={errand?.kind === "find" && !job.has ? 0 : -1} aria-label={`Bush on the ${side} of ${DOOR[id]}`} onClick={tapped(() => go(at, () => look_in(id, side)))}><Art svg={art.bush} /></button>),
         ]; })}
         {people.map((p) => <button key={p.id} className="vl-who" style={{ left: p.x - 88 }} aria-label={`Talk to ${nameOf(p.id).en}`} onClick={tapped(() => goTalk(p))}>{mark(p.id) && <i className="bang">!</i>}{hasTale(p.id) && <svg className="tale-mark" width="76" height="62" viewBox="0 0 76 62" role="img" aria-label="has a story"><path d="M38 4C58 4 72 13 72 26S58 48 42 48L32 59L30 47C14 45 4 37 4 26S18 4 38 4Z" fill="#fff" stroke="#43262B" strokeWidth="4" strokeLinejoin="round" />{[22, 38, 54].map((x) => <circle key={x} cx={x} cy="26" r="4.5" fill="#43262B" />)}</svg>}<Art svg={faces[p.id]} /><span className="vl-name"><Zh t={nameOf(p.id).zh} /></span></button>)}

@@ -14,10 +14,10 @@ const hash = (s) => { let n = 2166136261; for (const c of s) n = Math.imul(n ^ c
 // Friends live here once their place on the map is open.
 export const livesHere = (progress) => VILLAGERS.filter((v) => areaState(WORDS, progress, areaOf(v.id)).open);
 
-// Along the road: buildings (id, width, height) and, between them, whoever has moved in.
+// Along the road: buildings (id, width, height; door = the part he taps to go in, [width, height], as a tap on a wall or roof is only a walk) and, between them, whoever has moved in.
 export const BUILDINGS = {
-  gate: { w: 380, h: 330 }, home: { w: 420, h: 330, zh: "你 nǐ|的 de|家 jiā" }, school: { w: 480, h: 430, zh: "学 xué|校 xiào" },
-  market: { w: 460, h: 270, zh: "市 shì|场 chǎng" }, shop: { w: 460, h: 350, zh: "商 shāng|店 diàn" }, tree: { w: 500, h: 520, zh: "大 dà|树 shù" },
+  gate: { w: 380, h: 330, door: [200, 170] }, home: { w: 420, h: 330, door: [124, 140], zh: "你 nǐ|的 de|家 jiā" }, school: { w: 480, h: 430, door: [110, 120], zh: "学 xué|校 xiào" },
+  market: { w: 460, h: 270, door: [412, 150], zh: "市 shì|场 chǎng" }, shop: { w: 460, h: 350, door: [124, 140], zh: "商 shāng|店 diàn" }, tree: { w: 500, h: 520, door: [260, 130], zh: "大 dà|树 shù" },
 };
 const ROAD = [["gate"], ["home", "home", "bamboo", "forest"], ["school", "cloud", "school", "garden"], ["market", "market", "star", "town"], ["shop", "street", "bridge", "gold"], ["tree", "sea", "pond", "rainbow", "island"]];
 const BUSH = 130, PERSON = 250;
