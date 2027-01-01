@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { questOn, VILLAGERS, KINDS, areaOf } from "./quests.js";
+import { askersOn, questOn, VILLAGERS, KINDS, areaOf } from "./quests.js";
 import { newDeck } from "./quiz.js";
 import { GIFT_AT, PRESENTS, defaultProgress, owns, wear } from "./rules.js";
 import { combine } from "../save.js";
@@ -17,8 +17,8 @@ test("one villager from an open place asks each day, until helped", () => {
   assert.equal(questOn(TODAY, knows(ids.slice(0, 5))).villager.id, "home");
   assert.equal(questOn(TODAY, knows(ids, { helped: { [TODAY]: "home" } })), null);
   for (const [n, open] of [[29, 1], [84, 2], [142, 3], [182, 4], [224, 5], [264, 6], [324, 7], [364, 8], [365, 9], [746, 16]]) {
-    const seen = new Set();
-    for (let d = 0; d < 72; d++) { const q = questOn(addDays(TODAY, d), knows(ids.slice(0, n))); seen.add(q.villager.id + q.kind); }
+    const seen = new Set(), p = knows(ids.slice(0, n));
+    for (let d = 0; d < 4; d++) for (const v of askersOn(addDays(TODAY, d), p)) { const q = questOn(addDays(TODAY, d), p, v.id); assert.equal(q.villager, v); seen.add(v.id + q.kind); }
     assert.equal(seen.size, open * Object.keys(KINDS).length, `${n} characters`); // everyone asks for everything
   }
 });
@@ -28,6 +28,15 @@ test("a villager who has given a present rests until everyone open has", () => {
   const asked = (helped, n) => new Set(Array.from({ length: 40 }, (_, d) => questOn(addDays(TODAY, d), knows(ids.slice(0, n), { helped })).villager.id));
   assert.deepEqual(asked(days("home", "2026-11-01"), 84), new Set(["bamboo"]));
   assert.deepEqual(asked({ ...days("home", "2026-11-01"), ...days("bamboo", "2026-12-01") }, 84), new Set(["home", "bamboo"]));
+});
+
+test("the earliest unfinished friend asks if he does not choose, and only who is open and unfinished can be chosen", () => {
+  const four = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"], p = knows(ids.slice(0, 470), { helped: Object.fromEntries(four.map((d) => [d, "bamboo"])) });
+  assert.equal(questOn(TODAY, p).villager.id, "home"); assert.equal(questOn(TODAY, p, "bamboo").villager.id, "bamboo"); assert.equal(questOn(TODAY, p, "gold").villager.id, "home");
+  const done = { ...p, helped: { ...p.helped, "2026-12-05": "bamboo" } };
+  assert.ok(!askersOn(TODAY, done).some((v) => v.id === "bamboo")); assert.equal(questOn(TODAY, done, "bamboo").villager.id, "home");
+  let q = p; for (let d = 0; d < 16; d++) { const day = addDays(TODAY, d); q = { ...q, helped: { ...q.helped, [day]: questOn(day, q).villager.id } }; }
+  assert.equal(questOn(addDays(TODAY, 16), q).villager.id, "school"); // Book 1A is finished first
 });
 
 test("a present comes after five days of help, and every one is drawn", () => {

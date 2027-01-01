@@ -38,7 +38,7 @@ context without the person needing to re-explain the project.
   a miss in a fight, quest or the pop quiz (`quizWords`: 5 learned characters, P1 or P2, before the new ones; up to 3 are tricky ones) does not. The boss and the class games change no dots.
   Class and adventures save every answer on the device at once and go online when they end or the app is put away, to spare Vercel's monthly allowance.
 - `src/game/quests.js` — villagers (`VILLAGERS`, one per map place) and what they ask: find, bring, chase or order (three sentences; pays more, `questPay`). One a day,
-  from an open place; whoever has given a present rests until the others have too. `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
+  from an open place; whoever has given a present rests until the others have too. He chooses who on the sticker page (`askersOn`); if not, the earliest unfinished friend asks (the parent wanted Book 1A finished). `progress.helped` = day -> villager id, so two devices can't count a day twice; stickers and presents
   (`PRESENTS` in `rules.js`, at 5 days of help) are counted from it. `Quest.jsx` (ask, play, thanks), `FindIt.jsx`, `Friends.jsx` (sticker book).
 - `src/game/village.js` (who lives there, errands) + `chats.js` + `Village.jsx` + `src/art/village.js`: 朋友村 (Friends' village), the top button down the left of the map (the sticker book is inside). A villager moves in when their place opens (`livesHere`).
   He walks (plain DOM moved each frame, no Phaser), talks (picks a reply: one fits, one is silly, neither is wrong) and goes into the house, school, shop and storybook; `stroll` in `App.jsx` remembers where he stood and what he carried.
